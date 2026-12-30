@@ -518,12 +518,6 @@ typedef struct {
     s16 angle_to_partner;           /* 0x294 */
 } PartnerScanActor;
 typedef struct {
-    u8 pad0[0x1828C];
-    F5_PTR_CELL(F5_PTR_CELL(PartnerScanActor)) enemy_list_end;
-    u8 pad18290[0x17E6];
-    u8 active_enemy_cnt;
-} PartnerScanGameState;
-typedef struct {
     u8 pad0[4];
     union {
         s32 w;
@@ -1657,7 +1651,7 @@ void partner_ai_scan_nearest_enemies(PartnerScanActor *actor) {
     PartnerScanActor *best[3];
     F5_PTR_CELL(PartnerScanActor) *pp;
     PartnerScanActor *obj;
-    PartnerScanGameState *g = (PartnerScanGameState *)g_game_state;
+    Re2GameState *g = (Re2GameState *)g_game_state;
     u32 d0 = S32_MAX_VAL;
     u32 d1 = S32_MAX_VAL;
     u32 d2 = S32_MAX_VAL;
@@ -1670,7 +1664,7 @@ void partner_ai_scan_nearest_enemies(PartnerScanActor *actor) {
     F5_PTR_SET(g_partner_ai_nearest_enemies[1], void, NULL);
     F5_PTR_SET(g_partner_ai_nearest_enemies[2], void, NULL);
 
-    if (g->active_enemy_cnt == 0) {
+    if (g->enemy_count == 0) {
         return;
     }
 

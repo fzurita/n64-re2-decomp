@@ -98,20 +98,48 @@ typedef struct {
     u8 script_idx; u8 anim_timer; u8 anim_idx; u8 pad22[8]; u16 attr_flags; u8 pad2C[0x44];
     F5_PTR_CELL(EspAnimPattern) pattern_tbl; u8 pad74[4]; F5_PTR_CELL(EspScriptFrame) script_frames;
 } EspRandKeyframeSlot;
-typedef struct {
-    u8 pad0[3];
-    u8 param_step;
-    u8 pad4[0x12];
-    u16 sfx_id;
-    u8 pad18[3];
+typedef struct EspCmdCoreEspSlot {
+    u8 cmd_id;
+    u8 sub_cmd;
+    u8 frame_start;
+    u8 wait_timer;
+    u16 width;
+    u8 pad_6[0x3];
+    s8 acc_y;
+    u8 pad_a[0x1];
+    u8 script_step;
+    s16 vel_x;
+    Re2I16 vel_y;
+    s16 vel_z;
+    u16 next_flags;
+    u16 next_attr;
+    u16 rand_range;
+    u16 status_flags;
+    u8 pad_1a[0x1];
     s8 alt_sfx_flag;
-    u8 pad1C[2];
-    u8 param_idx;
-    u8 pad1F[0x15];
+    u8 esp_id;
+    u8 owner_id;
+    u8 variant;
+    u8 script_idx;
+    u8 anim_timer;
+    u8 anim_idx;
+    s16 angle_y;
+    u8 pad_24[0x6];
+    u16 attr_flags;
+    u16 rel_x;
+    u16 rel_y;
+    u16 rel_z;
+    u8 pad_32[0x2];
     s16 pos_x;
     s16 pos_y;
     s16 pos_z;
-} EspSfxSlot;
+    u16 scale;
+    u8 pad_3c[0x8];
+    s16 scale_x;
+    s16 scale_y;
+    u8 pad_48[0x4];
+    u8 mtx_buf[48];
+} EspCmdCoreEspSlot;
 typedef struct {
     u8 pad0[2];
     u8 duration;
@@ -186,28 +214,6 @@ typedef struct {
     u8 pad0[0x120];
     s32 x, y, z;
 } Target3A;
-typedef struct {
-    u8 cmd_id;
-    u8 sub_cmd;
-    u8 phase;
-    u8 timer;
-    u8 pad4[0xE];
-    u16 next_flags;
-    u8 pad14[4];
-    u16 status_flags;
-    u8 pad1A[8];
-    s16 angle_y;
-    u8 pad24[8];
-    u16 rel_x;
-    u16 rel_y;
-    u16 rel_z;
-    u8 pad32[2];
-    s16 pos_x;
-    s16 pos_y;
-    s16 pos_z;
-    u8 pad3A[0x12];
-    u8 mtx_buf[0x30];
-} EspSparkBeamSlot;
 typedef struct {
     s16 v[4];
 } Pair8;
@@ -368,11 +374,11 @@ void esp_cmd_countdown_kill(void) {
 void esp_cmd_play_sfx_advance(void) {
     s32 sfx_pos[3];
     u32 id;
-    EspSfxSlot *p;
+    EspCmdCoreEspSlot *p;
 
-    F5_PTR_GET(g_esp_cur_slot, EspSfxSlot)->param_idx += F5_PTR_GET(g_esp_cur_slot, EspSfxSlot)->param_step;
-    p = F5_PTR_GET(g_esp_cur_slot, EspSfxSlot);
-    id = p->sfx_id;
+    F5_PTR_GET(g_esp_cur_slot, EspCmdCoreEspSlot)->variant += F5_PTR_GET(g_esp_cur_slot, EspCmdCoreEspSlot)->wait_timer;
+    p = F5_PTR_GET(g_esp_cur_slot, EspCmdCoreEspSlot);
+    id = p->rand_range;
     sfx_pos[0] = p->pos_x;
     sfx_pos[1] = p->pos_y;
     sfx_pos[2] = p->pos_z;
@@ -496,18 +502,18 @@ void esp_cmd_spark_shot_beam(void) {
     u32 dist, steps;
     s32 ang;
 
-    switch (F5_PTR_GET(g_esp_cur_slot, EspSparkBeamSlot)->phase) {
+    switch (F5_PTR_GET(g_esp_cur_slot, EspCmdCoreEspSlot)->frame_start) {
         case ESP_SPARK_PHASE_FIRE_ARCS: {
             s32 ty, dy2;
             s16 tmp_ang;
-            F5_PTR_GET(g_esp_cur_slot, EspSparkBeamSlot)->status_flags = F5_PTR_GET(g_esp_cur_slot, EspSparkBeamSlot)->next_flags;
+            F5_PTR_GET(g_esp_cur_slot, EspCmdCoreEspSlot)->status_flags = F5_PTR_GET(g_esp_cur_slot, EspCmdCoreEspSlot)->next_flags;
             g_gameloop_muzzle_flash_flag[0] = 1;
-            beam_pos[0] = F5_PTR_GET(g_esp_cur_slot, EspSparkBeamSlot)->pos_x;
-            beam_pos[1] = F5_PTR_GET(g_esp_cur_slot, EspSparkBeamSlot)->pos_y;
-            beam_pos[2] = F5_PTR_GET(g_esp_cur_slot, EspSparkBeamSlot)->pos_z;
+            beam_pos[0] = F5_PTR_GET(g_esp_cur_slot, EspCmdCoreEspSlot)->pos_x;
+            beam_pos[1] = F5_PTR_GET(g_esp_cur_slot, EspCmdCoreEspSlot)->pos_y;
+            beam_pos[2] = F5_PTR_GET(g_esp_cur_slot, EspCmdCoreEspSlot)->pos_z;
             sndmgr_queue_sfx_3d(ESP_SFX_SPARK_SHOT, beam_pos);
             tgt = F5_PTR_GET(g_player_target_actor, Target3A);
-            wpn_check_box_hit_enemies(&tgt->x, F5_PTR_GET(g_esp_cur_slot, EspSparkBeamSlot)->angle_y, &hitbox, ESP_SPARK_WPN_HIT_FLAGS);
+            wpn_check_box_hit_enemies(&tgt->x, F5_PTR_GET(g_esp_cur_slot, EspCmdCoreEspSlot)->angle_y, &hitbox, ESP_SPARK_WPN_HIT_FLAGS);
             ty = tgt->y;
             dy = 0;
             if (beam_pos[1] < ty) {
@@ -515,33 +521,33 @@ void esp_cmd_spark_shot_beam(void) {
             } else if (ty < beam_pos[1]) {
                 dy = (beam_pos[1] - ty) / 5;
             }
-            dx = tgt->x - F5_PTR_GET(g_esp_cur_slot, EspSparkBeamSlot)->pos_x;
+            dx = tgt->x - F5_PTR_GET(g_esp_cur_slot, EspCmdCoreEspSlot)->pos_x;
             if (dx < 0) dx = -dx;
             beam_pos[0] = dx;
-            dy2 = tgt->y - F5_PTR_GET(g_esp_cur_slot, EspSparkBeamSlot)->pos_y;
+            dy2 = tgt->y - F5_PTR_GET(g_esp_cur_slot, EspCmdCoreEspSlot)->pos_y;
             if (dy2 < 0) dy2 = -dy2;
             beam_pos[1] = dy2;
-            dz = tgt->z - F5_PTR_GET(g_esp_cur_slot, EspSparkBeamSlot)->pos_z;
+            dz = tgt->z - F5_PTR_GET(g_esp_cur_slot, EspCmdCoreEspSlot)->pos_z;
             if (dz < 0) dz = -dz;
             beam_pos[2] = dz;
             {
                 u32 d1 = gte_sqrt_u32(dx * dx + dz * dz);
                 dist = gte_sqrt_u32(beam_pos[1] * beam_pos[1] + d1 * gte_sqrt_u32(beam_pos[0] * beam_pos[0] + beam_pos[2] * beam_pos[2]));
             }
-            tmp_ang = sndmgr_atan2_angle(F5_PTR_GET(g_esp_cur_slot, EspSparkBeamSlot)->pos_x, F5_PTR_GET(g_esp_cur_slot, EspSparkBeamSlot)->pos_z, tgt->x, tgt->z);
+            tmp_ang = sndmgr_atan2_angle(F5_PTR_GET(g_esp_cur_slot, EspCmdCoreEspSlot)->pos_x, F5_PTR_GET(g_esp_cur_slot, EspCmdCoreEspSlot)->pos_z, tgt->x, tgt->z);
             steps = dist / ESP_SPARK_ARC_STEP_DIST_U;
-            ang = tmp_ang - F5_PTR_GET(g_esp_cur_slot, EspSparkBeamSlot)->angle_y;
-            spawn_ofs[0] = F5_PTR_GET(g_esp_cur_slot, EspSparkBeamSlot)->rel_x;
-            spawn_ofs[1] = F5_PTR_GET(g_esp_cur_slot, EspSparkBeamSlot)->rel_y;
-            spawn_ofs[2] = F5_PTR_GET(g_esp_cur_slot, EspSparkBeamSlot)->rel_z;
+            ang = tmp_ang - F5_PTR_GET(g_esp_cur_slot, EspCmdCoreEspSlot)->angle_y;
+            spawn_ofs[0] = F5_PTR_GET(g_esp_cur_slot, EspCmdCoreEspSlot)->rel_x;
+            spawn_ofs[1] = F5_PTR_GET(g_esp_cur_slot, EspCmdCoreEspSlot)->rel_y;
+            spawn_ofs[2] = F5_PTR_GET(g_esp_cur_slot, EspCmdCoreEspSlot)->rel_z;
             if (steps == 0) {
                 steps = 1;
             }
-            step_y = (u32)(tgt->y - F5_PTR_GET(g_esp_cur_slot, EspSparkBeamSlot)->pos_y) / steps;
+            step_y = (u32)(tgt->y - F5_PTR_GET(g_esp_cur_slot, EspCmdCoreEspSlot)->pos_y) / steps;
             do {
                 u32 idx;
                 steps--;
-                idx = esp_spawn_deferred(ESP_SPARK_ARC_SPAWN_PARAM, (s16)ang, F5_PTR_GET(g_esp_cur_slot, EspSparkBeamSlot)->mtx_buf, spawn_ofs);
+                idx = esp_spawn_deferred(ESP_SPARK_ARC_SPAWN_PARAM, (s16)ang, F5_PTR_GET(g_esp_cur_slot, EspCmdCoreEspSlot)->mtx_buf, spawn_ofs);
                 if (idx < BYTE_MASK_U) {
                     Re2EspWork *e = &((Re2EspWork *)g_esp_slot_pool)[idx];
                     s32 r, v;
@@ -582,9 +588,9 @@ void esp_cmd_spark_shot_beam(void) {
             fade_set_channel_rect(0, ESP_SPARK_FLASH_LEVEL_GLOW2, ESP_SPARK_FLASH_COLOR_RGB555, NULL);
             break;
         case ESP_SPARK_PHASE_FINISH: {
-            EspSparkBeamSlot *w;
+            EspCmdCoreEspSlot *w;
             fade_stop_channel(0);
-            w = F5_PTR_GET(g_esp_cur_slot, EspSparkBeamSlot);
+            w = F5_PTR_GET(g_esp_cur_slot, EspCmdCoreEspSlot);
             w->sub_cmd = 0;
             w->cmd_id = 0;
             w->status_flags = 0;
@@ -593,5 +599,5 @@ void esp_cmd_spark_shot_beam(void) {
         case ESP_SPARK_PHASE_IDLE:
             break;
     }
-    F5_PTR_GET(g_esp_cur_slot, EspSparkBeamSlot)->phase++;
+    F5_PTR_GET(g_esp_cur_slot, EspCmdCoreEspSlot)->frame_start++;
 }

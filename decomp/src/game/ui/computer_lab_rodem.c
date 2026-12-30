@@ -42,21 +42,24 @@ typedef enum RodemSubState {
     RODEM_STEP_CLOSE_IMMEDIATE = 12
 } RodemSubState;
 
-typedef struct {
-    u8 pad0[0x1825E];
+typedef struct ComputerLabRodemGameState {
+    u8 pad_0[0x1825e];
     u16 pad_trig;
-    u8 pad18260[4];
+    u8 pad_18260[0x4];
     s32 pad_press;
-    u8 pad18268[0x1C];
+    u8 pad_18268[0x1c];
     F5_PTR_CELL(void) work_heap_ptr;
-    u8 pad18288[0x17B8];
+    u8 pad_18288[0x17b8];
     u8 char_slot_flags;
-    u8 pad19A41[0x1B];
+    u8 pad_19a41[0x1b];
     s32 system_flags;
-    u8 pad19A60[0x74F9];
+    u8 pad_19a60[0x74f9];
     u8 pc_sub_state;
     s8 pc_input_mode;
-} GameStateRodemView;
+    u8 border_anim_dir;
+    u8 pad_20f5c[0x6a1];
+    u8 cur_camera_cut_lo;
+} ComputerLabRodemGameState;
 typedef struct {
     u8 pad0[0x2D9];
     u8 cancel_requested;
@@ -80,12 +83,6 @@ typedef struct {
     u8 pad2DE[0x22];
     u8 sprite_slots[0x16C][0x10];
 } PcTermWorkOpenView;
-typedef struct {
-    u8 pad0[0x20F5B];
-    u8 border_anim_dir;
-    u8 pad20F5C[0x6A1];
-    u8 cur_camera_cut_lo;
-} GameStateTermOpenView;
 typedef struct {
     u16 d[8];
 } PcTermSpriteDef;
@@ -146,16 +143,16 @@ void pc_rodem_registry_task(void) {
     if (pc_term_update_window_anim() == 0) {
         switch (g_pc_rodem_task_state) {
         case RODEM_INPUT_CONFIRM:
-            if (g_pc_rodem_stream_done_flag != 0 && (((GameStateRodemView *)g_game_state)->pad_press & RODEM_PAD_CONFIRM_MASK)) {
+            if (g_pc_rodem_stream_done_flag != 0 && (((ComputerLabRodemGameState *)g_game_state)->pad_press & RODEM_PAD_CONFIRM_MASK)) {
                 g_pc_rodem_stream_advance_flag = 1;
             }
             break;
         case RODEM_INPUT_ANY_KEY:
             if (g_pc_rodem_stream_done_flag != 0) {
-                if (((GameStateRodemView *)g_game_state)->pad_trig & RODEM_PAD_DPAD_MASK) {
+                if (((ComputerLabRodemGameState *)g_game_state)->pad_trig & RODEM_PAD_DPAD_MASK) {
                     g_pc_rodem_stream_advance_flag = 1;
                 }
-                if (((GameStateRodemView *)g_game_state)->pad_trig & RODEM_PAD_BTN_MASK) {
+                if (((ComputerLabRodemGameState *)g_game_state)->pad_trig & RODEM_PAD_BTN_MASK) {
                     g_pc_rodem_stream_advance_flag = 1;
                 }
             }
@@ -165,62 +162,62 @@ void pc_rodem_registry_task(void) {
             g_pc_rodem_state = 0;
             g_pc_rodem_prev_state = 0;
         }
-        state = ((GameStateRodemView *)g_game_state)->pc_sub_state;
+        state = ((ComputerLabRodemGameState *)g_game_state)->pc_sub_state;
         switch (state) {
         case RODEM_STEP_INIT:
-            F5_PTR_SET(g_pc_term_work_ptr, void, F5_PTR_GET(((GameStateRodemView *)g_game_state)->work_heap_ptr, void));
+            F5_PTR_SET(g_pc_term_work_ptr, void, F5_PTR_GET(((ComputerLabRodemGameState *)g_game_state)->work_heap_ptr, void));
             w = F5_PTR_GET(g_pc_term_work_ptr, PcTermWorkRodemView);
-            F5_PTR_SET(((GameStateRodemView *)g_game_state)->work_heap_ptr, void, w + 1);
-            if (((GameStateRodemView *)g_game_state)->system_flags & RODEM_SYS_FLAG_FINGERPRINT) {
-                pc_term_open_session(((GameStateRodemView *)g_game_state)->char_slot_flags >> 4, 0);
+            F5_PTR_SET(((ComputerLabRodemGameState *)g_game_state)->work_heap_ptr, void, w + 1);
+            if (((ComputerLabRodemGameState *)g_game_state)->system_flags & RODEM_SYS_FLAG_FINGERPRINT) {
+                pc_term_open_session(((ComputerLabRodemGameState *)g_game_state)->char_slot_flags >> 4, 0);
                 pc_term_print_stream(0, &k_str_rodem_reg_fingerprint_nl, &g_pc_rodem_stream_done_flag);
             } else {
-                pc_term_open_session(((GameStateRodemView *)g_game_state)->char_slot_flags >> 4, 1);
+                pc_term_open_session(((ComputerLabRodemGameState *)g_game_state)->char_slot_flags >> 4, 1);
             }
             g_pc_rodem_stream_done_flag = 0;
             g_pc_rodem_stream_advance_flag = 0;
-            if (((GameStateRodemView *)g_game_state)->system_flags & RODEM_SYS_FLAG_FINGERPRINT) {
-                ((GameStateRodemView *)g_game_state)->pc_sub_state = RODEM_STEP_PLEASE_WAIT;
+            if (((ComputerLabRodemGameState *)g_game_state)->system_flags & RODEM_SYS_FLAG_FINGERPRINT) {
+                ((ComputerLabRodemGameState *)g_game_state)->pc_sub_state = RODEM_STEP_PLEASE_WAIT;
                 break;
             }
-            ((GameStateRodemView *)g_game_state)->pc_sub_state = RODEM_STEP_SYSTEM_HDR;
+            ((ComputerLabRodemGameState *)g_game_state)->pc_sub_state = RODEM_STEP_SYSTEM_HDR;
             /* fallthrough */
         case RODEM_STEP_SYSTEM_HDR:
             pc_term_print_stream(1, &k_str_rodem_system_hdr, &g_pc_rodem_stream_done_flag);
             if (g_pc_rodem_stream_done_flag != 0) {
-                ((GameStateRodemView *)g_game_state)->pc_sub_state = RODEM_STEP_STAFF_REGISTRY;
+                ((ComputerLabRodemGameState *)g_game_state)->pc_sub_state = RODEM_STEP_STAFF_REGISTRY;
             }
             break;
         case RODEM_STEP_STAFF_REGISTRY:
             g_pc_rodem_state = RODEM_STEP_CLOSE_IMMEDIATE;
             pc_term_print_stream(1, &k_str_rodem_staff_registry, &g_pc_rodem_stream_done_flag);
             if (g_pc_rodem_stream_done_flag & g_pc_rodem_stream_advance_flag) {
-                ((GameStateRodemView *)g_game_state)->pc_sub_state = RODEM_STEP_ACCESSING;
+                ((ComputerLabRodemGameState *)g_game_state)->pc_sub_state = RODEM_STEP_ACCESSING;
             }
             break;
         case RODEM_STEP_ACCESSING:
             g_pc_rodem_state = RODEM_STEP_STAFF_REGISTRY;
             pc_term_print_stream(1, &k_str_rodem_accessing, &g_pc_rodem_stream_done_flag);
             if (g_pc_rodem_stream_done_flag != 0) {
-                ((GameStateRodemView *)g_game_state)->pc_sub_state = RODEM_STEP_ENTER_USERNAME;
+                ((ComputerLabRodemGameState *)g_game_state)->pc_sub_state = RODEM_STEP_ENTER_USERNAME;
             }
             break;
         case RODEM_STEP_ENTER_USERNAME:
             g_pc_rodem_state = RODEM_STEP_ACCESSING;
             pc_term_print_stream(1, &k_str_rodem_enter_username, &g_pc_rodem_stream_done_flag);
             if (g_pc_rodem_stream_done_flag & g_pc_rodem_stream_advance_flag) {
-                ((GameStateRodemView *)g_game_state)->pc_sub_state = RODEM_STEP_READ_INPUT;
-                ((GameStateRodemView *)g_game_state)->pc_input_mode = 1;
+                ((ComputerLabRodemGameState *)g_game_state)->pc_sub_state = RODEM_STEP_READ_INPUT;
+                ((ComputerLabRodemGameState *)g_game_state)->pc_input_mode = 1;
             }
             break;
         case RODEM_STEP_READ_INPUT:
             if (pc_term_read_input_line(8, 0) != 0) {
-                ((GameStateRodemView *)g_game_state)->pc_input_mode = 2;
+                ((ComputerLabRodemGameState *)g_game_state)->pc_input_mode = 2;
                 if (re2_strcmp(&w->input_line_buf, &k_str_rodem_guest_name_nemesis) == 0) {
-                    ((GameStateRodemView *)g_game_state)->pc_sub_state = RODEM_STEP_REG_FINGERPRINT;
+                    ((ComputerLabRodemGameState *)g_game_state)->pc_sub_state = RODEM_STEP_REG_FINGERPRINT;
                     pc_term_clear_screen_buf();
                 } else {
-                    ((GameStateRodemView *)g_game_state)->pc_sub_state = RODEM_STEP_NAME_NOT_FOUND;
+                    ((ComputerLabRodemGameState *)g_game_state)->pc_sub_state = RODEM_STEP_NAME_NOT_FOUND;
                 }
             }
             break;
@@ -228,30 +225,30 @@ void pc_rodem_registry_task(void) {
             g_pc_rodem_state = RODEM_STEP_ENTER_USERNAME;
             pc_term_print_stream(1, &k_str_rodem_name_not_found, &g_pc_rodem_stream_done_flag);
             if (g_pc_rodem_stream_done_flag & g_pc_rodem_stream_advance_flag) {
-                ((GameStateRodemView *)g_game_state)->pc_sub_state = RODEM_STEP_ENTER_USERNAME;
+                ((ComputerLabRodemGameState *)g_game_state)->pc_sub_state = RODEM_STEP_ENTER_USERNAME;
             }
             break;
         case RODEM_STEP_REG_FINGERPRINT:
             g_pc_rodem_state = RODEM_STEP_NAME_NOT_FOUND;
             pc_term_print_stream(1, &k_str_rodem_reg_fingerprint, &g_pc_rodem_stream_done_flag);
             if (g_pc_rodem_stream_done_flag & g_pc_rodem_stream_advance_flag) {
-                ((GameStateRodemView *)g_game_state)->system_flags |= RODEM_SYS_FLAG_FINGERPRINT;
+                ((ComputerLabRodemGameState *)g_game_state)->system_flags |= RODEM_SYS_FLAG_FINGERPRINT;
                 bitflag_set(&g_common_flags, RODEM_COMMON_FLAG_REG_DONE);
-                ((GameStateRodemView *)g_game_state)->pc_sub_state = RODEM_STEP_CLOSE_IMMEDIATE;
+                ((ComputerLabRodemGameState *)g_game_state)->pc_sub_state = RODEM_STEP_CLOSE_IMMEDIATE;
             }
             break;
         case RODEM_STEP_PLEASE_WAIT:
             g_pc_rodem_state = RODEM_STEP_PLEASE_WAIT;
             pc_term_print_stream(1, &k_str_rodem_please_wait, &g_pc_rodem_stream_done_flag);
             if (g_pc_rodem_stream_done_flag != 0) {
-                ((GameStateRodemView *)g_game_state)->pc_sub_state = RODEM_STEP_REG_COMPLETE;
+                ((ComputerLabRodemGameState *)g_game_state)->pc_sub_state = RODEM_STEP_REG_COMPLETE;
             }
             break;
         case RODEM_STEP_REG_COMPLETE:
             g_pc_rodem_state = RODEM_STEP_REG_COMPLETE;
             pc_term_print_stream(1, &k_str_rodem_reg_complete, &g_pc_rodem_stream_done_flag);
             if (g_pc_rodem_stream_done_flag & g_pc_rodem_stream_advance_flag) {
-                ((GameStateRodemView *)g_game_state)->pc_sub_state = RODEM_STEP_GUEST_24H;
+                ((ComputerLabRodemGameState *)g_game_state)->pc_sub_state = RODEM_STEP_GUEST_24H;
             }
             break;
         case RODEM_STEP_GUEST_24H:
@@ -259,7 +256,7 @@ void pc_rodem_registry_task(void) {
             g_pc_rodem_state = RODEM_STEP_CLOSE_ANIM;
             pc_term_print_stream(1, &k_str_rodem_guest_24h_notice, &g_pc_rodem_stream_done_flag);
             if (g_pc_rodem_stream_done_flag & g_pc_rodem_stream_advance_flag) {
-                ((GameStateRodemView *)g_game_state)->system_flags &= ~RODEM_SYS_FLAG_FINGERPRINT;
+                ((ComputerLabRodemGameState *)g_game_state)->system_flags &= ~RODEM_SYS_FLAG_FINGERPRINT;
                 pc_term_close_session(1);
                 return;
             }
@@ -273,10 +270,10 @@ void pc_rodem_registry_task(void) {
         }
         if (w->cancel_requested == 1) {
             w->cancel_requested = 0;
-            ((GameStateRodemView *)g_game_state)->pc_sub_state = RODEM_STEP_CLOSE_ANIM;
+            ((ComputerLabRodemGameState *)g_game_state)->pc_sub_state = RODEM_STEP_CLOSE_ANIM;
         }
     }
-    if ((g_pc_rodem_stream_advance_flag & g_pc_rodem_stream_done_flag) || (state != ((GameStateRodemView *)g_game_state)->pc_sub_state)) {
+    if ((g_pc_rodem_stream_advance_flag & g_pc_rodem_stream_done_flag) || (state != ((ComputerLabRodemGameState *)g_game_state)->pc_sub_state)) {
         g_pc_rodem_state = 0;
         g_pc_rodem_stream_done_flag = 0;
         g_pc_rodem_stream_advance_flag = 0;
@@ -305,12 +302,12 @@ void pc_term_open_session(s32 camera_cut, s32 play_open_anim) {
     p->stream_char_idx = 0;
     p->input_len = 0;
     p->scroll_offset = 0;
-    p->saved_camera_cut = ((GameStateTermOpenView *)g_game_state)->cur_camera_cut_lo;
+    p->saved_camera_cut = ((ComputerLabRodemGameState *)g_game_state)->cur_camera_cut_lo;
     main_set_room_camera_cut(camera_cut);
     task_sleep(1);
     if (play_open_anim != 0) {
         sndmgr_queue_sfx_3d(RODEM_SFX_SESSION_OPEN, NULL);
-        ((GameStateTermOpenView *)g_game_state)->border_anim_dir = 0;
+        ((ComputerLabRodemGameState *)g_game_state)->border_anim_dir = 0;
         while (pc_term_step_border_anim(RODEM_BORDER_X, RODEM_BORDER_Y, RODEM_BORDER_W, RODEM_BORDER_H) != 0) {
             pc_term_render_sprites(RODEM_SPRITE_COUNT);
             task_sleep(1);

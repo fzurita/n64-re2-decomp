@@ -210,20 +210,51 @@ typedef struct {
     VECTOR pos;
 } CrowUpdateGameState;
 typedef s32 (*CrowPlPeckedCbFn)(void);
-typedef struct {
-    u8 pad0[5];
+typedef struct CrowActorView2 {
+    u32 flags;
+    u8 pad_4[0x1];
     u8 routine_1;
-    u8 pad6[0x1A4];
+    u8 step;
+    u8 pad_7[0x6];
+    u8 col_slot;
+    u8 pad_e[0x1a];
+    s32 pos_x;
+    s32 pos_y;
+    s32 pos_z;
+    u8 pad_34[0x30];
+    s16 rot_x;
+    s16 rot_y;
+    s16 rot_z;
+    u8 pad_6a[0x140];
     u16 attr_flags;
-    u8 pad1AC[0x10F];
+    u8 pad_1ac[0x34];
+    s16 vel_x;
+    s16 vel_y;
+    s16 vel_z;
+    s32 anim_cmd;
+    u8 pad_1ec[0x8];
+    s16 phase_timer;
+    u8 pad_1f6[0x79];
+    u8 invuln_timer;
+    u8 pad_270[0x1c];
+    u32 dist_to_player;
+    u8 pad_290[0x24];
+    u8 next_step;
+    u8 action_timer;
+    s8 turn_step;
+    u8 pad_2b7[0x2];
+    s8 wall_hit_cnt;
+    u8 pad_2ba[0x1];
     u8 roam_zone_id;
     u8 roam_timer;
     s8 alert_timer;
-    u8 pad2BE[8];
+    u8 pad_2be[0x2];
+    s16 swoop_target_y;
+    u8 pad_2c2[0x4];
     u16 crow_flags;
-} CrowAiActor;
-typedef void (*CrowThinkFn)(CrowAiActor *);
-typedef void (*CrowActionFn)(CrowAiActor *, s32, s32);
+} CrowActorView2;
+typedef void (*CrowThinkFn)(CrowActorView2 *);
+typedef void (*CrowActionFn)(CrowActorView2 *, s32, s32);
 typedef struct {
     u32 flags;
     union {
@@ -259,26 +290,6 @@ typedef struct {
     u16 crow_flags;
 } CrowPerchActor;
 typedef struct {
-    u8 pad0[0x6];
-    u8 step;
-    u8 pad7[0x21];
-    s32 pos_x;
-    s32 pos_y;
-    s32 pos_z;
-    u8 pad34[0x1AC];
-    s16 vel_x;
-    s16 vel_y;
-    u8 pad1E4[4];
-    s32 anim_cmd;
-    u8 pad1EC[0xC8];
-    u8 next_step;
-    u8 action_timer;
-    u8 pad2B6[3];
-    s8 wall_hit_cnt;
-    u8 pad2BA[0xC];
-    u16 crow_flags;
-} CrowTakeoffUpActor;
-typedef struct {
     u32 flags;
     u8 pad04[2];
     u8 step;
@@ -300,14 +311,6 @@ typedef struct {
     u8 pad2BA[0xC];
     u16 crow_flags;
 } CrowTakeoffDropActor;
-typedef struct {
-    u8 pad00[0x2C];
-    s32 pos_y;
-    u8 pad30[0x1C4];
-    s16 phase_timer;
-    u8 pad1F6[0xC7];
-    s8 alert_timer;
-} CrowClimbActor;
 typedef struct {
     s16 vx;
     s16 vy;
@@ -346,28 +349,6 @@ typedef struct {
     s8 alert_timer;
 } CrowLandActor;
 typedef struct {
-    u8 pad0[0x6];
-    u8 step;
-    u8 pad7[0x6];
-    u8 col_slot;
-    u8 padE[0x1E];
-    s32 pos_y;
-    u8 pad30[0x1B0];
-    s16 vel_x;
-    s16 vel_y;
-    u8 pad1E4[4];
-    s32 anim_cmd;
-    u8 pad1EC[0xC8];
-    u8 next_step;
-    u8 action_timer;
-    s8 turn_step;
-    u8 pad2B7[4];
-    s8 roam_zone_id;
-    s8 roam_timer;
-    u8 pad2BD[3];
-    s16 swoop_target_y;
-} CrowSwoopShoveActor;
-typedef struct {
     s16 vx, vy, vz, pad;
 } CrowImpactVec3s;
 typedef struct {
@@ -401,32 +382,6 @@ typedef struct {
     u8 pad2BB[5];
     s16 swoop_target_y;
 } CrowSwoopImpactActor;
-typedef struct {
-    u8 pad00[6];
-    u8 step;
-    u8 pad07[0x25];
-    s32 pos_y;
-    u8 pad30[0x34];
-    s16 rot_x;
-    s16 rot_y;
-    s16 rot_z;
-    u8 pad6A[0x176];
-    s16 vel_x;
-    s16 vel_y;
-    s16 vel_z;
-    s16 vel_pad;
-    s32 anim_cmd;
-    u8 pad1EC[0xA0];
-    u32 dist_to_player;
-    u8 pad290[0x24];
-    s8 next_step;
-    u8 action_timer;
-    s8 turn_step;
-    u8 pad2B7[9];
-    s16 swoop_target_y;
-    u8 pad2C2[4];
-    u16 crow_flags;
-} CrowSwoopPeckActor;
 typedef struct {
     s16 vx, vy, vz, pad;
 } CrowPeckVec3s;
@@ -847,10 +802,6 @@ typedef struct {
     u8 turn_step;
 } CrowDeadBleedActor;
 typedef struct {
-    u8 pad0[0x1828C];
-    F5_PTR_CELL(F5_PTR_CELL(CrowActor)) enemy_ptr_end;
-} CrowAlertFlockGameState;
-typedef struct {
     s16 x, y, z, pad;
 } CrowBloodVec3s;
 typedef struct {
@@ -1029,7 +980,7 @@ void crow_init(CrowActor *actor, s32 anim_a, s32 anim_b) {
     F5_FPTR_SET(((Re2GameState *)g_game_state)->em_pl_crow_cb, CrowPlPeckedCbFn, (CrowPlPeckedCbFn)crow_pl_pecked_dispatch);
 }
 
-void crow_ai_dispatch(CrowAiActor *actor, s32 anim_a, s32 anim_b) {
+void crow_ai_dispatch(CrowActorView2 *actor, s32 anim_a, s32 anim_b) {
     s32 flag = 0;
 
     if (actor->roam_timer == 0) {
@@ -1364,7 +1315,7 @@ void crow_takeoff_delay_update(CrowActor *actor) {
 void crow_takeoff_up_check(void) {
 }
 
-void crow_takeoff_up_update(CrowTakeoffUpActor *actor, s32 anim_a, s32 anim_b) {
+void crow_takeoff_up_update(CrowActorView2 *actor, s32 anim_a, s32 anim_b) {
     s32 pad[2];
     s32 r;
 
@@ -1543,7 +1494,7 @@ void crow_fly_level_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
     }
 }
 
-void crow_fly_climb_check(CrowClimbActor *actor) {
+void crow_fly_climb_check(CrowActorView2 *actor) {
     if (actor->pos_y < ((Re2GameState *)g_game_state)->player_ground_y - CROW_ALT_CLIMB_MAX) {
         crow_set_substate((CrowActor *)actor, 4);
     }
@@ -1847,7 +1798,7 @@ void crow_swoop_shove_check(CrowActor *actor) {
     crow_check_scatter_flag(actor);
 }
 
-void crow_swoop_shove_update(CrowSwoopShoveActor *actor, s32 anim_a, s32 anim_b) {
+void crow_swoop_shove_update(CrowActorView2 *actor, s32 anim_a, s32 anim_b) {
     switch (actor->step) {
     case CROW_STEP_INIT:
         actor->anim_cmd = CROW_ANIM_FLY_FLAP;
@@ -1977,7 +1928,7 @@ void crow_swoop_peck_check(CrowActor *actor) {
     crow_check_scatter_flag(actor);
 }
 
-void crow_swoop_peck_update(CrowSwoopPeckActor *actor, s32 anim_a, s32 anim_b) {
+void crow_swoop_peck_update(CrowActorView2 *actor, s32 anim_a, s32 anim_b) {
     s32 d;
 
     switch (actor->step) {
@@ -2959,7 +2910,7 @@ void crow_alert_flock(s32 flag_mask) {
     CrowActor *enemy;
     u16 flags;
 
-    for (enemy_slot = g_enemy_ptr_list; enemy_slot != F5_PTR_GET(((CrowAlertFlockGameState *)g_game_state)->enemy_ptr_end, F5_PTR_CELL(CrowActor)); enemy_slot++) {
+    for (enemy_slot = g_enemy_ptr_list; enemy_slot != F5_PTR_GET(((Re2GameState *)g_game_state)->enemy_list_end, F5_PTR_CELL(CrowActor)); enemy_slot++) {
         enemy = F5_PTR_GET(*enemy_slot, CrowActor);
         if (enemy->enemy_id == EM_ID_CROW) {
             flags = enemy->sub.f.crow_flags;

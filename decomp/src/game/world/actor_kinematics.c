@@ -103,16 +103,31 @@
 #define SKIN_NORMAL_SHIFT_SCALE       256
 #define SKIN_BLEND_SCHED_GUARD(dst_ptr, idx) if (((u32)(idx) << 1) & 1U) { *(dst_ptr) = ((idx) ^ 5) + ((idx) ^ 7) + ((idx) ^ 9) + ((idx) ^ 11) + ((idx) ^ 13) + ((idx) ^ 15) + ((idx) ^ 17) + ((idx) ^ 19) + ((idx) ^ 21) + ((idx) ^ 23) + ((idx) ^ 25) + ((idx) ^ 27) + ((idx) ^ 29) + ((idx) ^ 31) + ((idx) ^ 33) + ((idx) ^ 35); }
 
-typedef struct {
-    u8 pad0[0x28];
-    s32 x;
-    s32 y;
-    s32 z;
-    u8 pad1[0x32];
-    u16 rot_y;
-    u8 pad2[0x178];
+typedef struct ActorKinematicsActor {
+    u32 flags;
+    u8 pad_4[0x10];
+    s32 world_mtx[8];
+    u8 pad_34[0x30];
+    s16 rot_x;
+    Re2I16 rot_y;
+    u16 rot_z;
+    u8 pad_6a[0x6];
+    s32 root_mtx_ptr;
+    u8 pad_74[0x4];
+    Re2RoutineState actor_work_buf;
+    u8 pad_7c[0x164];
     s32 spd_vec[3];
-} KinVelXzActor;
+    u8 pad_1ec[0x14];
+    s16 ox;
+    s16 oy;
+    s16 oz;
+    u8 pad_206[0x2e];
+    F5_PTR_CELL(void) parts_ptr;
+    u8 pad_238[0x8];
+    F5_PTR_CELL(void) skin_buf_ptr;
+    u8 pad_244[0x18];
+    u8 ik_flags;
+} ActorKinematicsActor;
 typedef struct {
     s16 vx;
     s16 vy;
@@ -226,18 +241,6 @@ typedef struct {
     s16 vz;
     s16 pad;
 } KinGrappleOfsSvec;
-typedef struct {
-    u8 pad0[0x28];
-    s32 x;
-    s32 y;
-    s32 z;
-    u8 pad34[0x32];
-    s16 ry;
-    u8 pad68[0x198];
-    s16 ox;
-    s16 oy;
-    s16 oz;
-} KinGrappleOfsActor;
 typedef struct { u16 hdr_a; u16 hdr_b; u16 hdr_c; } KinRootSampleOut;
 typedef struct { u16 hdr_a; u16 hdr_b; u16 hdr_c; } KinRootSampleIn;
 typedef struct { u8 pad0[4]; u16 hdr_c; u8 pad6[2]; u16 hdr_e; u16 hdr_f; } KinRootSampleFrame;
@@ -459,10 +462,25 @@ typedef struct {
     u8 ik_sub_state;
     u8 pad13E[0x3A];
 } IkHeadLookPart;
-typedef struct {
-    u8 pad00[0x19D38];
-    F5_PTR_CELL(Re2Actor) enemy_work_ptrs[32];
-} IkGameStateHeadLook;
+typedef struct ActorKinematicsGameState {
+    u8 pad_0[0x18204];
+    F5_PTR_CELL(void) gdl;
+    u8 pad_18208[0x74];
+    F5_PTR_CELL(void) stage_info;
+    u8 pad_18280[0x10];
+    s32 room_light_ptr;
+    u8 pad_18294[0x17a8];
+    s32 sys_flg_0;
+    u8 pad_19a40[0x1c];
+    u32 game_status_flg;
+    u8 pad_19a60[0x20];
+    s32 shadow_render_flg;
+    u8 pad_19a84[0x228];
+    F5_PTR_CELL(void) evt_anim_tbl;
+    F5_PTR_CELL(void) evt_anim_data;
+    u8 pad_19cb4[0x84];
+    F5_PTR_CELL(void) enemy_work_ptrs[32];
+} ActorKinematicsGameState;
 typedef struct {
     s16 x, y, z, pad;
 } SVEC;
@@ -545,15 +563,6 @@ typedef struct {
     u8 pad2[0x11A];
 } IkPonytailPart;
 typedef struct {
-    u8 pad0[0x14];
-    s32 world_mtx[8];
-    u8 pad1[0x30];
-    s16 rot_x;
-    u16 rot_y;
-    u8 pad2[0x1CC];
-    F5_PTR_CELL(IkPonytailPart) parts_ptr;
-} IkPonytailActor;
-typedef struct {
     s32 pad0[8];
     s32 mat[8];
     s32 pad1[16];
@@ -596,40 +605,10 @@ typedef struct {
     u8 pad4[0x46];
 } IkHairAllPart;
 typedef struct {
-    s32 flags;
-    u8 pad0[0x10];
-    s32 world_mtx[8];
-    u8 pad1[0x30];
-    s16 rot_x;
-    u16 rot_y;
-    u8 pad2[0x1CC];
-    F5_PTR_CELL(IkHairAllPart) parts_ptr;
-    u8 pad3[0x24];
-    u8 ik_flags;
-} IkHairAllActor;
-typedef struct {
     s32 pad0[8];
     s32 mat[8];
     s32 pad1[16];
 } IkHairAllMtxBuf;
-typedef struct {
-    u8 pad0[0x8];
-    u8 hdr_e[0x30];
-    u8 world_mtx_38[0x22];
-    u16 rot_y_5a;
-    u16 rot_z_5c;
-    u8 pad5E[0x15AA];
-    u8 coat_tail_ref[4];
-} IkCoatTailPart;
-typedef struct {
-    u32 flags;
-    u8 pad4[0x10];
-    u8 world_mtx[0x50];
-    u16 rot_x;
-    u16 rot_y;
-    u8 pad68[0x1CC];
-    F5_PTR_CELL(IkCoatTailPart) parts_ptr;
-} IkCoatTailActor;
 typedef struct {
     union {
         s32 xy;
@@ -667,10 +646,12 @@ typedef struct {
     u16 ik_rot_x;
     u16 ik_rot_y;
 } IkPendulumBone;
-typedef struct {
-    u8 pad0[0x60];
+typedef struct ActorKinematicsRdtHeader {
+    u8 pad_0[0x24];
+    F5_PTR_CELL(u8) trans_z;
+    u8 pad_28[0x38];
     s32 room_anim_ptr;
-} EvtAnimStageInfo;
+} ActorKinematicsRdtHeader;
 typedef struct {
     u32 flags;
     u8 pad4[0x228];
@@ -682,17 +663,6 @@ typedef struct {
     F5_PTR_CELL(u8) room_anim_ptr;
 } RoomObj;
 typedef struct {
-    u8 pad0[0x1827C];
-    F5_PTR_CELL(RoomObj) stage_info;
-    u8 pad18280[0x17DC];
-    u32 game_status_flg;
-    u8 pad19A60[0x24C];
-    F5_PTR_CELL(void) evt_anim_tbl;
-    F5_PTR_CELL(void) evt_anim_data;
-    u8 pad19CB4[0x84];
-    F5_PTR_CELL(EntObj) enemy_work_ptrs[32];
-} EvtAnimGameStateBind;
-typedef struct {
     s32 a;
     s32 b;
 } Pair8;
@@ -700,10 +670,6 @@ typedef struct {
     s16 m[3][3];
     s32 t[3];
 } SkinCamMtx;
-typedef struct {
-    u8 pad0[0x24];
-    F5_PTR_CELL(u8) trans_z;
-} SkinStageInfo;
 typedef struct {
     u8 pad0[0x28];
     u8 pos_x[0x20C];
@@ -826,15 +792,6 @@ typedef struct {
 } SkinScaledVec;
 typedef struct {
     u32 flags;          /* 0x000 */
-    u8 pad04[0x24];
-    s32 pos_x;            /* 0x028 */
-    u8 pad2C[0x4C];
-    s32 actor_work_buf;            /* 0x078 */
-    u8 pad7C[0x1B8];
-    F5_PTR_CELL(Re2PartsWork) parts_ptr;       /* 0x234 */
-} SkinScaledActor;
-typedef struct {
-    u32 flags;          /* 0x000 */
     u8 pad04[0x34];
     SkinScaledMtx mat;         /* 0x038 */
     u8 pad58[0x78];
@@ -911,7 +868,7 @@ s16 ik_atan2_roll(s16 dz, s16 dy);
 SkinVec16 *skin_alloc_joint_blend_bufs(void *actor_unused, SkinAllocActor *part_actor, SkinJointBlendBuf *blend_buf, SkinVec16 *out_cursor);
 void skin_blend_joint_vertices(Re2Actor *actor, SkinBlendModelActor *model_actor, SkinBlendBufArg *blend_cfg);
 void skin_submit_root_part_dl(SkinRootDlActor *actor);
-void skin_submit_scaled_part_dl(SkinScaledActor *actor, SkinScaledBone *bone);
+void skin_submit_scaled_part_dl(ActorKinematicsActor *actor, SkinScaledBone *bone);
 
 s32 actor_point_in_xz_rect(KinDistTarget *pos, KinXzRect *rect) {
     if (((u32)rect->width < (u32)(pos->x - rect->x)) || ((u32)rect->depth < (u32)(pos->z - rect->z))) {
@@ -920,18 +877,18 @@ s32 actor_point_in_xz_rect(KinDistTarget *pos, KinXzRect *rect) {
     return 1;
 }
 
-void actor_apply_local_vel_xz(KinVelXzActor *actor, s32 yaw_ofs) {
+void actor_apply_local_vel_xz(ActorKinematicsActor *actor, s32 yaw_ofs) {
 
     s16 rot_vec[4];
     s32 rot_mtx[8];
 
     rot_vec[0] = 0;
-    rot_vec[1] = actor->rot_y + yaw_ofs;
+    rot_vec[1] = actor->rot_y.u + yaw_ofs;
     rot_vec[2] = 0;
     gte_rot_matrix_yxz(rot_vec, rot_mtx);
     gte_apply_matrix_sv_asm(rot_mtx, actor->spd_vec, rot_vec);
-    actor->x += rot_vec[0];
-    actor->z += rot_vec[2];
+    actor->world_mtx[5] += rot_vec[0];
+    actor->world_mtx[7] += rot_vec[2];
 }
 
 void actor_apply_local_vel_yz(KinVelYzActor *actor, s32 yaw_ofs, s32 roll_ofs) {
@@ -1138,18 +1095,18 @@ void actor_sync_grapple_origin(Re2Actor *actor, s32 anim_data, s32 anim_tbl, s32
     actor->grapple_ofs_z = p->grapple_ofs_z;
 }
 
-void actor_apply_grapple_offset(KinGrappleOfsActor *actor, KinRootSampleIn *anim_data, u32 *anim_tbl, s32 reverse_flg) {
+void actor_apply_grapple_offset(ActorKinematicsActor *actor, KinRootSampleIn *anim_data, u32 *anim_tbl, s32 reverse_flg) {
 
     MATRIX mat;
     KinGrappleOfsSvec vec;
 
     actor_sample_player_root_pos((KinRootSampleOut *)&vec, reverse_flg, anim_data, anim_tbl);
     mat = k_gte_identity_mtx;
-    gte_rot_matrix_y(actor->ry, &mat);
+    gte_rot_matrix_y(actor->rot_y.s, &mat);
     gte_apply_matrix_sv_asm(&mat, &vec, &vec);
-    actor->x = actor->ox + vec.vx;
-    actor->y = actor->oy + vec.vy;
-    actor->z = actor->oz + vec.vz;
+    actor->world_mtx[5] = actor->ox + vec.vx;
+    actor->world_mtx[6] = actor->oy + vec.vy;
+    actor->world_mtx[7] = actor->oz + vec.vz;
 }
 
 void actor_sample_player_root_pos(KinRootSampleOut *out_pos, s32 reverse_flg, KinRootSampleIn *anim_data, u32 *anim_tbl) {
@@ -1633,7 +1590,7 @@ void ik_update_head_look_at(Re2Actor *actor, s16 actor_yaw) {
         target_pos.vx = vx;
         target_pos.vz = actor->neck_z;
         if ((u16)vy == IK_TARGET_ACTOR_SENTINEL) {
-            Re2Actor *o = F5_PTR_GET(((IkGameStateHeadLook *)g_game_state)->enemy_work_ptrs[vx], Re2Actor);
+            Re2Actor *o = F5_PTR_GET(((ActorKinematicsGameState *)g_game_state)->enemy_work_ptrs[vx], Re2Actor);
             IkHeadLookPart *tp = &F5_PTR_GET(o->parts, IkHeadLookPart)[o->head_part_idx];
             if (vx == IK_TARGET_SELF_IDX) {
                 tp = &F5_PTR_GET(actor->parts, IkHeadLookPart)[actor->head_part_idx];
@@ -1930,7 +1887,7 @@ void ik_calc_aim_yaw_pitch(void *src_ptr, void *dst_ptr, void *out_ptr, s16 base
     }
 }
 
-void ik_update_ponytail_part9(IkPonytailActor *actor) {
+void ik_update_ponytail_part9(ActorKinematicsActor *actor) {
 
     IkPonytailMtxBuf st;
     IkPonytailPart *p;
@@ -1942,7 +1899,7 @@ void ik_update_ponytail_part9(IkPonytailActor *actor) {
     p1 = p;
     p += 9;
     gte_comp_matrix_asm(actor->world_mtx, p1->local_mtx, st.mat);
-    ang = actor->rot_y + p1->rot_y_5a;
+    ang = actor->rot_y.u + p1->rot_y_5a;
     p1->rot_z_5c &= ANGLE_MASK;
     ik_step_pendulum_spring((IkPendulumBone *)p, (IkPendulumMtx *)st.mat, IK_PONYTAIL_LEN, 0, IK_PONYTAIL_STIFF_A, 4, 0, IK_PONYTAIL_LEN, 0, IK_PONYTAIL_STIFF_B, 4, 0, ang);
 }
@@ -2024,7 +1981,7 @@ void ik_step_hair_chain_segment(Re2Actor *actor, s32 seg_idx, s16 base_yaw) {
     gte_rot_matrix_zyx(&cur->rot, m_cur);
 }
 
-void ik_update_hair_chain_all(IkHairAllActor *actor) {
+void ik_update_hair_chain_all(ActorKinematicsActor *actor) {
 
     IkHairAllMtxBuf st;
     IkHairAllPart *p1;
@@ -2040,7 +1997,7 @@ void ik_update_hair_chain_all(IkHairAllActor *actor) {
     do {
         gte_comp_matrix_asm(st.mat, p2->local_mtx, p2->world_mtx_38);
     } while (0);
-    ang = p2->rot_y_5a + (actor->rot_y + p1->rot_y_5a);
+    ang = p2->rot_y_5a + (actor->rot_y.u + p1->rot_y_5a);
     p1->rot_z_5c &= ANGLE_MASK;
     if (!(actor->ik_flags & IK_FLAG_DISABLED)) {
         ang += p2->ik_rot_x;
@@ -2051,24 +2008,24 @@ void ik_update_hair_chain_all(IkHairAllActor *actor) {
     ik_step_hair_chain_segment((Re2Actor *)actor, 3, ang);
 }
 
-void ik_update_coat_tail_part(IkCoatTailActor *actor) {
+void ik_update_coat_tail_part(Re2Actor *actor) {
 
     u8 pad[128];
     u8 *s1;
-    IkCoatTailPart *s2;
+    Re2PartsWork *s2;
     u8 *s0;
     s16 ang;
 
-    s2 = F5_PTR_GET(actor->parts_ptr, IkCoatTailPart);
+    s2 = F5_PTR_GET(actor->parts, Re2PartsWork);
     s1 = (u8 *)s2;
     s1 += IK_COAT_PART_OFS;
-    if (!(actor->flags & IK_ACTOR_SKIP_ROOT_MTX_FLAG)) {
-        gte_rot_matrix_yxz(&actor->rot_x, actor->world_mtx);
+    if (!(actor->be_flg & IK_ACTOR_SKIP_ROOT_MTX_FLAG)) {
+        gte_rot_matrix_yxz(&actor->rot_x, actor->root_mtx);
     }
-    s0 = s2->world_mtx_38;
-    gte_comp_matrix_asm(actor->world_mtx, s2->hdr_e, s0);
-    ang = actor->rot_y + s2->rot_y_5a;
-    s2->rot_z_5c &= ANGLE_MASK;
+    s0 = s2->world_mtx;
+    gte_comp_matrix_asm(actor->root_mtx, s2->local_mtx, s0);
+    ang = actor->rot_y.u + s2->rot_y_5a;
+    s2->rot_z &= ANGLE_MASK;
     ik_step_pendulum_spring((IkPendulumBone *)s1, (IkPendulumMtx *)s0, IK_COAT_LEN_A, IK_COAT_GRAV_A, IK_COAT_STIFF_A, 4, 0, IK_COAT_LEN_B, 0, IK_COAT_STIFF_B, 6, 0, ang);
 }
 
@@ -2212,14 +2169,14 @@ void actor_load_room_event_anim(void) {
         tbl = F5_PTR_GET(k_actor_room_event_anim_scen_a, F5_PTR_CELL(u16));
     }
     if (F5_PTR_GET(tbl[((Re2GameState *)g_game_state)->stage_no], u16)[((Re2GameState *)g_game_state)->room_no] != INVALID_IDX_U16) {
-        F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, EvtAnimStageInfo)->room_anim_ptr = ((Re2GameState *)g_game_state)->morph_pool_ptr;
+        F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, ActorKinematicsRdtHeader)->room_anim_ptr = ((Re2GameState *)g_game_state)->morph_pool_ptr;
         ((Re2GameState *)g_game_state)->morph_pool_ptr = F5_PTR_ADDR(rom_load_paired_bundle(F5_PTR_GET(tbl[((Re2GameState *)g_game_state)->stage_no], u16)[((Re2GameState *)g_game_state)->room_no], F5_PTR(u32, ((Re2GameState *)g_game_state)->morph_pool_ptr)));
     }
 }
 
 void actor_bind_room_event_anim(void) {
 
-    u8 *base = F5_PTR_GET(F5_PTR_GET(((EvtAnimGameStateBind *)g_game_state)->stage_info, RoomObj)->room_anim_ptr, u8);
+    u8 *base = F5_PTR_GET(F5_PTR_GET(((ActorKinematicsGameState *)g_game_state)->stage_info, RoomObj)->room_anim_ptr, u8);
 
     if (base != NULL) {
         Pair8 *tbl = (Pair8 *)(base + *(s32 *)base);
@@ -2229,23 +2186,23 @@ void actor_bind_room_event_anim(void) {
             u32 *entry = (u32 *)(base + tbl->a);
             u32 mask = *entry;
 
-            if (((EvtAnimGameStateBind *)g_game_state)->game_status_flg & GAME_STATUS_ALT_FLAG) {
+            if (((ActorKinematicsGameState *)g_game_state)->game_status_flg & GAME_STATUS_ALT_FLAG) {
                 if (mask & S32_SIGN_BIT_U) {
-                    F5_PTR_SET(((EvtAnimGameStateBind *)g_game_state)->evt_anim_tbl, void, entry + 1);
-                    F5_PTR_SET(((EvtAnimGameStateBind *)g_game_state)->evt_anim_data, void, base + tbl->b);
+                    F5_PTR_SET(((ActorKinematicsGameState *)g_game_state)->evt_anim_tbl, void, entry + 1);
+                    F5_PTR_SET(((ActorKinematicsGameState *)g_game_state)->evt_anim_data, void, base + tbl->b);
                 }
             } else {
                 if (mask & 1) {
-                    F5_PTR_SET(((EvtAnimGameStateBind *)g_game_state)->evt_anim_tbl, void, entry + 1);
-                    F5_PTR_SET(((EvtAnimGameStateBind *)g_game_state)->evt_anim_data, void, base + tbl->b);
+                    F5_PTR_SET(((ActorKinematicsGameState *)g_game_state)->evt_anim_tbl, void, entry + 1);
+                    F5_PTR_SET(((ActorKinematicsGameState *)g_game_state)->evt_anim_data, void, base + tbl->b);
                 }
             }
             mask >>= 1;
             while (mask != 0) {
                 if (mask & 1) {
-                    if (F5_PTR_GET(((EvtAnimGameStateBind *)g_game_state)->enemy_work_ptrs[idx + 1], EntObj)->flags & 1) {
-                        F5_PTR_SET(F5_PTR_GET(((EvtAnimGameStateBind *)g_game_state)->enemy_work_ptrs[idx + 1], EntObj)->wpn_anim_tbl, void, entry + 1);
-                        F5_PTR_SET(F5_PTR_GET(((EvtAnimGameStateBind *)g_game_state)->enemy_work_ptrs[idx + 1], EntObj)->wpn_anim_data, void, base + tbl->b);
+                    if (F5_PTR_GET(((ActorKinematicsGameState *)g_game_state)->enemy_work_ptrs[idx + 1], EntObj)->flags & 1) {
+                        F5_PTR_SET(F5_PTR_GET(((ActorKinematicsGameState *)g_game_state)->enemy_work_ptrs[idx + 1], EntObj)->wpn_anim_tbl, void, entry + 1);
+                        F5_PTR_SET(F5_PTR_GET(((ActorKinematicsGameState *)g_game_state)->enemy_work_ptrs[idx + 1], EntObj)->wpn_anim_data, void, base + tbl->b);
                     }
                 }
                 mask >>= 1;
@@ -2312,7 +2269,7 @@ void skin_update_and_draw_part(SkinTorsoActor *actor) {
 
     part = &F5_PTR_GET(actor->parts_ptr, SkinTorsoPart)[2];
     skin_blend_joint_vertices((Re2Actor *)actor, (SkinBlendModelActor *)part, (SkinBlendBufArg *)&k_skin_joint_r_elbow);
-    skin_submit_scaled_part_dl((SkinScaledActor *)actor, (SkinScaledBone *)part);
+    skin_submit_scaled_part_dl((ActorKinematicsActor *)actor, (SkinScaledBone *)part);
 }
 
 s32 skin_init_passthrough(s32 actor_unused, s32 buf_cursor) {
@@ -2324,9 +2281,9 @@ void skin_draw_with_mirror_check(SkinMirrorActor *actor) {
     void *p = F5_PTR_GET(actor->parts_ptr, void);
 
     skin_blend_joint_vertices((Re2Actor *)actor, (SkinBlendModelActor *)p, (SkinBlendBufArg *)&k_skin_joint_mirror_torso);
-    skin_submit_scaled_part_dl((SkinScaledActor *)actor, (SkinScaledBone *)p);
+    skin_submit_scaled_part_dl((ActorKinematicsActor *)actor, (SkinScaledBone *)p);
     if ((((Re2GameState *)g_game_state)->status_flg & GAME_STATUS_MIRROR_ROOM_FLAG) &&
-        (((Re2GameState *)g_game_state)->mirror_axis == 2 || mirror_is_point_visible(F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, SkinStageInfo)->trans_z, u8) + (((Re2GameState *)g_game_state)->cam_id << 5), ((Re2GameState *)g_game_state)->mirror_axis, actor->pos_x))) {
+        (((Re2GameState *)g_game_state)->mirror_axis == 2 || mirror_is_point_visible(F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, ActorKinematicsRdtHeader)->trans_z, u8) + (((Re2GameState *)g_game_state)->cam_id << 5), ((Re2GameState *)g_game_state)->mirror_axis, actor->pos_x))) {
         SkinCamMtx saved;
         void *old_p;
 
@@ -2336,7 +2293,7 @@ void skin_draw_with_mirror_check(SkinMirrorActor *actor) {
         skin_blend_joint_vertices((Re2Actor *)actor, (SkinBlendModelActor *)p, (SkinBlendBufArg *)&k_skin_joint_mirror_torso);
         saved = g_cam_view_mtx;
         g_cam_view_mtx = g_cam_mirror_view_mtx;
-        skin_submit_scaled_part_dl((SkinScaledActor *)actor, (SkinScaledBone *)F5_PTR_GET(actor->parts_ptr, void));
+        skin_submit_scaled_part_dl((ActorKinematicsActor *)actor, (SkinScaledBone *)F5_PTR_GET(actor->parts_ptr, void));
         g_cam_view_mtx = saved;
         F5_PTR_SET(actor->parts_ptr, void, old_p);
     }
@@ -2563,7 +2520,7 @@ void skin_submit_root_part_dl(SkinRootDlActor *actor) {
     }
 }
 
-void skin_submit_scaled_part_dl(SkinScaledActor *actor, SkinScaledBone *bone) {
+void skin_submit_scaled_part_dl(ActorKinematicsActor *actor, SkinScaledBone *bone) {
 
 
     u8 m0[N64_MTX_BYTES];
@@ -2613,10 +2570,10 @@ void skin_submit_scaled_part_dl(SkinScaledActor *actor, SkinScaledBone *bone) {
             gte_mul_matrix2_asm(&m1, m0);
         }
 
-        if (geom2d_point_in_quad(&actor->pos_x, F5_PTR(void, ((Re2GameState *)g_game_state)->room_light_ptr)) != 0) {
+        if (geom2d_point_in_quad(&actor->world_mtx[5], F5_PTR(void, ((Re2GameState *)g_game_state)->room_light_ptr)) != 0) {
             if (!(actor->flags & SKIN_ACTOR_HIDE_FLAG)) {
                 gte_mtx_to_n64_mtx(m0, &bone->light_mtx_buf);
-                t64rq_enqueue_skinned_part(bone, &actor->actor_work_buf, NULL);
+                t64rq_enqueue_skinned_part(bone, &actor->actor_work_buf.s_word, NULL);
             }
         }
     }

@@ -124,21 +124,35 @@ typedef struct {
     u8 wall_or_blink;
     u8 pad4[4];
 } EspKeyframeEntry;
-typedef struct {
-    s8 cmd_id;
-    u8 pad01[3];
+typedef struct EspCmdProjEspSlot {
+    Re2RoutineState cmd_id;
     u16 scale_x;
     u16 scale_y;
-    u8 pad08[0xE];
+    s8 acc_x;
+    s8 acc_y;
+    u8 pad_a[0x2];
+    s16 vel_x;
+    s16 vel_y;
+    u8 pad_10[0x6];
     u16 burn_tick;
-    s16 be_flg;
-    u8 pad1A[1];
+    Re2I16 be_flg;
+    u8 pad_1a[0x1];
     s8 phase;
-    u8 pad1C[0x26];
+    u8 pad_1c[0x4];
+    u8 frame_wait;
+    u8 frame_idx;
+    s16 rot_y;
+    u8 pad_24[0x8];
+    u8 offset_vec[14];
+    u16 base_scale;
+    u8 pad_3c[0x6];
     s16 phase_timer;
-    u8 pad44[6];
+    u8 pad_44[0x6];
     s16 damage_enable;
-} EspFlameLifeSlot;
+    u8 pad_4c[0x20];
+    s32 owner_mtx_ptr;
+    F5_PTR_CELL(void) kf_tbl;
+} EspCmdProjEspSlot;
 typedef struct EspProjFullSlot {
     u8 cmd_id;
     u8 sub_cmd_id;
@@ -253,22 +267,6 @@ typedef struct {
     u8 aux_byte;
     u8 pad3[5];
 } EspStopKeyframe;
-typedef struct {
-    s32 cmd_id;
-    u8 pad4[4];
-    s8 acc_x;
-    s8 acc_y;
-    u8 padA[2];
-    s16 vel_x;
-    s16 vel_y;
-    u8 pad10[8];
-    u16 be_flg;
-    u8 pad1A[6];
-    u8 frame_wait;
-    u8 frame_idx;
-    u8 pad22[0x4E];
-    F5_PTR_CELL(EspStopKeyframe) kf_tbl;
-} EspStopFrame6Slot;
 typedef struct {
     u8 v[8];
 } EspFlamePoolHitbox;
@@ -418,46 +416,46 @@ void esp_cmd_expand_width_step(void) {
 
 void esp_cmd_fire_flame_lifecycle(void) {
 
-    if (F5_PTR_GET(g_esp_cur_slot, EspFlameLifeSlot)->damage_enable != 0) {
-        if (F5_PTR_GET(g_esp_cur_slot, EspFlameLifeSlot)->burn_tick >= ESP_FLAME_DAMAGE_TICK_MIN && F5_PTR_GET(g_esp_cur_slot, EspFlameLifeSlot)->scale_x > FX_ONE) {
+    if (F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot)->damage_enable != 0) {
+        if (F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot)->burn_tick >= ESP_FLAME_DAMAGE_TICK_MIN && F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot)->scale_x > FX_ONE) {
             esp_cmd_flame_pool_damage();
         }
-        F5_PTR_GET(g_esp_cur_slot, EspFlameLifeSlot)->burn_tick++;
+        F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot)->burn_tick++;
     }
-    switch (F5_PTR_GET(g_esp_cur_slot, EspFlameLifeSlot)->phase) {
+    switch (F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot)->phase) {
     case ESP_FLAME_PHASE_KILL:
         {
-            EspFlameLifeSlot *p = F5_PTR_GET(g_esp_cur_slot, EspFlameLifeSlot);
-            p->cmd_id = 0;
-            p->be_flg = 0;
+            EspCmdProjEspSlot *p = F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot);
+            p->cmd_id.sbytes.routine_0 = 0;
+            p->be_flg.s = 0;
         }
         return;
     case ESP_FLAME_PHASE_SHRINK:
-        if (F5_PTR_GET(g_esp_cur_slot, EspFlameLifeSlot)->phase_timer != 0) {
-            F5_PTR_GET(g_esp_cur_slot, EspFlameLifeSlot)->phase_timer--;
-            F5_PTR_GET(g_esp_cur_slot, EspFlameLifeSlot)->scale_x = (F5_PTR_GET(g_esp_cur_slot, EspFlameLifeSlot)->scale_x * ESP_FLAME_SHRINK_X_NUM) / ESP_FLAME_SCALE_PCT_DENOM;
-            F5_PTR_GET(g_esp_cur_slot, EspFlameLifeSlot)->scale_y = (F5_PTR_GET(g_esp_cur_slot, EspFlameLifeSlot)->scale_y * ESP_FLAME_SHRINK_Y_NUM) / ESP_FLAME_SCALE_PCT_DENOM;
+        if (F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot)->phase_timer != 0) {
+            F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot)->phase_timer--;
+            F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot)->scale_x = (F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot)->scale_x * ESP_FLAME_SHRINK_X_NUM) / ESP_FLAME_SCALE_PCT_DENOM;
+            F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot)->scale_y = (F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot)->scale_y * ESP_FLAME_SHRINK_Y_NUM) / ESP_FLAME_SCALE_PCT_DENOM;
             return;
         }
-        F5_PTR_GET(g_esp_cur_slot, EspFlameLifeSlot)->phase = ESP_FLAME_PHASE_KILL;
+        F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot)->phase = ESP_FLAME_PHASE_KILL;
         return;
     case ESP_FLAME_PHASE_GROW:
-        if (F5_PTR_GET(g_esp_cur_slot, EspFlameLifeSlot)->phase_timer != 0) {
-            F5_PTR_GET(g_esp_cur_slot, EspFlameLifeSlot)->phase_timer--;
-            F5_PTR_GET(g_esp_cur_slot, EspFlameLifeSlot)->scale_x = (F5_PTR_GET(g_esp_cur_slot, EspFlameLifeSlot)->scale_x * ESP_FLAME_GROW_X_NUM) / ESP_FLAME_SCALE_PCT_DENOM;
-            F5_PTR_GET(g_esp_cur_slot, EspFlameLifeSlot)->scale_y = (F5_PTR_GET(g_esp_cur_slot, EspFlameLifeSlot)->scale_y * ESP_FLAME_GROW_Y_NUM) / ESP_FLAME_SCALE_PCT_DENOM;
+        if (F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot)->phase_timer != 0) {
+            F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot)->phase_timer--;
+            F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot)->scale_x = (F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot)->scale_x * ESP_FLAME_GROW_X_NUM) / ESP_FLAME_SCALE_PCT_DENOM;
+            F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot)->scale_y = (F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot)->scale_y * ESP_FLAME_GROW_Y_NUM) / ESP_FLAME_SCALE_PCT_DENOM;
             return;
         }
-        F5_PTR_GET(g_esp_cur_slot, EspFlameLifeSlot)->phase = ESP_FLAME_PHASE_SHRINK;
-        F5_PTR_GET(g_esp_cur_slot, EspFlameLifeSlot)->phase_timer = (u8)((u8)actor_rand_u8() % ESP_FLAME_SHRINK_TIMER_MOD_U) + ESP_FLAME_SHRINK_TIMER_BASE;
+        F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot)->phase = ESP_FLAME_PHASE_SHRINK;
+        F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot)->phase_timer = (u8)((u8)actor_rand_u8() % ESP_FLAME_SHRINK_TIMER_MOD_U) + ESP_FLAME_SHRINK_TIMER_BASE;
         return;
     case ESP_FLAME_PHASE_BURN:
-        if (F5_PTR_GET(g_esp_cur_slot, EspFlameLifeSlot)->phase_timer != 0) {
-            F5_PTR_GET(g_esp_cur_slot, EspFlameLifeSlot)->phase_timer--;
+        if (F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot)->phase_timer != 0) {
+            F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot)->phase_timer--;
             return;
         }
-        F5_PTR_GET(g_esp_cur_slot, EspFlameLifeSlot)->phase = ESP_FLAME_PHASE_GROW;
-        F5_PTR_GET(g_esp_cur_slot, EspFlameLifeSlot)->phase_timer = (actor_rand_u8() & 7) + ESP_FLAME_GROW_TIMER_BASE;
+        F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot)->phase = ESP_FLAME_PHASE_GROW;
+        F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot)->phase_timer = (actor_rand_u8() & 7) + ESP_FLAME_GROW_TIMER_BASE;
         return;
     }
 }
@@ -797,19 +795,19 @@ void esp_cmd_zigzag_drift_init(void) {
 
 void esp_cmd_stop_and_set_frame6(void) {
 
-    EspStopFrame6Slot *p1;
-    EspStopFrame6Slot *p2;
+    EspCmdProjEspSlot *p1;
+    EspCmdProjEspSlot *p2;
 
-    *(s32 *)F5_PTR_GET(g_esp_cur_slot, EspStopFrame6Slot) = 0;
-    p1 = F5_PTR_GET(g_esp_cur_slot, EspStopFrame6Slot);
+    *(s32 *)F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot) = 0;
+    p1 = F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot);
     p1->acc_y = 0;
     p1->acc_x = 0;
-    p2 = F5_PTR_GET(g_esp_cur_slot, EspStopFrame6Slot);
+    p2 = F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot);
     p2->frame_idx = 6;
     p2->vel_y = 0;
     p2->vel_x = 0;
-    F5_PTR_GET(g_esp_cur_slot, EspStopFrame6Slot)->frame_wait = F5_PTR(EspStopKeyframe, F5_PTR_ADDR(F5_PTR_GET(F5_PTR_GET(g_esp_cur_slot, EspStopFrame6Slot)->kf_tbl, EspStopKeyframe)) + (u32)(F5_PTR_GET(g_esp_cur_slot, EspStopFrame6Slot)->frame_idx << 3))->aux_byte;
-    F5_PTR_GET(g_esp_cur_slot, EspStopFrame6Slot)->be_flg &= ESP_BE_STOP_KEEP_MASK;
+    F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot)->frame_wait = F5_PTR(EspStopKeyframe, F5_PTR_ADDR(F5_PTR_GET(F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot)->kf_tbl, EspStopKeyframe)) + (u32)(F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot)->frame_idx << 3))->aux_byte;
+    F5_PTR_GET(g_esp_cur_slot, EspCmdProjEspSlot)->be_flg.u &= ESP_BE_STOP_KEEP_MASK;
 }
 
 void esp_cmd_clear_horiz_vel(void) {

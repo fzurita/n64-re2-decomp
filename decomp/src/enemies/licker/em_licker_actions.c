@@ -251,16 +251,6 @@ typedef struct {
     s8 posture_mode;
 } LickerActionWork;
 typedef struct {
-    u8 pad00[0x38];
-    u8 world_mtx[0x16];
-    u16 world_x;
-    u8 pad50[2];
-    u16 world_y;
-    u8 pad54[2];
-    u16 world_z;
-    u8 pad58[0x120];
-} LickerPart;
-typedef struct {
     s16 x, y, z, pad;
 } SVec;
 typedef struct EnemyWork EnemyWork;
@@ -291,7 +281,7 @@ struct EnemyWork {
     u8 pad1EC[8];
     s16 hit_applied;
     u8 pad1F6[0x3E];
-    F5_PTR_CELL(LickerPart) parts_work;
+    F5_PTR_CELL(Re2PartsWork) parts_work;
     u8 pad238[0x18];
     F5_PTR_CELL(EnemyWork) attacker_actor;
     u8 pad254[0x1B];
@@ -353,7 +343,7 @@ struct LickerClawWork {
     s16 hp;
     s16 hit_applied;
     u8 pad1F6[0x3E];
-    F5_PTR_CELL(LickerPart) parts_work;
+    F5_PTR_CELL(Re2PartsWork) parts_work;
     u8 pad238[0x18];
     F5_PTR_CELL(LickerClawWork) attacker_actor;
     u8 pad254[0x1B];
@@ -641,7 +631,7 @@ void licker_state_stalk_approach(LickerStalkWork *actor, s32 anim_seq, s32 skel_
 
 void licker_state_tongue_attack(EnemyWork *actor, s32 anim_seq, s32 skel_data) {
     SVec tongue_offset = k_licker_tongue_offset_vec;
-    LickerPart *p234 = &F5_PTR_GET(actor->parts_work, LickerPart)[9];
+    Re2PartsWork *p234 = &F5_PTR_GET(actor->parts_work, Re2PartsWork)[9];
     u8 cnt;
     u32 c8;
     u32 e8;
@@ -719,7 +709,7 @@ void licker_state_tongue_attack(EnemyWork *actor, s32 anim_seq, s32 skel_data) {
 
 void licker_state_claw_slash(LickerClawWork *actor, s32 anim_seq, s32 skel_data) {
     SVECTOR sv;
-    LickerPart *part = &F5_PTR_GET(actor->parts_work, LickerPart)[13];
+    Re2PartsWork *part = &F5_PTR_GET(actor->parts_work, Re2PartsWork)[13];
     u8 t;
     LickerClawWork *tgt;
 
@@ -753,9 +743,9 @@ void licker_state_claw_slash(LickerClawWork *actor, s32 anim_seq, s32 skel_data)
                 F5_PTR_SET(F5_PTR_GET(actor->target_actor, LickerClawWork)->attacker_actor, LickerClawWork, actor);
                 F5_PTR_GET(actor->target_actor, LickerClawWork)->state.w = RE2_RTN_DAMAGE_0;
                 F5_PTR_GET(actor->target_actor, LickerClawWork)->state.b.b1 += actor_same_facing_hemi(actor, g_player_actor);
-                sv.vx = part->world_x;
-                sv.vy = part->world_y + LICKER_CLAW_BLOOD_Y_OFS;
-                sv.vz = part->world_z;
+                sv.vx = part->world_x.u.lo;
+                sv.vy = part->world_y.u.lo + LICKER_CLAW_BLOOD_Y_OFS;
+                sv.vz = part->world_z.u.lo;
                 esp_spawn_basic(LICKER_ESP_CLAW_BLOOD, 0, &k_gte_identity_mtx, &sv);
                 pad_rumble_add_small(5, 0);
                 pad_rumble_add_ramp(LICKER_RUMBLE_CLAW_CH, LICKER_RUMBLE_CLAW_AMP, LICKER_RUMBLE_CLAW_DUR, 3);

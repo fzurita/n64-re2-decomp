@@ -489,13 +489,16 @@ typedef struct {
     s16 vz;
     s16 pad;
 } G5DeathThrashVec3s;
-typedef struct {
-    u8 pad0[0x18000];
-    struct {
-        u8 pad0[0x1D38];
-        F5_PTR_CELL(u32) enemy_slots[16];
-    } game_block;
-} G5DeathThrashGameState;
+typedef struct G5TentacleAttackGameState {
+    u8 pad_0[0x18284];
+    F5_PTR_CELL(void) em_pool_cursor;
+    u8 pad_18288[0x4];
+    F5_PTR_CELL(void) em_slot_end;
+    u8 pad_18290[0x17e6];
+    u8 em_spawn_count;
+    u8 pad_19a77[0x2c1];
+    F5_PTR_CELL(u32) enemy_slots[16];
+} G5TentacleAttackGameState;
 typedef struct {
     u8 pad00[0x124];
     s16 scale_x;
@@ -582,12 +585,20 @@ typedef struct {
     u8 pad25D[0x12];
     u8 invuln_timer;
 } G5PlayerLaunchActor;
-typedef struct {
-    u8 pad00[0x2A];
+typedef struct G5TentacleAttackActor {
+    u8 pad_0[0x2a];
     s16 pos_x_lo;
-    u8 pad2C[6];
+    u8 pad_2c[0x6];
     s16 pos_z_lo;
-} G5BossPosRef;
+    u8 pad_34[0x200];
+    F5_PTR_CELL(void) parts;
+    u8 pad_238[0x7c];
+    u8 tentacle_idx;
+    u8 pad_2b5[0x9];
+    u8 shake_timer;
+    u8 tip_vis_state;
+    u16 tip_vis_timer;
+} G5TentacleAttackActor;
 typedef struct {
     u32 flags;
     s32 state_word;
@@ -768,10 +779,6 @@ typedef struct {
     s16 pad;
 } G5TipHitboxVec3s;
 typedef struct {
-    u8 pad0[0x19D38];
-    F5_PTR_CELL(G5TentacleActor) enemy_slots[8];
-} G5TipHitboxGameState;
-typedef struct {
     u8 pad00[0xE];
     s16 vtx_count;
 } G5MorphMeshData;
@@ -805,13 +812,6 @@ typedef struct {
     u8 pad18C[0x128];
     u8 tentacle_idx;
 } G5TipHitboxActor;
-typedef struct {
-    u8 pad00[0x234];
-    F5_PTR_CELL(G5TentacleSegment) parts;
-    u8 pad238[0x87];
-    u8 tip_vis_state;
-    u16 tip_vis_timer;
-} G5TipVisActor;
 typedef struct {
     u32 w[8];
 } G5RawMatrix32;
@@ -1627,9 +1627,9 @@ void g5_tentacle_death_thrash(G5TentacleActor *actor, s32 anim_a, s32 anim_b) {
         actor->rot_z.s = 0;
         actor->rot_y.s = 0;
         actor->rot_x.s = 0;
-        ((G5BossOwner *)F5_PTR_GET(((G5DeathThrashGameState *)g_game_state)->game_block.enemy_slots[2], u32))->tentacle_mask |= 1 << (actor->tentacle_idx + 4);
+        ((G5BossOwner *)F5_PTR_GET(((G5TentacleAttackGameState *)g_game_state)->enemy_slots[2], u32))->tentacle_mask |= 1 << (actor->tentacle_idx + 4);
         actor->flags |= BE_FLAG_VISIBLE;
-        *F5_PTR_GET(((G5DeathThrashGameState *)g_game_state)->game_block.enemy_slots[actor->tentacle_idx + 7], u32) |= BE_FLAG_VISIBLE;
+        *F5_PTR_GET(((G5TentacleAttackGameState *)g_game_state)->enemy_slots[actor->tentacle_idx + 7], u32) |= BE_FLAG_VISIBLE;
         /* fallthrough */
     case G5_TENT_DEATH_GROW_A:
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_SLOW);
@@ -1934,7 +1934,7 @@ void g5_tentacle_player_hit_slam_a(G5PlayerSlamAActor *player, s32 anim_a, s32 a
         player->invuln_timer |= S8_SIGN_BIT;
         sndmgr_queue_sfx_3d(G5_SFX3D_PL_SLAM, &player->pos_x);
         player->room_flags |= G5_PL_ROOM_HIT_BITS;
-        sv.vy = actor_atan2_xz(((s16 *)&player->pos_x)[1], ((s16 *)&player->pos_z)[1], F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, G5BossPosRef)->pos_x_lo, F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, G5BossPosRef)->pos_z_lo);
+        sv.vy = actor_atan2_xz(((s16 *)&player->pos_x)[1], ((s16 *)&player->pos_z)[1], F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, G5TentacleAttackActor)->pos_x_lo, F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, G5TentacleAttackActor)->pos_z_lo);
         sv.vx = 0;
         sv.vz = 0;
         gte_rot_matrix_yxz(&sv, &mtx);
@@ -2151,7 +2151,7 @@ void g5_tentacle_update_tip_hitbox(G5TipHitboxActor *actor) {
     G5TentacleSegment *parts;
     G5TentacleSegment *seg;
 
-    owner = F5_PTR_GET(((G5TipHitboxGameState *)g_game_state)->enemy_slots[actor->tentacle_idx - 1], G5TentacleActor);
+    owner = F5_PTR_GET(((G5TentacleAttackGameState *)g_game_state)->enemy_slots[actor->tentacle_idx - 1], G5TentacleActor);
     parts = F5_PTR_GET(owner->parts, G5TentacleSegment);
     seg = &parts[3];
     actor->col_cyl0_x = seg->pos_x.w;
@@ -2321,7 +2321,7 @@ void g5_tentacle_update_rumble(G5RumbleActor *actor) {
     }
 }
 
-void g5_tentacle_update_tip_vis(G5TipVisActor *actor) {
+void g5_tentacle_update_tip_vis(G5TentacleAttackActor *actor) {
     switch (actor->tip_vis_state) {
     case G5_TENT_TIP_VIS_HIDDEN:
         break;

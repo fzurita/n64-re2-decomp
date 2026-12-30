@@ -337,15 +337,6 @@ typedef void (*AlligatorStateCbFn)(void *);
 typedef void (*AlligatorBossHookFn)(AlligatorWork *);
 
 typedef struct {
-    u8 pad0[0x18000];
-    struct {
-        u8 pad0[0x28C];
-        F5_PTR_CELL(F5_PTR_CELL(void)) enemy_list_end;
-        u8 pad290[0x17D0];
-        u32 room_flags;
-    } s18000;
-} GameState;
-typedef struct {
     u8 pad0[0x8D8];
     u8 jaw_upper_mtx[0x50];
     u8 jaw_upper_rot[4];
@@ -992,7 +983,7 @@ void alligator_update(Work15 *work) {
     Parts15 *parts = F5_PTR_GET(work->parts, Parts15);
     F5_PTR_CELL(OtherWork) *p;
 
-    if (!(((GameState *)g_game_state)->s18000.room_flags & GATOR_ROOM_FLAG_PAUSE)) {
+    if (!(((Re2GameState *)g_game_state)->scenario_flags & GATOR_ROOM_FLAG_PAUSE)) {
         work->hit_zone = 5;
         if (work->invuln_flags & BIT_MASK_7) {
             work->invuln_flags--;
@@ -1019,7 +1010,7 @@ void alligator_update(Work15 *work) {
         work->be_flag &= ~GATOR_BE_FLAG_JAW_COL;
         F5_PTR_SET(work->model_data, void, &k_gte_identity_mtx);
         work->actor_idx = INVALID_IDX_U8;
-        for (p = ((PlayerArea *)g_player_actor)->enemies; p != F5_PTR_GET(((GameState *)g_game_state)->s18000.enemy_list_end, F5_PTR_CELL(OtherWork)); p++) {
+        for (p = ((PlayerArea *)g_player_actor)->enemies; p != F5_PTR_GET(((Re2GameState *)g_game_state)->enemy_list_end, F5_PTR_CELL(OtherWork)); p++) {
             OtherWork *ow = F5_PTR_GET(*p, OtherWork);
             if ((OtherWork *)work != ow && (ow->be_flag & 1)) {
                 col_actor_vs_actor(ow, work);

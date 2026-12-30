@@ -145,11 +145,6 @@ typedef struct {
     u8 key_item_id;
 } AotDoorParam;
 typedef struct {
-    u32 be_flg;
-    u8 pad4[0x2B4];
-    u16 status_flg;
-} AotPartnerActor;
-typedef struct {
     u8 item_id;
     u8 quantity;
     u8 size_flag;
@@ -206,11 +201,28 @@ typedef struct {
     u8 pad00[0x1A8];
     u16 water_level;
 } AotWaterActor;
-typedef struct {
+typedef struct AotTriggerActor {
     s32 be_flg;
-    u8 pad[0x24];
+    u8 routine_0;
+    u8 routine_1;
+    u8 routine_2;
+    u8 routine_3;
+    u8 pad_8[0x20];
     s32 pos[3];
-} AotMoveTargetActor;
+    u8 pad_34[0x32];
+    s16 rot_y;
+    u8 pad_68[0x140];
+    Re2I16 water_level;
+    u8 pad_1aa[0x36];
+    s16 knockback_speed;
+    u8 pad_1e2[0xe];
+    u16 damage_flags;
+    s16 hp;
+    u8 pad_1f4[0x7b];
+    u8 invuln_flags;
+    u8 pad_270[0x50];
+    F5_PTR_CELL(void) enemy_ptrs[1];
+} AotTriggerActor;
 typedef struct {
     s16 x;
     s16 y;
@@ -220,16 +232,25 @@ typedef struct {
     u8 pad[0xD];
     u8 room_save_id;
 } AotTypewriterEntry;
-typedef struct {
-    u8 pad0[0x19A3C];
-    u32 system_flg;
-    u8 pad1[0x20];
+typedef struct AotTriggerGameStateView2 {
+    u8 pad_0[0x184b0];
+    F5_PTR_CELL(void) aot_ptrs[64];
+    u8 pad_185b0[0x148c];
+    s32 system_flg;
+    u8 pad_19a40[0x1c];
+    s32 status_flg;
     s32 stop_flg;
-    u8 pad2[0x750A];
+    u8 pad_19a64[0x21];
+    s8 player_routine;
+    s8 player_sub_routine;
+    u8 pad_19a87[0x74cd];
+    u8 aot_count;
+    u8 pickup_item_id;
+    u8 pad_20f56[0x18];
     u8 sub_task_step;
-    u8 pad3[0x309];
+    u8 pad_20f6f[0x309];
     s32 sub_task_fn;
-} AotTypewriterTaskGameState;
+} AotTriggerGameStateView2;
 typedef struct {
     u8 pad[0xD];
     u8 omodel_idx;
@@ -397,24 +418,6 @@ typedef struct {
     u8 omodel_count;
 } AotRdtHeader;
 typedef struct {
-    u8 pad0[0x1827C];
-    F5_PTR_CELL(AotRdtHeader) rdt_hdr;
-    u8 pad18280[0xC];
-    F5_PTR_CELL(F5_PTR_CELL(AotUpdateActor)) enemy_list_end;
-    u8 pad18290[0x17CC];
-    u32 status_flg;
-    u8 pad19A60[0x1C8];
-    s16 hit_counter;
-    u8 pad19C2A[0x48];
-    s16 room_state;
-    u8 pad19C74[0xC8];
-    F5_PTR_CELL(AotUpdateActor) partner_actor;
-} AotUpdateGameState;
-typedef struct {
-    u8 pad0[0x2C0];
-    F5_PTR_CELL(AotUpdateActor) enemy_ptrs[1];
-} AotPlayerActorRef;
-typedef struct {
     s32 x;
     s32 y;
     s32 z;
@@ -440,12 +443,6 @@ typedef struct {
     s16 z3;
     s16 water_height;
 } AotWaterEntry;
-typedef struct {
-    u8 pad0[0x184B0];
-    F5_PTR_CELL(AotWaterEntry) aot_ptrs[64];
-    u8 pad185B0[0x89A4];
-    u8 aot_count;
-} AotWaterHeightGameState;
 typedef struct {
     s32 vx;
     s32 vy;
@@ -483,7 +480,7 @@ extern F5_PTR_CELL(AotItemBoxModel) g_aot_itembox_omodel_ptr;
 extern s32 g_aot_lockpick_item_slot;
 extern F5_PTR_CELL(AotRewardCmd) g_aot_lockpick_reward_cmd;
 extern F5_PTR_CELL(u8) g_aot_lockpick_saved_scd_ptr;
-extern AotPlayerActorRef g_player_actor;
+extern AotTriggerActor g_player_actor;
 extern AotUpdateActor g_omodel_array[];
 
 extern void camutil_rotate_vec_y(s16, SVEC *, SVEC *);
@@ -628,7 +625,7 @@ s32 aot_exec_door(void *param) {
     if (g->door_lock_block != 0) {
         return 0;
     }
-    if ((g->status_flg & AOT_PARTNER_HOLD_MASK) == AOT_PARTNER_HOLD_MASK && (F5_PTR_GET(g->target_actor_ptrs[1], AotPartnerActor)->be_flg & 1) && (F5_PTR_GET(g->target_actor_ptrs[1], AotPartnerActor)->status_flg & AOT_PARTNER_BUSY_FLG)) {
+    if ((g->status_flg & AOT_PARTNER_HOLD_MASK) == AOT_PARTNER_HOLD_MASK && (F5_PTR_GET(g->target_actor_ptrs[1], Re2Actor)->be_flg & 1) && (F5_PTR_GET(g->target_actor_ptrs[1], Re2Actor)->ai_flags_2b8 & AOT_PARTNER_BUSY_FLG)) {
         msg_open_dialogue(0, AOT_MSG_PRESET_SYS, 8, AOT_MSG_FLAGS_STOP_ALL);
         return 0;
     }
@@ -755,11 +752,11 @@ s32 aot_exec_water_level(u16 *water_level) {
 }
 
 s32 aot_exec_move_actor(Vec16 *delta) {
-    s32 *pos = F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, AotMoveTargetActor)->pos;
+    s32 *pos = F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, AotTriggerActor)->pos;
     pos[0] += delta->x;
     pos[1] += delta->y;
     pos[2] += delta->z;
-    F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, AotMoveTargetActor)->be_flg |= AOT_BE_FLG_TELEPORTED;
+    F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, AotTriggerActor)->be_flg |= AOT_BE_FLG_TELEPORTED;
     return 0;
 }
 
@@ -773,7 +770,7 @@ s32 aot_exec_typewriter(void) {
 }
 
 void aot_typewriter_save_task(void) {
-    AotTypewriterTaskGameState *g = (AotTypewriterTaskGameState *)g_game_state;
+    AotTriggerGameStateView2 *g = (AotTriggerGameStateView2 *)g_game_state;
 
     switch (g->sub_task_step) {
     case AOT_TYPEWRITER_CHECK_RIBBON:
@@ -1018,13 +1015,13 @@ void aot_update_all_actors(void) {
     AotUpdateActor *p;
     AotUpdateActor *end;
 
-    if (((AotUpdateGameState *)g_game_state)->room_state >= 0) {
-        ((AotUpdateGameState *)g_game_state)->hit_counter = 0;
-        if (((AotUpdateGameState *)g_game_state)->status_flg & AOT_STATUS_FLG_ACTION_BTN) {
+    if (((Re2GameState *)g_game_state)->pl_hp >= 0) {
+        ((Re2GameState *)g_game_state)->pl_poison_cnt = 0;
+        if (((Re2GameState *)g_game_state)->status_flg & AOT_STATUS_FLG_ACTION_BTN) {
             aot_check_actor_triggers((Re2Actor *)&g_player_actor, 1, AOT_SAT_ACTION_REQ);
         }
         aot_check_actor_triggers((Re2Actor *)&g_player_actor, 1, 0);
-        for (pp = g_player_actor.enemy_ptrs; pp != F5_PTR_GET(((AotUpdateGameState *)g_game_state)->enemy_list_end, F5_PTR_CELL(AotUpdateActor)); pp++) {
+        for (pp = g_player_actor.enemy_ptrs; pp != F5_PTR_GET(((Re2GameState *)g_game_state)->enemy_list_end, F5_PTR_CELL(AotUpdateActor)); pp++) {
             p = F5_PTR_GET(*pp, AotUpdateActor);
             if (p->be_flg & 1) {
                 p->water_level = 0;
@@ -1032,7 +1029,7 @@ void aot_update_all_actors(void) {
             }
         }
         p = g_omodel_array;
-        end = &p[F5_PTR_GET(((AotUpdateGameState *)g_game_state)->rdt_hdr, AotRdtHeader)->omodel_count];
+        end = &p[F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, AotRdtHeader)->omodel_count];
         while (p < end) {
             if (p->be_flg & 1) {
                 p->water_level = 0;
@@ -1040,9 +1037,9 @@ void aot_update_all_actors(void) {
             }
             p++;
         }
-        if (F5_PTR_GET(((AotUpdateGameState *)g_game_state)->partner_actor, AotUpdateActor)->be_flg & 1) {
-            F5_PTR_GET(((AotUpdateGameState *)g_game_state)->partner_actor, AotUpdateActor)->water_level = 0;
-            aot_check_actor_triggers((Re2Actor *)F5_PTR_GET(((AotUpdateGameState *)g_game_state)->partner_actor, AotUpdateActor), 8, 0);
+        if (F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], AotUpdateActor)->be_flg & 1) {
+            F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], AotUpdateActor)->water_level = 0;
+            aot_check_actor_triggers((Re2Actor *)F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], AotUpdateActor), 8, 0);
         }
     }
 }
@@ -1050,7 +1047,7 @@ void aot_update_all_actors(void) {
 s16 aot_get_water_height_at(s32 pos_x, s32 pos_z) {
     Vec32 pt;
     Quad16 q;
-    u32 count = ((AotWaterHeightGameState *)g_game_state)->aot_count;
+    u32 count = ((AotTriggerGameStateView2 *)g_game_state)->aot_count;
     u32 found = 0;
     s32 idx = 0;
 
@@ -1059,7 +1056,7 @@ s16 aot_get_water_height_at(s32 pos_x, s32 pos_z) {
     pt.z = pos_z;
 
     while (found < count) {
-        AotWaterEntry *e = F5_PTR_GET(((AotWaterHeightGameState *)g_game_state)->aot_ptrs[idx++], AotWaterEntry);
+        AotWaterEntry *e = F5_PTR_GET(((AotTriggerGameStateView2 *)g_game_state)->aot_ptrs[idx++], AotWaterEntry);
         if (e != NULL) {
             found++;
             if (e->sce_type == AOT_SCE_TYPE_WATER) {

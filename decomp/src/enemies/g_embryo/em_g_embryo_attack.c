@@ -273,12 +273,6 @@ typedef struct {
     u8 raw[4];
 } EmbryoSfxTable;
 typedef struct {
-    u32 flags;
-    u8 pad04[0x34];
-    u8 world_mtx[0x20];
-    u8 pad58[0x120];
-} EmbryoLatchPart;
-typedef struct {
     u8 pad00[0x50];
     s32 world_y;
     u8 pad54[0xBB8];
@@ -326,7 +320,7 @@ typedef struct {
     s32 grapple_anim_a;
     s32 grapple_anim_b;
     u8 pad22C[8];
-    F5_PTR_CELL(EmbryoLatchPart) parts;
+    F5_PTR_CELL(Re2PartsWork) parts;
     u8 pad238[0x26];
     s16 floor_y;
     u8 pad260[0xE];
@@ -805,7 +799,7 @@ void g_embryo_latch_update(EmbryoLatchWork *work, s32 anim_bank_a, s32 anim_bank
                 work->yaw += ANGLE_180;
             }
             if (!(work->timer_a & 3) && work->timer_a >= EMBRYO_LATCH_BITE_BLOOD_MIN_T) {
-                EmbryoLatchPart *p = F5_PTR_GET(work->parts, EmbryoLatchPart);
+                Re2PartsWork *p = F5_PTR_GET(work->parts, Re2PartsWork);
                 sv.vx = EMBRYO_BLOOD_OFS_X;
                 sv.vy = EMBRYO_BLOOD_OFS_Y;
                 sv.vz = 0;
@@ -877,8 +871,8 @@ void g_embryo_latch_update(EmbryoLatchWork *work, s32 anim_bank_a, s32 anim_bank
         ((EmbryoLatchGameState *)g_game_state)->s18000.player_state.b.b2 = 4;
         ((EmbryoLatchGameState *)g_game_state)->s18000.player_grab_flags |= S8_SIGN_BIT;
         work->pos_y -= EMBRYO_KILL_START_Y_OFS;
-        F5_PTR_GET(work->parts, EmbryoLatchPart)[2].flags |= EMBRYO_PART_FLAG_HIDDEN;
-        F5_PTR_GET(work->parts, EmbryoLatchPart)[3].flags |= EMBRYO_PART_FLAG_HIDDEN;
+        F5_PTR_GET(work->parts, Re2PartsWork)[2].flags |= EMBRYO_PART_FLAG_HIDDEN;
+        F5_PTR_GET(work->parts, Re2PartsWork)[3].flags |= EMBRYO_PART_FLAG_HIDDEN;
         work->scale_factor = FX_ONE;
         work->flags |= EMBRYO_ACTOR_FLAG_NO_COL;
         pad_rumble_add_small(2, 0);
@@ -923,7 +917,7 @@ void g_embryo_latch_update(EmbryoLatchWork *work, s32 anim_bank_a, s32 anim_bank
                 work->state.b.b2 = EMBRYO_LATCH_KILL_TRIGGER;
             }
             if (!(work->timer_a & 3)) {
-                EmbryoLatchPart *p = F5_PTR_GET(work->parts, EmbryoLatchPart);
+                Re2PartsWork *p = F5_PTR_GET(work->parts, Re2PartsWork);
                 sv.vx = EMBRYO_BLOOD_OFS_X;
                 sv.vy = EMBRYO_BLOOD_OFS_Y;
                 sv.vz = 0;
@@ -939,7 +933,7 @@ void g_embryo_latch_update(EmbryoLatchWork *work, s32 anim_bank_a, s32 anim_bank
             }
             if (work->timer_a == EMBRYO_KILL_PHASE2_TIMER) {
                 ((EmbryoLatchGameState *)g_game_state)->s18000.player_state.b.b2 = 6;
-                F5_PTR_GET(work->parts, EmbryoLatchPart)[1].flags |= EMBRYO_PART_FLAG_HIDDEN;
+                F5_PTR_GET(work->parts, Re2PartsWork)[1].flags |= EMBRYO_PART_FLAG_HIDDEN;
                 sndmgr_queue_actor_sfx(4, work);
             }
             if (work->timer_a < EMBRYO_KILL_PHASE2_TIMER) {
@@ -948,13 +942,13 @@ void g_embryo_latch_update(EmbryoLatchWork *work, s32 anim_bank_a, s32 anim_bank
             }
             if (work->timer_a == 5) {
                 s32 i;
-                EmbryoLatchPart *p = F5_PTR_GET(work->parts, EmbryoLatchPart);
-                EmbryoLatchPart *p2;
+                Re2PartsWork *p = F5_PTR_GET(work->parts, Re2PartsWork);
+                Re2PartsWork *p2;
                 sv.vx = EMBRYO_BLOOD_OFS_X;
                 sv.vy = EMBRYO_BLOOD_OFS_Y;
                 sv.vz = 0;
                 esp_spawn_basic(EMBRYO_ESP_KILL_FINISH_BLOOD, (s16)(work->yaw + ANGLE_180), p[3].world_mtx, &sv);
-                p2 = F5_PTR_GET(work->parts, EmbryoLatchPart);
+                p2 = F5_PTR_GET(work->parts, Re2PartsWork);
                 for (i = EMBRYO_KILL_PART_COUNT; i != 0; i--) {
                     p2->flags |= EMBRYO_PART_FLAG_HIDDEN;
                     p2++;

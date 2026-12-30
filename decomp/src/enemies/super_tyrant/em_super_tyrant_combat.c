@@ -480,31 +480,6 @@ typedef struct {
     s16 idle_timer;
 } TyrantDamageWork;
 typedef struct {
-    u8 pad0[0x18000];
-    struct {
-        u8 pad0[0x264];
-        u32 cutscene_flags;
-        u8 pad268[0x17F4];
-        s32 status_flg;
-        s32 stop_flg;
-        u8 pad1A64[0x1C];
-        s32 player_be_flg;
-        u8 pad1A84[0x24];
-        s32 player_pos_x;
-        s32 player_pos_y;
-        s32 player_pos_z;
-        u8 pad1AB4[0x32];
-        u16 player_rot_y;
-        u8 pad1AE8[0x1CC];
-        F5_PTR_CELL(u8) player_parts_ptr;
-    } s18000;
-    u8 pad_gap[0x8000 - 0x1CB8];
-    struct {
-        u8 pad0[0x15FC];
-        s16 cur_cam_cut;
-    } s20000;
-} GameState;
-typedef struct {
     u32 flags;
     u8 pad04[2];
     u8 sub_state;
@@ -1169,7 +1144,7 @@ void super_tyrant_die(void) {
 
 void super_tyrant_die_rocket_cutscene(TyrantRocketWork *work, s32 anim_bank_a, s32 anim_bank_b) {
     SVECTOR fx_pos;
-    u8 *pl = F5_PTR_GET(((GameState *)g_game_state)->s18000.player_parts_ptr, u8);
+    u8 *pl = F5_PTR_GET(((Re2GameState *)g_game_state)->player_parts, u8);
     Re2PartsWork *parts = F5_PTR_GET(work->parts, Re2PartsWork);
 
     switch (work->sub_state) {
@@ -1190,21 +1165,21 @@ void super_tyrant_die_rocket_cutscene(TyrantRocketWork *work, s32 anim_bank_a, s
         work->ai_flags |= ST_AI_FLG_ROCKET_DEAD;
         skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), FX_ONE);
         g_pad_rumble_stop_req = 1;
-        px = (u16)((GameState *)g_game_state)->s18000.player_pos_x;
-        pz = (u16)((GameState *)g_game_state)->s18000.player_pos_z;
-        ((GameState *)g_game_state)->s18000.player_pos_x = ST_ROCKET_PLAYER_X;
-        ((GameState *)g_game_state)->s18000.player_pos_y = ST_ROCKET_PLAYER_Y;
-        ((GameState *)g_game_state)->s18000.player_pos_z = ST_ROCKET_PLAYER_Z;
-        pr = ((GameState *)g_game_state)->s18000.player_rot_y;
-        ((GameState *)g_game_state)->s18000.player_rot_y = ST_ROCKET_PLAYER_YAW;
-        ((GameState *)g_game_state)->s18000.stop_flg |= S32_SIGN_BIT_U;
-        ((GameState *)g_game_state)->s18000.stop_flg |= ST_STOP_FLG_PLAYER_LOCK_U;
-        ((GameState *)g_game_state)->s18000.status_flg |= ST_STATUS_FLG_HIDE_HUD;
+        px = (u16)((Re2GameState *)g_game_state)->player_pos_x.w;
+        pz = (u16)((Re2GameState *)g_game_state)->player_pos_z.w;
+        ((Re2GameState *)g_game_state)->player_pos_x.w = ST_ROCKET_PLAYER_X;
+        ((Re2GameState *)g_game_state)->player_pos_y.w = ST_ROCKET_PLAYER_Y;
+        ((Re2GameState *)g_game_state)->player_pos_z.w = ST_ROCKET_PLAYER_Z;
+        pr = ((Re2GameState *)g_game_state)->pl_rot_y;
+        ((Re2GameState *)g_game_state)->pl_rot_y = ST_ROCKET_PLAYER_YAW;
+        ((Re2GameState *)g_game_state)->scenario_flags |= S32_SIGN_BIT_U;
+        ((Re2GameState *)g_game_state)->scenario_flags |= ST_STOP_FLG_PLAYER_LOCK_U;
+        ((Re2GameState *)g_game_state)->status_flg |= ST_STATUS_FLG_HIDE_HUD;
         g_super_tyrant_rocket_saved_pl_x = px;
         g_super_tyrant_rocket_saved_pl_z = pz;
         g_super_tyrant_rocket_saved_pl_rot = pr;
-        g_super_tyrant_rocket_saved_cut_id = ((GameState *)g_game_state)->s20000.cur_cam_cut;
-        ((GameState *)g_game_state)->s18000.status_flg |= ST_STATUS_FLG_CUTSCENE_CAM;
+        g_super_tyrant_rocket_saved_cut_id = ((Re2GameState *)g_game_state)->cam_id;
+        ((Re2GameState *)g_game_state)->status_flg |= ST_STATUS_FLG_CUTSCENE_CAM;
         camutil_switch_camera_cut(ST_CAM_ROCKET_INIT);
         g_screen_fade_ctrl.vi_hold_flag = 1;
         work->phase_step = 1;
@@ -1213,9 +1188,9 @@ void super_tyrant_die_rocket_cutscene(TyrantRocketWork *work, s32 anim_bank_a, s
     }
     case ST_ROCKET_CUT_WAIT_FIRE:
         if (work->fire_flag != 0) {
-            ((GameState *)g_game_state)->s18000.cutscene_flags |= ST_CUT_FLG_ROCKET_AIM;
+            ((Re2GameState *)g_game_state)->key_held |= ST_CUT_FLG_ROCKET_AIM;
         } else {
-            ((GameState *)g_game_state)->s18000.cutscene_flags |= ST_CUT_FLG_ROCKET_WAIT;
+            ((Re2GameState *)g_game_state)->key_held |= ST_CUT_FLG_ROCKET_WAIT;
             work->rocket_timer = 1;
         }
         if (work->rocket_timer == 8) {
@@ -1226,15 +1201,15 @@ void super_tyrant_die_rocket_cutscene(TyrantRocketWork *work, s32 anim_bank_a, s
         }
         if (work->phase_step == 2) {
             work->fire_flag = 1;
-            ((GameState *)g_game_state)->s18000.stop_flg &= ~S32_SIGN_BIT_U;
+            ((Re2GameState *)g_game_state)->scenario_flags &= ~S32_SIGN_BIT_U;
         }
         if (work->phase_step != 3) {
             break;
         }
-        ((GameState *)g_game_state)->s18000.stop_flg |= S32_SIGN_BIT_U;
+        ((Re2GameState *)g_game_state)->scenario_flags |= S32_SIGN_BIT_U;
         camutil_switch_camera_cut(ST_CAM_ROCKET_FAR);
         g_screen_fade_ctrl.vi_hold_flag = 1;
-        ((GameState *)g_game_state)->s18000.player_be_flg |= ST_PL_BE_FLG_ROCKET_CUT;
+        ((Re2GameState *)g_game_state)->pl_be_flag |= ST_PL_BE_FLG_ROCKET_CUT;
         super_tyrant_position_player_front(work, ST_ROCKET_DIST_FAR);
         work->timer = 0;
         work->sub_state += 1;
@@ -1247,7 +1222,7 @@ void super_tyrant_die_rocket_cutscene(TyrantRocketWork *work, s32 anim_bank_a, s
             sndmgr_queue_sfx_3d(ST_SFX_ROCKET_FIRE, &g_player_pos);
         }
         if (work->timer == ST_ROCKET_FAR_FREEZE_T) {
-            ((GameState *)g_game_state)->s18000.stop_flg |= ST_STOP_FLG_ROCKET_SLOWMO;
+            ((Re2GameState *)g_game_state)->scenario_flags |= ST_STOP_FLG_ROCKET_SLOWMO;
         }
         work->timer += 1;
         if (work->timer == ST_ROCKET_FAR_END_T) {
@@ -1255,7 +1230,7 @@ void super_tyrant_die_rocket_cutscene(TyrantRocketWork *work, s32 anim_bank_a, s
         }
         break;
     case ST_ROCKET_CUT_CAM_MID:
-        ((GameState *)g_game_state)->s18000.stop_flg &= ~ST_STOP_FLG_ROCKET_SLOWMO;
+        ((Re2GameState *)g_game_state)->scenario_flags &= ~ST_STOP_FLG_ROCKET_SLOWMO;
         esp_kill_by_bank_id(ST_ESP_BANK_ROCKET_TRAIL, ST_ESP_ID_ROCKET_TRAIL, NULL);
         esp_kill_by_tag(ST_ESP_TAG_ROCKET_FAR);
         camutil_switch_camera_cut(ST_CAM_ROCKET_MID);
@@ -1272,7 +1247,7 @@ void super_tyrant_die_rocket_cutscene(TyrantRocketWork *work, s32 anim_bank_a, s
             sndmgr_queue_sfx_3d(ST_SFX_ROCKET_FIRE, &g_player_pos);
         }
         if (work->timer == 7) {
-            ((GameState *)g_game_state)->s18000.stop_flg |= ST_STOP_FLG_ROCKET_SLOWMO;
+            ((Re2GameState *)g_game_state)->scenario_flags |= ST_STOP_FLG_ROCKET_SLOWMO;
         }
         work->timer += 1;
         if (work->timer == ST_ROCKET_MID_END_T) {
@@ -1280,7 +1255,7 @@ void super_tyrant_die_rocket_cutscene(TyrantRocketWork *work, s32 anim_bank_a, s
         }
         break;
     case ST_ROCKET_CUT_CAM_CLOSE:
-        ((GameState *)g_game_state)->s18000.stop_flg &= ~ST_STOP_FLG_ROCKET_SLOWMO;
+        ((Re2GameState *)g_game_state)->scenario_flags &= ~ST_STOP_FLG_ROCKET_SLOWMO;
         esp_kill_by_bank_id(ST_ESP_BANK_ROCKET_TRAIL, ST_ESP_ID_ROCKET_TRAIL, NULL);
         esp_kill_by_tag(ST_ESP_TAG_ROCKET_MID);
         camutil_switch_camera_cut(ST_CAM_ROCKET_CLOSE);
@@ -1307,7 +1282,7 @@ void super_tyrant_die_rocket_cutscene(TyrantRocketWork *work, s32 anim_bank_a, s
     case ST_ROCKET_CUT_EXPLODE:
         esp_kill_by_tag(ST_ESP_TAG_ROCKET_CLOSE);
         g_screen_fade_ctrl.fade_mode = 5;
-        ((GameState *)g_game_state)->s18000.status_flg |= ST_STATUS_FLG_FLASH;
+        ((Re2GameState *)g_game_state)->status_flg |= ST_STATUS_FLG_FLASH;
         work->flags |= ST_BE_FLG_HIDE_BODY;
         fx_pos.vx = work->pos_x.u.lo;
         fx_pos.vy = ST_ROCKET_EXPLODE_Y;
@@ -1331,7 +1306,7 @@ void super_tyrant_die_rocket_cutscene(TyrantRocketWork *work, s32 anim_bank_a, s
         esp_kill_by_tag(ST_ESP_TAG_FIRE_13);
         esp_kill_by_tag(ST_ESP_TAG_FIRE_14);
         rom_voice_play(0, 3);
-        ((GameState *)g_game_state)->s18000.status_flg |= ST_STATUS_FLG_GIB_BURST;
+        ((Re2GameState *)g_game_state)->status_flg |= ST_STATUS_FLG_GIB_BURST;
         super_tyrant_init_gibs(work);
         super_tyrant_char_part(work, ST_PART_ROOT);
         super_tyrant_char_part(work, ST_PART_TORSO);
@@ -1351,7 +1326,7 @@ void super_tyrant_die_rocket_cutscene(TyrantRocketWork *work, s32 anim_bank_a, s
             esp_spawn_basic(ST_ESP_EXPLOSION_BLAST, 0, &k_gte_identity_mtx, &fx_pos);
         }
         if (work->timer == ST_ROCKET_GIB_HIDE_T) {
-            ((GameState *)g_game_state)->s18000.status_flg &= ~ST_STATUS_FLG_FLASH;
+            ((Re2GameState *)g_game_state)->status_flg &= ~ST_STATUS_FLG_FLASH;
             parts[ST_PART_ROOT].flags = 0;
             parts[ST_PART_TORSO].flags = 0;
             parts[ST_PART_SHOULDER].flags = 0;
@@ -1360,12 +1335,12 @@ void super_tyrant_die_rocket_cutscene(TyrantRocketWork *work, s32 anim_bank_a, s
             parts[ST_PART_CHEST_GIB].flags = 0;
             super_tyrant_spawn_gib_blood(work);
         }
-        if (!(((GameState *)g_game_state)->s18000.status_flg & ST_STATUS_FLG_GIB_BURST)) {
+        if (!(((Re2GameState *)g_game_state)->status_flg & ST_STATUS_FLG_GIB_BURST)) {
             actor_set_defeated_flag(work);
-            ((GameState *)g_game_state)->s18000.player_pos_y = 0;
-            ((GameState *)g_game_state)->s18000.player_pos_x = g_super_tyrant_rocket_saved_pl_x;
-            ((GameState *)g_game_state)->s18000.player_pos_z = g_super_tyrant_rocket_saved_pl_z;
-            ((GameState *)g_game_state)->s18000.player_rot_y = g_super_tyrant_rocket_saved_pl_rot;
+            ((Re2GameState *)g_game_state)->player_pos_y.w = 0;
+            ((Re2GameState *)g_game_state)->player_pos_x.w = g_super_tyrant_rocket_saved_pl_x;
+            ((Re2GameState *)g_game_state)->player_pos_z.w = g_super_tyrant_rocket_saved_pl_z;
+            ((Re2GameState *)g_game_state)->pl_rot_y = g_super_tyrant_rocket_saved_pl_rot;
             work->cutscene_flag = 0;
             work->sub_state += 1;
         }
@@ -1380,9 +1355,9 @@ void super_tyrant_die_rocket_cutscene(TyrantRocketWork *work, s32 anim_bank_a, s
             work->pos_z.l = work->saved_z;
             camutil_switch_camera_cut(r);
             g_screen_fade_ctrl.vi_hold_flag = 1;
-            ((GameState *)g_game_state)->s18000.stop_flg &= ~S32_SIGN_BIT_U;
-            ((GameState *)g_game_state)->s18000.stop_flg &= ~ST_STOP_FLG_PLAYER_LOCK_U;
-            ((GameState *)g_game_state)->s18000.player_be_flg &= ~ST_PL_BE_FLG_ROCKET_CUT;
+            ((Re2GameState *)g_game_state)->scenario_flags &= ~S32_SIGN_BIT_U;
+            ((Re2GameState *)g_game_state)->scenario_flags &= ~ST_STOP_FLG_PLAYER_LOCK_U;
+            ((Re2GameState *)g_game_state)->pl_be_flag &= ~ST_PL_BE_FLG_ROCKET_CUT;
             work->sub_state += 1;
         }
         break;

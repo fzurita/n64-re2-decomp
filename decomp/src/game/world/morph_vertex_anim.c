@@ -57,14 +57,20 @@ typedef struct {
     u8 pad4[2];
     u16 bone_count;
 } MorphBoneTableHdr;
-typedef struct {
-    u8 pad0[0x1A4];
-    F5_PTR_CELL(MorphBoneTableHdr) bone_table;
-    u8 pad1A8[0x8C];
-    F5_PTR_CELL(u8) bones;
-    u8 pad238[0x20];
-    F5_PTR_CELL(Re2MorphWork) morph_data;
-} MorphEvalActor;
+typedef struct MorphVertexAnimActor {
+    u8 pad_0[0xc8];
+    F5_PTR_CELL(void) model;
+    u8 pad_cc[0x44];
+    u8 part_idx;
+    u8 pad_111[0xf];
+    F5_PTR_CELL(void) blend_hdr;
+    u8 pad_124[0x80];
+    F5_PTR_CELL(void) bone_table;
+    u8 pad_1a8[0x8c];
+    F5_PTR_CELL(void) bones;
+    u8 pad_238[0x20];
+    F5_PTR_CELL(void) morph_data;
+} MorphVertexAnimActor;
 typedef struct {
     u8 pad0[0xC];
     s32 vert_table;
@@ -78,14 +84,6 @@ typedef struct {
     u32 frame_stride;
     BlendEntry entries[1];
 } MorphEvalBlendHdr;
-typedef struct {
-    u8 pad0[0xC8];
-    F5_PTR_CELL(MorphEvalModel) model;
-    u8 padCC[0x44];
-    u8 part_idx;
-    u8 pad111[0xF];
-    F5_PTR_CELL(MorphEvalBlendHdr) blend_hdr;
-} MorphEvalTarget;
 typedef struct {
     u8 pad0[0x1C];
     s32 x;
@@ -101,7 +99,6 @@ typedef struct {
 typedef struct { s16 x, y, z; } SVEC3;
 typedef struct { u8 pad0[6]; u16 bone_count; } MorphBoneCountHdr;
 typedef struct { u8 pad0[0x1C]; s32 x, y, z; u8 pad28[0x178 - 0x28]; } Part178;
-typedef struct { u8 pad0[0x1A4]; F5_PTR_CELL(MorphBoneCountHdr) bone_hdr; u8 pad1A8[0x234 - 0x1A8]; F5_PTR_CELL(Part178) parts; u8 pad238[0x258 - 0x238]; F5_PTR_CELL(Re2MorphWork) morph_data; } MorphBoneActor;
 typedef struct { s16 w; s16 frame; } BlendEnt;
 typedef struct {
     u8 pad0[8];
@@ -113,7 +110,6 @@ typedef struct {
         BlendEnt ent[1];
     } u;
 } BlendHdr;
-typedef struct { u8 pad0[0x110]; u8 part_idx; u8 pad111[0xF]; F5_PTR_CELL(BlendHdr) blend_hdr; } MorphBoneTarget;
 
 extern s32 g_morph_anim_init_flag;
 
@@ -279,7 +275,7 @@ void morph_anim_init_actor_data(Re2Actor *actor, u32 *morph_buf) {
     }
 }
 
-void morph_anim_eval_part_and_bones(MorphEvalActor *actor, MorphEvalTarget *target) {
+void morph_anim_eval_part_and_bones(MorphVertexAnimActor *actor, MorphVertexAnimActor *target) {
     s32 count;
     s32 frame_stride;
     u16 *base;
@@ -401,10 +397,10 @@ outer_loop:
     if (((u32)off << 1) & 1U) { *F5_PTR(u32, off) = F5_PTR_ADDR(frames); }
 }
 
-void morph_anim_eval_bones_only(MorphBoneActor *actor, MorphBoneTarget *target) {
+void morph_anim_eval_bones_only(MorphVertexAnimActor *actor, MorphVertexAnimActor *target) {
     Re2MorphWork *s258 = F5_PTR_GET(actor->morph_data, Re2MorphWork);
-    Part178 *parts = F5_PTR_GET(actor->parts, Part178);
-    u32 num = F5_PTR_GET(actor->bone_hdr, MorphBoneCountHdr)->bone_count;
+    Part178 *parts = F5_PTR_GET(actor->bones, Part178);
+    u32 num = F5_PTR_GET(actor->bone_table, MorphBoneCountHdr)->bone_count;
     u8 *anim = F5_PTR(u8, (u32)s258->frames_offset + F5_PTR_ADDR(s258));
     BlendHdr *hdr = F5_PTR_GET(target->blend_hdr, BlendHdr);
     s32 i;

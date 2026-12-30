@@ -70,18 +70,6 @@ typedef struct {
     u32 sys_flags_b;
 } MainTickGameState;
 typedef struct {
-    u8 pad0[0xF];
-    u8 vi_hold_flag;
-    s16 ch0_level;
-    u8 pad12[0xA];
-    u8 ch0_tile_buf[0xB0];
-    u8 pause_step;
-    u8 padCD;
-    u8 pause_req;
-    u16 pause_pad_cur;
-    u16 pause_pad_trg;
-} MainTickFadeCtrl;
-typedef struct {
     u8 pad0[8];
     s16 x;
     s16 y;
@@ -353,7 +341,7 @@ void main_reset_to_title(void) {
 void main_frame_tick(void) {
 
     MainTickGameState *g = (MainTickGameState *)g_game_state;
-    MainTickFadeCtrl *e = (MainTickFadeCtrl *)g_screen_fade_ctrl;
+    Re2ScreenFadeCtrl *e = (Re2ScreenFadeCtrl *)g_screen_fade_ctrl;
     Gfx *p0 = g->gfx0;
     Gfx *p1;
     Gfx *p2;
@@ -383,13 +371,13 @@ void main_frame_tick(void) {
     }
     if ((g->sys_flags & MAIN_SYS_FLAG_IN_GAME) && e->vi_hold_flag == 0 && g_gameloop_ctrl == 0 &&
         !(g->sys_flags_b & MAIN_SYS_B_NO_PAUSE) && !(g->sys_flags & MAIN_SYS_FLAG_PAUSE_BLOCK) &&
-        !(g->status_flags & MAIN_STATUS_PAUSE_BLOCK) && e->pause_req != 0) {
-        if (e->pause_step < 2) {
-            if (e->pause_step == 0) {
+        !(g->status_flags & MAIN_STATUS_PAUSE_BLOCK) && e->fade_state != 0) {
+        if (e->logic_paused < 2) {
+            if (e->logic_paused == 0) {
                 msg_printf_large(MAIN_PAUSE_TEXT_X, MAIN_PAUSE_TEXT_Y, 0, MAIN_PAUSE_TEXT_FLAG, &k_str_paused);
             }
-            e->pause_step++;
-            if (e->pause_req != 0) {
+            e->logic_paused++;
+            if (e->fade_state != 0) {
                 sndmgr_set_bgm_paused(0);
             } else {
                 goto update_pad_input;
@@ -403,7 +391,7 @@ void main_frame_tick(void) {
             e->pause_pad_trg = cur & (old ^ cur);
             if (e->pause_pad_trg & MAIN_PAD_BTN_PAUSE_RESUME) {
                 sndmgr_set_bgm_paused(1);
-                e->pause_req = 0;
+                e->fade_state = 0;
             }
             g_n64_sched_rumble_duty[1] = 0;
             g_n64_sched_rumble_duty[0] = 0;
@@ -412,7 +400,7 @@ void main_frame_tick(void) {
             return;
         }
     } else {
-        e->pause_step = 0;
+        e->logic_paused = 0;
         if (g_pad_skip_update_flag == 0) {
         update_pad_input:
             pad_ctrl_update_state();
@@ -447,8 +435,8 @@ void main_frame_tick(void) {
         }
         prim_reset_rdp_cache();
         F5_PTR_SET(((MainTickGameState *)g_game_state)->dl_ovl1_cur, Gfx, prim_draw_tile(F5_PTR_GET(((MainTickGameState *)g_game_state)->dl_ovl1_cur, Gfx), e->ch0_tile_buf));
-        e->ch0_level -= 2;
-        if (e->ch0_level < 0) {
+        e->level -= 2;
+        if (e->level < 0) {
             ((MainTickGameState *)g_game_state)->sys_flags &= ~MAIN_SYS_FLAG_FLASH_FADE;
             n64_sched_set_vi_swap_enable(1);
         }

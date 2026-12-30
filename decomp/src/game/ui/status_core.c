@@ -133,19 +133,31 @@ typedef struct {
     u8 map_flags[0x21818 - 0x214A8];
     StatSessionInvSlot inv_slots[12];
 } StatSessionGameState;
-typedef struct {
+typedef struct StatusCoreStatusWork {
     u8 mode_substates[8];
     u8 equip_slot_idx;
-    u8 pad09[7];
+    u8 prev_equip_slot;
+    u8 equip_item_id;
+    u8 prev_equip_item;
+    u8 cursor_slot;
+    u8 combine_slot;
+    u8 pad_e[0x2];
     u8 screen_mode;
-    u8 pad11[0xA];
+    u8 pad_11[0x5];
+    u8 redraw_req;
+    u8 pad_17[0x4];
     u8 icon_reload_req;
-    u8 pad1C[0x10];
+    u8 pad_1c[0x10];
     s16 cursor_timer;
-    u8 pad2E[0x358A - 0x2E];
+    u8 pad_2e[0x12];
+    u16 anim_timer_a;
+    u16 anim_timer_b;
+    u8 pad_44[0x3546];
     u8 sub_menu_flag;
     u8 saved_equip_flag;
-} StatSessionWork;
+    u8 saved_equip_slot;
+    u8 saved_equip_item;
+} StatusCoreStatusWork;
 typedef struct {
     u8 pad0[0xF];
     u8 room0_hidden;
@@ -176,13 +188,15 @@ typedef struct {
     u8 size_flag;
     u8 reserved;
 } StatMainInvSlot;
-typedef struct {
-    u8 pad0[0x2C];
+typedef struct StatusCoreRdtHeader {
+    u8 pad_0[0x24];
+    F5_PTR_CELL(void) cam_list;
+    u8 pad_28[0x4];
     F5_PTR_CELL(void) room_light_ptr;
-} StatMainRdtHeader;
+} StatusCoreRdtHeader;
 typedef struct {
     u8 pad0[0x1827C];
-    F5_PTR_CELL(StatMainRdtHeader) rdt_hdr;
+    F5_PTR_CELL(StatusCoreRdtHeader) rdt_hdr;
     u8 pad18280[0x17DC];
     s32 status_flg;
     u8 pad19A60[0x7A28];
@@ -199,35 +213,6 @@ typedef struct {
     StatMainInvSlot slots[10];
     u8 special_item_id;
 } StatMainGameState;
-typedef struct {
-    u8 routine_0;
-    u8 routine_1;
-    u8 routine_2;
-    u8 routine_3;
-    u8 routine_4;
-    u8 routine_5;
-    u8 routine_6;
-    u8 routine_7;
-    u8 equip_slot_idx;
-    u8 prev_equip_slot;
-    u8 equip_item_id;
-    u8 prev_equip_item;
-    u8 cursor_slot;
-    u8 combine_slot;
-    u8 padE[2];
-    u8 screen_mode;
-    u8 pad11[5];
-    u8 redraw_req;
-    u8 pad17[4];
-    u8 icon_reload_req;
-    u8 pad1C[0x24];
-    u16 anim_timer_a;
-    u16 anim_timer_b;
-    u8 pad44[0x3547];
-    u8 saved_equip_flag;
-    u8 saved_equip_slot;
-    u8 saved_equip_item;
-} StatMainWork;
 typedef struct {
     u8 pad0[2];
     u8 attr_flags;
@@ -248,14 +233,8 @@ typedef struct {
     u8 pad4[0x1C];
 } StatRdtCamEntry;
 typedef struct {
-    u8 pad0[0x24];
-    F5_PTR_CELL(StatRdtCamEntry) cam_list;
-    u8 pad28[4];
-    F5_PTR_CELL(void) room_light_ptr;
-} StatExitRdtHeader;
-typedef struct {
     u8 pad0[0x1827C];
-    F5_PTR_CELL(StatExitRdtHeader) rdt_hdr;
+    F5_PTR_CELL(StatusCoreRdtHeader) rdt_hdr;
     u8 pad18280[0x17DC];
     u32 status_flg;
     u8 pad19A60[0x1CA];
@@ -275,19 +254,6 @@ typedef struct {
     u8 pad215FE[0x21A];
     StatExitInvSlot inv_slots[16];
 } StatExitGameState;
-typedef struct {
-    u8 pad0[8];
-    u8 equip_slot_idx;
-    u8 pad9;
-    u8 equip_item_id;
-    u8 prev_equip_item;
-    u8 padC[4];
-    u8 screen_mode;
-    u8 pad11[0x357A];
-    s8 saved_equip_flag;
-    u8 saved_equip_slot;
-    u8 saved_equip_item;
-} StatExitWork;
 typedef struct {
     u8 a;
     u8 b;
@@ -387,12 +353,6 @@ typedef struct {
     u8 pad21489[0x38F];
     StatCompactInvSlot inv_slots[12];
 } StatCompactGameState;
-typedef struct {
-    u8 pad0[8];
-    u8 equip_slot_idx;
-    u8 pad9[0x3583];
-    u8 saved_equip_slot;
-} StatCompactWork;
 typedef struct {
     u8 pad0[0x21488];
     u8 max_inv_slots;
@@ -607,20 +567,20 @@ void statcore_init_player_inventory(void) {
 void statcore_init_session_flags(void) {
 
     statcore_load_ui_textures();
-    ((StatSessionWork *)g_stat_work)->screen_mode = 0;
-    ((StatSessionWork *)g_stat_work)->cursor_timer = 0;
-    ((StatSessionWork *)g_stat_work)->icon_reload_req = 0;
-    ((StatSessionWork *)g_stat_work)->sub_menu_flag = 0;
-    ((StatSessionWork *)g_stat_work)->saved_equip_flag = 0;
-    ((StatSessionWork *)g_stat_work)->mode_substates[0] = 0;
-    ((StatSessionWork *)g_stat_work)->mode_substates[1] = 0;
-    ((StatSessionWork *)g_stat_work)->mode_substates[2] = 0;
-    ((StatSessionWork *)g_stat_work)->mode_substates[3] = 0;
-    ((StatSessionWork *)g_stat_work)->mode_substates[4] = 0;
-    ((StatSessionWork *)g_stat_work)->mode_substates[5] = 0;
-    ((StatSessionWork *)g_stat_work)->mode_substates[6] = 0;
-    ((StatSessionWork *)g_stat_work)->mode_substates[7] = 0;
-    if (((StatSessionGameState *)g_game_state)->inv_slots[((StatSessionWork *)g_stat_work)->equip_slot_idx].b != 0) {
+    ((StatusCoreStatusWork *)g_stat_work)->screen_mode = 0;
+    ((StatusCoreStatusWork *)g_stat_work)->cursor_timer = 0;
+    ((StatusCoreStatusWork *)g_stat_work)->icon_reload_req = 0;
+    ((StatusCoreStatusWork *)g_stat_work)->sub_menu_flag = 0;
+    ((StatusCoreStatusWork *)g_stat_work)->saved_equip_flag = 0;
+    ((StatusCoreStatusWork *)g_stat_work)->mode_substates[0] = 0;
+    ((StatusCoreStatusWork *)g_stat_work)->mode_substates[1] = 0;
+    ((StatusCoreStatusWork *)g_stat_work)->mode_substates[2] = 0;
+    ((StatusCoreStatusWork *)g_stat_work)->mode_substates[3] = 0;
+    ((StatusCoreStatusWork *)g_stat_work)->mode_substates[4] = 0;
+    ((StatusCoreStatusWork *)g_stat_work)->mode_substates[5] = 0;
+    ((StatusCoreStatusWork *)g_stat_work)->mode_substates[6] = 0;
+    ((StatusCoreStatusWork *)g_stat_work)->mode_substates[7] = 0;
+    if (((StatSessionGameState *)g_game_state)->inv_slots[((StatusCoreStatusWork *)g_stat_work)->equip_slot_idx].b != 0) {
         ((StatSessionGameState *)g_game_state)->weapon_ready_flg |= 1;
     }
     if (((StatSessionGameState *)g_game_state)->map_init_flg & 1) {
@@ -701,7 +661,7 @@ void statcore_init_session_flags(void) {
 void statcore_main_entry(void) {
 
 
-    StatMainWork *bf = (StatMainWork *)g_stat_work;
+    StatusCoreStatusWork *bf = (StatusCoreStatusWork *)g_stat_work;
     StatMainGameState *g = (StatMainGameState *)g_game_state;
     u32 i;
 
@@ -746,9 +706,9 @@ void statcore_main_entry(void) {
         }
     }
     g_stat_saved_cam_cut = ((StatMainGameState *)g_game_state)->cam_cut_union.b.cam_cut_lo;
-    F5_PTR_SET(g_stat_saved_room_light_ptr, void, F5_PTR_GET(F5_PTR_GET(((StatMainGameState *)g_game_state)->rdt_hdr, StatMainRdtHeader)->room_light_ptr, void));
+    F5_PTR_SET(g_stat_saved_room_light_ptr, void, F5_PTR_GET(F5_PTR_GET(((StatMainGameState *)g_game_state)->rdt_hdr, StatusCoreRdtHeader)->room_light_ptr, void));
     ((StatMainGameState *)g_game_state)->cam_cut_union.cam_cut_word = 0;
-    F5_PTR_SET(F5_PTR_GET(((StatMainGameState *)g_game_state)->rdt_hdr, StatMainRdtHeader)->room_light_ptr, void, &k_stat_dummy_room_header);
+    F5_PTR_SET(F5_PTR_GET(((StatMainGameState *)g_game_state)->rdt_hdr, StatusCoreRdtHeader)->room_light_ptr, void, &k_stat_dummy_room_header);
     statdraw_init_inv_grid_frame();
     statdraw_init_qty_digit_sprites();
     statdraw_init_equip_box_sprites();
@@ -759,14 +719,14 @@ void statcore_main_entry(void) {
     statdraw_init_top_bar_sprites();
     statdraw_init_bg_tile_grid();
     statdraw_init_msg_box_frame();
-    bf->routine_0 = 0;
-    bf->routine_1 = 0;
-    bf->routine_2 = 0;
-    bf->routine_3 = 0;
-    bf->routine_4 = 0;
-    bf->routine_5 = 0;
-    bf->routine_6 = 0;
-    bf->routine_7 = 0;
+    bf->mode_substates[0] = 0;
+    bf->mode_substates[1] = 0;
+    bf->mode_substates[2] = 0;
+    bf->mode_substates[3] = 0;
+    bf->mode_substates[4] = 0;
+    bf->mode_substates[5] = 0;
+    bf->mode_substates[6] = 0;
+    bf->mode_substates[7] = 0;
     bf->cursor_slot = 0;
     bf->combine_slot = 0;
     if (bf->saved_equip_flag != 0) {
@@ -786,23 +746,23 @@ void statcore_main_entry(void) {
     statcore_compact_inventory();
     while (1) {
         prim_reset_rdp_cache();
-        F5_FPTR_GET(k_stat_screen_mode_handlers[bf->screen_mode][bf->routine_0], StatModeHandlerFn)();
+        F5_FPTR_GET(k_stat_screen_mode_handlers[bf->screen_mode][bf->mode_substates[0]], StatModeHandlerFn)();
         task_sleep(1);
     }
 }
 
 void statcore_exit_cleanup(void) {
 
-    StatExitWork *m;
+    StatusCoreStatusWork *m;
 
     n64_sched_set_audio_pause(0);
-    m = (StatExitWork *)g_stat_work;
+    m = (StatusCoreStatusWork *)g_stat_work;
     statmenu_vram_clear_stub(1);
     if (((StatExitGameState *)g_game_state)->cur_room_id == STAT_NO_EQUIP_ROOM_A || ((StatExitGameState *)g_game_state)->cur_room_id == STAT_NO_EQUIP_ROOM_B || ((StatExitGameState *)g_game_state)->cur_room_id == STAT_NO_EQUIP_ROOM_C) {
         u8 t0 = m->equip_slot_idx;
         u8 t1 = m->equip_item_id;
-        ((StatExitWork *)g_stat_work)->equip_slot_idx = STAT_EQUIP_SLOT_NONE;
-        ((StatExitWork *)g_stat_work)->equip_item_id = 0;
+        ((StatusCoreStatusWork *)g_stat_work)->equip_slot_idx = STAT_EQUIP_SLOT_NONE;
+        ((StatusCoreStatusWork *)g_stat_work)->equip_item_id = 0;
         m->saved_equip_flag = 1;
         m->saved_equip_slot = t0;
         m->saved_equip_item = t1;
@@ -845,9 +805,9 @@ void statcore_exit_cleanup(void) {
     {
         s32 cam = g_stat_saved_cam_cut;
         ((StatExitGameState *)g_game_state)->cur_cam_cut = cam;
-        gfx_cam_set_projection(F5_PTR_GET(F5_PTR_GET(((StatExitGameState *)g_game_state)->rdt_hdr, StatExitRdtHeader)->cam_list, StatRdtCamEntry)[cam].fov_fixed >> 7);
+        gfx_cam_set_projection(F5_PTR_GET(F5_PTR_GET(((StatExitGameState *)g_game_state)->rdt_hdr, StatusCoreRdtHeader)->cam_list, StatRdtCamEntry)[cam].fov_fixed >> 7);
     }
-    F5_PTR_SET(F5_PTR_GET(((StatExitGameState *)g_game_state)->rdt_hdr, StatExitRdtHeader)->room_light_ptr, void, F5_PTR_GET(g_stat_saved_room_light_ptr, void));
+    F5_PTR_SET(F5_PTR_GET(((StatExitGameState *)g_game_state)->rdt_hdr, StatusCoreRdtHeader)->room_light_ptr, void, F5_PTR_GET(g_stat_saved_room_light_ptr, void));
     task_resume(0);
     g_main_cached_bg1_id = -1;
     g_main_cached_bg0_id = -1;
@@ -1122,7 +1082,7 @@ u32 statcore_find_item_slot(s32 item_id) {
 void statcore_compact_inventory(void) {
 
     StatCompactGameState *g = (StatCompactGameState *)g_game_state;
-    StatCompactWork *m = (StatCompactWork *)g_stat_work;
+    StatusCoreStatusWork *m = (StatusCoreStatusWork *)g_stat_work;
     s32 slot = statcore_find_or_count_empty(0);
     u32 i = slot + 1;
 

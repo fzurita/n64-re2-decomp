@@ -312,35 +312,65 @@ typedef enum IvyDmgResult {
     IVY_DMG_RESULT_LETHAL = 2
 } IvyDmgResult;
 
-typedef struct {
-    u8 pad0[0x4];
+typedef struct IvyActor {
+    s32 be_flg;
     u8 routine_0;
-    u8 pad5[0x23];
+    u8 routine_1;
+    s16 routine_sub;
+    u8 pad_8[0x5];
+    u8 coll_hit_idx;
+    u8 pad_e[0x1a];
     s32 pos_x;
     s32 pos_y;
     s32 pos_z;
     s16 prev_pos_x;
-    s16 prev_pos_y;
+    u8 pad_36[0x2];
     s16 prev_pos_z;
-    u8 pad3A[0x16A];
+    u8 pad_3a[0x2c];
+    Re2I16 rot_y;
+    u8 pad_68[0x13a];
+    u8 floor_id;
     s32 anim_bank_a;
-    u8 pad1A8[0x70];
+    u8 pad_1a8[0x40];
+    s32 anim_state;
+    u8 pad_1ec[0x6];
+    s16 hp;
+    u8 pad_1f4[0x20];
+    F5_PTR_CELL(u32) step_tbl_ptr;
     s32 anim_bank_b;
-    u8 pad21C[0x53];
+    u8 pad_21c[0x18];
+    F5_PTR_CELL(void) parts;
+    u8 pad_238[0x25];
+    u8 head_part_idx;
+    u8 pad_25e[0x11];
     u8 invuln_flags;
-    u8 pad270[0x46];
+    u8 pad_270[0x1c];
+    s32 dist_to_player;
+    s32 dist_to_partner;
+    u8 pad_294[0x20];
+    u8 target_partner;
+    u8 pad_2b5[0x1];
     u8 bloom_state;
-    u8 pad2B7[0xA];
+    u8 pad_2b7[0x1];
+    s8 petal_mode;
+    u8 hit_part_mode;
+    s16 petal_angle;
+    u8 pad_2bc[0x5];
     u8 atk_cooldown_a;
-    u8 atk_cooldown_b;
+    u8 pad_2c2[0x1];
     s8 spit_cooldown;
-    u8 pad2C4[0x5];
+    u8 pad_2c4[0x5];
     u8 turn_cooldown;
-    u8 pad2CA[0xE];
+    u8 pad_2ca[0x3];
+    u8 facing_flipped;
+    u8 turn_dir;
+    u8 pad_2cf[0x5];
+    u16 hit_damage;
+    u8 pad_2d6[0x2];
     u8 lash_timer;
-    u8 pad2D9[0x2];
+    u8 pad_2d9[0x2];
     u8 sfx_cooldown;
-} IvyUpdateWork;
+} IvyActor;
 typedef struct {
     u8 spawn_ofs;
     u8 preset_type;
@@ -348,19 +378,26 @@ typedef struct {
     u16 param_b;
     u16 param_c;
 } IvyTendrilSpawnDef;
-typedef struct {
+typedef struct IvyPartView2 {
     u32 flags;
-    u8 pad04[0x48];
+    u8 pad_4[0x4];
+    u8 local_mtx[48];
+    u8 world_mtx[20];
     s32 world_pos[3];
-    u8 pad58[0xD8];
-    s16 sway_ofs_x;
+    s16 rot_x;
+    s16 rot_y;
+    s16 rot_z;
+    s32 tint_color;
+    u8 pad_64[0xcc];
+    Re2I16 sway_ofs_x;
     s16 sway_ofs_y;
     s16 sway_step_x;
     s16 sway_step_y;
     s16 sway_amp;
     s16 sway_phase;
-    u8 pad13C[0x3C];
-} IvyInitPart;
+    s16 gravity;
+    u8 pad_tail[0x3a];
+} IvyPartView2;
 typedef struct {
     u8 target_idx;
     s8 partner_found;
@@ -406,7 +443,7 @@ typedef struct {
     u8 pad1F4[0x14];
     s32 shadow_slot;
     u8 pad20C[0x28];
-    F5_PTR_CELL(IvyInitPart) parts;
+    F5_PTR_CELL(IvyPartView2) parts;
     u8 pad238[0x18];
     F5_PTR_CELL(u8) target_actor;
     u8 pad254[8];
@@ -534,27 +571,6 @@ typedef struct {
     u8 pad2CA[3];
     u8 facing_flipped;
 } IvyWalkWork;
-typedef struct {
-    u8 pad00[5];
-    u8 routine_1;
-    s16 routine_sub;
-    u8 pad08[0x20];
-    s32 pos_x;
-    s32 pad2C;
-    s32 pos_z;
-    u8 pad34[0x32];
-    u16 rot_y;
-    u8 pad68[0x18A];
-    s16 hp;
-    u8 pad1F4[0x98];
-    s32 dist_to_player;
-    s32 dist_to_partner;
-    u8 pad294[0x20];
-    u8 target_partner;
-    u8 pad2B5[0x18];
-    u8 facing_flipped;
-    u8 turn_dir;
-} IvyWalkTransWork;
 typedef struct {
     u8 pad0[2];
     s8 bloom_state;
@@ -758,26 +774,6 @@ struct IvyGrabCatchWork {
     u8 pad2CE[0xE];
     u8 grab_hold_timer;
 };
-typedef struct {
-    s32 flags;
-    u8 pad04[4];
-    u8 local_mtx[0x30];
-    u8 world_mtx[0x14];
-    s32 world_pos[3];
-    s16 rot_x;
-    s16 rot_y;
-    s16 rot_z;
-    s32 tint_color;
-    u8 pad64[0xCC];
-    u16 dir_yaw;
-    s16 vel_y;
-    s16 vel_xz;
-    s16 step_a;
-    s16 step_b;
-    u8 pad13A[2];
-    s16 gravity;
-    u8 pad13E[0x3A];
-} IvyPart;
 typedef struct IvyActorWork IvyActorWork;
 typedef struct {
     u8 target_partner;
@@ -884,7 +880,7 @@ struct IvyActorWork {
     u16 pod_scale;
     F5_PTR_CELL(s32) step_tbl_ptr;
     u8 pad218[0x1C];
-    F5_PTR_CELL(IvyPart) parts;
+    F5_PTR_CELL(IvyPartView2) parts;
     u8 pad238[0x18];
     F5_PTR_CELL(IvyActorWork) grapple_actor;
     u8 pad254[8];
@@ -939,7 +935,7 @@ typedef struct {
     s8 spray_cnt;
     s8 acid_tick;
     u8 pad208[0x2C];
-    F5_PTR_CELL(IvyPart) parts;
+    F5_PTR_CELL(IvyPartView2) parts;
     u8 pad238[0x89];
     u8 atk_cooldown_a;
     u8 pad2C2;
@@ -1004,16 +1000,6 @@ typedef struct {
     u16 hit_damage;
 } IvyHitTargetWork;
 typedef struct {
-    u8 pad0[0x38];
-    u8 world_mtx[0x16];
-    s16 world_x_lo;
-    u8 pad50[2];
-    s16 world_y_lo;
-    u8 pad54[2];
-    s16 world_z_lo;
-    u8 pad58[0x120];
-} IvySpawnEspPart;
-typedef struct {
     u8 world_space_flg;
     u8 esp_seq_base;
     u16 esp_seq_ofs;
@@ -1028,29 +1014,10 @@ typedef struct {
     s16 m[3][3];
     s32 t[3];
 } MATRIX;
-typedef struct {
-    u8 pad00[0x28];
-    s32 pos_x;
-    s32 pad2C;
-    s32 pos_z;
-    u8 pad34[0x32];
-    s16 rot_y;
-    u8 pad68[0x1CC];
-    F5_PTR_CELL(Re2PartsWork) parts;
-    u8 pad238[0x25];
-    u8 head_part_idx;
-} IvyPartDistWork;
-typedef struct {
-    s32 be_flg;
-    u8 pad4[9];
-    u8 coll_hit_idx;
-    u8 padE[0x1A];
-    s32 pos_x;
-} IvyCollEntity;
-typedef F5_PTR_CELL(IvyCollEntity) IvyCollEntityPtrCell;
+typedef F5_PTR_CELL(IvyActor) IvyCollEntityPtrCell;
 
 extern u8 k_ivy_fx_part_id_tbl[];
-typedef void (*k_ivy_main_state_tbl_PcFn)(IvyUpdateWork *, s32, s32);
+typedef void (*k_ivy_main_state_tbl_PcFn)(IvyActor *, s32, s32);
 extern F5_FPTR_CELL(k_ivy_main_state_tbl_PcFn) k_ivy_main_state_tbl[];
 extern u16 k_ivy_normal_hp_tbl[];
 extern u16 k_ivy_easy_hp_tbl[];
@@ -1088,10 +1055,10 @@ extern Re2GameStateHi g_game_state_hi;
 extern IvyWhipHitDef k_ivy_whip_hit_part_tbl[];
 extern s32 k_gte_identity_mtx;
 extern IvyEspDefEntry k_ivy_esp_def_tbl[];
-extern F5_PTR_CELL(IvyCollEntity) g_enemy_ptr_list[];
+extern F5_PTR_CELL(IvyActor) g_enemy_ptr_list[];
 
-extern void col_resolve_actor_all(IvyUpdateWork *);
-extern void col_check_actor_bg(IvyUpdateWork *, s32);
+extern void col_resolve_actor_all(IvyActor *);
+extern void col_check_actor_bg(IvyActor *, s32);
 extern u8 *em_mgr_spawn_enemy(u8);
 extern void shadow_alloc_slot(void *, u32, u32, s32, void *);
 extern s32 em_util_find_active_by_type(void *, void *, s32, s32);
@@ -1110,8 +1077,8 @@ extern void gte_rot_matrix_yxz(void *, void *);
 extern s32 sca_check_actor_collision(void *, s32, s32, u32);
 extern void gte_comp_matrix_asm(void *, void *, void *);
 extern void gte_apply_matrix_sv_asm(void *, void *, void *);
-extern s32 col_actor_vs_actor(IvyCollEntity *, IvyCollEntity *);
-extern void col_update_actor_cylinders(IvyCollEntity *, void *);
+extern s32 col_actor_vs_actor(IvyActor *, IvyActor *);
+extern void col_update_actor_cylinders(IvyActor *, void *);
 extern void actor_apply_local_vel_xz(void *, s32);
 extern s16 actor_atan2_xz(s32, s32, s32, s32);
 extern s32 actor_calc_turn_step_xz(void *, s32, s32, s32);
@@ -1129,7 +1096,7 @@ extern s32 pl_apply_damage(s32, s32);
 extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 extern void sndmgr_queue_actor_sfx(s32, void *);
 void ivy_check_burn_death(IvyActorWork *actor);
-void ivy_walk_check_transitions(IvyWalkTransWork *actor);
+void ivy_walk_check_transitions(IvyActor *actor);
 void ivy_select_attack(void *actor_raw);
 void ivy_turn_step(IvyTurnStepWork *actor, s32 anim_a, s32 anim_b);
 void ivy_finish_turn_flip(IvyActorWork *actor);
@@ -1156,10 +1123,10 @@ s32 ivy_check_part_wall_hit(IvyActorWork *actor, s32 part_idx, s32 radius);
 s16 ivy_direction_check(IvyActorWork *actor, s32 target_x, s32 target_z, s32 turn_step);
 void ivy_update_part_matrices(IvyActorWork *actor);
 void ivy_position_grabbed_player(Re2Actor *player, Re2Actor *grabber, s32 dist);
-s16 ivy_check_part_to_player(IvyPartDistWork *actor, u32 part_idx, s16 turn_step, s32 *out_dist);
-void ivy_check_entity_collision(IvyCollEntity *actor);
+s16 ivy_check_part_to_player(IvyActor *actor, u32 part_idx, s16 turn_step, s32 *out_dist);
+void ivy_check_entity_collision(IvyActor *actor);
 
-void ivy_update(IvyUpdateWork *actor) {
+void ivy_update(IvyActor *actor) {
     if (((Re2GameState *)g_game_state)->scenario_flags & IVY_STOP_FLG_FREEZE) {
         return;
     }
@@ -1179,7 +1146,7 @@ void ivy_update(IvyUpdateWork *actor) {
         ivy_spawn_esp((Re2Actor *)actor, k_ivy_fx_part_id_tbl[actor_rand_u8() & BIT_MASK_4], 9);
     }
     if (actor->bloom_state != 0) {
-        ivy_check_entity_collision((IvyCollEntity *)actor);
+        ivy_check_entity_collision((IvyActor *)actor);
     } else {
         col_resolve_actor_all(actor);
     }
@@ -1196,7 +1163,7 @@ void ivy_init(IvyInitWork *actor, s32 anim_a, s32 anim_b) {
     IvyInitSub *s4 = &actor->ai_extra.sub;
     u8 i;
     s32 pen;
-    IvyInitPart *p;
+    IvyPartView2 *p;
     u8 *tbl;
     s32 rnd;
 
@@ -1233,11 +1200,11 @@ void ivy_init(IvyInitWork *actor, s32 anim_a, s32 anim_b) {
     actor->head_part_idx = IVY_PART_HEAD;
     i = 0;
     actor->move_flags = 0;
-    p = &F5_PTR_GET(actor->parts, IvyInitPart)[IVY_PART_HEAD];
+    p = &F5_PTR_GET(actor->parts, IvyPartView2)[IVY_PART_HEAD];
     actor->be_flg |= IVY_BE_FLG_INIT_MASK;
     p->sway_step_x = IVY_HEAD_SWAY_STEP_X;
     p->sway_amp = ANGLE_45;
-    p->sway_ofs_x = 0;
+    p->sway_ofs_x.s = 0;
     p->sway_ofs_y = 0;
     p->sway_step_y = 0;
     p->sway_phase = 0;
@@ -1252,7 +1219,7 @@ void ivy_init(IvyInitWork *actor, s32 anim_a, s32 anim_b) {
     actor->col_h = IVY_COL_SIZE;
     actor->detect_range = IVY_COL_SIZE;
     while (i < IVY_PART_COUNT) {
-        p = &F5_PTR_GET(actor->parts, IvyInitPart)[i];
+        p = &F5_PTR_GET(actor->parts, IvyPartView2)[i];
         p->flags |= S16_SIGN_BIT;
         i++;
     }
@@ -1319,7 +1286,7 @@ void ivy_init(IvyInitWork *actor, s32 anim_a, s32 anim_b) {
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM);
         actor->be_flg |= IVY_BE_FLG_CEIL_INIT;
         actor->invuln_flags |= S8_SIGN_BIT;
-        shadow_alloc_slot(&actor->shadow_slot, IVY_SHADOW_CEIL_OFS, IVY_SHADOW_CEIL_SIZE, 0, F5_PTR_GET(actor->parts, IvyInitPart)[IVY_PART_TORSO].world_pos);
+        shadow_alloc_slot(&actor->shadow_slot, IVY_SHADOW_CEIL_OFS, IVY_SHADOW_CEIL_SIZE, 0, F5_PTR_GET(actor->parts, IvyPartView2)[IVY_PART_TORSO].world_pos);
         break;
     case IVY_SPAWN_POD_DORMANT:
         actor->be_flg &= IVY_BE_FLG_POD_CLEAR;
@@ -1332,7 +1299,7 @@ void ivy_init(IvyInitWork *actor, s32 anim_a, s32 anim_b) {
     default:
         actor->anim_state = 0;
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM);
-        shadow_alloc_slot(&actor->shadow_slot, IVY_SHADOW_NORM_OFS, IVY_SHADOW_NORM_SIZE, 0, F5_PTR_GET(actor->parts, IvyInitPart)[IVY_PART_TORSO].world_pos);
+        shadow_alloc_slot(&actor->shadow_slot, IVY_SHADOW_NORM_OFS, IVY_SHADOW_NORM_SIZE, 0, F5_PTR_GET(actor->parts, IvyPartView2)[IVY_PART_TORSO].world_pos);
         break;
     }
     actor->be_flg |= IVY_BE_FLG_ACTIVE_EXTRA;
@@ -1507,18 +1474,18 @@ void ivy_walk(IvyWalkWork *actor, s32 anim_a, s32 anim_b) {
         }
         break;
     }
-    ivy_walk_check_transitions((IvyWalkTransWork *)actor);
+    ivy_walk_check_transitions((IvyActor *)actor);
 }
 
-void ivy_walk_check_transitions(IvyWalkTransWork *actor) {
-    IvyWalkTransWork *target;
+void ivy_walk_check_transitions(IvyActor *actor) {
+    IvyActor *target;
     s32 dist;
     s16 r;
 
     if (actor->target_partner != 0) {
-        target = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], IvyWalkTransWork);
+        target = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], IvyActor);
     } else {
-        target = (IvyWalkTransWork *)g_player_actor;
+        target = (IvyActor *)g_player_actor;
     }
     if (actor->target_partner != 0) {
         dist = actor->dist_to_partner & IVY_PARTNER_DIST_MASK;
@@ -1526,9 +1493,9 @@ void ivy_walk_check_transitions(IvyWalkTransWork *actor) {
         dist = actor->dist_to_player;
     }
     actor_trigger_anim_sfx(actor);
-    actor->rot_y = (u16)(actor->rot_y + ANGLE_180) + (actor->facing_flipped << IVY_HALF_TURN_SHIFT);
+    actor->rot_y.u = (u16)(actor->rot_y.u + ANGLE_180) + (actor->facing_flipped << IVY_HALF_TURN_SHIFT);
     r = actor_calc_turn_step_xz(actor, target->pos_x, target->pos_z, ANGLE_45);
-    actor->rot_y = (u16)(actor->rot_y - ANGLE_180) - (actor->facing_flipped << IVY_HALF_TURN_SHIFT);
+    actor->rot_y.u = (u16)(actor->rot_y.u - ANGLE_180) - (actor->facing_flipped << IVY_HALF_TURN_SHIFT);
     if (dist < IVY_DIST_WALK_FLIP && r == 0 && actor->turn_dir == 0) {
         actor->routine_1 = 2;
         actor->routine_sub = 0;
@@ -1617,8 +1584,8 @@ void ivy_select_attack(void *actor_raw) {
             }
         } else if (sub->has_partner == 0 || F5_PTR_GET(sub->partner, IvyAttackActor)->sub.flipped != 0 || !(((Re2GameState *)g_game_state)->ivy_global_flg & IVY_GLOBAL_FLG_DANGER)) {
             if (sub->grab_cd == 0) {
-                s16 r1 = ivy_check_part_to_player((IvyPartDistWork *)actor, IVY_PART_MOUTH, 1, &part_dist);
-                res = ivy_check_part_to_player((IvyPartDistWork *)actor, IVY_PART_MOUTH, ANGLE_45, &part_dist);
+                s16 r1 = ivy_check_part_to_player((IvyActor *)actor, IVY_PART_MOUTH, 1, &part_dist);
+                res = ivy_check_part_to_player((IvyActor *)actor, IVY_PART_MOUTH, ANGLE_45, &part_dist);
                 if (part_dist < IVY_DIST_GRAB_MAX && res == 0 && ((ANGLE_180 - ang) * r1) >= 0 && !(actor->sub.burn_flags & S16_SIGN_BIT) && sub->target_idx == 0 && !(target->invuln_flags & S8_SIGN_BIT)) {
                     actor->ai_state = IVY_AI_STATE_GRAB;
                     actor->sub_state = 0;
@@ -1762,7 +1729,7 @@ void ivy_rotate_unstuck(IvyRotateUnstuckWork *actor, s32 anim_a, s32 anim_b) {
         actor->routine_1 = 1;
         actor->sub.half = 0;
     }
-    ivy_walk_check_transitions((IvyWalkTransWork *)actor);
+    ivy_walk_check_transitions((IvyActor *)actor);
 }
 
 void ivy_whip_attack(IvyActorWork *actor) {
@@ -1892,7 +1859,7 @@ void ivy_spit_start(IvyActorWork *actor) {
 void ivy_spit_closed_shoot(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
     SVECTOR sv;
     s32 flag;
-    IvyPart *parts;
+    IvyPartView2 *parts;
     s32 ang;
 
     skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM);
@@ -1900,10 +1867,10 @@ void ivy_spit_closed_shoot(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
     if (actor->routine.b.r3 == 0) {
         if (flag & IVY_STEP_FLG_HIT) {
             actor->routine.b.r3 = 1;
-            parts = F5_PTR_GET(actor->parts, IvyPart);
+            parts = F5_PTR_GET(actor->parts, IvyPartView2);
             {
-                u32 off = (u8)actor->head_part_idx * sizeof(IvyPart);
-                ang = (s16)actor->rot_y + ((IvyPart *)((u8 *)parts + off))->rot_y + (actor->ai_sub.facing_flipped << IVY_HALF_TURN_SHIFT);
+                u32 off = (u8)actor->head_part_idx * sizeof(IvyPartView2);
+                ang = (s16)actor->rot_y + ((IvyPartView2 *)((u8 *)parts + off))->rot_y + (actor->ai_sub.facing_flipped << IVY_HALF_TURN_SHIFT);
             }
             sv.vz = 0;
             sv.vy = 0;
@@ -1919,7 +1886,7 @@ void ivy_spit_closed_shoot(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
 void ivy_spit_bloom_shoot(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
     IvySpitVec16 sv;
     IvyAiSub *p;
-    IvyPart *parts;
+    IvyPartView2 *parts;
     u8 *p2;
     u16 a;
     u16 b;
@@ -1936,7 +1903,7 @@ void ivy_spit_bloom_shoot(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
         p->petal_bloom_state = 2;
         p->petal_bloom_done = 0;
         p->petal_bloom_speed = IVY_PETAL_BLOOM_SPEED_FAST;
-        parts = F5_PTR_GET(actor->parts, IvyPart);
+        parts = F5_PTR_GET(actor->parts, IvyPartView2);
         a = actor->rot_y;
         c = actor->ai_sub.facing_flipped;
         b = (u16)parts[IVY_PART_HEAD].rot_y;
@@ -2358,7 +2325,7 @@ void ivy_grab_acid_spray(IvyGrabSprayWork *actor, s32 anim_a, s32 anim_b) {
         sndmgr_queue_actor_sfx(3, actor);
     case IVY_GRAB_SPRAY_STREAM:
         if (--actor->acid_tick == 0) {
-            IvyPart *p = F5_PTR_GET(actor->parts, IvyPart);
+            IvyPartView2 *p = F5_PTR_GET(actor->parts, IvyPartView2);
             vec.vx = actor->facing_flipped ? -IVY_GRAB_SPRAY_OFS_X : IVY_GRAB_SPRAY_OFS_X;
             vec.vy = IVY_GRAB_SPRAY_OFS_Y;
             vec.vz = 0;
@@ -2674,24 +2641,24 @@ void ivy_die_fall(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
 void ivy_detach_parts(IvyActorWork *actor, u32 start_idx, u32 end_idx) {
     u32 i;
     s32 part_flags;
-    IvyPart *p;
+    IvyPartView2 *p;
     u16 rot;
 
     for (i = start_idx; i < end_idx; i++) {
-        p = &F5_PTR_GET(actor->parts, IvyPart)[i];
+        p = &F5_PTR_GET(actor->parts, IvyPartView2)[i];
         part_flags = p->flags;
         if (g_game_state_save_hi.detach_fx_flg & 8) {
             part_flags |= IVY_PART_FLG_DETACH_GORE;
         }
         p->flags = part_flags & IVY_PART_FLG_ATTACHED_CLR;
         rot = actor->rot_y;
-        p->step_b = 0;
-        p->vel_xz = IVY_DETACH_VEL_XZ;
-        p->vel_y = IVY_DETACH_VEL_Y;
-        p->step_a = IVY_DETACH_STEP_A;
+        p->sway_amp = 0;
+        p->sway_step_x = IVY_DETACH_VEL_XZ;
+        p->sway_ofs_y = IVY_DETACH_VEL_Y;
+        p->sway_step_y = IVY_DETACH_STEP_A;
         p->gravity = IVY_DETACH_GRAVITY;
         p->tint_color = IVY_TINT_DETACHED;
-        p->dir_yaw = rot;
+        p->sway_ofs_x.u = rot;
     }
 }
 
@@ -2793,8 +2760,8 @@ void ivy_die_acid(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
         actor->ai_sub.tendril_slot = 3;
         ivy_spawn_multi_esp(actor, 8, 4);
         for (i = 0; i < IVY_PART_COUNT; i++) {
-            s32 off = i * sizeof(IvyPart);
-            ((IvyPart *)((u8 *)F5_PTR_GET(actor->parts, IvyPart) + off))->tint_color = IVY_TINT_ACID_DEAD;
+            s32 off = i * sizeof(IvyPartView2);
+            ((IvyPartView2 *)((u8 *)F5_PTR_GET(actor->parts, IvyPartView2) + off))->tint_color = IVY_TINT_ACID_DEAD;
         }
         return;
     }
@@ -2804,7 +2771,7 @@ void ivy_die_acid(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
 void ivy_die_spark(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
     u32 part_idx;
     IvyAiSub *sub;
-    IvyPart *p;
+    IvyPartView2 *p;
 
     sub = &actor->ai_sub;
     if (actor->routine.b.r2 == 0) {
@@ -2817,7 +2784,7 @@ void ivy_die_spark(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
         sub->tendril_cmd = 7;
         sub->tendril_slot = 3;
         for (part_idx = 0; part_idx < IVY_PART_COUNT_U; part_idx++) {
-            p = &F5_PTR_GET(actor->parts, IvyPart)[part_idx];
+            p = &F5_PTR_GET(actor->parts, IvyPartView2)[part_idx];
             p->tint_color = IVY_TINT_SPARK_DEAD;
         }
     } else {
@@ -2832,10 +2799,10 @@ void ivy_fade_part_tint(IvyActorWork *actor) {
     s32 red;
     s32 blue;
     u32 part_idx;
-    IvyPart *part;
+    IvyPartView2 *part;
 
     for (part_idx = 0; part_idx < IVY_PART_COUNT_U; part_idx++) {
-        part = &F5_PTR_GET(actor->parts, IvyPart)[part_idx];
+        part = &F5_PTR_GET(actor->parts, IvyPartView2)[part_idx];
         tint = part->tint_color;
         red = tint & BYTE_MASK;
         if (red != 0) {
@@ -3193,9 +3160,9 @@ void ivy_apply_kill(IvyActorWork *target) {
 
 void ivy_apply_petal_rotations(IvyActorWork *actor) {
     s32 angle, neg_angle;
-    IvyPart *parts, *p;
+    IvyPartView2 *parts, *p;
     if (actor->ai_sub.petal_active != 0) {
-        parts = F5_PTR_GET(actor->parts, IvyPart);
+        parts = F5_PTR_GET(actor->parts, IvyPartView2);
         angle = actor->ai_sub.petal_angle;
         neg_angle = -angle;
         parts[IVY_PART_MOUTH].rot_z = neg_angle;
@@ -3270,7 +3237,7 @@ void ivy_spawn_esp(Re2Actor *actor, u8 part_idx, u8 esp_idx) {
     Re2Actor *pl;
     Re2Actor *w;
     s32 ang;
-    IvySpawnEspPart *part;
+    Re2PartsWork *part;
     IvyEspDefEntry *ent;
     u8 flags;
     u32 type;
@@ -3283,13 +3250,13 @@ void ivy_spawn_esp(Re2Actor *actor, u8 part_idx, u8 esp_idx) {
         pl = (Re2Actor *)g_player_actor;
     }
     ang = actor_atan2_xz(actor->pos_x.s.lo, actor->pos_z.s.lo, pl->pos_x.s.lo, pl->pos_z.s.lo);
-    part = &F5_PTR_GET(w->parts, IvySpawnEspPart)[part_idx];
+    part = &F5_PTR_GET(w->parts, Re2PartsWork)[part_idx];
     flags = ent->world_space_flg;
     type = flags & BIT_MASK_7;
     if (!(flags & S8_SIGN_BIT)) {
-        vec.x = part->world_x_lo;
-        vec.y = part->world_y_lo;
-        vec.z = part->world_z_lo;
+        vec.x = part->world_x.s.lo;
+        vec.y = part->world_y.s.lo;
+        vec.z = part->world_z.s.lo;
         esp_spawn_basic((type << IVY_WORD_SHIFT_24) | ((ent->esp_seq_base + ent->esp_seq_ofs) << IVY_WORD_SHIFT_16) | ent->esp_param, ang, &k_gte_identity_mtx, &vec);
     } else {
         vec.z = 0;
@@ -3313,7 +3280,7 @@ s32 ivy_drop_child_tendril(IvyActorWork *actor, s32 slot_idx) {
 }
 
 s32 ivy_check_part_wall_hit(IvyActorWork *actor, s32 part_idx, s32 radius) {
-    return sca_check_actor_collision(F5_PTR_GET(actor->parts, IvyPart)[part_idx].world_pos, radius, 1 << actor->floor_id, FX_QUARTER);
+    return sca_check_actor_collision(F5_PTR_GET(actor->parts, IvyPartView2)[part_idx].world_pos, radius, 1 << actor->floor_id, FX_QUARTER);
 }
 
 s16 ivy_direction_check(IvyActorWork *actor, s32 target_x, s32 target_z, s32 turn_step) {
@@ -3328,7 +3295,7 @@ s16 ivy_direction_check(IvyActorWork *actor, s32 target_x, s32 target_z, s32 tur
 }
 
 void ivy_update_part_matrices(IvyActorWork *actor) {
-    IvyPart *parts;
+    IvyPartView2 *parts;
     u8 *local_mtx;
     u8 *p0_world;
     u8 *p9_world;
@@ -3337,7 +3304,7 @@ void ivy_update_part_matrices(IvyActorWork *actor) {
     u8 *p20_world;
 
     local_mtx = actor->local_mtx;
-    parts = F5_PTR_GET(actor->parts, IvyPart);
+    parts = F5_PTR_GET(actor->parts, IvyPartView2);
     gte_rot_matrix_yxz(&actor->rot_x, local_mtx);
     p0_world = parts[0].world_mtx;
     gte_comp_matrix_asm(local_mtx, parts[0].local_mtx, p0_world);
@@ -3375,7 +3342,7 @@ void ivy_position_grabbed_player(Re2Actor *player, Re2Actor *grabber, s32 dist) 
     player->pos_z.w = grabber->pos_z.w + sv1.vz;
 }
 
-s16 ivy_check_part_to_player(IvyPartDistWork *actor, u32 part_idx, s16 turn_step, s32 *out_dist) {
+s16 ivy_check_part_to_player(IvyActor *actor, u32 part_idx, s16 turn_step, s32 *out_dist) {
     s32 sav_x;
     s32 sav_z;
     s32 sav_y;
@@ -3383,18 +3350,18 @@ s16 ivy_check_part_to_player(IvyPartDistWork *actor, u32 part_idx, s16 turn_step
     s32 dz;
     s16 ret;
     Re2PartsWork *p;
-    IvyPartDistWork *pl;
+    IvyActor *pl;
 
     sav_x = actor->pos_x;
     sav_z = actor->pos_z;
-    sav_y = actor->rot_y;
+    sav_y = actor->rot_y.s;
     p = &F5_PTR_GET(actor->parts, Re2PartsWork)[part_idx];
     actor->pos_x = p->world_x.w;
     actor->pos_z = p->world_z.w;
-    pl = (IvyPartDistWork *)g_player_actor;
+    pl = (IvyActor *)g_player_actor;
     if (part_idx >= 9U) {
         p = &F5_PTR_GET(actor->parts, Re2PartsWork)[actor->head_part_idx];
-        actor->rot_y += p->col_ofs_x;
+        actor->rot_y.s += p->col_ofs_x;
     }
     dx = actor->pos_x - pl->pos_x;
     dz = actor->pos_z - pl->pos_z;
@@ -3402,17 +3369,17 @@ s16 ivy_check_part_to_player(IvyPartDistWork *actor, u32 part_idx, s16 turn_step
     ret = ivy_direction_check((IvyActorWork *)actor, pl->pos_x, pl->pos_z, turn_step);
     actor->pos_x = sav_x;
     actor->pos_z = sav_z;
-    actor->rot_y = sav_y;
+    actor->rot_y.s = sav_y;
     return ret;
 }
 
-void ivy_check_entity_collision(IvyCollEntity *actor) {
+void ivy_check_entity_collision(IvyActor *actor) {
     IvyCollEntityPtrCell *p;
 
     col_update_actor_cylinders(actor, &actor->pos_x);
     actor->coll_hit_idx = INVALID_IDX_U8;
     for (p = g_enemy_ptr_list; p != F5_PTR_GET(((Re2GameState *)g_game_state)->enemy_list_end, IvyCollEntityPtrCell); p++) {
-        IvyCollEntity *e = F5_PTR_GET(*p, IvyCollEntity);
+        IvyActor *e = F5_PTR_GET(*p, IvyActor);
         if (actor != e && (e->be_flg & 1)) {
             col_actor_vs_actor(e, actor);
         }

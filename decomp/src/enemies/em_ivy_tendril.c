@@ -519,11 +519,6 @@ typedef struct {
     u16 pad2;
     u16 esp_param;
 } IvyEspDef;
-typedef struct {
-    u8 pad[0x38];
-    u8 world_mtx;
-    u8 pad2[0x13F];
-} IvyPartMtx;
 
 typedef void (*k_ivy_tendril_main_state_tbl_PcFn)(IvyTendrilWork *, s32, s32);
 extern F5_FPTR_CELL(k_ivy_tendril_main_state_tbl_PcFn) k_ivy_tendril_main_state_tbl[];
@@ -1533,7 +1528,7 @@ void ivy_tendril_spawn_esp(Re2Actor *actor, u8 part_idx, u8 esp_idx) {
     SVECTOR vec;
     IvyEspDef *e = &k_ivy_tendril_esp_def_tbl[esp_idx];
     s32 rot = actor->rot_y.s;
-    void *ptr = &F5_PTR_GET(actor->parts, IvyPartMtx)[part_idx].world_mtx;
+    void *ptr = &F5_PTR_GET(actor->parts, Re2PartsWork)[part_idx].world_mtx;
 
     vec.x = 0;
     vec.y = 0;

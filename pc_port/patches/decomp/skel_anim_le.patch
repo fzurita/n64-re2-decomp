@@ -1,15 +1,15 @@
 --- a/game/world/skel_anim_engine.c
 +++ b/game/world/skel_anim_engine.c
-@@ -123,7 +123,7 @@
-     u8 pad68[0xC4];
-     F5_PTR_CELL(s32) child_part_ptr;
- } SkelCulledBone;
+@@ -139,7 +139,7 @@
+     s16 gravity_y;
+     u8 pad_tail[0x3a];
+ } SkelAnimEnginePart;
 -typedef struct { u8 pad[7]; u8 bone_count; } SkelMeshHeader;
 +typedef struct { u8 pad[4]; u8 bone_count; u8 pad5[3]; } SkelMeshHeader;
  typedef struct {
      s32 be_flg;
      s32 bone_param;
-@@ -197,10 +197,10 @@
+@@ -213,10 +213,10 @@
      F5_PTR_CELL(SkelInitBone) parts;
  } SkelInitActor;
  typedef struct {
@@ -22,7 +22,7 @@
      s16 bone_tree[1];
  } SkelHierarchyHdr;
  typedef struct {
-@@ -308,10 +308,10 @@
+@@ -324,10 +324,10 @@
      F5_PTR_CELL(SkelRebuildBone) parts;
  } SkelRebuildActor;
  typedef struct {
@@ -35,7 +35,7 @@
      s16 bone_tree[1];
  } SkelRebuildHdr;
  typedef struct {
-@@ -405,25 +405,25 @@
+@@ -414,25 +414,25 @@
      u16 ang_vel_x;
  } SkelDetachPart;
  typedef struct {
@@ -65,7 +65,7 @@
      } h;
      struct {
          u8 b0;
-@@ -445,13 +445,13 @@
+@@ -454,13 +454,13 @@
      u8 pad2E[0x2A];
      union {
          u32 w;
@@ -81,7 +81,7 @@
      } target_rot_xy;
      s16 target_rot_z;
      u8 pad11A[0x5E];
-@@ -473,8 +473,8 @@
+@@ -482,8 +482,8 @@
      union {
          u32 xy_packed;
          struct {
@@ -91,7 +91,7 @@
          } pair;
      } rot_xy;
      u16 rz;
-@@ -482,8 +482,8 @@
+@@ -491,8 +491,8 @@
      union {
          u32 xy_packed;
          struct {
@@ -101,7 +101,7 @@
          } pair;
      } target_xy;
      s16 tz;
-@@ -509,7 +509,7 @@
+@@ -518,7 +518,7 @@
      u8 pad2E[0xE6];
      union {
          u32 w;
@@ -110,7 +110,7 @@
      } target_rot_xy;
      s16 target_rot_z;
      u8 pad11A[0x5E];
-@@ -807,9 +807,9 @@
+@@ -816,9 +816,9 @@
          F5_PTR_SET(p->mesh_buf_a, void, NULL);
          p->mesh_buf_b = 0;
  
@@ -123,7 +123,7 @@
          model_off += SKEL_MODEL_PART_HEADER_STEP;
          pos_idx += 3;
  
-@@ -818,7 +818,7 @@
+@@ -827,7 +827,7 @@
              u8 *child_ptr = (u8 *)hier_base + (entry >> 16);
              k = entry & HALFWORD_MASK;
              for (k--; k != -1; k--) {
@@ -132,7 +132,7 @@
                  child_ptr++;
                  F5_PTR_SET(base[*cp].parent_mtx, void, &p->m38);
                  F5_PTR_SET(base[*cp].child_part_ptr, void, p);
-@@ -885,9 +885,9 @@
+@@ -894,9 +894,9 @@
          p->ang_vel_x = 0;
          p->ang_vel_y = 0;
          p->ang_vel_z = 0;
@@ -145,7 +145,7 @@
          k += 3;
          p++;
      }
-@@ -951,16 +951,16 @@
+@@ -960,16 +960,16 @@
          part->be_flg = SKEL_BONE_FLAG_ACTIVE;
          part->mat.raw.tx_hi = 0;
          part->child_cnt = part_id;
@@ -166,7 +166,7 @@
                  ch++;
                  F5_PTR_SET(base_part[*p].parent_mtx, void, &part->mat.m);
                  F5_PTR_SET(base_part[*p].child_part_ptr, void, part);
-@@ -1194,12 +1194,12 @@
+@@ -1203,12 +1203,12 @@
          part = (SkelEulerBone *)F5_PTR_GET(actor->parts, void);
          p += off;
      }
@@ -182,7 +182,7 @@
      count = anim_hdr->info.parts.bone_count;
      lerp_cnt = actor->anim_state.bytes.routine_2;
      count2 = count;
-@@ -1624,12 +1624,12 @@
+@@ -1633,12 +1633,12 @@
          part0 = (SkelMtxBlendBone *)F5_PTR_GET(actor->parts, void);
          p += off;
      }
@@ -200,7 +200,7 @@
      if (lerp_cnt != 0) {
 --- a/game/world/morph_vertex_anim.c
 +++ b/game/world/morph_vertex_anim.c
-@@ -336,7 +336,7 @@
+@@ -332,7 +332,7 @@
          count = n | ((n << 1) & 1);
          while (--n != -1) {
              Vec3s *v;
@@ -209,7 +209,7 @@
              bn = &bones[b];
              v = F5_PTR(Vec3s, (u32)(b * 6) + F5_PTR_ADDR(frames));
              bn->x = v->x;
-@@ -372,7 +372,7 @@
+@@ -368,7 +368,7 @@
                          s16 *vp;
                          s16 t0, t1, t2;
                          s32 x, y, z;

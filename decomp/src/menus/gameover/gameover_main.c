@@ -193,12 +193,22 @@ enum GameOverPlayerCharId {
     GAMEOVER_CHAR_SHERRY      = 15
 };
 
-typedef struct {
-    u8 pad0[0x4];
+typedef struct GameoverMainActor {
+    u32 be_flg;
     u8 routine_0;
-    u8 pad5[0x3];
+    u8 pad_5[0x3];
     u8 actor_id;
-} GameOverActorRef;
+    u8 pad_9[0x1f];
+    s32 pos_x;
+    u8 pad_2c[0x4];
+    s32 pos_z;
+    u8 pad_34[0x176];
+    u16 status_flags;
+    u8 pad_1ac[0x88];
+    F5_PTR_CELL(void) parts;
+    u8 pad_238[0x18];
+    F5_PTR_CELL(u32) attacker_be_flg_ptr;
+} GameoverMainActor;
 typedef struct {
     s16 cam_y_speed;
     s16 state_idx;
@@ -254,14 +264,6 @@ typedef struct {
     GameOverMatrixTrans mat;
     u8 pad58[0x120];
 } GameOverActorPart;
-typedef struct {
-    u8 pad0[8];
-    u8 actor_id;
-    u8 pad9[0x1A1];
-    u16 status_flags;
-    u8 pad1AC[0x88];
-    F5_PTR_CELL(GameOverActorPart) parts;
-} GameOverCamActor;
 typedef struct {
     s32 init_radius;
     s32 rad_step;
@@ -323,45 +325,12 @@ typedef struct {
     F5_PTR_CELL(void) cam_cut;
 } GameOverDefaultCamWork;
 typedef struct {
-    u32 be_flg;
-    u8 pad04[4];
-    u8 actor_id;
-    u8 pad09[0x1F];
-    s32 pos_x;
-    s32 pos_y;
-    s32 pos_z;
-    u8 pad34[0x176];
-    u16 status_flags;
-    u8 pad1AC[0xA4];
-    F5_PTR_CELL(u32) attacker_be_flg_ptr;
-} GameOverCullActor;
-typedef struct {
     s32 pos_x;
     s32 pos_y;
     s32 pos_z;
     u8 pad0C[0x288];
-    F5_PTR_CELL(GameOverCullActor) enemies[1];
+    F5_PTR_CELL(GameoverMainActor) enemies[1];
 } GameOverPlayerArea;
-typedef struct {
-    u8 pad0[0x18000];
-    struct {
-        u8 pad0[0x28C];
-        F5_PTR_CELL(F5_PTR_CELL(GameOverCullActor)) enemy_list_end;
-        u8 pad290[0x17AC];
-        u32 game_flags;
-        u8 pad1A40[0x40];
-        u32 player_be_flg;
-        u8 pad1A84[0x24C];
-        F5_PTR_CELL(u32) killer_be_flg_ptr;
-        u8 pad1CD4[0x68];
-        F5_PTR_CELL(GameOverCullActor) partner_actor;
-        u8 pad1D40[0x62C0];
-    } s18000;
-    struct {
-        u8 pad0[0x1962];
-        u8 fx_env_flags;
-    } s20000;
-} GameOverCullGameState;
 typedef struct {
     u8 pad00;
     u8 light_type;
@@ -387,10 +356,10 @@ typedef struct {
     u8 pad24[2];
     s16 light2_range;
 } GameOverDeathLight;
-typedef struct {
-    u8 pad00[0x2C];
-    F5_PTR_CELL(GameOverDeathLight) lights;
-} GameOverDeathLightTbl;
+typedef struct GameoverMainRdtHeader {
+    u8 pad_0[0x2c];
+    F5_PTR_CELL(void) lights;
+} GameoverMainRdtHeader;
 typedef struct {
     u8 pad00[0x12];
     u16 origin_x;
@@ -431,10 +400,6 @@ typedef struct {
     u16 light2_range;
 } GameOverBannerLight;
 typedef struct {
-    u8 pad0[0x2C];
-    F5_PTR_CELL(GameOverBannerLight) lights;
-} GameOverBannerLightBank;
-typedef struct {
     u8 pad0[0x10F56];
     s16 mesh_ready_flag;
 } GameOverBloodMeshFlagView;
@@ -453,10 +418,6 @@ typedef struct {
     F5_PTR_CELL(GameOverFadeLight) lights;
 } GameOverLightBank;
 typedef struct { u16 cam_y_speed; u16 state_idx; s16 timer; } GameOverFadeOutWork;
-typedef struct {
-    u8 pad0[0x234];
-    F5_PTR_CELL(GameOverActorPart) parts;
-} GameOverOrbitActor;
 typedef struct {
     u8 pad0[0x16];
     s16 target_type;
@@ -670,7 +631,7 @@ extern void esp_kill_non_persistent(void);
 extern void esp_kill_all(void);
 extern void pad_rumble_add_large(s32, s32, s32);
 extern void sndmgr_exec_bgm_cmd(u32);
-extern u8 actor_same_facing_hemi(void *, GameOverCamActor *);
+extern u8 actor_same_facing_hemi(void *, GameoverMainActor *);
 extern s32 gte_sqrt_u32(s32);
 extern s32 gfx_get_video_mode_idx(void);
 extern void task_exit(void);
@@ -714,10 +675,10 @@ void gameover_load_death_sfx(s32 sfx_bank_ofs);
 void gameover_main(void) {
     ((GameOverMainWork *)g_gameover_work)->state_idx = 0;
     ((GameOverMainWork *)g_gameover_work)->timer = 0;
-    g_gameover_killer_id = F5_PTR_GET(((Re2GameState *)g_game_state)->grabber_work, GameOverActorRef)->actor_id;
+    g_gameover_killer_id = F5_PTR_GET(((Re2GameState *)g_game_state)->grabber_work, GameoverMainActor)->actor_id;
     if (((Re2GameState *)g_game_state)->status_flg & GAMEOVER_EVT_HAS_PARTNER) {
-        if (F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], GameOverActorRef)->routine_0 == RE2_ROUTINE_DEAD) {
-            if (F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], GameOverActorRef)->actor_id & 4) {
+        if (F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], GameoverMainActor)->routine_0 == RE2_ROUTINE_DEAD) {
+            if (F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], GameoverMainActor)->actor_id & 4) {
                 g_gameover_killer_id = GAMEOVER_CHAR_SHERRY;
             } else {
                 g_gameover_killer_id = GAMEOVER_CHAR_ADA;
@@ -872,8 +833,8 @@ void gameover_setup_kill_camera(void) {
 
     ((GameOverKillCamWork *)g_gameover_work)->timer = 0;
     ((GameOverKillCamWork *)g_gameover_work)->orbit_ang_step = 0;
-    c = F5_PTR_GET(((Re2GameState *)g_game_state)->grabber_work, GameOverCamActor)->actor_id;
-    if (c == EM_ID_BIRKIN_G4 && !(F5_PTR_GET(((Re2GameState *)g_game_state)->grabber_work, GameOverCamActor)->status_flags & 1)) {
+    c = F5_PTR_GET(((Re2GameState *)g_game_state)->grabber_work, GameoverMainActor)->actor_id;
+    if (c == EM_ID_BIRKIN_G4 && !(F5_PTR_GET(((Re2GameState *)g_game_state)->grabber_work, GameoverMainActor)->status_flags & 1)) {
         c = EM_ID_BIRKIN_G3;
     }
     if (c == EM_ID_IVY_PURPLE) {
@@ -887,7 +848,7 @@ void gameover_setup_kill_camera(void) {
     ((GameOverKillCamWork *)g_gameover_work)->orbit_radius = cd->init_radius;
     ((GameOverKillCamWork *)g_gameover_work)->orbit_rad_step = cd->rad_step;
     ((GameOverKillCamWork *)g_gameover_work)->orbit_angle = ((Re2GameState *)g_game_state)->pl_rot_y & ANGLE_MASK;
-    if (actor_same_facing_hemi(&g_player_actor, F5_PTR_GET(((Re2GameState *)g_game_state)->grabber_work, GameOverCamActor))) {
+    if (actor_same_facing_hemi(&g_player_actor, F5_PTR_GET(((Re2GameState *)g_game_state)->grabber_work, GameoverMainActor))) {
         ((GameOverKillCamWork *)g_gameover_work)->orbit_angle += cd->front_ang_ofs;
         ((GameOverKillCamWork *)g_gameover_work)->orbit_ang_step = cd->front_ang_step;
     } else {
@@ -899,11 +860,11 @@ void gameover_setup_kill_camera(void) {
         if (!(((GameOverKillCamWork *)g_gameover_work)->partner_flag & 1)) {
             m = &F5_PTR_GET(((Re2GameState *)g_game_state)->player_parts, GameOverActorPart)[cd->target_part_idx].mat;
         } else {
-            m = &F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], GameOverCamActor)->parts, GameOverActorPart)[cd->target_part_idx].mat;
+            m = &F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], GameoverMainActor)->parts, GameOverActorPart)[cd->target_part_idx].mat;
         }
         break;
     case GAMEOVER_CAM_TARGET_KILLER:
-        m = &F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->grabber_work, GameOverCamActor)->parts, GameOverActorPart)[cd->target_part_idx].mat;
+        m = &F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->grabber_work, GameoverMainActor)->parts, GameOverActorPart)[cd->target_part_idx].mat;
         break;
     }
     {
@@ -948,20 +909,20 @@ void gameover_setup_default_camera(void) {
 }
 
 void gameover_cull_distant_enemies(void) {
-    F5_PTR_CELL(GameOverCullActor) *p;
-    GameOverCullActor *w;
+    F5_PTR_CELL(GameoverMainActor) *p;
+    GameoverMainActor *w;
 
-    if ((((GameOverCullGameState *)g_game_state)->s18000.game_flags & 4) || (((u32)(((GameOverCullGameState *)g_game_state)->s20000.fx_env_flags & GAMEOVER_FX_ENV_MASK) >> 3) == 0) || g_gameover_killer_id == GAMEOVER_CHAR_SHERRY) {
-        for (p = g_player_pos.enemies; p != F5_PTR_GET(((GameOverCullGameState *)g_game_state)->s18000.enemy_list_end, F5_PTR_CELL(GameOverCullActor)); p++) {
-            w = F5_PTR_GET(*p, GameOverCullActor);
+    if ((((Re2GameState *)g_game_state)->sys_flags & 4) || (((u32)(((Re2GameState *)g_game_state)->opt_flags & GAMEOVER_FX_ENV_MASK) >> 3) == 0) || g_gameover_killer_id == GAMEOVER_CHAR_SHERRY) {
+        for (p = g_player_pos.enemies; p != F5_PTR_GET(((Re2GameState *)g_game_state)->enemy_list_end, F5_PTR_CELL(GameoverMainActor)); p++) {
+            w = F5_PTR_GET(*p, GameoverMainActor);
             if (w->be_flg & BE_FLAG_ALIVE) {
                 w->be_flg |= GAMEOVER_BE_FLAG_HIDDEN;
             }
         }
-        ((GameOverCullGameState *)g_game_state)->s18000.player_be_flg |= GAMEOVER_BE_FLAG_HIDDEN;
+        ((Re2GameState *)g_game_state)->pl_be_flag |= GAMEOVER_BE_FLAG_HIDDEN;
     } else {
-        for (p = g_player_pos.enemies; p != F5_PTR_GET(((GameOverCullGameState *)g_game_state)->s18000.enemy_list_end, F5_PTR_CELL(GameOverCullActor)); p++) {
-            w = F5_PTR_GET(*p, GameOverCullActor);
+        for (p = g_player_pos.enemies; p != F5_PTR_GET(((Re2GameState *)g_game_state)->enemy_list_end, F5_PTR_CELL(GameoverMainActor)); p++) {
+            w = F5_PTR_GET(*p, GameoverMainActor);
             if (w->be_flg & BE_FLAG_ALIVE) {
                 if (w->status_flags & GAMEOVER_ENEMY_STATUS_CULL_MASK) {
                     w->be_flg |= GAMEOVER_BE_FLAG_HIDDEN;
@@ -976,8 +937,8 @@ void gameover_cull_distant_enemies(void) {
                         w->be_flg |= BE_FLAG_DAMAGEABLE;
                     }
                 } else {
-                    s32 dx = F5_PTR_GET(((GameOverCullGameState *)g_game_state)->s18000.partner_actor, GameOverCullActor)->pos_x - w->pos_x;
-                    s32 dz = F5_PTR_GET(((GameOverCullGameState *)g_game_state)->s18000.partner_actor, GameOverCullActor)->pos_z - w->pos_z;
+                    s32 dx = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], GameoverMainActor)->pos_x - w->pos_x;
+                    s32 dz = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], GameoverMainActor)->pos_z - w->pos_z;
                     if (gte_sqrt_u32(dx * dx + dz * dz) >= GAMEOVER_ENEMY_CULL_DIST) {
                         if (w->actor_id != EM_ID_ROACH) {
                             w->be_flg |= GAMEOVER_BE_FLAG_HIDDEN;
@@ -989,13 +950,13 @@ void gameover_cull_distant_enemies(void) {
             }
         }
         if (!(((Re2GameOverWork *)g_gameover_work)->blink_cnt & 1)) {
-            *F5_PTR_GET(((GameOverCullGameState *)g_game_state)->s18000.killer_be_flg_ptr, u32) &= ~GAMEOVER_BE_FLAG_HIDDEN;
-            *F5_PTR_GET(((GameOverCullGameState *)g_game_state)->s18000.killer_be_flg_ptr, u32) |= BE_FLAG_DAMAGEABLE;
+            *F5_PTR_GET(((Re2GameState *)g_game_state)->grabber_work, u32) &= ~GAMEOVER_BE_FLAG_HIDDEN;
+            *F5_PTR_GET(((Re2GameState *)g_game_state)->grabber_work, u32) |= BE_FLAG_DAMAGEABLE;
         } else {
-            *F5_PTR_GET(F5_PTR_GET(((GameOverCullGameState *)g_game_state)->s18000.partner_actor, GameOverCullActor)->attacker_be_flg_ptr, u32) &= ~GAMEOVER_BE_FLAG_HIDDEN;
-            *F5_PTR_GET(F5_PTR_GET(((GameOverCullGameState *)g_game_state)->s18000.partner_actor, GameOverCullActor)->attacker_be_flg_ptr, u32) |= BE_FLAG_DAMAGEABLE;
-            ((GameOverCullGameState *)g_game_state)->s18000.player_be_flg |= GAMEOVER_BE_FLAG_HIDDEN;
-            F5_PTR_GET(((GameOverCullGameState *)g_game_state)->s18000.partner_actor, GameOverCullActor)->be_flg &= ~GAMEOVER_BE_FLAG_HIDDEN;
+            *F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], GameoverMainActor)->attacker_be_flg_ptr, u32) &= ~GAMEOVER_BE_FLAG_HIDDEN;
+            *F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], GameoverMainActor)->attacker_be_flg_ptr, u32) |= BE_FLAG_DAMAGEABLE;
+            ((Re2GameState *)g_game_state)->pl_be_flag |= GAMEOVER_BE_FLAG_HIDDEN;
+            F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], GameoverMainActor)->be_flg &= ~GAMEOVER_BE_FLAG_HIDDEN;
         }
     }
 }
@@ -1005,7 +966,7 @@ void gameover_setup_death_lights(void) {
     GameOverDeathLight *p;
     GameOverPartTransLo *m;
 
-    p = &F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, GameOverDeathLightTbl)->lights, GameOverDeathLight)[((Re2GameState *)g_game_state)->cam_id];
+    p = &F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, GameoverMainRdtHeader)->lights, GameOverDeathLight)[((Re2GameState *)g_game_state)->cam_id];
     m = &F5_PTR_GET(((Re2GameState *)g_game_state)->player_parts, GameOverLightPartObj)->mat;
     p->light2_x = d->origin_x + GAMEOVER_LIGHT2_OFS_XZ;
     p->light2_y = d->origin_y + GAMEOVER_LIGHT2_OFS_Y;
@@ -1056,7 +1017,7 @@ void gameover_state_camera_pan(void) {
 }
 
 void gameover_state_blood_banner(void) {
-    GameOverBannerLight *s0 = &F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, GameOverBannerLightBank)->lights, GameOverBannerLight)[((Re2GameState *)g_game_state)->cam_id];
+    GameOverBannerLight *s0 = &F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, GameoverMainRdtHeader)->lights, GameOverBannerLight)[((Re2GameState *)g_game_state)->cam_id];
 
     if (((Re2GameState *)g_game_state)->sys_flags & GAMEOVER_FLAG_KILL_CAM) {
         u16 t = ((Re2GameOverWork *)g_gameover_work)->timer;
@@ -1151,11 +1112,11 @@ void gameover_update_orbit_camera(void) {
         if (!(w->partner_flag & 1)) {
             m = &F5_PTR_GET(((Re2GameState *)g_game_state)->player_parts, GameOverActorPart)[cd->target_part_idx].mat;
         } else {
-            m = &F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], GameOverOrbitActor)->parts, GameOverActorPart)[cd->target_part_idx].mat;
+            m = &F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], Re2Actor)->parts, GameOverActorPart)[cd->target_part_idx].mat;
         }
         break;
     case GAMEOVER_CAM_TARGET_KILLER:
-        m = &F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->grabber_work, GameOverOrbitActor)->parts, GameOverActorPart)[cd->target_part_idx].mat;
+        m = &F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->grabber_work, Re2Actor)->parts, GameOverActorPart)[cd->target_part_idx].mat;
         break;
     }
     cam->eye_y -= w->cam_y_speed;

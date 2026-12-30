@@ -186,10 +186,6 @@ typedef struct {
     s16 vx, vy, vz, pad;
 } ZombieSparkSVec;
 typedef struct {
-    u8 pad0[0x38];
-    u8 world_mtx[0x140];
-} ZombieSparkPart;
-typedef struct {
     s32 w[5];
 } Chunk20;
 typedef struct {
@@ -393,11 +389,6 @@ typedef struct {
     u8 pad19AB4[0x23B];
     u8 grapple_state;
 } ZombieSpinGameState;
-typedef struct {
-    u32 flags;
-    u8 pad04[0x34];
-    u8 world_mtx[0x140];
-} ZombieDieDispPart;
 typedef struct ZombieDieDispWork {
     u32 flags;
     union {
@@ -407,7 +398,7 @@ typedef struct ZombieDieDispWork {
     u8 pad08[0x1A2];
     u16 spawn_flags;
     u8 pad1AC[0x88];
-    F5_PTR_CELL(ZombieDieDispPart) parts;
+    F5_PTR_CELL(Re2PartsWork) parts;
     u8 pad238[0x36];
     u8 hit_zone;
     u8 pad26F[0x47];
@@ -929,41 +920,41 @@ void zombie_apply_char_fx(ZombieDamageActor *actor) {
 
 void zombie_spawn_spark_fx(Re2Actor *actor) {
     ZombieSparkSVec fx_ofs;
-    ZombieSparkPart *p;
+    Re2PartsWork *p;
 
-    p = F5_PTR_GET(actor->parts, ZombieSparkPart);
+    p = F5_PTR_GET(actor->parts, Re2PartsWork);
     fx_ofs.vx = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
     fx_ofs.vy = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
     fx_ofs.vz = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
     esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 8) + ZOMBIE_ESP_BLOOD_STREAM) | ZOMBIE_ESP_SPARK_BANK, actor->rot_y.s, &p[0].world_mtx, &fx_ofs);
 
-    p = F5_PTR_GET(actor->parts, ZombieSparkPart);
+    p = F5_PTR_GET(actor->parts, Re2PartsWork);
     fx_ofs.vx = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
     fx_ofs.vy = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
     fx_ofs.vz = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
     esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 8) + ZOMBIE_ESP_SPARK_MED) | ZOMBIE_ESP_SPARK_BANK, actor->rot_y.s, &p[0].world_mtx, &fx_ofs);
 
-    p = F5_PTR_GET(actor->parts, ZombieSparkPart);
+    p = F5_PTR_GET(actor->parts, Re2PartsWork);
     fx_ofs.vx = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
     fx_ofs.vy = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
     fx_ofs.vz = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
     esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 8) + ZOMBIE_ESP_SPARK_MED) | ZOMBIE_ESP_SPARK_BANK, actor->rot_y.s, &p[0].world_mtx, &fx_ofs);
 
-    p = F5_PTR_GET(actor->parts, ZombieSparkPart);
+    p = F5_PTR_GET(actor->parts, Re2PartsWork);
     fx_ofs.vx = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
     fx_ofs.vy = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
     fx_ofs.vz = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
     esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 8) + ZOMBIE_ESP_SPARK_SMALL) | ZOMBIE_ESP_SPARK_BANK, actor->rot_y.s, &p[0].world_mtx, &fx_ofs);
 
-    p = F5_PTR_GET(actor->parts, ZombieSparkPart);
+    p = F5_PTR_GET(actor->parts, Re2PartsWork);
     esp_spawn_basic(((actor_rand_u8() & BYTE_MASK) * 8) | ZOMBIE_ESP_SPARK_FLASH, actor->rot_y.s, &p[0].world_mtx, NULL);
 
     {
-        ZombieSparkPart *p2;
-        p2 = F5_PTR_GET(actor->parts, ZombieSparkPart);
+        Re2PartsWork *p2;
+        p2 = F5_PTR_GET(actor->parts, Re2PartsWork);
         esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 8) + ZOMBIE_ESP_SPARK_SMALL) | ZOMBIE_ESP_SPARK_BANK, actor->rot_y.s, &p2[9].world_mtx, &fx_ofs);
 
-        p2 = F5_PTR_GET(actor->parts, ZombieSparkPart);
+        p2 = F5_PTR_GET(actor->parts, Re2PartsWork);
         esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 8) + ZOMBIE_ESP_SPARK_SMALL) | ZOMBIE_ESP_SPARK_BANK, actor->rot_y.s, &p2[3].world_mtx, &fx_ofs);
     }
 }
@@ -1656,11 +1647,11 @@ void zombie_die_dispatch(ZombieDieDispWork *actor, s32 skel_data, s32 anim_data)
         ((ZombieDieDispGameState *)g_game_state)->player_flags &= ~ZOMBIE_FLAG_GRAPPLE_COLLIDE;
     }
     if (actor->state.b.b2 == 0) {
-        F5_PTR_GET(actor->parts, ZombieDieDispPart)[3].flags |= ZOMBIE_PART_FLAG_NO_HITBOX;
-        F5_PTR_GET(actor->parts, ZombieDieDispPart)[4].flags |= ZOMBIE_PART_FLAG_NO_HITBOX;
-        F5_PTR_GET(actor->parts, ZombieDieDispPart)[6].flags |= ZOMBIE_PART_FLAG_NO_HITBOX;
-        F5_PTR_GET(actor->parts, ZombieDieDispPart)[7].flags |= ZOMBIE_PART_FLAG_NO_HITBOX;
-        F5_PTR_GET(actor->parts, ZombieDieDispPart)[8].flags |= ZOMBIE_PART_FLAG_NO_HITBOX;
+        F5_PTR_GET(actor->parts, Re2PartsWork)[3].flags |= ZOMBIE_PART_FLAG_NO_HITBOX;
+        F5_PTR_GET(actor->parts, Re2PartsWork)[4].flags |= ZOMBIE_PART_FLAG_NO_HITBOX;
+        F5_PTR_GET(actor->parts, Re2PartsWork)[6].flags |= ZOMBIE_PART_FLAG_NO_HITBOX;
+        F5_PTR_GET(actor->parts, Re2PartsWork)[7].flags |= ZOMBIE_PART_FLAG_NO_HITBOX;
+        F5_PTR_GET(actor->parts, Re2PartsWork)[8].flags |= ZOMBIE_PART_FLAG_NO_HITBOX;
     }
     if (actor->spawn_flags & 1) {
         F5_FPTR_GET(k_zombie_die_posture_tbl[actor->state.b.b1 - 1], k_zombie_die_posture_tbl_PcFn)(actor, skel_data, anim_data);
@@ -1671,7 +1662,7 @@ void zombie_die_dispatch(ZombieDieDispWork *actor, s32 skel_data, s32 anim_data)
         return;
     }
     if (actor->status_bits & 2) {
-        esp_spawn_basic(ZOMBIE_ESP_BLOOD_SPRAY, 0, &F5_PTR_GET(actor->parts, ZombieDieDispPart)[0].world_mtx, NULL);
+        esp_spawn_basic(ZOMBIE_ESP_BLOOD_SPRAY, 0, &F5_PTR_GET(actor->parts, Re2PartsWork)[0].world_mtx, NULL);
         sndmgr_queue_actor_sfx((actor_rand_u8() & 1) ? ZOMBIE_SFX_GROAN_C : ZOMBIE_SFX_GROAN_A, actor);
         if (actor->state.b.b1 == WPN_GRENADE_FLAME && !(actor->spawn_flags & ZOMBIE_SPAWN_FLAG_BURNING)) {
             zombie_apply_burn_fx((Re2Actor *)actor);

@@ -1,6 +1,6 @@
 --- a/game/world/camera_light_util.c
 +++ b/game/world/camera_light_util.c
-@@ -320,8 +320,10 @@
+@@ -313,8 +313,10 @@
      MdlPrimGroup *sub;
      F5_PTR_CELL(void) *pp;
      s32 i, j;
@@ -11,7 +11,7 @@
          F5_PTR_SET(hdr->entries, MdlObjectEntry, (MdlObjectEntry *)((u8 *)hdr + F5_PTR_ADDR(F5_PTR_GET(hdr->entries, MdlObjectEntry))));
          if (hdr->ver >= MDL_VER_EXT_TEX) {
              F5_PTR_SET(hdr->extra_ptr, void, F5_PTR_GET(hdr->extra_ptr, void) ? ((u8 *)hdr + F5_PTR_ADDR(F5_PTR_GET(hdr->extra_ptr, void))) : NULL);
-@@ -1076,9 +1078,11 @@
+@@ -1069,9 +1071,11 @@
  }
  
  s32 camutil_bswap16(s32 val) {

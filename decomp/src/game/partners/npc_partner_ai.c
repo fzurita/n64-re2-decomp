@@ -431,13 +431,26 @@ typedef struct {
     u8 pad_1F8[0xE];
     s8 step_cnt;
 } AdaSidestepTurnActor;
-typedef struct {
-    u32 be_flag;
-    u8 pad4[0x34];
-    u8 world_mtx[0xE8];
-    F5_PTR_CELL(Re2MorphWork) morph_data;
-    u8 pad124[0x54];
-} Part178;
+typedef struct NpcPartnerAiPart {
+    s32 be_flag;
+    u8 pad_4[0x4];
+    u8 local_mtx[20];
+    s32 local_tx;
+    s32 local_ty;
+    s32 local_tz;
+    u8 pad_28[0x10];
+    u8 world_mtx[232];
+    F5_PTR_CELL(void) morph_data;
+    u8 pad_124[0x8];
+    s32 parent_part;
+    s16 col_ofs_x;
+    s16 col_ofs_y;
+    s16 col_ofs_z;
+    s16 col_half_x;
+    s16 col_half_y;
+    s16 col_half_z;
+    u8 pad_tail[0x3c];
+} NpcPartnerAiPart;
 typedef struct {
     u8 pad0[6];
     u8 r_no_2;
@@ -456,7 +469,7 @@ typedef struct {
     u8 pad208[0x24];
     s32 saved_pos_x;
     s32 saved_pos_z;
-    F5_PTR_CELL(Part178) parts;
+    F5_PTR_CELL(NpcPartnerAiPart) parts;
 } NpcIronsBurstActor;
 typedef struct {
     u8 pad0[6];
@@ -468,13 +481,6 @@ typedef struct {
 typedef struct {
     s16 x, y, z;
 } Vec16;
-typedef struct {
-    s32 be_flag;
-    u8 pad_4[0x34];
-    u8 world_mtx[0xE8];
-    F5_PTR_CELL(Re2MorphWork) morph_data;
-    u8 pad_124[0x54];
-} NpcBenBurstPart;
 typedef struct {
     u8 pad_0[6];
     u8 r_no_2;
@@ -498,7 +504,7 @@ typedef struct {
     u8 pad_208[0x24];
     s32 saved_pos_x;
     s32 saved_pos_z;
-    F5_PTR_CELL(NpcBenBurstPart) parts;
+    F5_PTR_CELL(NpcPartnerAiPart) parts;
 } NpcBenBurstActor;
 typedef struct {
     s32 x;
@@ -515,24 +521,44 @@ typedef struct {
     s16 a0, a1, a2;
     s16 b0, b1, b2;
 } NpcFollowOffsetEntry;
-typedef struct {
-    u8 pad0[8];
+typedef struct NpcPartnerAiActor {
+    u32 be_flag;
+    Re2RoutineState routine;
     u8 em_id;
-    u8 pad09[0x28 - 9];
+    u8 pad_9[0x1f];
     s32 x;
     s32 y;
     s32 z;
-    u8 pad34[0x254 - 0x34];
+    u8 pad_34[0x176];
+    u16 status_flags;
+    u8 pad_1ac[0x34];
+    s32 move_speed;
+    s16 turn_speed;
+    s32 anim_state;
+    u8 pad_1ec[0x1];
+    u8 anim_slot;
+    u8 pad_1ee[0x4];
+    s16 hp;
+    u8 pad_1f4[0xa];
+    s16 max_hp;
+    u8 pad_200[0x14];
+    F5_PTR_CELL(s32) anim_event_ptr;
+    u8 pad_218[0x4];
+    s32 goal_x;
+    s32 goal_z;
+    u8 pad_224[0x30];
     F5_PTR_CELL(void) hit_col_ptr;
-    u8 pad258[0x274 - 0x258];
+    u8 pad_258[0x1c];
     s16 follow_x;
     s16 follow_z;
-    u8 pad278[0x2B4 - 0x278];
+    u8 pad_278[0x14];
+    u32 tactic_timer;
+    u8 pad_290[0x24];
     s16 follow_goal_x;
     s16 follow_goal_z;
-    u16 partner_flags;
-    s16 tactic_state;
-} NpcFollowActor;
+    Re2I16 partner_flags;
+    Re2I16 tactic_state;
+} NpcPartnerAiActor;
 typedef struct {
     u8 pad0[0x1AA];
     union { u16 h; struct { u8 hi; u8 lo; } b; } status_flags;
@@ -542,25 +568,6 @@ typedef struct {
 typedef void (*Fn3)(void *, s32, s32);
 typedef void (*Fn1)(void *);
 typedef struct {
-    u8 pad0[4];
-    u32 routine;
-    u8 pad08[0x1A2];
-    u16 status_flags;
-    u8 pad1AC[0x41];
-    u8 anim_slot;
-    u8 pad1EE[4];
-    s16 hp;
-    u8 pad1F4[10];
-    s16 max_hp;
-    u8 pad200[0x8C];
-    u32 tactic_timer;
-    u8 pad290[0x24];
-    s16 follow_goal_x;
-    s16 follow_goal_z;
-    u16 partner_flags;
-    u16 tactic_state;
-} AdaIdleCautiousActor;
-typedef struct {
     u8 pad0[8];
     u8 em_id;
 } AdaEnemyIdView;
@@ -568,23 +575,6 @@ typedef struct {
     u8 pad0[8];
     u8 em_id;
 } AdaAlertEnemyIdView;
-typedef struct {
-    u32 be_flag;
-    u32 routine;
-    u8 pad8[0x1A2];
-    u16 status_flags;
-    u8 pad1AC[0x41];
-    u8 anim_slot;
-    u8 pad1EE[4];
-    s16 hp;
-    u8 pad1F4[0xA];
-    s16 max_hp;
-    u8 pad200[0xB4];
-    s16 follow_goal_x;
-    s16 follow_goal_z;
-    s16 partner_flags;
-    u16 tactic_state;
-} AdaIdleAlertActor;
 typedef struct {
     u16 a[3];
 } AdaIdleAnimIdTbl;
@@ -713,7 +703,7 @@ extern u16 g_partner_ai_nearest_dists;
 extern u8 k_adaai_enemy_class_table[];
 typedef void (*k_adaai_idle_cautious_aim_table_PcFn)(void *, u16);
 extern F5_FPTR_CELL(k_adaai_idle_cautious_aim_table_PcFn) k_adaai_idle_cautious_aim_table[];
-typedef void (*k_adaai_idle_alert_aim_table_PcFn)(AdaIdleAlertActor *, u16);
+typedef void (*k_adaai_idle_alert_aim_table_PcFn)(NpcPartnerAiActor *, u16);
 extern F5_FPTR_CELL(k_adaai_idle_alert_aim_table_PcFn) k_adaai_idle_alert_aim_table[];
 extern AdaIdleAnimIdTbl k_partner_idle_anim_ids;
 typedef void (*k_adaai_walk_evade_aim_table_PcFn)(void *, u16);
@@ -736,7 +726,7 @@ extern void mirror_post_pass_noop(void);
 extern s32 skin_init_passthrough(s32, s32);
 extern void skin_draw_with_mirror_check(void *);
 extern s32 gte_sqrt_u32(s32);
-extern s32 blk_path_update_enemy_route(NpcFollowActor *, Vec32 *, s32, s32);
+extern s32 blk_path_update_enemy_route(NpcPartnerAiActor *, Vec32 *, s32, s32);
 extern u8 blk_path_find_zone_at_pos(s32, s32);
 extern u32 partner_ai_pick_closer_offset(s32, s32, s32, SVec4 *);
 extern void sherryai_eval_tactics_and_run(void *, s32, s32);
@@ -754,7 +744,7 @@ void npcai_marvin_bloody_tex_swap(Re2Actor *actor);
 void npcai_irons_gore_tex_swap(Re2Actor *actor);
 void npcai_ada_tex_swap_flag100(Re2Actor *actor);
 void npcai_ada_tex_swap_flag200(Re2Actor *actor);
-void npcai_update_follow_goal(NpcFollowActor *actor);
+void npcai_update_follow_goal(NpcPartnerAiActor *actor);
 void adaai_eval_tactics_and_run(AdaTacticEvalActor *actor, s32 anim_table, s32 anim_data);
 
 extern F5_FPTR_CELL(Fn3) k_partner_ai_anim_state_table[];
@@ -783,7 +773,7 @@ extern const u8 k_partner_walk_anim_ids[];
 void npcai_update_actor(Re2Actor *actor) {
 
     u8 pad[24];
-    npcai_update_follow_goal((NpcFollowActor *)actor);
+    npcai_update_follow_goal((NpcPartnerAiActor *)actor);
     if (actor == F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], void)) {
         if (((Re2GameState *)g_game_state)->scenario_flags & NPC_ROOM_FLAG_PARTNER_PAUSE) {
             return;
@@ -1544,7 +1534,7 @@ s32 npcai_dispatch_special_event(Re2Actor *actor, s32 anim_table, s32 anim_data)
     return F5_FPTR_GET(k_npcai_special_event_table[actor->id - NPC_EM_ID_BASE][actor->routine.bytes.routine_1], k_npcai_special_event_table_PcFn)(actor, anim_table, anim_data);
 }
 
-extern __inline__ void call_66288(NpcIronsBurstActor *actor, Part178 *p) {
+extern __inline__ void call_66288(NpcIronsBurstActor *actor, NpcPartnerAiPart *p) {
     call_66288(actor, p);
 }
 
@@ -1561,24 +1551,24 @@ void npcai_irons_chestburst_seq(NpcIronsBurstActor *actor) {
     Vec3s fx_ofs;
     s32 s3 = actor->saved_pos_x;
     s32 s4 = actor->saved_pos_z;
-    Part178 *p;
+    NpcPartnerAiPart *p;
 
     switch (actor->r_no_2) {
         case NPC_CHESTBURST_INIT:
             actor->anim_state.w = NPC_ANIM_FLAGS_BLEND;
             actor->r_no_2 = 1;
             if (((Re2GameState *)g_game_state)->opt_flags & 8) {
-                F5_PTR_GET(actor->parts, Part178)[16].be_flag |= 1;
-                p = &F5_PTR_GET(actor->parts, Part178)[0];
+                F5_PTR_GET(actor->parts, NpcPartnerAiPart)[16].be_flag |= 1;
+                p = &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[0];
                 F5_PTR_GET(p->morph_data, Re2MorphWork)->weight_b = NPC_BURST_MORPH_INIT;
                 call_66288(actor, p);
-                p = &F5_PTR_GET(actor->parts, Part178)[16];
+                p = &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[16];
                 F5_PTR_GET(p->morph_data, Re2MorphWork)->weight_b = NPC_BURST_MORPH_INIT;
                 call_66288(actor, p);
             }
             {
                 void *pos;
-                p = F5_PTR_GET(actor->parts, Part178);
+                p = F5_PTR_GET(actor->parts, NpcPartnerAiPart);
                 fx_ofs.x = NPC_BURST_ESP_X_A;
                 fx_ofs.y = -NPC_BURST_ESP_Y_A;
                 fx_ofs.z = -NPC_BURST_ESP_Z;
@@ -1592,14 +1582,14 @@ void npcai_irons_chestburst_seq(NpcIronsBurstActor *actor) {
             actor->target_yaw = 0;
             actor->step_cnt = 5;
             actor->step_timer = 0;
-            F5_PTR_GET(actor->parts, Part178)[9].be_flag |= NPC_PART_FLAG_BURST_LOCK;
-            F5_PTR_GET(actor->parts, Part178)[10].be_flag |= NPC_PART_FLAG_BURST_LOCK;
-            F5_PTR_GET(actor->parts, Part178)[11].be_flag |= NPC_PART_FLAG_BURST_LOCK;
+            F5_PTR_GET(actor->parts, NpcPartnerAiPart)[9].be_flag |= NPC_PART_FLAG_BURST_LOCK;
+            F5_PTR_GET(actor->parts, NpcPartnerAiPart)[10].be_flag |= NPC_PART_FLAG_BURST_LOCK;
+            F5_PTR_GET(actor->parts, NpcPartnerAiPart)[11].be_flag |= NPC_PART_FLAG_BURST_LOCK;
         case NPC_CHESTBURST_PLAY_ANIM:
             if (actor->anim_state.b[1] < NPC_BURST_FRAME_SPRAY_END_U) {
                 if (!(actor->anim_state.b[1] & 3)) {
                     void *pos;
-                    p = F5_PTR_GET(actor->parts, Part178);
+                    p = F5_PTR_GET(actor->parts, NpcPartnerAiPart);
                     fx_ofs.x = NPC_BURST_ESP_X_A;
                     fx_ofs.y = actor->target_yaw * NPC_BURST_ESP_Y_STEP_A - NPC_BURST_ESP_Y_A;
                     fx_ofs.z = actor->target_yaw * NPC_BURST_ESP_Z_STEP - NPC_BURST_ESP_Z;
@@ -1614,17 +1604,17 @@ void npcai_irons_chestburst_seq(NpcIronsBurstActor *actor) {
                 if (actor->anim_state.b[1] < NPC_BURST_FRAME_SPRAY_END_U) {
                     if (((Re2GameState *)g_game_state)->opt_flags & 8) {
                         if (actor->step_cnt >= 4) {
-                            p = &F5_PTR_GET(actor->parts, Part178)[0];
+                            p = &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[0];
                             F5_PTR_GET(p->morph_data, Re2MorphWork)->weight_b += NPC_BURST_MORPH_STEP_BIG;
                             call_66288(actor, p);
-                            p = &F5_PTR_GET(actor->parts, Part178)[16];
+                            p = &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[16];
                             F5_PTR_GET(p->morph_data, Re2MorphWork)->weight_b += NPC_BURST_MORPH_STEP_BIG;
                             call_66288(actor, p);
                         } else {
-                            p = &F5_PTR_GET(actor->parts, Part178)[0];
+                            p = &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[0];
                             F5_PTR_GET(p->morph_data, Re2MorphWork)->weight_b -= NPC_BURST_MORPH_STEP_SUB;
                             call_66288(actor, p);
-                            p = &F5_PTR_GET(actor->parts, Part178)[16];
+                            p = &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[16];
                             F5_PTR_GET(p->morph_data, Re2MorphWork)->weight_b -= NPC_BURST_MORPH_STEP_SUB;
                             call_66288(actor, p);
                         }
@@ -1637,25 +1627,25 @@ void npcai_irons_chestburst_seq(NpcIronsBurstActor *actor) {
             }
             if (actor->anim_state.b[1] == NPC_BURST_FRAME_TEX_TORSO) {
                 if (((Re2GameState *)g_game_state)->opt_flags & NPC_OPT_GORE_TEX_MASK) {
-                    t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, Part178)[0], 1);
+                    t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[0], 1);
                 }
             }
             if (actor->anim_state.b[1] == NPC_BURST_FRAME_TEX_LIMBS && (((Re2GameState *)g_game_state)->opt_flags & NPC_OPT_GORE_TEX_MASK)) {
-                t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, Part178)[8], 1);
-                t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, Part178)[9], 1);
-                t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, Part178)[10], 1);
-                t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, Part178)[12], 1);
-                t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, Part178)[13], 1);
+                t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[8], 1);
+                t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[9], 1);
+                t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[10], 1);
+                t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[12], 1);
+                t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[13], 1);
             }
             if (actor->anim_state.b[1] >= NPC_BURST_FRAME_MORPH_END_U && actor->step_timer == 0 && (((Re2GameState *)g_game_state)->opt_flags & 8)) {
-                p = &F5_PTR_GET(actor->parts, Part178)[0];
+                p = &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[0];
                 F5_PTR_GET(p->morph_data, Re2MorphWork)->weight_b += NPC_BURST_MORPH_STEP_BIG;
                 if (F5_PTR_GET(p->morph_data, Re2MorphWork)->weight_b >= NPC_BURST_MORPH_OVER_MAX) {
                     F5_PTR_GET(p->morph_data, Re2MorphWork)->weight_b = FX_ONE;
                     actor->step_timer = 1;
                 }
                 call_66288(actor, p);
-                p = &F5_PTR_GET(actor->parts, Part178)[16];
+                p = &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[16];
                 F5_PTR_GET(p->morph_data, Re2MorphWork)->weight_b += NPC_BURST_MORPH_STEP_BIG;
                 if (F5_PTR_GET(p->morph_data, Re2MorphWork)->weight_b >= NPC_BURST_MORPH_OVER_MAX) {
                     F5_PTR_GET(p->morph_data, Re2MorphWork)->weight_b = FX_ONE;
@@ -1663,7 +1653,7 @@ void npcai_irons_chestburst_seq(NpcIronsBurstActor *actor) {
                 call_66288(actor, p);
             }
             if (actor->anim_state.b[1] >= NPC_BURST_FRAME_GUSH_START_U && actor->anim_state.b[1] < NPC_BURST_FRAME_GUSH_END_U && !(actor->anim_state.b[1] & 3)) {
-                esp_spawn_basic(NPC_ESP_BURST_GUSH, actor->rot_y, F5_PTR_GET(actor->parts, Part178)[0].world_mtx, NULL);
+                esp_spawn_basic(NPC_ESP_BURST_GUSH, actor->rot_y, F5_PTR_GET(actor->parts, NpcPartnerAiPart)[0].world_mtx, NULL);
             }
             if (actor->anim_state.b[1] == NPC_BURST_FRAME_EVT_ADV) {
                 F5_PTR_GET(((Re2GameState *)g_game_state)->tentacle_0, NpcBurstEventActor)->r_no_2 = 5;
@@ -1679,40 +1669,40 @@ void npcai_irons_chestburst_seq(NpcIronsBurstActor *actor) {
             }
             if (((Re2GameState *)g_game_state)->opt_flags & 8) {
                 if (actor->target_yaw >= NPC_BURST_HOLD_PULSE1_LO && actor->target_yaw < NPC_BURST_HOLD_EVT_TICK) {
-                    p = &F5_PTR_GET(actor->parts, Part178)[0];
+                    p = &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[0];
                     F5_PTR_GET(p->morph_data, Re2MorphWork)->weight_b += NPC_BURST_MORPH_HOLD_INC;
                     call_66288(actor, p);
-                    p = &F5_PTR_GET(actor->parts, Part178)[16];
+                    p = &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[16];
                     F5_PTR_GET(p->morph_data, Re2MorphWork)->weight_b += NPC_BURST_MORPH_HOLD_INC;
                     call_66288(actor, p);
                 }
                 if (actor->target_yaw >= NPC_BURST_HOLD_PULSE2_LO && actor->target_yaw < NPC_BURST_HOLD_PULSE2_HI) {
-                    p = &F5_PTR_GET(actor->parts, Part178)[0];
+                    p = &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[0];
                     F5_PTR_GET(p->morph_data, Re2MorphWork)->weight_b -= NPC_BURST_MORPH_STEP_BIG;
                     call_66288(actor, p);
-                    p = &F5_PTR_GET(actor->parts, Part178)[16];
+                    p = &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[16];
                     F5_PTR_GET(p->morph_data, Re2MorphWork)->weight_b -= NPC_BURST_MORPH_STEP_BIG;
                     call_66288(actor, p);
                 }
                 if (actor->target_yaw >= NPC_BURST_HOLD_PULSE3_LO && actor->target_yaw < NPC_BURST_HOLD_PULSE3_HI) {
-                    p = &F5_PTR_GET(actor->parts, Part178)[0];
+                    p = &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[0];
                     F5_PTR_GET(p->morph_data, Re2MorphWork)->weight_b += NPC_BURST_MORPH_STEP_SUB;
                     call_66288(actor, p);
-                    p = &F5_PTR_GET(actor->parts, Part178)[16];
+                    p = &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[16];
                     F5_PTR_GET(p->morph_data, Re2MorphWork)->weight_b += NPC_BURST_MORPH_STEP_SUB;
                     call_66288(actor, p);
                 }
                 if (actor->target_yaw >= NPC_BURST_HOLD_PULSE4_LO && actor->target_yaw < NPC_BURST_HOLD_PULSE4_HI) {
-                    p = &F5_PTR_GET(actor->parts, Part178)[0];
+                    p = &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[0];
                     F5_PTR_GET(p->morph_data, Re2MorphWork)->weight_b -= NPC_BURST_MORPH_HOLD_DEC;
                     call_66288(actor, p);
-                    p = &F5_PTR_GET(actor->parts, Part178)[16];
+                    p = &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[16];
                     F5_PTR_GET(p->morph_data, Re2MorphWork)->weight_b -= NPC_BURST_MORPH_HOLD_DEC;
                     call_66288(actor, p);
                 }
             }
             if ((u16)actor->target_yaw >= NPC_BURST_HOLD_DRIP_LO_U && (u16)actor->target_yaw < NPC_BURST_HOLD_DRIP_HI_U && !(actor->target_yaw & 7)) {
-                esp_spawn_basic(NPC_ESP_BURST_DRIP, actor->rot_y, F5_PTR_GET(actor->parts, Part178)[0].world_mtx, NULL);
+                esp_spawn_basic(NPC_ESP_BURST_DRIP, actor->rot_y, F5_PTR_GET(actor->parts, NpcPartnerAiPart)[0].world_mtx, NULL);
             }
             actor->target_yaw--;
             if (actor->target_yaw == -1) {
@@ -1730,7 +1720,7 @@ void npcai_ben_chestburst_seq(NpcBenBurstActor *actor) {
     Vec16 v;
     s32 s3 = actor->saved_pos_x;
     s32 s4 = actor->saved_pos_z;
-    NpcBenBurstPart *p;
+    NpcPartnerAiPart *p;
 
     switch (actor->r_no_2) {
     case NPC_CHESTBURST_INIT: {
@@ -1738,15 +1728,15 @@ void npcai_ben_chestburst_seq(NpcBenBurstActor *actor) {
         actor->u1E8.w = NPC_ANIM_FLAGS_BLEND;
         actor->r_no_2 = 1;
         if (((Re2GameState *)g_game_state)->opt_flags & 8) {
-            F5_PTR_GET(actor->parts, NpcBenBurstPart)[15].be_flag |= 1;
-            p = &F5_PTR_GET(actor->parts, NpcBenBurstPart)[0];
+            F5_PTR_GET(actor->parts, NpcPartnerAiPart)[15].be_flag |= 1;
+            p = &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[0];
             F5_PTR_GET(p->morph_data, Re2MorphWork)->weight_a = NPC_BURST_MORPH_INIT;
             morph_anim_eval_part_and_bones(actor, p);
-            p = &F5_PTR_GET(actor->parts, NpcBenBurstPart)[15];
+            p = &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[15];
             F5_PTR_GET(p->morph_data, Re2MorphWork)->weight_a = NPC_BURST_MORPH_INIT;
             morph_anim_eval_part_and_bones(actor, p);
         }
-        p = F5_PTR_GET(actor->parts, NpcBenBurstPart);
+        p = F5_PTR_GET(actor->parts, NpcPartnerAiPart);
         p38 = p->world_mtx;
         v.x = NPC_BURST_ESP_X_A;
         v.y = -NPC_BURST_ESP_Y_A;
@@ -1764,7 +1754,7 @@ void npcai_ben_chestburst_seq(NpcBenBurstActor *actor) {
         if (actor->u1E8.b.anim_frame < NPC_BURST_FRAME_SPRAY_END) {
             if (!(actor->u1E8.b.anim_frame & 3)) {
                 void *p38;
-                p = F5_PTR_GET(actor->parts, NpcBenBurstPart);
+                p = F5_PTR_GET(actor->parts, NpcPartnerAiPart);
                 p38 = p->world_mtx;
                 v.x = NPC_BURST_ESP_X_A;
                 v.y = actor->target_yaw * NPC_BURST_ESP_Y_STEP_A - NPC_BURST_ESP_Y_A;
@@ -1780,19 +1770,19 @@ void npcai_ben_chestburst_seq(NpcBenBurstActor *actor) {
                 if (((Re2GameState *)g_game_state)->opt_flags & 8) {
                     if (actor->step_cnt >= 4) {
                         Re2MorphWork *s;
-                        p = &F5_PTR_GET(actor->parts, NpcBenBurstPart)[0];
+                        p = &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[0];
                         F5_PTR_GET(p->morph_data, Re2MorphWork)->weight_a += NPC_BURST_MORPH_STEP_BIG;
                         morph_anim_eval_part_and_bones(actor, p);
-                        p = &F5_PTR_GET(actor->parts, NpcBenBurstPart)[15];
+                        p = &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[15];
                         s = F5_PTR_GET(p->morph_data, Re2MorphWork);
                         s->weight_a += NPC_BURST_MORPH_STEP_BIG;
                         morph_anim_eval_part_and_bones(actor, p);
                     } else {
                         Re2MorphWork *s;
-                        p = &F5_PTR_GET(actor->parts, NpcBenBurstPart)[0];
+                        p = &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[0];
                         F5_PTR_GET(p->morph_data, Re2MorphWork)->weight_a -= NPC_BURST_MORPH_STEP_SUB;
                         morph_anim_eval_part_and_bones(actor, p);
-                        p = &F5_PTR_GET(actor->parts, NpcBenBurstPart)[15];
+                        p = &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[15];
                         s = F5_PTR_GET(p->morph_data, Re2MorphWork);
                         s->weight_a -= NPC_BURST_MORPH_STEP_SUB;
                         morph_anim_eval_part_and_bones(actor, p);
@@ -1805,23 +1795,23 @@ void npcai_ben_chestburst_seq(NpcBenBurstActor *actor) {
         }
         if (actor->u1E8.b.anim_frame == NPC_BURST_FRAME_TEX_TORSO) {
             if (((Re2GameState *)g_game_state)->opt_flags & NPC_OPT_GORE_TEX_MASK) {
-                t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, NpcBenBurstPart)[9], 1);
-                t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, NpcBenBurstPart)[0], 1);
+                t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[9], 1);
+                t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[0], 1);
             }
         }
         if (actor->u1E8.b.anim_frame == NPC_BURST_FRAME_TEX_LIMBS && (((Re2GameState *)g_game_state)->opt_flags & NPC_OPT_GORE_TEX_MASK)) {
-            t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, NpcBenBurstPart)[8], 1);
-            t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, NpcBenBurstPart)[12], 1);
+            t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[8], 1);
+            t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[12], 1);
         }
         if (actor->u1E8.b.anim_frame >= NPC_BURST_FRAME_MORPH_END && actor->step_timer == 0 && (((Re2GameState *)g_game_state)->opt_flags & 8)) {
-            p = &F5_PTR_GET(actor->parts, NpcBenBurstPart)[0];
+            p = &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[0];
             F5_PTR_GET(p->morph_data, Re2MorphWork)->weight_a += NPC_BURST_MORPH_STEP_BIG;
             if (F5_PTR_GET(p->morph_data, Re2MorphWork)->weight_a > FX_ONE) {
                 F5_PTR_GET(p->morph_data, Re2MorphWork)->weight_a = FX_ONE;
                 actor->step_timer = 1;
             }
             morph_anim_eval_part_and_bones(actor, p);
-            p = &F5_PTR_GET(actor->parts, NpcBenBurstPart)[15];
+            p = &F5_PTR_GET(actor->parts, NpcPartnerAiPart)[15];
             F5_PTR_GET(p->morph_data, Re2MorphWork)->weight_a += NPC_BURST_MORPH_STEP_BIG;
             if (F5_PTR_GET(p->morph_data, Re2MorphWork)->weight_a > FX_ONE) {
                 F5_PTR_GET(p->morph_data, Re2MorphWork)->weight_a = FX_ONE;
@@ -1829,7 +1819,7 @@ void npcai_ben_chestburst_seq(NpcBenBurstActor *actor) {
             morph_anim_eval_part_and_bones(actor, p);
         }
         if (actor->u1E8.b.anim_frame >= NPC_BURST_FRAME_GUSH_START && actor->u1E8.b.anim_frame <= NPC_BURST_FRAME_GUSH_LAST && !(actor->u1E8.b.anim_frame & 3)) {
-            esp_spawn_basic(NPC_ESP_BURST_GUSH, actor->rot_y, F5_PTR_GET(actor->parts, NpcBenBurstPart)[0].world_mtx, NULL);
+            esp_spawn_basic(NPC_ESP_BURST_GUSH, actor->rot_y, F5_PTR_GET(actor->parts, NpcPartnerAiPart)[0].world_mtx, NULL);
         }
         if (actor->u1E8.b.anim_frame == NPC_BURST_FRAME_EVT_ADV) {
             F5_PTR_GET(((Re2GameState *)g_game_state)->tentacle_0, NpcBenBurstActor)->r_no_2 = 5;
@@ -1851,7 +1841,7 @@ enum NpcFollowGoalMode {
     NPC_FOLLOW_GOAL_ALT_OFFSET  = 2
 };
 
-void npcai_update_follow_goal(NpcFollowActor *actor) {
+void npcai_update_follow_goal(NpcPartnerAiActor *actor) {
 
     Vec32 route_goal;
     SVec4 offset_pos;
@@ -1862,14 +1852,14 @@ void npcai_update_follow_goal(NpcFollowActor *actor) {
     if (actor->em_id == NPC_EM_ID_SHERRY || actor->em_id == NPC_EM_ID_SHERRY_ALT) {
         idx = 1;
     }
-    if (!(((Re2GameState *)g_game_state)->status_flg & NPC_GAME_FLAG_PARTNER_ACTIVE) || actor != F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], NpcFollowActor)) {
+    if (!(((Re2GameState *)g_game_state)->status_flg & NPC_GAME_FLAG_PARTNER_ACTIVE) || actor != F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], NpcPartnerAiActor)) {
         route_goal.x = actor->follow_x;
         route_goal.z = actor->follow_z;
         route_goal.y = 0;
         blk_path_update_enemy_route(actor, &route_goal, 0, 0);
         return;
     }
-    switch (actor->partner_flags & 3) {
+    switch (actor->partner_flags.u & 3) {
     case NPC_FOLLOW_GOAL_NEAR_OFFSET:
         partner_ai_pick_closer_offset(k_npcai_follow_goal_offsets[idx].a0, k_npcai_follow_goal_offsets[idx].a1, k_npcai_follow_goal_offsets[idx].a2, &offset_pos);
         actor->follow_goal_x = route_goal.x = offset_pos.x;
@@ -1898,7 +1888,7 @@ void npcai_update_follow_goal(NpcFollowActor *actor) {
     dx = actor->x - actor->follow_goal_x;
     dz = actor->z - actor->follow_goal_z;
     F5_PTR_SET(actor->hit_col_ptr, void, &g_player_actor);
-    actor->tactic_state = gte_sqrt_u32(dx * dx + dz * dz);
+    actor->tactic_state.s = gte_sqrt_u32(dx * dx + dz * dz);
 }
 
 void npcai_dispatch_partner_ai(Re2Actor *actor, s32 anim_table, s32 anim_data) {
@@ -2159,7 +2149,7 @@ void adaai_target_noop_b(void) {
 
 }
 
-void adaai_decide_idle_cautious(AdaIdleCautiousActor *actor) {
+void adaai_decide_idle_cautious(NpcPartnerAiActor *actor) {
 
     s32 res;
     s32 ok;
@@ -2182,28 +2172,28 @@ void adaai_decide_idle_cautious(AdaIdleCautiousActor *actor) {
         F5_FPTR_GET(k_adaai_idle_cautious_aim_table[k_adaai_enemy_class_table[((AdaEnemyIdView *)F5_PTR_GET(g_partner_ai_nearest_enemies, void))->em_id - EM_ID_ZOMBIE_COP]], k_adaai_idle_cautious_aim_table_PcFn)(actor, actor->status_flags);
     }
     res = actor_calc_turn_step_xz(actor, actor->follow_goal_x, actor->follow_goal_z, ANGLE_90);
-    if (actor->partner_flags & ADA_PFLAG_TACTIC_CHANGED) {
+    if (actor->partner_flags.u & ADA_PFLAG_TACTIC_CHANGED) {
         u32 cmd = RE2_RTN_MOVE_1;
         if (res != 0) cmd = ADA_RTN_TURN_WALK;
-        actor->routine = cmd;
+        actor->routine.word = cmd;
         return;
     }
-    if ((actor->status_flags & BIT_MASK_4) == ADA_TACTIC_MULTI_FAR_BOTH && actor->tactic_state > ADA_DIST_TIGHT_FOLLOW) {
+    if ((actor->status_flags & BIT_MASK_4) == ADA_TACTIC_MULTI_FAR_BOTH && actor->tactic_state.u > ADA_DIST_TIGHT_FOLLOW) {
         u32 cmd = RE2_RTN_MOVE_1;
         if (res != 0) cmd = ADA_RTN_TURN_WALK;
-        actor->routine = cmd;
+        actor->routine.word = cmd;
         return;
     }
-    if (actor->tactic_state > ADA_DIST_FOLLOW_WALK) {
+    if (actor->tactic_state.u > ADA_DIST_FOLLOW_WALK) {
         u32 cmd = RE2_RTN_MOVE_1;
         if (res != 0) cmd = ADA_RTN_TURN_WALK;
-        actor->routine = cmd;
+        actor->routine.word = cmd;
         return;
     }
-    if (actor->tactic_state > ADA_DIST_IDLE_RUN) {
+    if (actor->tactic_state.u > ADA_DIST_IDLE_RUN) {
         u32 cmd = RE2_RTN_MOVE_2;
         if (res != 0) cmd = ADA_RTN_TURN_RUN;
-        actor->routine = cmd;
+        actor->routine.word = cmd;
         return;
     }
     ok = 0;
@@ -2211,7 +2201,7 @@ void adaai_decide_idle_cautious(AdaIdleCautiousActor *actor) {
         ok = actor_calc_turn_step_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, ANGLE_45) == 0;
     }
     if (ok) {
-        actor->routine = ADA_RTN_SIDESTEP;
+        actor->routine.word = ADA_RTN_SIDESTEP;
         return;
     }
     {
@@ -2220,12 +2210,12 @@ void adaai_decide_idle_cautious(AdaIdleCautiousActor *actor) {
             ok2 = actor_calc_turn_step_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, ANGLE_45) == 0;
         }
         if (ok2) {
-            actor->routine = ADA_RTN_SIDESTEP;
+            actor->routine.word = ADA_RTN_SIDESTEP;
         }
     }
 }
 
-void adaai_decide_idle_alert(AdaIdleAlertActor *actor) {
+void adaai_decide_idle_alert(NpcPartnerAiActor *actor) {
 
     AdaAlertEnemyIdView *p = F5_PTR_GET(g_partner_ai_nearest_enemies, void);
     s32 res;
@@ -2249,18 +2239,18 @@ void adaai_decide_idle_alert(AdaIdleAlertActor *actor) {
         F5_FPTR_GET(k_adaai_idle_alert_aim_table[k_adaai_enemy_class_table[p->em_id - EM_ID_ZOMBIE_COP]], k_adaai_idle_alert_aim_table_PcFn)(actor, actor->status_flags);
     }
     res = actor_calc_turn_step_xz(actor, actor->follow_goal_x, actor->follow_goal_z, ANGLE_90);
-    d = actor->tactic_state;
+    d = actor->tactic_state.u;
     if (d > ADA_DIST_FOLLOW_WALK) {
         u32 val = RE2_RTN_MOVE_1;
         if (res != 0) {
             val = ADA_RTN_TURN_WALK;
         }
-        actor->routine = val;
+        actor->routine.word = val;
     } else if (d > ADA_DIST_IDLE_RUN) {
         if (res != 0) {
-            actor->routine = ADA_RTN_TURN_RUN;
+            actor->routine.word = ADA_RTN_TURN_RUN;
         } else {
-            actor->routine = RE2_RTN_MOVE_2;
+            actor->routine.word = RE2_RTN_MOVE_2;
         }
     }
 }

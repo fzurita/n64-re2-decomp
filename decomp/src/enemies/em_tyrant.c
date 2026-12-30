@@ -584,14 +584,41 @@ typedef struct {
     u16 yaw_ofs;
     s32 part_idx;
 } TyrantHitBloodEntry;
-typedef struct {
-    u8 pad0[0x26E];
+typedef struct TyrantActorView2 {
+    u8 pad_0[0x4];
+    Re2RoutineState routine_0;
+    u8 pad_8[0x20];
+    Re2Split32 pos_x;
+    u8 pad_2c[0x4];
+    Re2Split32 pos_z;
+    s16 prev_pos_x;
+    u8 pad_36[0x2];
+    s16 prev_pos_z;
+    u8 pad_3a[0x16a];
+    s32 anim_data_ptr;
+    u8 pad_1a8[0x2];
+    u16 type_flags;
+    u8 pad_1ac[0x6c];
+    s32 bone_data_ptr;
+    u8 pad_21c[0x44];
+    s16 nav_target_x;
+    s16 nav_target_z;
+    u8 pad_264[0xa];
     u8 hit_zone;
-    u8 pad26F[0x4D];
-    F5_FPTR_CELL(TyrantFxCb) fx_cb;
-    u8 pad2C0[4];
+    u8 hit_cooldown;
+    u8 pad_270[0x1c];
+    u32 player_dist;
+    u8 pad_290[0x2c];
+    F5_PTR_CELL(void) fx_cb;
+    u16 ai_flags;
+    s16 move_delta;
     u8 fx_step;
-} TyrantBleedWork;
+    u8 pad_2c5[0x1];
+    u8 punch_cooldown;
+    u8 charge_cooldown;
+    u8 grab_cooldown;
+    u8 heavy_cooldown;
+} TyrantActorView2;
 typedef struct {
     u8 pad[8];
     u16 part_idx;
@@ -632,28 +659,6 @@ typedef struct {
 typedef void (*TyrantPlGrabCb)(void);
 
 
-typedef struct {
-    u8 pad_00[4];
-    s32 state_word;
-    u8 pad_08[0x22];
-    s16 pos_x_lo;
-    u8 pad_2C[6];
-    s16 pos_z_lo;
-    u8 pad_34[0x176];
-    u16 type_flags;
-    u8 pad_1AC[0xB4];
-    s16 nav_target_x;
-    s16 nav_target_z;
-    u8 pad_264[0x28];
-    u32 player_dist;
-    u8 pad_290[0x30];
-    u16 ai_flags;
-    u8 pad_2C2[4];
-    u8 punch_cooldown;
-    u8 charge_cooldown;
-    u8 grab_cooldown;
-    u8 heavy_cooldown;
-} TyrantSelectActor;
 
 typedef struct {
     u8 pad_00[0x28];
@@ -1088,7 +1093,7 @@ extern s32 em_util_move_toward_xz(void *, Vec32 *, s32);
 extern s32 em_util_approach_s32(s32 *, s32, s32);
 extern void actor_set_defeated_flag(void *);
 void tyrant_spawn_hit_blood(TyrantActor *actor, s32 count, s32 esp_type, s32 esp_seq, s32 esp_param, s32 zone_flags);
-void tyrant_tick_bleed_fx(TyrantBleedWork *actor);
+void tyrant_tick_bleed_fx(TyrantActorView2 *actor);
 void tyrant_spawn_flame_fx(TyrantActor *actor);
 void tyrant_tick_spark_fx(TyrantActor *actor);
 void tyrant_player_grab_update(TyrantActor *player);
@@ -1329,7 +1334,7 @@ void tyrant_spawn_weapon_hit_fx(TyrantActor *actor) {
         break;
     case WPN_SMG:
     case WPN_GATLING_GUN:
-        tyrant_tick_bleed_fx((TyrantBleedWork *)actor);
+        tyrant_tick_bleed_fx((TyrantActorView2 *)actor);
         break;
     case WPN_ROCKET_LAUNCHER:
     case WPN_BERETTA:
@@ -1369,7 +1374,7 @@ void tyrant_spawn_hit_blood(TyrantActor *actor, s32 count, s32 esp_type, s32 esp
     }
 }
 
-void tyrant_tick_bleed_fx(TyrantBleedWork *actor) {
+void tyrant_tick_bleed_fx(TyrantActorView2 *actor) {
 
     switch (actor->fx_step) {
     case TYRANT_BLEED_START:
@@ -1716,7 +1721,7 @@ static inline s32 iabs(s32 x) {
     return x < 0 ? -x : x;
 }
 
-void tyrant_select_attack(TyrantSelectActor *actor) {
+void tyrant_select_attack(TyrantActorView2 *actor) {
 
     SVECTOR probe_ofs;
     VECTOR probe_pos;
@@ -1731,7 +1736,7 @@ void tyrant_select_attack(TyrantSelectActor *actor) {
     if (((TyrantSelectGameState *)g_game_state)->pl_hp < 0) {
         return;
     }
-    dir = actor_atan2_xz(actor->pos_x_lo, actor->pos_z_lo, ((TyrantSelectGameState *)g_game_state)->pl_pos_x.h.lo, ((TyrantSelectGameState *)g_game_state)->pl_pos_z.h.lo);
+    dir = actor_atan2_xz(actor->pos_x.s.lo, actor->pos_z.s.lo, ((TyrantSelectGameState *)g_game_state)->pl_pos_x.h.lo, ((TyrantSelectGameState *)g_game_state)->pl_pos_z.h.lo);
     ang = tyrant_angle_to_player((Re2Actor *)actor);
     if (iabs(ang) < TYRANT_SEL_SLAM_ANG && actor->player_dist < TYRANT_SEL_SLAM_DIST_U && ((TyrantSelectGameState *)g_game_state)->pl_hp < TYRANT_SEL_SLAM_HP) {
         probe_ofs.vz = 0;
@@ -1740,16 +1745,16 @@ void tyrant_select_attack(TyrantSelectActor *actor) {
         probe_pos.vx = probe_ofs.vx + ((TyrantSelectGameState *)g_game_state)->pl_pos_x.w;
         probe_pos.vz = probe_ofs.vz + ((TyrantSelectGameState *)g_game_state)->pl_pos_z.w;
         if (sca_check_actor_collision(&probe_pos, 0, 1 << ((TyrantSelectGameState *)g_game_state)->pl_floor_idx, TYRANT_SCA_WALL_MASK) != 0) {
-            actor->state_word = TYRANT_RTN_CORNER_SLAM;
+            actor->routine_0.s_word = TYRANT_RTN_CORNER_SLAM;
             return;
         }
     }
     if (((TyrantSelectGameState *)g_game_state)->pl_hp < TYRANT_SEL_SMASH_HP && actor->heavy_cooldown == 0 && iabs(ang) < TYRANT_SEL_SLAM_ANG && actor->player_dist < TYRANT_SEL_CLOSE_DIST_U) {
-        actor->state_word = TYRANT_RTN_HEAVY_SMASH;
+        actor->routine_0.s_word = TYRANT_RTN_HEAVY_SMASH;
         return;
     }
     if (actor->punch_cooldown != 0 && actor->grab_cooldown == 0 && iabs(ang) < TYRANT_SEL_SLAM_ANG && actor->player_dist < TYRANT_SEL_CLOSE_DIST_U) {
-        actor->state_word = TYRANT_RTN_CORNER_SLAM;
+        actor->routine_0.s_word = TYRANT_RTN_CORNER_SLAM;
         return;
     }
     if (((TyrantSelectGameState *)g_game_state)->pl_hp >= TYRANT_SEL_HOOK_HP_HIGH) {
@@ -1766,14 +1771,14 @@ void tyrant_select_attack(TyrantSelectActor *actor) {
                 } else {
                     actor->ai_flags |= TYRANT_AI_FLAG_COMBO_READY;
                 }
-                actor->state_word = (ang > 0) ? TYRANT_RTN_RIGHT_HOOK : TYRANT_RTN_LEFT_HOOK;
+                actor->routine_0.s_word = (ang > 0) ? TYRANT_RTN_RIGHT_HOOK : TYRANT_RTN_LEFT_HOOK;
                 return;
             }
             actor_turn_toward_xz(actor, actor->nav_target_x, actor->nav_target_z, TYRANT_SEL_TURN_SPEED);
         }
     } else if (actor->punch_cooldown == 0 && actor->player_dist < TYRANT_SEL_SLAM_DIST_U) {
         if (iabs(ang) < TYRANT_SEL_HOOK_ANG_LOW) {
-            s32 *state_ptr = &actor->state_word;
+            s32 *state_ptr = &actor->routine_0.s_word;
             actor->ai_flags |= TYRANT_AI_FLAG_COMBO_READY;
             *state_ptr = (ang > 0) ? TYRANT_RTN_RIGHT_HOOK : TYRANT_RTN_LEFT_HOOK;
             return;
@@ -1787,7 +1792,7 @@ void tyrant_select_attack(TyrantSelectActor *actor) {
         (actor_rand_u8() & BIT_MASK_5) == 8 &&
         (actor->player_dist > TYRANT_SEL_LUNGE_DIST_MIN_U && actor->player_dist < TYRANT_SEL_LUNGE_DIST_MAX_U) &&
         iabs(ang) < TYRANT_SEL_LUNGE_ANG) {
-        actor->state_word = TYRANT_RTN_LUNGE_PUNCH;
+        actor->routine_0.s_word = TYRANT_RTN_LUNGE_PUNCH;
     }
 }
 
@@ -1807,7 +1812,7 @@ void tyrant_walk_exec(TyrantWalkWork *actor) {
 
     s32 ok;
 
-    tyrant_select_attack((TyrantSelectActor *)actor);
+    tyrant_select_attack((TyrantActorView2 *)actor);
     if ((actor->type_flags & TYRANT_TYPE_TIER_MASK) == TYRANT_TYPE_TIER_1) {
         ok = actor->player_dist < TYRANT_WALK_MAX_DIST_T1_U;
     } else {
@@ -1853,7 +1858,7 @@ void tyrant_approach_exec(TyrantActor *actor) {
 
     void *a1;
 
-    tyrant_select_attack((TyrantSelectActor *)actor);
+    tyrant_select_attack((TyrantActorView2 *)actor);
     if (((Re2GameState *)g_game_state)->pl_hp >= 0 && actor->player_dist < TYRANT_APPROACH_STOP_DIST_U) {
         actor->routine.w = RE2_RTN_MOVE_1;
         return;

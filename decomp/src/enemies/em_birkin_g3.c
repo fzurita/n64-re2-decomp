@@ -1160,16 +1160,6 @@ typedef struct {
     u16 h4;
 } BirkinG3PartFxEntry;
 typedef struct {
-    u8 pad00[0x38];
-    u8 world_mtx[0x16];
-    u16 world_x_lo;
-    u16 pad50;
-    u16 world_y_lo;
-    u16 pad54;
-    u16 world_z_lo;
-    u8 pad58[0x120];
-} BirkinG3PartFxOffsetPart;
-typedef struct {
     u8 a;
     u8 b;
     u16 c;
@@ -3576,19 +3566,19 @@ void birkin_g3_spawn_part_fx_offset(Re2Actor *work, u8 part_idx, u8 fx_idx, SVEC
     SVECTOR sv;
     BirkinG3PartFxOffsetEntry *e;
     s32 ang;
-    BirkinG3PartFxOffsetPart *p;
+    Re2PartsWork *p;
     u8 fx_flags;
     s32 id;
 
     e = &((BirkinG3PartFxOffsetEntry *)k_birkin_g3_esp_def_tbl)[fx_idx];
     ang = (s16)actor_atan2_xz(work->pos_x.s.lo, work->pos_z.s.lo, ((Re2Actor *)g_player_actor)->pos_x.s.lo, ((Re2Actor *)g_player_actor)->pos_z.s.lo);
-    p = &F5_PTR_GET(work->parts, BirkinG3PartFxOffsetPart)[part_idx];
+    p = &F5_PTR_GET(work->parts, Re2PartsWork)[part_idx];
     fx_flags = e->a;
     id = fx_flags & BIT_MASK_7;
     if (!(fx_flags & S8_SIGN_BIT)) {
-        sv.vx = p->world_x_lo + offset->vx;
-        sv.vy = p->world_y_lo + offset->vy;
-        sv.vz = p->world_z_lo + offset->vz;
+        sv.vx = p->world_x.u.lo + offset->vx;
+        sv.vy = p->world_y.u.lo + offset->vy;
+        sv.vz = p->world_z.u.lo + offset->vz;
         esp_spawn_basic((id << 24) | ((e->b + e->c) << 16) | e->d, ang, &k_gte_identity_mtx, &sv);
     } else {
         esp_spawn_basic((id << 24) | ((e->b + e->c) << 16) | e->d, ang, p->world_mtx, offset);

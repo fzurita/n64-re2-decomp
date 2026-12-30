@@ -144,12 +144,6 @@ typedef struct {
     s16 vx, vy, vz, pad;
 } SVECTOR;
 typedef struct {
-    u8 pad00[0x38];
-    u8 world_mat[0x1A];
-    s16 pos_y;
-    u8 pad54[0x124];
-} SndActorPart;
-typedef struct {
     u8 pad00[8];
     u8 actor_id;
     u8 pad09[0x1F];
@@ -161,7 +155,7 @@ typedef struct {
     u8 pad1A3[5];
     s16 water_y;
     u8 pad1AA[0x8A];
-    F5_PTR_CELL(SndActorPart) parts;
+    F5_PTR_CELL(Re2PartsWork) parts;
     u8 pad238[0x48];
     u32 footstep_override;
 } SndFootstepActor;
@@ -799,7 +793,7 @@ void sndmgr_play_footstep_sfx(u16 step_type, u16 foot_side, SndFootstepActor *ac
 
     SVECTOR splash_ofs;
     s16 floor_type;
-    SndActorPart *p;
+    Re2PartsWork *p;
     s32 ch;
     SndEdhBankEntry *tbl;
     s32 fp;
@@ -824,9 +818,9 @@ void sndmgr_play_footstep_sfx(u16 step_type, u16 foot_side, SndFootstepActor *ac
 
     if (actor->water_y != 0) {
         tbl = F5_PTR_GET(g_snd_edh_bank_room_ptr, SndEdhBankEntry);
-        p = F5_PTR_GET(actor->parts, SndActorPart);
+        p = F5_PTR_GET(actor->parts, Re2PartsWork);
         p++;
-        splash_ofs.vy = actor->water_y - p->pos_y;
+        splash_ofs.vy = actor->water_y - p->world_y.s.lo;
         fp = 2;
         floor_type = SND_FOOTSTEP_TYPE_WATER;
         if (foot_side == 4) {
@@ -849,17 +843,17 @@ void sndmgr_play_footstep_sfx(u16 step_type, u16 foot_side, SndFootstepActor *ac
             splash_ofs.vy += SND_SPLASH_OFS_SMALL_WALK;
             if (step_type == 0) {
                 splash_ofs.vx = SND_SPLASH_OFS_SMALL_WALK;
-                esp_spawn_basic(SND_ESP_SPLASH_WALK_FWD, ((Re2GameState *)g_game_state)->pl_rot_y, p->world_mat, &splash_ofs);
+                esp_spawn_basic(SND_ESP_SPLASH_WALK_FWD, ((Re2GameState *)g_game_state)->pl_rot_y, p->world_mtx, &splash_ofs);
                 splash_ofs.vx = 0;
-                esp_spawn_basic(SND_ESP_SPLASH_WALK_SIDE, ((Re2GameState *)g_game_state)->pl_rot_y + ANGLE_90, p->world_mat, &splash_ofs);
-                esp_spawn_basic(SND_ESP_SPLASH_WALK_SIDE, ((Re2GameState *)g_game_state)->pl_rot_y + ANGLE_270, p->world_mat, &splash_ofs);
+                esp_spawn_basic(SND_ESP_SPLASH_WALK_SIDE, ((Re2GameState *)g_game_state)->pl_rot_y + ANGLE_90, p->world_mtx, &splash_ofs);
+                esp_spawn_basic(SND_ESP_SPLASH_WALK_SIDE, ((Re2GameState *)g_game_state)->pl_rot_y + ANGLE_270, p->world_mtx, &splash_ofs);
             }
             if (step_type == 1) {
                 splash_ofs.vx = SND_SPLASH_OFS_SMALL_RUN;
-                esp_spawn_basic(SND_ESP_SPLASH_SMALL_RUN_FWD, ((Re2GameState *)g_game_state)->pl_rot_y, p->world_mat, &splash_ofs);
+                esp_spawn_basic(SND_ESP_SPLASH_SMALL_RUN_FWD, ((Re2GameState *)g_game_state)->pl_rot_y, p->world_mtx, &splash_ofs);
                 splash_ofs.vx = 0;
-                esp_spawn_basic(SND_ESP_SPLASH_WALK_FWD, ((Re2GameState *)g_game_state)->pl_rot_y + ANGLE_90, p->world_mat, &splash_ofs);
-                esp_spawn_basic(SND_ESP_SPLASH_WALK_FWD, ((Re2GameState *)g_game_state)->pl_rot_y + ANGLE_270, p->world_mat, &splash_ofs);
+                esp_spawn_basic(SND_ESP_SPLASH_WALK_FWD, ((Re2GameState *)g_game_state)->pl_rot_y + ANGLE_90, p->world_mtx, &splash_ofs);
+                esp_spawn_basic(SND_ESP_SPLASH_WALK_FWD, ((Re2GameState *)g_game_state)->pl_rot_y + ANGLE_270, p->world_mtx, &splash_ofs);
             }
         } else {
             if (splash_ofs.vy < SND_SPLASH_DEPTH_STD_MAX && actor->actor_id < EM_ID_ZOMBIE_COP) {
@@ -874,17 +868,17 @@ void sndmgr_play_footstep_sfx(u16 step_type, u16 foot_side, SndFootstepActor *ac
             }
             if (step_type == 0) {
                 splash_ofs.vx = SND_SPLASH_OFS_STD_WALK;
-                esp_spawn_basic(SND_ESP_SPLASH_WALK_FWD, ((Re2GameState *)g_game_state)->pl_rot_y, p->world_mat, &splash_ofs);
+                esp_spawn_basic(SND_ESP_SPLASH_WALK_FWD, ((Re2GameState *)g_game_state)->pl_rot_y, p->world_mtx, &splash_ofs);
                 splash_ofs.vx = 0;
-                esp_spawn_basic(SND_ESP_SPLASH_WALK_SIDE, ((Re2GameState *)g_game_state)->pl_rot_y + ANGLE_90, p->world_mat, &splash_ofs);
-                esp_spawn_basic(SND_ESP_SPLASH_WALK_SIDE, ((Re2GameState *)g_game_state)->pl_rot_y + ANGLE_270, p->world_mat, &splash_ofs);
+                esp_spawn_basic(SND_ESP_SPLASH_WALK_SIDE, ((Re2GameState *)g_game_state)->pl_rot_y + ANGLE_90, p->world_mtx, &splash_ofs);
+                esp_spawn_basic(SND_ESP_SPLASH_WALK_SIDE, ((Re2GameState *)g_game_state)->pl_rot_y + ANGLE_270, p->world_mtx, &splash_ofs);
             }
             if (step_type == 1) {
                 splash_ofs.vx = SND_SPLASH_OFS_STD_RUN;
-                esp_spawn_basic(SND_ESP_SPLASH_STD_RUN_FWD, ((Re2GameState *)g_game_state)->pl_rot_y, p->world_mat, &splash_ofs);
+                esp_spawn_basic(SND_ESP_SPLASH_STD_RUN_FWD, ((Re2GameState *)g_game_state)->pl_rot_y, p->world_mtx, &splash_ofs);
                 splash_ofs.vx = 0;
-                esp_spawn_basic(SND_ESP_SPLASH_STD_RUN_SIDE, ((Re2GameState *)g_game_state)->pl_rot_y + ANGLE_90, p->world_mat, &splash_ofs);
-                esp_spawn_basic(SND_ESP_SPLASH_STD_RUN_SIDE, ((Re2GameState *)g_game_state)->pl_rot_y + ANGLE_270, p->world_mat, &splash_ofs);
+                esp_spawn_basic(SND_ESP_SPLASH_STD_RUN_SIDE, ((Re2GameState *)g_game_state)->pl_rot_y + ANGLE_90, p->world_mtx, &splash_ofs);
+                esp_spawn_basic(SND_ESP_SPLASH_STD_RUN_SIDE, ((Re2GameState *)g_game_state)->pl_rot_y + ANGLE_270, p->world_mtx, &splash_ofs);
             }
         }
     }

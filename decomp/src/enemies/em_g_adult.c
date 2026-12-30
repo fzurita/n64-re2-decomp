@@ -268,12 +268,6 @@
 typedef void (*GAdultPlayerHookFn)(void *);
 
 typedef struct {
-    u8 pad0[0x1828C];
-    F5_PTR_CELL(F5_PTR_CELL(u8)) enemy_list_end;
-    u8 pad18290[0x17D0];
-    s32 event_flg;
-} GAdultUpdateGameState;
-typedef struct {
     u8 pad0[0x18000];
     struct {
         u8 pad0[0x284];
@@ -1033,7 +1027,7 @@ void g_adult_update(GAdultWork *work) {
     F5_PTR_CELL(u8) *p;
 
     blk_path_update_enemy_route(work, g_player_pos, 0, 0);
-    if (((GAdultUpdateGameState *)g_game_state)->event_flg & G_ADULT_EVENT_PAUSE_FLAG) {
+    if (((Re2GameState *)g_game_state)->scenario_flags & G_ADULT_EVENT_PAUSE_FLAG) {
         return;
     }
     if (work->invuln_timer.u & BIT_MASK_7) {
@@ -1101,7 +1095,7 @@ void g_adult_update(GAdultWork *work) {
     work->col_cyl[1].world_x = part->world_x.full;
     work->col_cyl[1].world_z = part->world_z.full;
     work->col_mask = INVALID_IDX_U8;
-    for (p = g_actor_ptr_list; p != F5_PTR_GET(((GAdultUpdateGameState *)g_game_state)->enemy_list_end, F5_PTR_CELL(u8)); p++) {
+    for (p = g_actor_ptr_list; p != F5_PTR_GET(((Re2GameState *)g_game_state)->enemy_list_end, F5_PTR_CELL(u8)); p++) {
         if ((u8 *)work != F5_PTR_GET(*p, u8) && (*(s32 *)F5_PTR_GET(*p, u8) & BE_FLAG_ALIVE)) {
             col_actor_vs_actor(F5_PTR_GET(*p, u8), work);
         }

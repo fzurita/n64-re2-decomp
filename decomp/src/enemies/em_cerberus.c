@@ -312,11 +312,38 @@ typedef struct {
     u8 pad_1A[0x16];
 } CerberusChaseSub;
 
-typedef struct {
-    u8 pad_00[0x28];
-    u8 pos_block[0x1CA];
+typedef struct CerberusActor {
+    u8 pad_0[0x4];
+    Re2RoutineState routine_0;
+    u8 actor_id;
+    u8 pad_9[0x4];
+    u8 em_flags_hi;
+    u8 pad_e[0x1a];
+    u8 pos_block[458];
     s16 hp;
-} CerberusTargetActor;
+    u8 pad_1f4[0x24];
+    s32 anim_delta_ptr;
+    u8 pad_21c[0x8];
+    s32 grapple_data_a;
+    s32 grapple_data_b;
+    u8 pad_22c[0x8];
+    F5_PTR_CELL(void) parts;
+    u8 pad_238[0x18];
+    F5_PTR_CELL(void) target_actor;
+    u8 pad_254[0x1b];
+    u8 invuln_timer;
+    u8 pad_270[0x45];
+    s8 air_flag;
+    u8 pad_2b6[0x4];
+    u8 aux_flag_a;
+    s8 status_bits;
+    u8 pad_2bc[0xc];
+    u8 fx_state;
+    u8 pad_2c9[0x3];
+    u8 ai_step_a;
+    u8 pad_2cd[0x1];
+    u8 ai_step_c;
+} CerberusActor;
 
 
 typedef struct {
@@ -617,16 +644,6 @@ typedef struct {
     CerberusBiteSub sub_data;
 } CerberusBiteActor;
 typedef struct {
-    u8 pad0[6];
-    s16 routine_23;
-    u8 pad08[0x1E1];
-    u8 anim_frame;
-    u8 pad1EA[0xCB];
-    s8 air_flag;
-    u8 pad2B6[5];
-    s8 status_bits;
-} CerberusBiteAltActor;
-typedef struct {
     u8 pad0[0x6];
     union {
         s16 s;
@@ -804,25 +821,9 @@ typedef struct CerberusIdleActor {
     CerberusIdleSub sub;
 } CerberusIdleActor;
 typedef struct {
-    u8 pad0[0x2BA];
-    u8 aux_flag_a;
-    u8 pad2BB[0xD];
-    u8 fx_state;
-} CerberusAuxActor;
-typedef struct {
     u8 pad0[7];
     u8 sub_flag_7;
 } CerberusFxSub;
-typedef struct {
-    u8 pad0[0x38];
-    u8 world_mat[0x16];
-    s16 world_x_lo;
-    u8 pad50[2];
-    s16 world_y_lo;
-    u8 pad54[2];
-    s16 world_z_lo;
-    u8 pad58[0x120];
-} CerberusFxPart;
 typedef struct {
     u8 pad0[0x66];
     s16 cdir_y;
@@ -1036,7 +1037,7 @@ void cerberus_accel_speed(CerberusWork *actor, s32 accel, s32 max_speed);
 void cerberus_decel_speed(CerberusWork *actor, s32 decel, s32 min_speed);
 void cerberus_set_run_lean_anim(CerberusWork *actor, s16 turn_step);
 s32 cerberus_check_lunge_range(CerberusWork *actor);
-s32 cerberus_check_bite_targets(CerberusAuxActor *actor);
+s32 cerberus_check_bite_targets(CerberusActor *actor);
 void cerberus_spawn_fx(CerberusFxActor *actor, u8 part_idx, u8 fx_idx);
 void cerberus_set_target_damage_state(s32 is_partner, s32 hit_hemi);
 void cerberus_set_target_death_state(s32 is_partner);
@@ -1341,13 +1342,13 @@ void cerberus_run_chase(CerberusWork *actor) {
 
     s32 res;
     s32 turn_step;
-    CerberusTargetActor *target;
+    CerberusActor *target;
     CerberusChaseSub *p = &actor->sub;
 
     cerberus_accel_speed(actor, CERB_ACCEL_RUN, CERB_SPD_RUN_MAX);
     turn_step = 0;
     if (p->bypass_timer == 0) {
-        target = (CerberusTargetActor *)cerberus_select_target(actor);
+        target = (CerberusActor *)cerberus_select_target(actor);
         blk_path_update_enemy_route(actor, target->pos_block, 0, 0);
         turn_step = actor_calc_turn_step_xz(actor, actor->dest_x, actor->dest_z, p->turn_rate.s);
         if (p->stall_count >= CERB_RUN_STALL_LIMIT && turn_step == 0) {
@@ -1558,7 +1559,7 @@ s32 cerberus_update_jump_physics(CerberusWork *actor, s32 anim_chunk, s32 anim_d
 
     actor_apply_local_vel_yz(actor, 0, 0);
     actor->vel_y.u = (u16) (actor->vel_y.u + CERB_GRAVITY);
-    jump_status = cerberus_check_bite_targets((CerberusAuxActor *)actor) == 1;
+    jump_status = cerberus_check_bite_targets((CerberusActor *)actor) == 1;
     if (((s16) actor->vel_y.u >= 0) && (jump_status == 0)) {
         jump_status = -1;
     } else if (actor->anim_state.bytes.anim_frame != 0) {
@@ -1824,21 +1825,21 @@ void cerberus_maul_bite(CerberusBiteActor *actor, s32 anim_chunk, s32 anim_delta
         actor_sync_grapple_origin(pl, anim_chunk, anim_delta, 0);
         actor_apply_grapple_offset(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), 0);
         if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), CERB_ANIM_STEP_SLOW) != 0) {
-            ((CerberusBiteAltActor *)actor)->routine_23 = CERB_SUB_1;
+            ((CerberusActor *)actor)->routine_0.s16s.lo = CERB_SUB_1;
             actor->anim_state = CERB_ANIM_MAUL_FINISH_A;
             actor_extract_anim_root_delta(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), 0);
             skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), CERB_ANIM_STEP_SLOW);
-            ((CerberusBiteAltActor *)actor)->status_bits = 0;
+            ((CerberusActor *)actor)->status_bits = 0;
             return;
         }
-        if (((CerberusBiteAltActor *)actor)->anim_frame == CERB_MAUL_BLOOD_FRAME_A) {
+        if (((CerberusActor *)actor)->pos_block[449] == CERB_MAUL_BLOOD_FRAME_A) {
             sub->sub_flag_7 = CERB_MAUL_BLOOD_BURST_CNT;
             p = &F5_PTR_GET(actor->parts, CerberusBitePart)[4];
             p->flags |= S8_SIGN_BIT;
             p->ik_param_0 = CERB_MAUL_PART_IK_P0;
             p->ik_param_2 = CERB_MAUL_PART_TINT;
         }
-        if (((CerberusBiteAltActor *)actor)->anim_frame == CERB_MAUL_BLOOD_FRAME_B) {
+        if (((CerberusActor *)actor)->pos_block[449] == CERB_MAUL_BLOOD_FRAME_B) {
             for (i = 0; i < 4; i++) {
                 p = &F5_PTR_GET(((CerberusBiteGameState *)g_game_state)->s18000.pl.parts, CerberusBitePart)[k_cerberus_maul_pl_parts_tbl[i]];
                 p->ik_param_0 = CERB_MAUL_PART_IK_P0;
@@ -1858,7 +1859,7 @@ void cerberus_maul_bite(CerberusBiteActor *actor, s32 anim_chunk, s32 anim_delta
         if (actor->pos_y >= actor->ground_y) {
             actor->pos_y = actor->ground_y;
             actor->vel_y = 0;
-            ((CerberusBiteAltActor *)actor)->air_flag = 0;
+            ((CerberusActor *)actor)->air_flag = 0;
         }
         if (pl->actor_id & 1) {
             actor->se_flg--;
@@ -3107,7 +3108,7 @@ s32 cerberus_apply_bite_hit(CerberusIdleActor *actor, s32 is_partner) {
     return sub->sub_flag_6;
 }
 
-s32 cerberus_check_bite_targets(CerberusAuxActor *actor) {
+s32 cerberus_check_bite_targets(CerberusActor *actor) {
 
     if (actor->fx_state != 0) {
         return 0;
@@ -3130,7 +3131,7 @@ void cerberus_spawn_fx(CerberusFxActor *actor, u8 part_idx, u8 fx_idx) {
     CerberusFxSub *sub = &actor->sub;
     CerberusFxDesc *ent;
     CerberusFxActor *p;
-    CerberusFxPart *part;
+    Re2PartsWork *part;
     s32 ang;
     u8 r;
     u8 flags;
@@ -3144,7 +3145,7 @@ void cerberus_spawn_fx(CerberusFxActor *actor, u8 part_idx, u8 fx_idx) {
             p = actor;
         }
         r = actor_rand_u8();
-        part = (CerberusFxPart *)F5_PTR_GET(p->parts, u8);
+        part = (Re2PartsWork *)F5_PTR_GET(p->parts, u8);
         part += (part_idx & BIT_MASK_7);
         ang = p->cdir_y + (r & ((ent->angle_spread << 1) - 1)) - ent->angle_spread;
         flags = ent->fx_flags;
@@ -3153,11 +3154,11 @@ void cerberus_spawn_fx(CerberusFxActor *actor, u8 part_idx, u8 fx_idx) {
             vec.x = 0;
             vec.y = 0;
             vec.z = 0;
-            esp_spawn_basic((type << 24) | (ent->fx_subtype << 16) | ent->fx_param, ang, part->world_mat, &vec);
+            esp_spawn_basic((type << 24) | (ent->fx_subtype << 16) | ent->fx_param, ang, part->world_mtx, &vec);
         } else {
-            vec.x = part->world_x_lo;
-            vec.y = part->world_y_lo;
-            vec.z = part->world_z_lo;
+            vec.x = part->world_x.s.lo;
+            vec.y = part->world_y.s.lo;
+            vec.z = part->world_z.s.lo;
             esp_spawn_basic((type << 24) | (ent->fx_subtype << 16) | ent->fx_param, ang, &k_gte_identity_mtx, &vec);
         }
         sub->sub_flag_7--;

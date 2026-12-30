@@ -87,30 +87,44 @@ typedef struct {
 typedef struct {
     u32 mask;
 } RoachLatchMask;
-typedef struct {
+typedef struct RoachActor {
     u32 be_flg;
-    u32 routine;
-    u8 pad08[0x20];
+    Re2RoutineState routine;
+    u8 pad_8[0x20];
     s32 pos_x;
     s32 pos_y;
     s32 pos_z;
-    u8 pad34[0x170];
+    u8 pad_34[0x4];
+    s16 pipe_limit_z;
+    u8 pad_3a[0x36];
+    F5_PTR_CELL(void) rot_mtx_ptr;
+    u8 pad_74[0x130];
     s32 anim_data_ptr;
-    u8 pad1A8[0x4A];
+    u8 pad_1a8[0x30];
+    s16 local_rot_x;
+    s16 local_rot_y;
+    s16 local_rot_z;
+    u8 pad_1de[0x2];
+    s16 vel_x;
+    s16 vel_y;
+    u8 pad_1e4[0xe];
     s16 hp;
-    u8 pad1F4[0x24];
+    s16 state_timer;
+    u8 pad_1f6[0x22];
     s32 bone_data_ptr;
-    u8 pad21C[0x53];
+    u8 pad_21c[0x18];
+    F5_PTR_CELL(void) parts;
+    u8 pad_238[0x37];
     u8 hit_cooldown;
-    u8 pad270[0x1C];
+    u8 pad_270[0x1c];
     u32 player_dist;
-    u8 pad290[0x2A];
+    u8 pad_290[0x2a];
     u16 ai_flags;
-    u8 pad2BC[6];
+    u8 pad_2bc[0x6];
     u8 latch_slot;
     u8 stomp_flag;
     u8 burn_fx_timer;
-} RoachUpdateWork;
+} RoachActor;
 typedef struct {
     s32 w[8];
 } Chunk32;
@@ -315,10 +329,6 @@ typedef struct {
     u16 rot_z;
 } RoachLatchEntry;
 typedef struct {
-    u8 pad00[0x38];
-    u8 world_mtx[0x140];
-} RoachPlayerPart;
-typedef struct {
     u32 be_flg;
     union {
         s32 w;
@@ -357,29 +367,6 @@ typedef struct {
     u8 pad2F4[0x468 - 0x2F4];
     s32 wing_r_visible;
 } RoachDieParts;
-typedef struct {
-    u8 pad00[6];
-    u8 routine_2;
-    u8 pad07[0x21];
-    s32 pos_x;
-    s32 pos_y;
-    s32 pos_z;
-    u8 pad34[4];
-    s16 pipe_limit_z;
-    u8 pad3A[0x36];
-    F5_PTR_CELL(void) rot_mtx_ptr;
-    u8 pad74[0x164];
-    s16 local_rot_x;
-    s16 local_rot_y;
-    s16 local_rot_z;
-    s16 local_rot_pad;
-    s16 vel_x;
-    s16 vel_y;
-    u8 pad1E4[0x10];
-    s16 state_timer;
-    u8 pad1F6[0x3E];
-    F5_PTR_CELL(RoachDieParts) parts;
-} RoachDieFallWork;
 typedef union {
     s32 w;
     struct {
@@ -480,7 +467,7 @@ extern s32 sca_query_floor_ceil_y(s32 *, s32, s32, s32);
 extern s32 skelanim_step_euler_keyframe(void *, void *, void *, s32);
 extern void sndmgr_queue_actor_sfx(s32, void *);
 
-void roach_update(RoachUpdateWork *roach) {
+void roach_update(RoachActor *roach) {
     RoachLatchPosEntry *ent = &((RoachLatchPosEntry *)k_roach_latch_point_tbl)[roach->latch_slot];
 
     if (roach == F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, void)) {
@@ -497,7 +484,7 @@ void roach_update(RoachUpdateWork *roach) {
             }
         }
     }
-    if ((roach->routine & ~BYTE_MASK) == ROACH_RTN_LATCH_CLING) {
+    if ((roach->routine.word & ~BYTE_MASK) == ROACH_RTN_LATCH_CLING) {
         roach->pos_x = ent->ofs_x;
         roach->pos_y = ent->ofs_y;
         roach->pos_z = ent->ofs_z;
@@ -524,7 +511,7 @@ void roach_update(RoachUpdateWork *roach) {
                     if (g_roach_rumble_decay_timer < ROACH_RUMBLE_DECAY_LIMIT_U) {
                         pad_rumble_add_small(2, 0);
                     }
-                    roach->routine = RE2_RTN_DEAD_0;
+                    roach->routine.word = RE2_RTN_DEAD_0;
                 }
             }
         }
@@ -532,7 +519,7 @@ void roach_update(RoachUpdateWork *roach) {
             g_roach_swarm_drain_timer = 0;
         }
         if (g_roach_swarm_kill_flag != 0 && !(roach->ai_flags & 1)) {
-            roach->routine = RE2_RTN_MOVE_2;
+            roach->routine.word = RE2_RTN_MOVE_2;
         }
         if (roach->burn_fx_timer != 0) {
             if (roach->burn_fx_timer == 1) {
@@ -859,7 +846,7 @@ enum RoachLatchStep {
 };
 
 void roach_latch_exec(RoachLatchWork *roach) {
-    RoachPlayerPart *base = F5_PTR_GET(((Re2GameState *)g_game_state)->player_parts, RoachPlayerPart);
+    Re2PartsWork *base = F5_PTR_GET(((Re2GameState *)g_game_state)->player_parts, Re2PartsWork);
     RoachLatchEntry *p = &((RoachLatchEntry *)k_roach_latch_point_tbl)[roach->latch_slot];
 
     switch (roach->routine.b.b2) {
@@ -1014,16 +1001,16 @@ enum RoachDieFallStep {
     ROACH_DIE_FALL_REST  = 4
 };
 
-void roach_die_fall(RoachDieFallWork *roach) {
+void roach_die_fall(RoachActor *roach) {
     RoachDieParts *parts = F5_PTR_GET(roach->parts, RoachDieParts);
     s32 diff;
     s16 y;
 
-    switch (roach->routine_2) {
+    switch (roach->routine.bytes.routine_2) {
     case ROACH_DIE_FALL_INIT:
         roach->state_timer = 0;
         roach->vel_y = ROACH_DIE_FALL_INIT_VEL_Y;
-        roach->routine_2++;
+        roach->routine.bytes.routine_2++;
     case ROACH_DIE_FALL_DROP:
         roach->state_timer += 2;
         roach->vel_y += roach->state_timer;
@@ -1049,16 +1036,16 @@ void roach_die_fall(RoachDieFallWork *roach) {
             parts->wing_l_visible = 1;
             parts->wing_r_visible = 1;
             roach->vel_y = ROACH_DIE_SLIDE_VEL_Y;
-            roach->routine_2++;
+            roach->routine.bytes.routine_2++;
         }
         break;
     case ROACH_DIE_FALL_FLAP:
-        roach->routine_2 += em_util_step_anim_primary(roach, 4, 0, 0);
+        roach->routine.bytes.routine_2 += em_util_step_anim_primary(roach, 4, 0, 0);
     case ROACH_DIE_FALL_SLIDE:
         roach->pos_y += roach->vel_y;
         roach_snap_to_pipe((RoachCrawlWork *)roach);
         if (roach->pos_z == roach->pipe_limit_z) {
-            roach->routine_2++;
+            roach->routine.bytes.routine_2++;
         }
         break;
     case ROACH_DIE_FALL_REST:
@@ -1231,9 +1218,9 @@ void roach_spawn_hit_effect(void *actor, s32 weapon_id) {
 
 void roach_spawn_esp(void *actor, s32 bank_id, s32 seq_id, s32 spawn_param) {
     s16 ofs_vec[4];
-    RoachPlayerPart *parts;
+    Re2PartsWork *parts;
 
-    parts = F5_PTR_GET(((Re2Actor *)actor)->parts, RoachPlayerPart);
+    parts = F5_PTR_GET(((Re2Actor *)actor)->parts, Re2PartsWork);
     re2_memset(ofs_vec, 0, 8);
     esp_spawn_basic((bank_id << 24) | (seq_id << 16) | spawn_param, (s32)(actor_rand_u8() << 24) >> 20, parts->world_mtx, ofs_vec);
 }

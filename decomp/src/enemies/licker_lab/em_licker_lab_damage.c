@@ -164,37 +164,57 @@ typedef struct {
     u8 pad0[0x66];
     s16 rot_y;
 } PlayerWork;
-typedef struct {
-    u8 pad0[4];
-    s32 routine;
-    u8 pad08[0x20];
+typedef struct LickerLabDamageActor {
+    u32 be_flg;
+    Re2RoutineState routine;
+    u8 pad_8[0x4];
+    u8 work_id;
+    u8 pad_d[0x1b];
     s32 pos_x;
     s32 pos_y;
     s32 pos_z;
-    u8 pad34[0x32];
+    u8 pad_34[0x32];
     s16 rot_y;
-    u8 pad68[8];
+    u8 pad_68[0x8];
     s32 rot_mtx_ptr;
-    u8 pad74[0x136];
+    u8 pad_74[0x136];
     u16 status_flags;
-    u8 pad1AC[0x36];
+    u8 pad_1ac[0x34];
+    s16 vel_x;
     s16 vel_y;
-    u8 pad1E4[4];
+    s16 vel_z;
     s32 anim_state;
-    u8 pad1EC[8];
+    u8 pad_1ec[0x6];
+    s16 hp;
     s16 state_timer;
-    u8 pad1F6[0x7A];
+    u8 pad_1f6[0x10];
+    u8 wall_dir;
+    u8 hit_side;
+    u8 pad_208[0x56];
+    s16 ground_y;
+    u8 pad_260[0xc];
+    u16 combat_flags;
+    u8 damage_react_id;
+    u8 col_flags;
     s16 ceiling_trigger;
-    u8 pad272[0x43];
+    u8 pad_272[0x1a];
+    u32 dist_to_player;
+    u8 pad_290[0x25];
     u8 alert_level;
-    u8 pad2B6[6];
+    u8 pad_2b6[0x1];
+    s8 corpse_done;
+    u8 pad_2b8[0x4];
     s32 wall_attach_mode;
-    u8 pad2C0[4];
+    u8 pad_2c0[0x4];
     s32 target;
     u16 ai_flags;
-    u8 pad2CA[4];
+    u8 pad_2ca[0x1];
+    u8 hit_weapon_id;
+    u8 pad_2cc[0x2];
     s8 surface_state;
-} LickerCeilingWork;
+    u8 pad_2cf[0x7];
+    s16 body_height_ofs;
+} LickerLabDamageActor;
 typedef struct LickerCombatWork LickerCombatWork;
 struct LickerCombatWork {
     u8 pad0[4];
@@ -236,22 +256,6 @@ typedef struct {
     u8 hit_weapon_id;
 } LickerDamageDispatchWork;
 typedef struct {
-    u8 pad0[0x2C];
-    s32 pos_y;
-    u8 pad30[0x22E];
-    s16 ground_y;
-    u8 pad260[0xC];
-    u16 combat_flags;
-    s8 damage_react_id;
-    u8 pad26F[0x4D];
-    s32 wall_attach_mode;
-    u8 pad2C0[4];
-    s32 target;
-    u16 ai_flags;
-    u8 pad2CA[1];
-    u8 hit_weapon_id;
-} LickerDamageSelectWork;
-typedef struct {
     s16 vx, vy, vz, pad;
 } LickerKnockbackVec;
 typedef struct {
@@ -283,41 +287,6 @@ typedef struct {
 typedef struct {
     s16 a, b, c, d;
 } LickerWallHitFxParam;
-typedef struct {
-    u32 be_flg;
-    u8 pad04[2];
-    u8 routine_2;
-    u8 routine_3;
-    u8 pad08[0x20];
-    s32 pos_x;
-    s32 pos_y;
-    s32 pos_z;
-    u8 pad34[0x32];
-    s16 rot_y;
-    u8 pad68[0x178];
-    s16 vel_x;
-    s16 vel_y;
-    s16 vel_z;
-    s32 anim_state;
-    u8 pad1EC[6];
-    s16 hp;
-    s16 state_timer;
-    u8 pad1F6[0x10];
-    u8 wall_dir;
-    u8 hit_side;
-    u8 pad208[0x56];
-    s16 ground_y;
-    u8 pad260[0xF];
-    u8 col_flags;
-    u8 pad270[0x4C];
-    s32 wall_attach_mode;
-    u8 pad2C0[8];
-    u16 ai_flags;
-    u8 pad2CA[1];
-    u8 hit_weapon_id;
-    u8 pad2CC[2];
-    s8 surface_state;
-} LickerWallFallWork;
 typedef struct {
     u8 pad00[6];
     u8 routine_2;
@@ -385,19 +354,6 @@ typedef struct {
 } LickerCeilingHitFxParam;
 typedef struct {
     u8 pad0[4];
-    s32 routine;
-    u8 pad08[0x20];
-    s32 pos_x;
-    u8 pad2C[4];
-    s32 pos_z;
-    u8 pad34[0x258];
-    u32 dist_to_player;
-    u8 pad290[0x34];
-    s32 target;
-    u16 ai_flags;
-} LickerRecoverWork;
-typedef struct {
-    u8 pad0[4];
     union {
         s32 w;
         struct { u8 b0, b1, b2, b3; } b;
@@ -445,27 +401,6 @@ typedef struct {
     s16 floor_y;
 } LickerCeilingFallWork;
 typedef struct {
-    s32 be_flg;
-    u8 pad04[2];
-    u8 routine_2;
-    u8 pad07[0x2B0];
-    s8 corpse_done;
-    u8 pad2B8[0x13];
-    u8 hit_weapon_id;
-    u8 pad2CC[0xA];
-    s16 body_height_ofs;
-} LickerDieWork;
-typedef struct {
-    u8 pad00[0x38];
-    u8 world_mtx[0x16];
-    u16 world_x;
-    u16 pad50;
-    u16 world_y;
-    u16 pad54;
-    u16 world_z;
-    u8 pad58[0x120];
-} LickerEspPart;
-typedef struct {
     u16 vx;
     u16 vy;
     u16 vz;
@@ -495,7 +430,7 @@ extern s32 em_util_step_anim_secondary(void *, s32, s32, s32);
 extern s32 em_util_step_anim_move_surface(void *, s32, s32, s32);
 extern s32 esp_spawn_basic(u32, s16, void *, void *);
 extern void gte_apply_matrix_sv_asm(void *, void *, void *);
-void licker_lab_select_damage_reaction(LickerDamageSelectWork *actor);
+void licker_lab_select_damage_reaction(LickerLabDamageActor *actor);
 
 extern F5_FPTR_CELL(LickerLabStateFn) k_licker_lab_ai_state_tbl[];
 extern u8 g_player_actor[];
@@ -511,7 +446,7 @@ extern s32 licker_lab_spawn_damage_fx(void *, void *, s32);
 extern s32 skelanim_step_mtx_keyframe(void *, void *, void *, u32);
 extern void sndmgr_queue_actor_sfx(s32, void *);
 
-void licker_lab_state_ceiling_drop(LickerCeilingWork *actor, s32 anim_hdr, s32 anim_data) {
+void licker_lab_state_ceiling_drop(LickerLabDamageActor *actor, s32 anim_hdr, s32 anim_data) {
 
     SVECTOR sv;
 
@@ -568,7 +503,7 @@ void licker_lab_state_ceiling_drop(LickerCeilingWork *actor, s32 anim_hdr, s32 a
         actor->surface_state = 4;
         actor->pos_y = 0;
         if (skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), FX_ONE) != 0) {
-            actor->routine = RE2_RTN_MOVE_0;
+            actor->routine.s_word = RE2_RTN_MOVE_0;
         }
         break;
     }
@@ -717,7 +652,7 @@ void licker_lab_damage_dispatch(LickerDamageDispatchWork *actor, s32 anim_hdr, s
         }
         actor->routine_1 = LICKER_RTN_HANDLED_U;
         actor->alert_level = 2;
-        licker_lab_select_damage_reaction((LickerDamageSelectWork *)actor);
+        licker_lab_select_damage_reaction((LickerLabDamageActor *)actor);
         if (actor->damage_react_id != 0) {
             actor->be_flg &= ~LICKER_BE_FLG_CLEAR_DMG;
             actor->ai_flags &= LICKER_AI_FLG_DMG_MASK;
@@ -726,7 +661,7 @@ void licker_lab_damage_dispatch(LickerDamageDispatchWork *actor, s32 anim_hdr, s
     F5_FPTR_GET(k_licker_lab_damage_state_tbl[actor->damage_react_id], LickerLabStateFn)(actor, anim_hdr, anim_data);
 }
 
-void licker_lab_select_damage_reaction(LickerDamageSelectWork *actor) {
+void licker_lab_select_damage_reaction(LickerLabDamageActor *actor) {
 
     s32 res;
 
@@ -794,20 +729,20 @@ void licker_lab_select_damage_reaction(LickerDamageSelectWork *actor) {
 
 void licker_lab_damage_recover_select(void *actor) {
 
-    if (((LickerRecoverWork *)actor)->dist_to_player < LICKER_RECOVER_CLOSE_DIST_U) {
-        if (actor_calc_turn_step_xz(F5_PTR(void, ((LickerRecoverWork *)actor)->target), ((LickerRecoverWork *)actor)->pos_x, ((LickerRecoverWork *)actor)->pos_z, LICKER_RECOVER_TURN_CLOSE) == 0) {
-            ((LickerRecoverWork *)actor)->routine = LICKER_RTN_AI_STRAFE_ADV;
-            ((LickerRecoverWork *)actor)->ai_flags |= 1;
+    if (((LickerLabDamageActor *)actor)->dist_to_player < LICKER_RECOVER_CLOSE_DIST_U) {
+        if (actor_calc_turn_step_xz(F5_PTR(void, ((LickerLabDamageActor *)actor)->target), ((LickerLabDamageActor *)actor)->pos_x, ((LickerLabDamageActor *)actor)->pos_z, LICKER_RECOVER_TURN_CLOSE) == 0) {
+            ((LickerLabDamageActor *)actor)->routine.s_word = LICKER_RTN_AI_STRAFE_ADV;
+            ((LickerLabDamageActor *)actor)->ai_flags |= 1;
         } else if (actor_rand_u8() & 1) {
-            ((LickerRecoverWork *)actor)->routine = LICKER_RTN_AI_CHASE;
+            ((LickerLabDamageActor *)actor)->routine.s_word = LICKER_RTN_AI_CHASE;
         } else {
-            ((LickerRecoverWork *)actor)->routine = LICKER_RTN_AI_COMBAT_SELECT;
+            ((LickerLabDamageActor *)actor)->routine.s_word = LICKER_RTN_AI_COMBAT_SELECT;
         }
     } else {
-        if (actor_calc_turn_step_xz(F5_PTR(void, ((LickerRecoverWork *)actor)->target), ((LickerRecoverWork *)actor)->pos_x, ((LickerRecoverWork *)actor)->pos_z, LICKER_RECOVER_TURN_FAR) == 0) {
-            ((LickerRecoverWork *)actor)->routine = LICKER_RTN_AI_PROWL;
+        if (actor_calc_turn_step_xz(F5_PTR(void, ((LickerLabDamageActor *)actor)->target), ((LickerLabDamageActor *)actor)->pos_x, ((LickerLabDamageActor *)actor)->pos_z, LICKER_RECOVER_TURN_FAR) == 0) {
+            ((LickerLabDamageActor *)actor)->routine.s_word = LICKER_RTN_AI_PROWL;
         } else {
-            ((LickerRecoverWork *)actor)->routine = LICKER_RTN_AI_CHASE;
+            ((LickerLabDamageActor *)actor)->routine.s_word = LICKER_RTN_AI_CHASE;
         }
     }
 }
@@ -893,12 +828,12 @@ void licker_lab_damage_flinch_light(LickerFlinchLightWork *actor, s32 anim_hdr, 
     }
 }
 
-void licker_lab_damage_fall_from_wall(LickerWallFallWork *actor, s32 anim_hdr, s32 anim_data) {
+void licker_lab_damage_fall_from_wall(LickerLabDamageActor *actor, s32 anim_hdr, s32 anim_data) {
 
     s32 pad[2];
     s32 tmp;
 
-    switch (actor->routine_3) {
+    switch (actor->routine.bytes.routine_3) {
     case LICKER_LAB_WFALL_INIT:
         actor->col_flags |= S8_SIGN_BIT;
         sndmgr_queue_actor_sfx(LICKER_SFX_DAMAGE, actor);
@@ -930,7 +865,7 @@ void licker_lab_damage_fall_from_wall(LickerWallFallWork *actor, s32 anim_hdr, s
         } else {
             actor->anim_state = LICKER_ANIM_WFALL_R;
         }
-        actor->routine_3 = 1;
+        actor->routine.bytes.routine_3 = 1;
         actor->state_timer = 4;
         actor->ai_flags |= 2;
         goto lbl_anim;
@@ -938,7 +873,7 @@ void licker_lab_damage_fall_from_wall(LickerWallFallWork *actor, s32 anim_hdr, s
         actor->pos_y += LICKER_WALL_DETACH_Y_OFS;
         actor->rot_y = (actor->wall_dir << 10) - ANGLE_180;
         em_util_reset_local_rot_mtx(actor);
-        actor->routine_3++;
+        actor->routine.bytes.routine_3++;
     case LICKER_LAB_WFALL_AIRBORNE:
         actor->anim_state = LICKER_ANIM_FALL_AIR;
         skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), FX_QUARTER);
@@ -947,7 +882,7 @@ void licker_lab_damage_fall_from_wall(LickerWallFallWork *actor, s32 anim_hdr, s
             licker_lab_set_floor_hitboxes(actor);
             actor->anim_state = LICKER_ANIM_FALL_AIR;
             actor->be_flg &= ~BE_FLAG_DAMAGEABLE;
-            actor->routine_3++;
+            actor->routine.bytes.routine_3++;
             goto lbl_anim;
         }
         break;
@@ -956,16 +891,16 @@ void licker_lab_damage_fall_from_wall(LickerWallFallWork *actor, s32 anim_hdr, s
             actor->surface_state = 3;
             actor->col_flags &= BIT_MASK_7;
             actor->be_flg &= ~LICKER_BE_FLG_CLEAR_FALL;
-            actor->routine_2++;
+            actor->routine.bytes.routine_2++;
             break;
         }
         actor->anim_state = LICKER_ANIM_GETUP;
-        actor->routine_3++;
+        actor->routine.bytes.routine_3++;
     case LICKER_LAB_WFALL_DETACH_ANIM:
     case LICKER_LAB_WFALL_IMPACT_ANIM:
     case LICKER_LAB_WFALL_GETUP_ANIM:
     lbl_anim:
-        actor->routine_3 += skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), FX_ONE);
+        actor->routine.bytes.routine_3 += skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), FX_ONE);
         break;
     case LICKER_LAB_WFALL_RECOVER:
         actor->surface_state = 3;
@@ -1219,15 +1154,15 @@ void licker_lab_damage_fall_ceiling(LickerCeilingFallWork *actor, s32 anim_hdr, 
 
 void licker_lab_select_death_reaction(void *actor) {
 
-    if (((LickerDamageSelectWork *)actor)->wall_attach_mode != 0 || ((LickerDamageSelectWork *)actor)->pos_y < ((LickerDamageSelectWork *)actor)->ground_y) {
-        ((LickerDamageSelectWork *)actor)->damage_react_id = 5;
+    if (((LickerLabDamageActor *)actor)->wall_attach_mode != 0 || ((LickerLabDamageActor *)actor)->pos_y < ((LickerLabDamageActor *)actor)->ground_y) {
+        ((LickerLabDamageActor *)actor)->damage_react_id = 5;
         return;
     }
     if (actor_same_facing_hemi(actor, (s32 *)g_player_actor) & BYTE_MASK) {
-        ((LickerDamageSelectWork *)actor)->damage_react_id = 1;
+        ((LickerLabDamageActor *)actor)->damage_react_id = 1;
         return;
     }
-    ((LickerDamageSelectWork *)actor)->damage_react_id = 0;
+    ((LickerLabDamageActor *)actor)->damage_react_id = 0;
 }
 
 void licker_lab_die_dispatch(LickerDamageDispatchWork *actor, s32 anim_hdr, s32 anim_data) {
@@ -1246,27 +1181,27 @@ void licker_lab_die_dispatch(LickerDamageDispatchWork *actor, s32 anim_hdr, s32 
     F5_FPTR_GET(k_licker_lab_die_state_tbl[actor->damage_react_id], LickerLabStateFn)(actor, anim_hdr, anim_data);
 }
 
-void licker_lab_die_front(LickerDieWork *actor) {
+void licker_lab_die_front(LickerLabDamageActor *actor) {
 
-    switch (actor->routine_2) {
+    switch (actor->routine.bytes.routine_2) {
     case LICKER_LAB_DIE_FRONT_INIT:
         g_licker_lab_active_tongue_id = 0;
         sndmgr_queue_actor_sfx(LICKER_SFX_DEATH, actor);
         licker_lab_spawn_damage_fx(actor, &((LickerHitFxParam *)k_licker_lab_hit_fx_param_tbl)[actor->hit_weapon_id], 0);
         actor->be_flg |= BE_FLAG_VISIBLE;
-        actor->routine_2 += 1;
+        actor->routine.bytes.routine_2 += 1;
     case LICKER_LAB_DIE_FRONT_FALL:
-        actor->routine_2 += em_util_step_anim_move_surface(actor, LICKER_ANIM_ID_DIE_FRONT, 0, 0);
+        actor->routine.bytes.routine_2 += em_util_step_anim_move_surface(actor, LICKER_ANIM_ID_DIE_FRONT, 0, 0);
         if (actor->body_height_ofs >= LICKER_DIE_FRONT_MIN_Y) {
             actor->body_height_ofs -= LICKER_DIE_FRONT_Y_STEP;
         }
         break;
     case LICKER_LAB_DIE_FRONT_TWITCH_INIT:
-        actor->routine_2 += 1;
+        actor->routine.bytes.routine_2 += 1;
     case LICKER_LAB_DIE_FRONT_TWITCH:
         if (em_util_step_anim_secondary(actor, LICKER_ANIM_ID_DIE_TWITCH, LICKER_ANIM_BLEND_15, 0) != 0) {
             actor->corpse_done = 1;
-            actor->routine_2 += 1;
+            actor->routine.bytes.routine_2 += 1;
         }
         break;
     case LICKER_LAB_DIE_FRONT_SETTLE:
@@ -1275,17 +1210,17 @@ void licker_lab_die_front(LickerDieWork *actor) {
     }
 }
 
-void licker_lab_die_back(LickerDieWork *actor) {
+void licker_lab_die_back(LickerLabDamageActor *actor) {
 
-    switch (actor->routine_2) {
+    switch (actor->routine.bytes.routine_2) {
     case LICKER_LAB_DIE_BACK_INIT:
         sndmgr_queue_actor_sfx(LICKER_SFX_DEATH, actor);
         licker_lab_spawn_damage_fx(actor, &((LickerHitFxParam *)k_licker_lab_hit_fx_param_tbl)[actor->hit_weapon_id], 1);
         actor->be_flg |= BE_FLAG_VISIBLE;
-        actor->routine_2 += 1;
+        actor->routine.bytes.routine_2 += 1;
 
     case LICKER_LAB_DIE_BACK_FALL:
-        actor->routine_2 += em_util_step_anim_move_surface(actor, LICKER_ANIM_ID_DIE_BACK, LICKER_ANIM_BLEND_15, 0);
+        actor->routine.bytes.routine_2 += em_util_step_anim_move_surface(actor, LICKER_ANIM_ID_DIE_BACK, LICKER_ANIM_BLEND_15, 0);
         if (actor->body_height_ofs < LICKER_DIE_BACK_MAX_Y) {
             actor->body_height_ofs += LICKER_DIE_BACK_Y_STEP;
             return;
@@ -1293,25 +1228,25 @@ void licker_lab_die_back(LickerDieWork *actor) {
         return;
     case LICKER_LAB_DIE_BACK_DONE:
         actor->corpse_done = 1;
-        actor->routine_2 += 1;
+        actor->routine.bytes.routine_2 += 1;
         break;
     }
 }
 
 void licker_lab_die_from_ceiling(void *actor, s32 anim_hdr, s32 anim_data) {
 
-    switch (((LickerDieWork *)actor)->routine_2) {
+    switch (((LickerLabDamageActor *)actor)->routine.bytes.routine_2) {
     case LICKER_LAB_DIE_CEIL_FALL:
         licker_lab_damage_fall_ceiling(actor, anim_hdr, anim_data);
         break;
     case LICKER_LAB_DIE_CEIL_SFX:
         sndmgr_queue_actor_sfx(LICKER_SFX_DEATH, actor);
-        ((LickerDieWork *)actor)->routine_2 += 1;
+        ((LickerLabDamageActor *)actor)->routine.bytes.routine_2 += 1;
         break;
     case LICKER_LAB_DIE_CEIL_TWITCH:
         if (em_util_step_anim_secondary(actor, LICKER_ANIM_ID_DIE_TWITCH, LICKER_ANIM_BLEND_15, 0) != 0) {
-            ((LickerDieWork *)actor)->corpse_done = 1;
-            ((LickerDieWork *)actor)->routine_2 += 1;
+            ((LickerLabDamageActor *)actor)->corpse_done = 1;
+            ((LickerLabDamageActor *)actor)->routine.bytes.routine_2 += 1;
         }
         break;
     }
@@ -1323,18 +1258,18 @@ void licker_lab_pl_attack_dispatch(LickerDamageDispatchWork *actor) {
 
 void licker_lab_spawn_esp_world(Re2Actor *actor, s32 esp_id, s32 flags, s32 scale, s32 yaw, s32 part_idx, s32 local_ofs) {
     LickerEspPosVec sv;
-    LickerEspPart *part;
+    Re2PartsWork *part;
 
-    part = &F5_PTR_GET(actor->parts, LickerEspPart)[part_idx];
+    part = &F5_PTR_GET(actor->parts, Re2PartsWork)[part_idx];
     gte_apply_matrix_sv_asm(part->world_mtx, F5_PTR(void, local_ofs), &sv);
-    sv.vx += part->world_x;
-    sv.vy += part->world_y;
-    sv.vz += part->world_z;
+    sv.vx += part->world_x.u.lo;
+    sv.vy += part->world_y.u.lo;
+    sv.vz += part->world_z.u.lo;
     esp_spawn_basic((esp_id << 24) | (flags << 16) | scale, (s16)yaw, &k_gte_identity_mtx, &sv);
 }
 
 void licker_lab_spawn_esp_part(Re2Actor *actor, s32 esp_id, s32 flags, s32 scale, s16 yaw, s32 part_idx, void *local_ofs) {
-    esp_spawn_basic((esp_id << 24) | (flags << 16) | scale, yaw, F5_PTR_GET(actor->parts, LickerEspPart)[part_idx].world_mtx, local_ofs);
+    esp_spawn_basic((esp_id << 24) | (flags << 16) | scale, yaw, F5_PTR_GET(actor->parts, Re2PartsWork)[part_idx].world_mtx, local_ofs);
 }
 
 s16 licker_lab_calc_signed_angle_to_player(Re2Actor *actor) {

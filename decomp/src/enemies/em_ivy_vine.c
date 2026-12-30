@@ -137,9 +137,63 @@ typedef struct {
     s32 home_pos_z;
     s16 emerged_flag;
 } IvyVineHideWork;
-typedef struct IvyVineSwayWork { u8 pad_0[0x4]; s32 routine_word; u8 pad_1[0x1A2]; u16 spawn_params; u8 pad_2[0x88]; s32 parts_base_addr; } IvyVineSwayWork;
+typedef struct IvyVineActor {
+    u32 active_flags;
+    s32 routine_word;
+    u8 pad_8[0x20];
+    s32 pos_x;
+    u8 pad_2c[0x4];
+    s32 pos_z;
+    u8 pad_34[0x32];
+    u16 rot_y;
+    u8 pad_68[0xc4];
+    s16 col_radius_x;
+    s16 col_radius_z;
+    s16 col_offset_x;
+    s16 col_offset_y;
+    s16 col_size_x;
+    s16 col_size_y;
+    s16 col_size_z;
+    s16 col_height;
+    u8 pad_13c[0x6e];
+    u16 spawn_params;
+    u8 pad_1ac[0x34];
+    s16 vel_x;
+    s16 vel_y;
+    s16 vel_z;
+    Re2RoutineState anim_cmd;
+    u8 pad_1ec[0x1];
+    s8 hit_react_0;
+    s8 hit_react_1;
+    s8 hit_react_2;
+    u8 pad_1f0[0x2];
+    s16 hp;
+    s16 ai_timer;
+    u8 pad_1f6[0x12];
+    u8 shadow_work[44];
+    s32 parts_base_addr;
+    u8 pad_238[0x24];
+    s8 damage_state;
+    u8 hit_part_idx;
+    u8 pad_25e[0x6];
+    s16 dmg_dir_x;
+    u8 pad_266[0x2];
+    s16 dmg_dir_y;
+    u8 pad_26a[0x2];
+    s16 dmg_dir_z;
+    u8 pad_26e[0x1];
+    s8 invuln_flags;
+    u8 pad_270[0x14];
+    s32 col_layer_mask;
+    u8 pad_288[0x2];
+    s16 col_body_radius;
+    u8 pad_28c[0x28];
+    u16 home_rot_y;
+    s32 home_pos_x;
+    s32 home_pos_z;
+    s16 emerged_flag;
+} IvyVineActor;
 typedef struct IvyVineSegmentRow { u8 pad_0[0x2]; u8 tip_part_id; u8 pad_end[0x4]; } IvyVineSegmentRow;
-typedef struct IvyVineLungeWork { u8 pad_0[0x4]; s32 routine_word; u8 pad_1[0x1A2]; u16 spawn_params; u8 pad_2[0x3D]; u8 anim_frame; u8 pad_3[0x4A]; s32 parts_base_addr; } IvyVineLungeWork;
 typedef struct IvyVineLungeSegRow { u8 pad_0[0x2]; u8 tip_part_id; u8 pad_end[0x4]; } IvyVineLungeSegRow;
 typedef struct {
     u8 seg0, seg1, seg2, seg3, seg4, seg5, seg6;
@@ -490,7 +544,7 @@ void ivy_vine_hide_exec(IvyVineExecWork *actor, s32 anim_seq, s32 skel_data) {
     }
 }
 
-void ivy_vine_sway_think(IvyVineSwayWork *actor) {
+void ivy_vine_sway_think(IvyVineActor *actor) {
     u8 pad[4];
     if ((actor_within_xz_dist(&g_player_pos, F5_PTR(void, actor->parts_base_addr + (((IvyVineSegmentRow *)k_ivy_vine_segment_part_ids)[actor->spawn_params & 1].tip_part_id * IVY_PART_STRIDE) + IVY_PART_WORLD_POS_OFS), IVY_SWAY_LUNGE_DIST) << 16) != 0) {
         actor->routine_word = IVY_RTN_LUNGE;
@@ -534,10 +588,10 @@ void ivy_vine_unused_exec(void) {
 
 }
 
-void ivy_vine_lunge_think(IvyVineLungeWork *actor) {
+void ivy_vine_lunge_think(IvyVineActor *actor) {
     s32 pad[2];
 
-    if ((actor_within_xz_dist(&g_player_pos, F5_PTR(void, actor->parts_base_addr + (((IvyVineLungeSegRow *)k_ivy_vine_segment_part_ids)[actor->spawn_params & 1].tip_part_id * IVY_PART_STRIDE) + IVY_PART_WORLD_POS_OFS), IVY_LUNGE_GRAB_DIST) != 0) && ((u8) actor->anim_frame >= 5U) && (((Re2GameState *)g_game_state)->ivy_global_flg == 0)) {
+    if ((actor_within_xz_dist(&g_player_pos, F5_PTR(void, actor->parts_base_addr + (((IvyVineLungeSegRow *)k_ivy_vine_segment_part_ids)[actor->spawn_params & 1].tip_part_id * IVY_PART_STRIDE) + IVY_PART_WORLD_POS_OFS), IVY_LUNGE_GRAB_DIST) != 0) && ((u8) actor->anim_cmd.bytes.routine_1 >= 5U) && (((Re2GameState *)g_game_state)->ivy_global_flg == 0)) {
         if (!(((Re2GameState *)g_game_state)->player_invuln_flg & IVY_GRAB_ACTIVE_FLAG)) {
             actor->routine_word = IVY_RTN_GRAB;
             ((Re2GameState *)g_game_state)->player_invuln_flg |= IVY_GRAB_ACTIVE_FLAG;

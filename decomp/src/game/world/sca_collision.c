@@ -113,14 +113,14 @@ typedef struct {
     u8 pad0[0x20];
     F5_PTR_CELL(ScaCollEntry) coll;
 } ScaRoomCollHdr;
-typedef struct {
-    u8 pad0[0x1827C];
-    F5_PTR_CELL(ScaRoomCollHdr) room;
-    u8 pad18280[0x8];
-    F5_PTR_CELL(Re2Actor) actor;
-    u8 pad1828C[0x172C];
-    F5_PTR_CELL(ScaCollEntry) hit_list[64];
-} ScaCheckGameView;
+typedef struct ScaCollisionGameState {
+    u8 pad_0[0x1827c];
+    F5_PTR_CELL(void) room;
+    u8 pad_18280[0x8];
+    F5_PTR_CELL(void) actor;
+    u8 pad_1828c[0x172c];
+    F5_PTR_CELL(void) hit_list[64];
+} ScaCollisionGameState;
 typedef struct {
     s32 x;
     s32 y;
@@ -285,10 +285,10 @@ typedef struct {
     s32 base_y;
     s32 padC;
 } ScaHead;
-typedef struct {
-    u8 pad0[0x20];
-    F5_PTR_CELL(ScaHead) sca_entries;
-} StagePtr;
+typedef struct ScaCollisionRdtHeader {
+    u8 pad_0[0x20];
+    F5_PTR_CELL(void) sca_entries;
+} ScaCollisionRdtHeader;
 typedef struct {
     u32 flags;
     u8 pad4[0x24];
@@ -364,10 +364,6 @@ typedef struct {
     u32 flags;
 } ColHeader;
 typedef struct {
-    u8 pad00[0x20];
-    F5_PTR_CELL(ColEntry) sca_entries;
-} ScaLosRoomData;
-typedef struct {
     u8 pad0[4];
     s32 count;
     u16 attr;
@@ -378,12 +374,6 @@ typedef struct {
     u8 pad0[0x20];
     F5_PTR_CELL(CollElem) sca_entries;
 } ScaCollectRoomData;
-typedef struct {
-    u8 pad0[0x1827C];
-    F5_PTR_CELL(ScaCollectRoomData) room_data;
-    u8 pad18280[0x1738];
-    F5_PTR_CELL(CollElem) hit_entries[33];
-} ScaCollectGameView;
 
 typedef s32 (*ScaPushoutHandlerFn)(Re2Actor *, s32, ScaCollEntry *);
 
@@ -443,9 +433,9 @@ s16 sca_check_actor_collision(ScaCheckPos3 *pos, s32 radius, s32 floor_mask, u32
     s32 px, pz;
     u32 lo_mask;
     s32 area_mask;
-    ScaCheckGameView *sys;
+    ScaCollisionGameState *sys;
 
-    sys = (ScaCheckGameView *)g_game_state;
+    sys = (ScaCollisionGameState *)g_game_state;
     F5_PTR_SET(g_sca_hit_list_cursor, F5_PTR_CELL(ScaCollEntry), sys->hit_list);
     F5_PTR_STORE(F5_PTR_GET(g_sca_hit_list_cursor, F5_PTR_CELL(ScaCollEntry)), ScaCollEntry, NULL);
     px = pos->x;
@@ -1580,7 +1570,7 @@ s16 sca_query_floor_ceil_y(Vec3i *pos, s32 radius, s32 attr_mask, s32 skip_omode
     s32 area;
     s32 px = pos->x;
     s32 pz = pos->z;
-    ScaHead *head = F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, StagePtr)->sca_entries, ScaHead);
+    ScaHead *head = F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, ScaCollisionRdtHeader)->sca_entries, ScaHead);
     ScaEntry *sca = (ScaEntry *)head;
 
     end = sca + head->count;
@@ -1945,7 +1935,7 @@ s32 sca_clamp_2d_to_rect_edge(s32 pt_u, s32 pt_v, s32 rect_u, s32 rect_v, s32 re
     e = e & va; \
 }
 s32 sca_raycast_los(VECTOR *start_pos, VECTOR *end_pos, s32 attr_mask, s32 check_3d) {
-    ColEntry *p = F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, ScaLosRoomData)->sca_entries, ColEntry);
+    ColEntry *p = F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, ScaCollisionRdtHeader)->sca_entries, ColEntry);
     ColEntry *end = p + ((ColHeader *)p)->count;
     s32 e;
 
@@ -2107,14 +2097,14 @@ s32 sca_get_entry_bottom_y(ScaCollEntry *entry) {
 }
 
 void sca_collect_entries(s32 area_mask, s32 attr_mask, s32 floor_mask) {
-    ScaCollectGameView *g = (ScaCollectGameView *)g_game_state;
-    F5_PTR_CELL(CollElem) *dst = g->hit_entries;
+    ScaCollisionGameState *g = (ScaCollisionGameState *)g_game_state;
+    F5_PTR_CELL(CollElem) *dst = g->hit_list;
     CollElem *p;
     CollElem *end;
     s32 cnt;
 
     F5_PTR_SET(*dst, CollElem, NULL);
-    p = F5_PTR_GET(F5_PTR_GET(g->room_data, ScaCollectRoomData)->sca_entries, CollElem);
+    p = F5_PTR_GET(F5_PTR_GET(g->room, ScaCollectRoomData)->sca_entries, CollElem);
     cnt = 0;
     end = p + p->count;
     goto next;

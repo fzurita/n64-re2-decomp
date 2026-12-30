@@ -213,10 +213,6 @@ typedef struct {
     LarvaAiSub sub;
 } LarvaAiActor;
 typedef struct {
-    u8 pad0[0x38];
-    u8 world_mtx[0x140];
-} LarvaSpitPart;
-typedef struct {
     u8 pad0[6];
     union {
         s16 pair;
@@ -240,7 +236,7 @@ typedef struct {
     u8 pad1EC[8];
     u16 spit_timer;
     u8 pad1F6[0x3E];
-    F5_PTR_CELL(LarvaSpitPart) parts;
+    F5_PTR_CELL(Re2PartsWork) parts;
 } LarvaSpitActor;
 typedef struct {
     u8 pad0[5];
@@ -669,7 +665,7 @@ void larva_spit_acid(LarvaSpitActor *actor, s32 anim_tbl, s32 anim_data) {
     SVECTOR sv2;
     u16 rem_timer;
     u8 step;
-    LarvaSpitPart *p;
+    Re2PartsWork *p;
 
     step = actor->sub_state.bytes.step;
     switch (step) {
@@ -688,7 +684,7 @@ void larva_spit_acid(LarvaSpitActor *actor, s32 anim_tbl, s32 anim_data) {
         }
         return;
     case LARVA_SPIT_EMIT_PROJECTILE:
-        p = F5_PTR_GET(actor->parts, LarvaSpitPart);
+        p = F5_PTR_GET(actor->parts, Re2PartsWork);
         actor->sub_state.bytes.step = 3U;
         sv1.vx = 0;
         sv1.vy = 0;

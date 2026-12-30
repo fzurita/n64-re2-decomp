@@ -1,6 +1,6 @@
 --- a/game/world/camera_light_util.c
 +++ b/game/world/camera_light_util.c
-@@ -1038,6 +1038,12 @@
+@@ -1031,6 +1031,12 @@
  
      score = CAM_LOD_MAX_SCORE;
      {

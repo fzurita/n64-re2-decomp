@@ -1,8 +1,8 @@
 --- a/game/world/actor_kinematics.c
 +++ b/game/world/actor_kinematics.c
-@@ -239,8 +239,8 @@
-     s16 oz;
- } KinGrappleOfsActor;
+@@ -242,8 +242,8 @@
+     s16 pad;
+ } KinGrappleOfsSvec;
  typedef struct { u16 hdr_a; u16 hdr_b; u16 hdr_c; } KinRootSampleOut;
 -typedef struct { u16 hdr_a; u16 hdr_b; u16 hdr_c; } KinRootSampleIn;
 -typedef struct { u8 pad0[4]; u16 hdr_c; u8 pad6[2]; u16 hdr_e; u16 hdr_f; } KinRootSampleFrame;
@@ -11,7 +11,7 @@
  typedef struct { u8 pad0[0x1E8]; u8 move_no; u8 move_cnt; } KinRootSamplePlayer;
  typedef struct {
      u8 pad0[0x1E0];
-@@ -261,24 +261,24 @@
+@@ -264,24 +264,24 @@
      s16 root_prev_z;
  } KinRootDeltaActor;
  typedef struct {
@@ -41,7 +41,7 @@
          } h;
      } rng_seed;
  } KinGameStateRand;
-@@ -1220,7 +1220,7 @@
+@@ -1177,7 +1177,7 @@
      {
          u32 off1 = idx * 4;
          mul = stride * (*(u32 *)(base + off1) & ANIM_FRAME_IDX_MASK);
@@ -50,7 +50,7 @@
          frame = (KinRootDeltaFrame *)((u8 *)frame + mul * 4);
      }
      x = frame->hdr_c;
-@@ -1238,7 +1238,7 @@
+@@ -1195,7 +1195,7 @@
              actor->root_prev_z = z;
              off2 = actor->move_no * 4;
              mul = stride * (*(u32 *)(anim_tbl + ((KinRootDeltaHdr *)(anim_tbl + off2))->off) & ANIM_FRAME_IDX_MASK);
@@ -59,7 +59,7 @@
              frame = (KinRootDeltaFrame *)((u8 *)frame + mul * 4);
              actor->root_prev.xy.x += frame->hdr_c;
              actor->root_prev.xy.y += frame->hdr_f;
-@@ -1361,7 +1361,7 @@
+@@ -1318,7 +1318,7 @@
      }
  }
  
@@ -68,7 +68,7 @@
  
      ShadowAllocSlot *slot;
      s32 rem;
-@@ -1374,16 +1374,16 @@
+@@ -1331,16 +1331,16 @@
              rem -= 1;
              slot++;
              if (rem == 0) {
@@ -90,8 +90,8 @@
      if (color_rgb != 0) {
 --- a/game/world/t64_render_queue.c
 +++ b/game/world/t64_render_queue.c
-@@ -1077,7 +1077,7 @@
-     if (((u32)pass << 1) & 1U) { g13->unlit_mode = pass; }
+@@ -1071,7 +1071,7 @@
+     if (((u32)pass << 1) & 1U) { g13->cam_state_word = pass; }
  }
  
 -void *t64rq_load_texture_set(void *alloc_addr, u32 *out_tex_addrs, s32 **out_tex_handles, s32 table_offset, TexSetOutDims *out_dims) {
@@ -99,7 +99,7 @@
      u32 cur;
      u16 *p;
      u32 *out1;
-@@ -1089,7 +1089,7 @@
+@@ -1083,7 +1083,7 @@
      cur = (F5_PTR_ADDR(alloc_addr) + 3) & ~3;
      if (table_offset < 0) {
          *out_tex_addrs = 0;
@@ -108,7 +108,7 @@
          return F5_PTR(void, cur);
      }
      p = &k_t64rq_tex_set_rom_id_table[table_offset];
-@@ -1101,14 +1101,14 @@
+@@ -1095,14 +1095,14 @@
      }
      if (cnt1 == 0) {
          *out_tex_addrs = 0;
@@ -125,7 +125,7 @@
      cur += cnt1 * cnt2 * 4;
      j = 0;
      while (1) {
-@@ -1157,7 +1157,7 @@
+@@ -1151,7 +1151,7 @@
      return F5_PTR(void, (cur + 7) & ~7);
  }
  
@@ -134,7 +134,7 @@
      u32 cur;
      u16 *p;
      u16 *p2;
-@@ -1170,7 +1170,7 @@
+@@ -1164,7 +1164,7 @@
      cur = (alloc_addr + 3) & ~3;
      if (table_offset < 0) {
          *out_tex_addrs = 0;
@@ -143,7 +143,7 @@
          return cur;
      }
      p = &k_t64rq_tex_set_rom_id_table[table_offset];
-@@ -1185,14 +1185,14 @@
+@@ -1179,14 +1179,14 @@
      }
      if (cnt == 0) {
          *out_tex_addrs = 0;
@@ -234,9 +234,9 @@
      u8 pad0[0x19A78];
 --- a/enemies/licker_lab/em_licker_lab_util.c
 +++ b/enemies/licker_lab/em_licker_lab_util.c
-@@ -205,10 +205,10 @@
-     u16 shadow_base_z;
- } LickerShadowActor;
+@@ -197,10 +197,10 @@
+     u8 pad58[0x120];
+ } LickerRootPart;
  typedef struct {
 +    u32 a : 8;
 +    u32 b : 8;
@@ -246,5 +246,5 @@
 -    u32 b : 8;
 -    u32 a : 8;
  } LickerBloodColorState;
- typedef struct {
-     u8 pad0[0x19A78];
+ typedef struct LickerLabUtilGameState {
+     u8 pad_0[0x199b8];

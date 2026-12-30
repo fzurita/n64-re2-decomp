@@ -107,10 +107,11 @@ typedef struct {
     s16 pos[3][3];    /* 0x10..0x21 */
     u16 rad[3];       /* 0x22..0x27 */
 } LightRoom;
-typedef struct {
-    u8 pad[0x2C];
-    F5_PTR_CELL(LightRoom) lights;
-} RdtLightHeader;
+typedef struct CameraLightUtilRdtHeader {
+    u8 pad_0[0x28];
+    F5_PTR_CELL(void) cam_zones;
+    F5_PTR_CELL(void) lights;
+} CameraLightUtilRdtHeader;
 typedef struct {
     u8 col1[4];       /* 0x00 */
     u8 col2[4];       /* 0x04 */
@@ -163,18 +164,24 @@ typedef struct {
     u8 eye_pos[0xC];
     u8 target_pos[0x10];
 } RdtCamCutParam;
-typedef struct {
-    u8 pad0[0x1827C];
-    F5_PTR_CELL(Re2RdtHeader) rdt_hdr;
-    u8 pad1[0x14];
+typedef struct CameraLightUtilGameState {
+    u8 pad_0[0x1827c];
+    F5_PTR_CELL(void) rdt_hdr;
+    u8 pad_18280[0xc];
+    F5_PTR_CELL(void) enemy_list_end;
+    u8 pad_18290[0x4];
     s32 cam_zone_ptr;
-    u8 pad2[0x9364];
+    u8 pad_18298[0x17a4];
+    u32 sys_flags;
+    u8 pad_19a40[0x1c];
+    u32 game_flags;
+    u8 pad_19a60[0x2e0];
+    F5_PTR_CELL(void) enemy_list[1];
+    u8 pad_19d44[0x78b4];
+    s16 stage_id;
+    s16 room_id;
     s16 cam_id;
-} GameStateCamSwitch;
-typedef struct {
-    u8 pad[0x28];
-    F5_PTR_CELL(void) cam_zones;
-} RdtCamZoneHeader;
+} CameraLightUtilGameState;
 typedef struct {
     s32 x;
     s32 y;
@@ -206,20 +213,6 @@ typedef struct {
     u8 pad04[4];
     u8 enemy_id;
 } EnemyPtr;
-typedef struct {
-    u8 pad0[0x1828C];
-    F5_PTR_CELL(F5_PTR_CELL(EnemyPtr)) enemy_list_end;
-    u8 pad18290[0x17AC];
-    u32 sys_flags;
-    u8 pad19A40[0x1C];
-    u32 game_flags;
-    u8 pad19A60[0x2E0];
-    F5_PTR_CELL(EnemyPtr) enemy_list[1];
-    u8 pad19D44[0x78B4];
-    s16 stage_id;
-    s16 room_id;
-    s16 cam_id;
-} GameStateLodBudget;
 typedef struct {
     f32 alt_weight;
     f32 base_weight;
@@ -619,7 +612,7 @@ void camutil_calc_actor_lights(LightOut *out_lights, VECTOR *actor_pos) {
     s32 i, j, k;
     s32 cnt;
 
-    lr = &F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, RdtLightHeader)->lights, LightRoom)[((Re2GameState *)g_game_state)->cam_id];
+    lr = &F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, CameraLightUtilRdtHeader)->lights, LightRoom)[((Re2GameState *)g_game_state)->cam_id];
     cnt = 0;
 
     i = 0;
@@ -843,7 +836,7 @@ s32 camutil_check_camera_zones(s32 force_switch) {
 }
 
 void camutil_switch_camera_cut(s32 cam_id) {
-    GameStateCamSwitch *g = (GameStateCamSwitch *)g_game_state;
+    CameraLightUtilGameState *g = (CameraLightUtilGameState *)g_game_state;
 
     main_set_room_camera_cut(cam_id);
     g->cam_zone_ptr = (s32)F5_PTR_ADDR(camutil_find_zone_list_for_cam(cam_id));
@@ -859,7 +852,7 @@ void camutil_switch_camera_cut(s32 cam_id) {
 void *camutil_find_zone_list_for_cam(s32 cam_id) {
     u8 *zone_ptr;
 
-    zone_ptr = (u8 *)F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, RdtCamZoneHeader)->cam_zones, void);
+    zone_ptr = (u8 *)F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, CameraLightUtilRdtHeader)->cam_zones, void);
     while (zone_ptr[2] != cam_id) {
         zone_ptr += CAM_ZONE_ENTRY_SIZE;
     }
@@ -933,7 +926,7 @@ f32 geom2d_point_to_seg_dist_sq(f32 x1, f32 y1, f32 x2, f32 y2, f32 px, f32 py) 
 }
 
 s32 camutil_calc_lod_budget(void) {
-    GameStateLodBudget *g = (GameStateLodBudget *)g_game_state;
+    CameraLightUtilGameState *g = (CameraLightUtilGameState *)g_game_state;
     s32 i;
     f32 sum = 0.0f;
     f32 min_d = -1.0f;
@@ -1041,13 +1034,13 @@ s32 camutil_calc_lod_budget(void) {
         score -= tbl[g->cam_id];
     }
 
-    if (((GameStateLodBudget *)g_game_state)->game_flags & GAME_FLG_LOD_PENALTY_HI) {
+    if (((CameraLightUtilGameState *)g_game_state)->game_flags & GAME_FLG_LOD_PENALTY_HI) {
         score -= 5;
     }
-    if (((GameStateLodBudget *)g_game_state)->sys_flags & SYS_FLG_LOD_PENALTY) {
+    if (((CameraLightUtilGameState *)g_game_state)->sys_flags & SYS_FLG_LOD_PENALTY) {
         score -= 5;
     }
-    if (((GameStateLodBudget *)g_game_state)->game_flags & GAME_FLG_LOD_PENALTY_WPN) {
+    if (((CameraLightUtilGameState *)g_game_state)->game_flags & GAME_FLG_LOD_PENALTY_WPN) {
         score -= 6;
     } else {
         score -= k_camutil_wpn_lod_penalty_table[g_stat_work_equipped_wpn_id];

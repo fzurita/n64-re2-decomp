@@ -194,12 +194,6 @@ struct LickerUpdateActor {
     F5_FPTR_CELL(LickerExtraCbFn) extra_cb;
 };
 typedef struct {
-    u8 pad0[0x1828C];
-    F5_PTR_CELL(F5_PTR_CELL(LickerUpdateActor)) actor_list_end;
-    u8 pad1[0x19A60 - 0x18290];
-    u32 system_flags;
-} LickerUpdateGameState;
-typedef struct {
     s32 w[8];
 } Chunk32;
 typedef struct {
@@ -385,7 +379,7 @@ void licker_update(LickerUpdateActor *actor) {
 
     p = F5_PTR_GET(actor->parts, LickerPartPos);
     blk_path_update_enemy_route(actor, &g_player_pos, 0, 0);
-    if (((LickerUpdateGameState *)g_game_state)->system_flags & LICKER_SYS_FLG_PAUSED) {
+    if (((Re2GameState *)g_game_state)->scenario_flags & LICKER_SYS_FLG_PAUSED) {
         return;
     }
 
@@ -424,7 +418,7 @@ void licker_update(LickerUpdateActor *actor) {
     col_update_actor_cylinders(actor, &v1);
 
     actor->col_hit_id = INVALID_IDX_U8;
-    for (wp = g_actor_ptr_list; wp != F5_PTR_GET(((LickerUpdateGameState *)g_game_state)->actor_list_end, F5_PTR_CELL(LickerUpdateActor)); wp++) {
+    for (wp = g_actor_ptr_list; wp != F5_PTR_GET(((Re2GameState *)g_game_state)->enemy_list_end, F5_PTR_CELL(LickerUpdateActor)); wp++) {
         if (actor != F5_PTR_GET(*wp, LickerUpdateActor) && (F5_PTR_GET(*wp, LickerUpdateActor)->flags & 1)) {
             col_actor_vs_actor(F5_PTR_GET(*wp, LickerUpdateActor), actor);
         }

@@ -87,22 +87,22 @@
  } ZombiePosBox;
  typedef struct ZombieWorkHeader ZombieWorkHeader;
  struct ZombieWorkHeader {
-@@ -1355,12 +1355,12 @@
+@@ -1330,12 +1330,12 @@
  
      switch (actor->state.b.sub) {
      case ZOMBIE_GRAB_LATCH_INIT:
 -        actor->anim_state.w = (tbl1.v[idx][0] << 24) + ZMB_ANIM_FLAGS_BLEND;
 +        actor->anim_state.w = RE2_BE4((tbl1.v[idx][0] << 24) + ZMB_ANIM_FLAGS_BLEND);
          actor->state.b.sub = 1;
-         actor_turn_toward_xz(actor, ((ZombieGrabGameState *)g_game_state)->player_block.player_pos_x, ((ZombieGrabGameState *)g_game_state)->player_block.player_pos_z, ANGLE_180);
-         F5_PTR_SET(((ZombieGrabGameState *)g_game_state)->player_block.player_grabber_actor, void, actor);
+         actor_turn_toward_xz(actor, ((ZombieMainGameState *)g_game_state)->player_pos_x, ((ZombieMainGameState *)g_game_state)->player_pos_z, ANGLE_180);
+         F5_PTR_SET(((ZombieMainGameState *)g_game_state)->player_grabber_actor, void, actor);
          actor_sync_grapple_origin((ZombiePlayerActorRef *)g_player_actor, anim_hdr, anim_data, 0);
 -        g_player_state_word = (actor_same_facing_hemi(actor, (ZombiePlayerActorRef *)g_player_actor) << 16) | ZMB_PL_RTN_GRABBED;
 +        g_player_state_word = (actor_same_facing_hemi(actor, (ZombiePlayerActorRef *)g_player_actor) << 8) | ZMB_PL_RTN_GRABBED;
          if (idx & 1) {
-             ((ZombieGrabGameState *)g_game_state)->player_block.player_routine_1 += 2;
+             ((ZombieMainGameState *)g_game_state)->player_routine_1 += 2;
          }
-@@ -1381,7 +1381,7 @@
+@@ -1356,7 +1356,7 @@
          actor->state.b.sub += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), ZMB_ANIM_SPEED_NORMAL);
          break;
      case ZOMBIE_GRAB_BITE_INIT:
@@ -111,13 +111,13 @@
          actor->state.b.sub = 3;
          actor->timer_a = ZMB_BITE_STRUGGLE_INIT;
          /* fallthrough */
-@@ -1411,13 +1411,13 @@
+@@ -1386,13 +1386,13 @@
              }
              if (res & 2) {
                  actor->state.u = ZMB_RTN_BITE_RELEASE;
 -                ((ZombiePlayerActorRef *)g_player_actor)->state_word = (actor_same_facing_hemi(actor, (ZombiePlayerActorRef *)g_player_actor) << 16) | ZMB_PL_RTN_BITE_DEATH;
 +                ((ZombiePlayerActorRef *)g_player_actor)->state_word = (actor_same_facing_hemi(actor, (ZombiePlayerActorRef *)g_player_actor) << 8) | ZMB_PL_RTN_BITE_DEATH;
-                 ((ZombieGrabGameState *)g_game_state)->player_block.difficulty_flg |= ZMB_GAME_FLAG_KILL_LOCK;
+                 ((ZombieMainGameState *)g_game_state)->difficulty_flg |= ZMB_GAME_FLAG_KILL_LOCK;
              }
          }
          break;
@@ -127,7 +127,7 @@
          actor->state.b.sub = 5;
          actor->timer_a = 0;
          actor->sway_timer = 0;
-@@ -1796,9 +1796,9 @@
+@@ -1771,9 +1771,9 @@
          }
          break;
      case ZOMBIE_PLAY_DEAD_RISE_INIT:

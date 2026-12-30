@@ -181,11 +181,6 @@ typedef struct {
 typedef struct {
     s16 vx, vy, vz, pad;
 } SVECTOR;
-typedef struct {
-    u8 pad00[0x38];
-    u8 world_mtx[0x16];
-    u8 pad4E[0x12A];
-} LickerTonguePart;
 typedef struct LickerTongueActor LickerTongueActor;
 struct LickerTongueActor {
     u8 pad0[4];
@@ -222,7 +217,7 @@ struct LickerTongueActor {
     u8 pad1EC[8];
     s16 attack_hit_flag;
     u8 pad1F6[0x3E];
-    F5_PTR_CELL(LickerTonguePart) parts;
+    F5_PTR_CELL(Re2PartsWork) parts;
     u8 pad238[0x18];
     F5_PTR_CELL(LickerTongueActor) attacker;
     u8 pad254[0x1B];
@@ -640,11 +635,11 @@ void licker_lab_state_stalk_approach(LickerActionActor *actor, s32 anim_tbl, s32
 void licker_lab_state_tongue_attack(LickerTongueActor *actor, s32 anim_tbl, s32 anim_data) {
 
     SVECTOR tongue_offset = k_licker_lab_tongue_offset_vec;
-    LickerTonguePart *part;
+    Re2PartsWork *part;
     LickerTongueActor *target;
     u8 t;
 
-    part = &F5_PTR_GET(actor->parts, LickerTonguePart)[9];
+    part = &F5_PTR_GET(actor->parts, Re2PartsWork)[9];
     switch (actor->state.parts.sub_state) {
     case LICKER_TONGUE_UNCROUCH:
         actor->state.parts.sub_timer = 0;

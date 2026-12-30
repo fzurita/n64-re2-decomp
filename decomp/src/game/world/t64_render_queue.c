@@ -1,5 +1,6 @@
 /* game/world/t64_render_queue.c (14 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 #include "re2_debug.h"
 
@@ -364,13 +365,6 @@ typedef struct {
     T64DrawBucket buckets[128];
 } T64BucketMgrDraw;
 typedef struct {
-    u8 pad0[0xB0];
-    u8 mtx_proj[0x130];
-    s32 fog_enabled;
-    u8 pad1E4[0x44];
-    s32 unlit_mode;
-} GfxCameraState;
-typedef struct {
     u8 pad0[0x5C];
     u16 tex_count;
     u16 variant_count;
@@ -416,7 +410,7 @@ extern GameStateGdl g_game_state;
 extern GameStateHiGdl g_game_state_hi;
 extern u8 g_t64rq_dual_tex_prim_alpha;
 extern u32 k_t64rq_default_light_ambient[4];
-extern GfxCameraState g_gfx_camera_state;
+extern Re2GfxCameraState g_gfx_camera_state;
 extern u8 g_gfx_mirror_view_mtx[];
 extern s32 k_tag_t64;
 extern s32 g_em_eyeball_tex_slot;
@@ -653,7 +647,7 @@ void t64rq_begin_frame_queues(void) {
 void t64rq_flush_display_lists(void) {
     GameStateGdl *g = &g_game_state;
     T64BucketMgrDraw *mgr = (T64BucketMgrDraw *)g_t64rq_bucket_mgr;
-    GfxCameraState *g13 = &g_gfx_camera_state;
+    Re2GfxCameraState *g13 = &g_gfx_camera_state;
     s32 count;
     LightGroup *cur_lights = NULL;
     s32 cur_flip = 0;
@@ -677,7 +671,7 @@ void t64rq_flush_display_lists(void) {
         EMIT(GBI_CMD_TEXTURE_OFF_W0, 0);
         EMIT(GBI_CMD_SETCOMBINE_FLAT_W0, GBI_COMBINE_FLAT_W1);
         EMIT(GBI_CMD_GEOMODE_CLR_BASE_W0, 0);
-        if (g13->fog_enabled != 0) {
+        if (g13->zbuffer_enabled != 0) {
             EMIT(GBI_CMD_GEOMODE_SET_W0, GBI_GEOMODE_SHADE_ZBUF_FOG_W1);
             EMIT(GBI_CMD_SETOTHERMODE_L_RM_W0, GBI_RM_FOG_OPA_W1);
         } else {
@@ -745,12 +739,12 @@ void t64rq_flush_display_lists(void) {
 
         EMIT(GBI_CMD_GEOMODE_CLR_BASE_W0, 0);
         if (pass == 0) {
-            if (g13->unlit_mode != 0) {
+            if (g13->cam_state_word != 0) {
                 EMIT(GBI_CMD_SETCOMBINE_UNLIT_W0, GBI_COMBINE_UNLIT_W1);
             } else {
                 EMIT(GBI_CMD_SETCOMBINE_MODULATE_W0, GBI_COMBINE_MODULATE_W1);
             }
-            if (g13->fog_enabled != 0) {
+            if (g13->zbuffer_enabled != 0) {
                 EMIT(GBI_CMD_GEOMODE_SET_W0, GBI_GEOMODE_SHADE_ZBUF_FOG_W1);
                 EMIT(GBI_CMD_SETOTHERMODE_L_RM_W0, GBI_RM_FOG_OPA_W1);
             } else {
@@ -758,12 +752,12 @@ void t64rq_flush_display_lists(void) {
                 EMIT(GBI_CMD_SETOTHERMODE_L_RM_W0, GBI_RM_OPA_SURF_W1);
             }
         } else {
-            if (g13->unlit_mode != 0) {
+            if (g13->cam_state_word != 0) {
                 EMIT(GBI_CMD_SETCOMBINE_UNLIT_W0, GBI_COMBINE_UNLIT_W1);
             } else {
                 EMIT(GBI_CMD_SETCOMBINE_MODULATE_W0, GBI_COMBINE_MODULATE_W1);
             }
-            if (g13->fog_enabled != 0) {
+            if (g13->zbuffer_enabled != 0) {
                 EMIT(GBI_CMD_GEOMODE_SET_W0, GBI_GEOMODE_SHADE_ZBUF_FOG_W1);
             } else {
                 EMIT(GBI_CMD_GEOMODE_SET_W0, GBI_GEOMODE_SHADE_ZBUF_W1);
@@ -799,7 +793,7 @@ void t64rq_flush_display_lists(void) {
                     s32 tex_cnt;
                     if (rn->flags & T64RQ_DRAW_FLAG_WRAP_UV) {
                         clamp = 0;
-                        if ((F5_PTR_ADDR(g13) << 1) & 1U) { g13->unlit_mode = 1; }
+                        if ((F5_PTR_ADDR(g13) << 1) & 1U) { g13->cam_state_word = 1; }
                     } else {
                         clamp = 2;
                     }
@@ -980,7 +974,7 @@ void t64rq_flush_display_lists(void) {
                                 flip = rn->flags & T64RQ_DRAW_FLAG_MIRROR_FLIP;
                                 if (cur_flip != flip) {
                                     cur_flip = flip;
-                                    EMIT_DF(GBI_CMD_MTX_PROJ_LOAD_W0, F5_PTR_ADDR(g13->mtx_proj));
+                                    EMIT_DF(GBI_CMD_MTX_PROJ_LOAD_W0, F5_PTR_ADDR(g13->persp_mtx));
                                     if (cur_flip != 0) {
                                         EMIT_DF(GBI_CMD_GEOMODE_CLR_CULL_BACK_W0, 0);
                                         EMIT(GBI_CMD_GEOMODE_SET_W0, GBI_GEOMODE_CULL_FRONT_W1);
@@ -1010,7 +1004,7 @@ void t64rq_flush_display_lists(void) {
                                 lit_state = lit;
                                 if (lit != 0) {
                                     EMIT(GBI_CMD_GEOMODE_SET_W0, GBI_GEOMODE_LIGHTING_W1);
-                                    if (g13->unlit_mode != 0) {
+                                    if (g13->cam_state_word != 0) {
                                         EMIT(GBI_CMD_SETCOMBINE_UNLIT_W0, GBI_COMBINE_UNLIT_W1);
                                     } else {
                                         EMIT(GBI_CMD_SETCOMBINE_MODULATE_W0, GBI_COMBINE_MODULATE_W1);
@@ -1058,7 +1052,7 @@ void t64rq_flush_display_lists(void) {
                         if (tex_cnt == 2) {
                             EMIT(GBI_CMD_RDPPIPESYNC_W0, 0);
                             EMIT(GBI_CMD_SETOTHERMODE_H_CYCLETYPE_W0, 0);
-                            if (g13->unlit_mode != 0) {
+                            if (g13->cam_state_word != 0) {
                                 EMIT(GBI_CMD_SETCOMBINE_UNLIT_W0, GBI_COMBINE_UNLIT_W1);
                             } else {
                                 EMIT(GBI_CMD_SETCOMBINE_MODULATE_W0, GBI_COMBINE_MODULATE_W1);
@@ -1074,7 +1068,7 @@ void t64rq_flush_display_lists(void) {
         }
         pass++;
     }
-    if (((u32)pass << 1) & 1U) { g13->unlit_mode = pass; }
+    if (((u32)pass << 1) & 1U) { g13->cam_state_word = pass; }
 }
 
 void *t64rq_load_texture_set(void *alloc_addr, u32 *out_tex_addrs, s32 **out_tex_handles, s32 table_offset, TexSetOutDims *out_dims) {

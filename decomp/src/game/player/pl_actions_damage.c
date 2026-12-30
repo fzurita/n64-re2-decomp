@@ -248,27 +248,43 @@ typedef struct {
     u8 right_foot_mtx[0x18];
     s32 right_foot_y;
 } PlTurnPartsWork;
-typedef struct {
-    u8 pad0[6];
-    u8 routine_2;
-    u8 pad7[0x5F];
-    s16 rot_y;
-    u8 pad68[0x140];
+typedef struct PlActionsDamageActor {
+    u32 be_flg;
+    Re2RoutineState routine_word;
+    u8 actor_id;
+    u8 pad_9[0x1f];
+    s32 pos_x[3];
+    u8 pad_34[0x32];
+    Re2I16 rot_y;
+    u8 pad_68[0x13c];
+    s32 ext_anim_tbl;
     s16 climb_rot_y;
-    u8 pad1AA[0x36];
-    s32 spd_x;
+    u8 pad_1aa[0x36];
+    Re2Split32 spd_x;
     s16 spd_z;
-    s32 anim_ctrl;
-    u8 pad1EC;
+    Re2RoutineState anim_ctrl;
+    u8 pad_1ec[0x1];
     s8 turn_dir;
-    u8 pad1EE[0x26];
+    u8 pad_1ee[0x2];
+    u16 hp;
+    Re2I16 max_hp;
+    s16 step_yaw;
+    u8 pad_1f6[0x8];
+    s16 heal_cap_hp;
+    u8 pad_200[0x14];
     F5_PTR_CELL(u32) keyframe_flg_ptr;
-    u8 pad218[4];
+    s32 ext_anim_data;
     s32 prim_anim_tbl;
     s32 prim_anim_data;
-    u8 pad224[0x10];
-    F5_PTR_CELL(PlTurnPartsWork) parts;
-} PlTurnWork;
+    s32 sec_anim_tbl;
+    s32 sec_anim_data;
+    u8 pad_22c[0x8];
+    F5_PTR_CELL(void) parts;
+    u8 pad_238[0x24];
+    u8 dmg_flg;
+    u8 pad_25d[0x12];
+    u8 dmg_type_flg;
+} PlActionsDamageActor;
 typedef struct {
     u8 pad0[4];
     union {
@@ -447,37 +463,6 @@ typedef struct {
     u8 pad284[0xE4];
 } PlClimbDownWork;
 typedef struct {
-    u8 pad0[6];
-    u8 routine_2;
-    u8 pad7[0x21];
-    s32 pos_x[3];
-    u8 pad34[0x1B4];
-    u8 anim_ctrl;
-    u8 move_cnt;
-    u8 blend_flg;
-} PlPushInputWork;
-typedef struct {
-    u8 pad0[4];
-    u32 routine_word;
-    u8 actor_id;
-    u8 pad09[0x1F];
-    s32 pos_x[3];
-    u8 pad34[0x32];
-    u16 rot_y;
-    u8 pad68[0x178];
-    s16 spd_x;
-    u8 pad1E2[2];
-    s16 spd_z;
-    u32 anim_ctrl;
-    u8 pad1EC[1];
-    s8 turn_dir;
-    u8 pad1EE[0x26];
-    F5_PTR_CELL(u32) keyframe_flg_ptr;
-    u8 pad218[4];
-    s32 prim_anim_tbl;
-    s32 prim_anim_data;
-} PlPushAnimWork;
-typedef struct {
     u8 pad0[4];
     union {
         u32 word;
@@ -583,31 +568,6 @@ typedef struct {
     u8 dmg_type_flg;
 } PlKnockdownBackWork;
 typedef struct {
-    u32 be_flg;
-    u32 routine_word;
-    u8 pad08[0x20];
-    s32 pos_x[3];
-    u8 pad34[0x170];
-    s32 ext_anim_tbl;
-    u8 pad1A8[0x38];
-    s16 spd_x;
-    s16 spd_y;
-    s16 spd_z;
-    u32 anim_ctrl;
-    u8 pad1EC[6];
-    s16 max_hp;
-    s16 step_yaw;
-    u8 pad1F6[0x22];
-    s32 ext_anim_data;
-    u8 pad21C[8];
-    s32 sec_anim_tbl;
-    s32 sec_anim_data;
-    u8 pad22C[0x30];
-    u8 dmg_flg;
-    u8 pad25D[0x12];
-    u8 dmg_type_flg;
-} PlKnockdownFrontWork;
-typedef struct {
     u8 pad0[0x19C6A];
     u8 wpn_equip_id;
 } PlGameStateKnockdown;
@@ -638,20 +598,6 @@ typedef struct {
     u8 pad1[0x19A5C - 0x18398 - 0x100];
     s32 game_status_flg;
 } PlGameStateSpecDeath;
-typedef struct {
-    u8 pad0[0x1F0];
-    u16 hp;
-    s16 max_hp;
-    u8 pad1[0x26F - 0x1F4];
-    u8 dmg_type_flg;
-} PlDamageHpWork;
-typedef struct {
-    u8 pad0[0x1F0];
-    u16 hp;
-    u16 max_hp;
-    u8 pad1[0xA];
-    s16 heal_cap_hp;
-} PlHealHpWork;
 typedef struct {
     s16 vx;
     s16 vy;
@@ -761,19 +707,19 @@ extern void sndmgr_play_footstep_sfx(s32, s32, void *);
 extern void sndmgr_queue_sfx_3d(s32, void *);
 extern void wpn_spawn_water_splash_ring(void *);
 
-void pl_anim_turn(PlTurnWork *player) {
+void pl_anim_turn(PlActionsDamageActor *player) {
     SVECTOR sv;
     PlTurnPartsWork *p;
     u32 bits;
 
-    switch (player->routine_2) {
+    switch (player->routine_word.bytes.routine_2) {
     case PL_TURN_INIT:
         {
             s32 v = k_pl_turn_anim_ids[player->turn_dir];
-            player->routine_2 = PL_TURN_STEP;
-            player->spd_x = 0;
+            player->routine_word.bytes.routine_2 = PL_TURN_STEP;
+            player->spd_x.w = 0;
             player->spd_z = 0;
-            player->anim_ctrl = (v << 24) + PL_ANIM_BLEND_7;
+            player->anim_ctrl.s_word = (v << 24) + PL_ANIM_BLEND_7;
             ((Re2GameState *)g_game_state)->status_flg &= ~PL_GSTAT_ACTION_BUSY;
             ((Re2GameState *)g_game_state)->status_flg &= ~PL_GSTAT_LOCK_INPUT;
         }
@@ -790,11 +736,11 @@ void pl_anim_turn(PlTurnWork *player) {
             sv.vy = PL_WATER_FOOT_OFS_Y;
             sv.vz = 0;
             if (player->climb_rot_y < p->left_foot_y + PL_WATER_FOOT_OFS_Y) {
-                esp_spawn_basic((actor_rand_u8() * 4 + PL_ESP_WATER_SPLASH_PARAM) | PL_ESP_WATER_SPLASH_BASE, player->rot_y, p->left_foot_mtx, &sv);
+                esp_spawn_basic((actor_rand_u8() * 4 + PL_ESP_WATER_SPLASH_PARAM) | PL_ESP_WATER_SPLASH_BASE, player->rot_y.s, p->left_foot_mtx, &sv);
             }
             p = F5_PTR_GET(player->parts, PlTurnPartsWork);
             if (player->climb_rot_y < p->right_foot_y + PL_WATER_FOOT_OFS_Y) {
-                esp_spawn_basic((actor_rand_u8() * 4 + PL_ESP_WATER_SPLASH_PARAM) | PL_ESP_WATER_SPLASH_BASE, player->rot_y, p->right_foot_mtx, &sv);
+                esp_spawn_basic((actor_rand_u8() * 4 + PL_ESP_WATER_SPLASH_PARAM) | PL_ESP_WATER_SPLASH_BASE, player->rot_y.s, p->right_foot_mtx, &sv);
             }
         }
         break;
@@ -1191,7 +1137,7 @@ void pl_anim_climb_down(PlClimbDownWork *player) {
     }
 }
 
-void pl_input_push_object(PlPushInputWork *player, s32 pad_input) {
+void pl_input_push_object(PlActionsDamageActor *player, s32 pad_input) {
     s32 val;
 
     if (((Re2GameState *)g_game_state)->control_mode < 2) {
@@ -1206,24 +1152,24 @@ void pl_input_push_object(PlPushInputWork *player, s32 pad_input) {
         val = g_analog_stick_mag;
     }
     if ((!(pad_input & PL_PAD_FORWARD_BIT) && k_analog_stick_deadzone_pos_y >= val) || !(((Re2GameState *)g_game_state)->status_flg & PL_GSTAT_PUSH_ACTIVE)) {
-        if (player->routine_2 == PL_PUSH_SHOVE_LOOP) {
-            player->routine_2 = PL_PUSH_RELEASE_ANIM;
-            player->anim_ctrl = 7;
-            player->move_cnt = 0;
-            player->blend_flg = 7;
+        if (player->routine_word.bytes.routine_2 == PL_PUSH_SHOVE_LOOP) {
+            player->routine_word.bytes.routine_2 = PL_PUSH_RELEASE_ANIM;
+            player->anim_ctrl.bytes.routine_0 = 7;
+            player->anim_ctrl.bytes.routine_1 = 0;
+            player->anim_ctrl.bytes.routine_2 = 7;
             sndmgr_queue_sfx_3d(PL_SFX_PUSH_STOP, player->pos_x);
             pad_rumble_reset_all();
         }
     }
 }
 
-void pl_anim_push_object(PlPushAnimWork *player, s32 anim_tbl, s32 anim_data) {
+void pl_anim_push_object(PlActionsDamageActor *player, s32 anim_tbl, s32 anim_data) {
     u32 flags;
 
     switch (((Re2Actor *)player)->routine.bytes.routine_2) {
     case PL_PUSH_INIT:
         ((Re2Actor *)player)->routine.bytes.routine_2 = PL_PUSH_ALIGN_YAW;
-        player->anim_ctrl = (k_pl_walk_anim_ids[player->turn_dir] << 24) + PL_ANIM_BLEND_7;
+        player->anim_ctrl.word = (k_pl_walk_anim_ids[player->turn_dir] << 24) + PL_ANIM_BLEND_7;
     case PL_PUSH_ALIGN_YAW:
         flags = *F5_PTR_GET(player->keyframe_flg_ptr, u32);
         if (flags & PL_KEYFRAME_FOOTSTEP_FLG) {
@@ -1231,25 +1177,25 @@ void pl_anim_push_object(PlPushAnimWork *player, s32 anim_tbl, s32 anim_data) {
             ((Re2GameState *)g_game_state)->hud_flg |= 4;
         }
         skelanim_step_euler_keyframe(player, F5_PTR(void, player->prim_anim_tbl), F5_PTR(void, player->prim_anim_data), PL_SKEL_PLAY_NORMAL);
-        if (player->rot_y & ANGLE_45) {
-            player->rot_y += (player->rot_y >> 2) & BYTE_MASK;
+        if (player->rot_y.u & ANGLE_45) {
+            player->rot_y.u += (player->rot_y.u >> 2) & BYTE_MASK;
         } else {
-            player->rot_y -= (player->rot_y >> 2) & BYTE_MASK;
+            player->rot_y.u -= (player->rot_y.u >> 2) & BYTE_MASK;
         }
-        if (!(player->rot_y & PL_YAW_SNAP_MASK)) {
-            player->rot_y &= PL_YAW_CARDINAL_MASK;
+        if (!(player->rot_y.u & PL_YAW_SNAP_MASK)) {
+            player->rot_y.u &= PL_YAW_CARDINAL_MASK;
             ((Re2Actor *)player)->routine.bytes.routine_2 = PL_PUSH_BRACE_INIT;
         }
         break;
     case PL_PUSH_BRACE_INIT:
         ((Re2Actor *)player)->routine.bytes.routine_2 = PL_PUSH_BRACE_ANIM;
-        player->anim_ctrl = PL_ANIM_PUSH_BRACE;
+        player->anim_ctrl.word = PL_ANIM_PUSH_BRACE;
     case PL_PUSH_BRACE_ANIM:
         ((Re2Actor *)player)->routine.bytes.routine_2 += skelanim_step_euler_keyframe(player, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), PL_SKEL_PLAY_NORMAL);
         break;
     case PL_PUSH_SHOVE_INIT:
         ((Re2Actor *)player)->routine.bytes.routine_2 = PL_PUSH_SHOVE_LOOP;
-        player->anim_ctrl = PL_ANIM_PUSH_SHOVE;
+        player->anim_ctrl.word = PL_ANIM_PUSH_SHOVE;
     case PL_PUSH_SHOVE_LOOP:
         if (((Re2Actor *)player)->anim_state.bytes.routine_1 == 1) {
             sndmgr_queue_sfx_3d(PL_SFX_PUSH_SHOVE, player->pos_x);
@@ -1259,7 +1205,7 @@ void pl_anim_push_object(PlPushAnimWork *player, s32 anim_tbl, s32 anim_data) {
         }
         skelanim_step_euler_keyframe(player, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), PL_SKEL_PLAY_NORMAL);
         if (player->actor_id == PL_ACTOR_ID_SHERRY) {
-            player->spd_x = 5;
+            player->spd_x.s.hi = 5;
         }
         if (*F5_PTR_GET(player->keyframe_flg_ptr, u32) & PL_KEYFRAME_FOOT_SIDE_FLG) {
             if (player->actor_id != PL_ACTOR_ID_SHERRY) {
@@ -1276,7 +1222,7 @@ void pl_anim_push_object(PlPushAnimWork *player, s32 anim_tbl, s32 anim_data) {
         break;
     case PL_PUSH_DONE:
         analog_cam_update_yaw();
-        player->routine_word = RE2_RTN_MOVE_0;
+        player->routine_word.word = RE2_RTN_MOVE_0;
         break;
     }
 }
@@ -1494,13 +1440,13 @@ void pl_dmg_knockdown_back(PlKnockdownBackWork *player) {
     }
 }
 
-void pl_dmg_knockdown_front(PlKnockdownFrontWork *player) {
+void pl_dmg_knockdown_front(PlActionsDamageActor *player) {
     switch (((Re2Actor *)player)->routine.bytes.routine_2) {
     case PL_KDFRONT_FALL_INIT:
-        player->anim_ctrl = PL_ANIM_KDFRONT_FALL;
+        player->anim_ctrl.word = PL_ANIM_KDFRONT_FALL;
         ((Re2Actor *)player)->routine.bytes.routine_2 = PL_KDFRONT_FALL_SLIDE;
-        player->spd_x = PL_KDFRONT_LAUNCH_VEL_X;
-        player->spd_y = 0;
+        player->spd_x.s.hi = PL_KDFRONT_LAUNCH_VEL_X;
+        player->spd_x.s.lo = 0;
         player->spd_z = 0;
         player->dmg_type_flg |= S8_SIGN_BIT;
         player->dmg_flg |= PL_DMG_FLG_KNOCKED;
@@ -1513,28 +1459,28 @@ void pl_dmg_knockdown_front(PlKnockdownFrontWork *player) {
         actor_apply_local_vel_xz(player, 0);
         ((Re2Actor *)player)->routine.bytes.routine_2 += skelanim_step_euler_keyframe(player, F5_PTR(void, player->sec_anim_tbl), F5_PTR(void, player->sec_anim_data), PL_SKEL_PLAY_FAST);
         if (((Re2Actor *)player)->anim_state.bytes.routine_2 != 0) {
-            player->spd_x -= PL_KDFRONT_DECEL_AIR;
+            player->spd_x.s.hi -= PL_KDFRONT_DECEL_AIR;
         } else {
-            player->spd_x -= PL_KDFRONT_DECEL_GND;
+            player->spd_x.s.hi -= PL_KDFRONT_DECEL_GND;
         }
-        if (player->spd_x < 0) {
-            player->spd_x = 0;
+        if (player->spd_x.s.hi < 0) {
+            player->spd_x.s.hi = 0;
         }
         break;
     case PL_KDFRONT_DOWN_INIT:
-        player->anim_ctrl = PL_ANIM_KD_DOWN;
+        player->anim_ctrl.word = PL_ANIM_KD_DOWN;
         ((Re2Actor *)player)->routine.bytes.routine_2 = PL_KDFRONT_DOWN_STRUGGLE;
         player->step_yaw = PL_KD_DOWN_TICKS_BASE;
-        if (player->max_hp < PL_KD_HP_THRESH_HIGH) {
+        if (player->max_hp.s < PL_KD_HP_THRESH_HIGH) {
             player->step_yaw = PL_KD_DOWN_TICKS_LOW_HP;
         }
-        if (player->max_hp < PL_KD_HP_THRESH_MID) {
+        if (player->max_hp.s < PL_KD_HP_THRESH_MID) {
             player->step_yaw += PL_KD_DOWN_TICKS_ADD_MED;
         }
-        if (player->max_hp < PL_KD_HP_THRESH_LOW) {
+        if (player->max_hp.s < PL_KD_HP_THRESH_LOW) {
             player->step_yaw += PL_KD_DOWN_TICKS_ADD_MED;
         }
-        if (player->max_hp == 0) {
+        if (player->max_hp.s == 0) {
             player->step_yaw += PL_KD_DOWN_TICKS_ADD_ZERO;
         }
     case PL_KDFRONT_DOWN_STRUGGLE:
@@ -1548,19 +1494,19 @@ void pl_dmg_knockdown_front(PlKnockdownFrontWork *player) {
         }
         break;
     case PL_KDFRONT_RISE_INIT:
-        player->anim_ctrl = PL_ANIM_KD_RISE_ROLL;
+        player->anim_ctrl.word = PL_ANIM_KD_RISE_ROLL;
         ((Re2Actor *)player)->routine.bytes.routine_2 = PL_KDFRONT_RISE_ROLL;
         player->dmg_type_flg = 0;
     case PL_KDFRONT_RISE_ROLL:
         if (skelanim_step_euler_keyframe(player, F5_PTR(void, player->sec_anim_tbl), F5_PTR(void, player->sec_anim_data), PL_SKEL_PLAY_FAST) != 0) {
             ((Re2Actor *)player)->routine.bytes.routine_2 = PL_KDFRONT_RISE_STAND;
-            player->anim_ctrl = PL_ANIM_KD_RISE_STAND;
+            player->anim_ctrl.word = PL_ANIM_KD_RISE_STAND;
         }
         break;
     case PL_KDFRONT_RISE_STAND:
         if (skelanim_step_euler_keyframe(player, F5_PTR(void, player->ext_anim_tbl), F5_PTR(void, player->ext_anim_data), PL_SKEL_PLAY_REV_FAST) != 0) {
             analog_cam_update_yaw();
-            player->routine_word = RE2_RTN_MOVE_0;
+            player->routine_word.word = RE2_RTN_MOVE_0;
             player->dmg_type_flg = 0;
             player->dmg_flg &= PL_DMG_FLG_KNOCKED_CLR;
         }
@@ -1640,23 +1586,23 @@ void pl_state_blood_pool(Re2Actor *player) {
 }
 
 s32 pl_apply_damage(s32 dmg, s32 non_lethal) {
-    PlDamageHpWork *p = ((PlDamageHpWork *)g_player_actor);
+    PlActionsDamageActor *p = ((PlActionsDamageActor *)g_player_actor);
 
     if (dmg < PL_DMG_SMALL_SCALE_THRESH) {
         dmg += dmg >> 1;
     }
-    p->max_hp -= dmg;
+    p->max_hp.s -= dmg;
     if (non_lethal == 1) {
-        if (p->max_hp < 0) {
-            p->max_hp = 0;
+        if (p->max_hp.s < 0) {
+            p->max_hp.s = 0;
             p->hp |= PL_HP_FLG_DANGER_SAVED;
             return 1;
         }
         return 0;
     } else if (non_lethal == 0) {
-        if (p->max_hp < 0) {
-            if (p->max_hp >= PL_DMG_DANGER_SAVE_MIN_HP && !(p->hp & PL_HP_FLG_DANGER_SAVED)) {
-                p->max_hp = 0;
+        if (p->max_hp.s < 0) {
+            if (p->max_hp.s >= PL_DMG_DANGER_SAVE_MIN_HP && !(p->hp & PL_HP_FLG_DANGER_SAVED)) {
+                p->max_hp.s = 0;
                 p->hp |= PL_HP_FLG_DANGER_SAVED;
                 return 1;
             }
@@ -1669,10 +1615,10 @@ s32 pl_apply_damage(s32 dmg, s32 non_lethal) {
 }
 
 void pl_heal_hp(s32 amount) {
-    ((PlHealHpWork *)g_player_actor)->max_hp += amount;
-    ((PlHealHpWork *)g_player_actor)->hp &= PL_HP_FLG_DANGER_SAVED_CLR;
-    if ((s16)((PlHealHpWork *)g_player_actor)->max_hp > ((PlHealHpWork *)g_player_actor)->heal_cap_hp) {
-        ((PlHealHpWork *)g_player_actor)->max_hp = ((PlHealHpWork *)g_player_actor)->heal_cap_hp;
+    ((PlActionsDamageActor *)g_player_actor)->max_hp.u += amount;
+    ((PlActionsDamageActor *)g_player_actor)->hp &= PL_HP_FLG_DANGER_SAVED_CLR;
+    if ((s16)((PlActionsDamageActor *)g_player_actor)->max_hp.u > ((PlActionsDamageActor *)g_player_actor)->heal_cap_hp) {
+        ((PlActionsDamageActor *)g_player_actor)->max_hp.u = ((PlActionsDamageActor *)g_player_actor)->heal_cap_hp;
     }
 }
 

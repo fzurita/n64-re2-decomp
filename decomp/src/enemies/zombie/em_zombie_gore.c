@@ -207,23 +207,6 @@ typedef struct {
 typedef struct {
     s16 vx, vy, vz, pad;
 } ZombieSplashVec;
-typedef struct {
-    u8 pad0[0x8];
-    u8 local_mtx[0x30];
-    u8 world_mtx[0x16];
-    u16 pos_x_lo;
-    u8 pad50[0x6];
-    u16 pos_z_lo;
-} ZombieSplashPart;
-typedef struct {
-    u8 pad0[0x14];
-    u8 actor_mtx[0x52];
-    u16 yaw;
-    u8 pad68[0x140];
-    u16 water_y;
-    u8 pad1AA[0x8A];
-    F5_PTR_CELL(ZombieSplashPart) parts;
-} ZombieSplashActor;
 
 extern ZombieBiteOffsetTbl k_zombie_leg_bite_offsets;
 typedef void (*k_zombie_pl_death_state_tbl_PcFn)(void);
@@ -256,7 +239,7 @@ extern void sndmgr_queue_sfx_3d(s32, void *);
 extern s32 skelanim_step_euler_keyframe(void *, void *, void *, s32);
 extern void gte_comp_matrix_asm(void *, void *, void *);
 extern void gte_apply_matrix_sv_asm(void *, void *, void *);
-void zombie_spawn_water_splash(ZombieSplashActor *actor);
+void zombie_spawn_water_splash(Re2Actor *actor);
 
 typedef struct ZombieLegBiteActor ZombieLegBiteActor;
 struct ZombieLegBiteActor {
@@ -421,7 +404,7 @@ void zombie_pl_death_dispatch(ZombieEatenActor *actor) {
     F5_FPTR_GET(k_zombie_pl_death_state_tbl[actor->rno.b.b1], k_zombie_pl_death_state_tbl_PcFn)();
     water_level = actor->water_level;
     if ((water_level != 0) && ((F5_PTR_GET(actor->parts, ModelPart)[0].pos_y - ZOMBIE_WATER_SPLASH_THRESH) < water_level) && ((actor->anim.b.b1 & BIT_MASK_4) == 1)) {
-        zombie_spawn_water_splash((ZombieSplashActor *)actor);
+        zombie_spawn_water_splash((Re2Actor *)actor);
         sndmgr_queue_sfx_3d(ZOMBIE_SFX_WATER_SPLASH, &actor->pos_x);
     }
 }
@@ -712,18 +695,18 @@ void zombie_update_severed_head(Re2Actor *actor) {
     }
 }
 
-void zombie_spawn_water_splash(ZombieSplashActor *actor) {
+void zombie_spawn_water_splash(Re2Actor *actor) {
     ZombieSplashVec base_pos;
     ZombieSplashVec fwd_pos;
-    ZombieSplashPart *p;
+    Re2PartsWork *p;
     void *m;
 
-    m = actor->actor_mtx;
-    p = F5_PTR_GET(actor->parts, ZombieSplashPart);
+    m = actor->root_mtx;
+    p = F5_PTR_GET(actor->parts, Re2PartsWork);
     gte_comp_matrix_asm(m, p->local_mtx, p->world_mtx);
-    base_pos.vx = p->pos_x_lo;
+    base_pos.vx = p->world_x.u.lo;
     base_pos.vy = actor->water_y;
-    base_pos.vz = p->pos_z_lo;
+    base_pos.vz = p->world_z.u.lo;
     fwd_pos.vx = ZOMBIE_SPLASH_FWD_OFS_X;
     fwd_pos.vy = 0;
     fwd_pos.vz = 0;
@@ -732,11 +715,11 @@ void zombie_spawn_water_splash(ZombieSplashActor *actor) {
     fwd_pos.vy += base_pos.vy;
     fwd_pos.vz += base_pos.vz;
     esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + ZOMBIE_ESP_SPLASH_BASE_SCALE) | ZOMBIE_ESP_SPLASH_BANK_ID,
-                  (s16)(actor->yaw - ((actor_rand_u8() & BYTE_MASK) * 4)), &k_gte_identity_mtx, &fwd_pos);
+                  (s16)(actor->rot_y.u - ((actor_rand_u8() & BYTE_MASK) * 4)), &k_gte_identity_mtx, &fwd_pos);
     esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + ZOMBIE_ESP_SPLASH_BASE_SCALE) | ZOMBIE_ESP_SPLASH_BANK_ID,
-                  (s16)(actor->yaw - (((actor_rand_u8() & BYTE_MASK) * 4) - ANGLE_90)), &k_gte_identity_mtx, &fwd_pos);
+                  (s16)(actor->rot_y.u - (((actor_rand_u8() & BYTE_MASK) * 4) - ANGLE_90)), &k_gte_identity_mtx, &fwd_pos);
     esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + ZOMBIE_ESP_SPLASH_BASE_SCALE) | ZOMBIE_ESP_SPLASH_BANK_ID,
-                  (s16)(actor->yaw - (((actor_rand_u8() & BYTE_MASK) * 4) - ANGLE_180)), &k_gte_identity_mtx, &base_pos);
+                  (s16)(actor->rot_y.u - (((actor_rand_u8() & BYTE_MASK) * 4) - ANGLE_180)), &k_gte_identity_mtx, &base_pos);
     esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + ZOMBIE_ESP_SPLASH_BASE_SCALE) | ZOMBIE_ESP_SPLASH_BANK_ID,
-                  (s16)(actor->yaw - (((actor_rand_u8() & BYTE_MASK) * 4) - ANGLE_270)), &k_gte_identity_mtx, &base_pos);
+                  (s16)(actor->rot_y.u - (((actor_rand_u8() & BYTE_MASK) * 4) - ANGLE_270)), &k_gte_identity_mtx, &base_pos);
 }
