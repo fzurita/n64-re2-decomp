@@ -1,5 +1,6 @@
 /* game/sys/boot_intro.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 
 #define BOOT_NO_CTRL_LARGE_X        0x69
@@ -58,21 +59,11 @@ typedef struct {
 typedef struct {
     u16 v[8];
 } Quad16;
-typedef struct {
-    u8 pad[0x204];
-    s32 ot_head;
-} GameStateHi;
-typedef struct {
-    u8 pad[0xCB];
-    u8 fade_active;
-    u8 pad_CC;
-    u8 intro_sync_state;
-} ScreenFadeCtrl;
 
 extern s32 k_str_no_controller;
 extern s32 g_arena_room_scratch_buf;
-extern GameStateHi g_game_state_hi;
-extern ScreenFadeCtrl g_screen_fade_ctrl;
+extern Re2GameStateHi g_game_state_hi;
+extern Re2ScreenFadeCtrl g_screen_fade_ctrl;
 extern u8 g_pause_disable_flag;
 extern u8 g_demo_skip_flag;
 extern s32 g_pad_ring_mgr;
@@ -204,7 +195,7 @@ void boot_intro_logo_sequence(void) {
             if (t > BOOT_LOGO_HOLD_SEC_F) {
                 state = 2;
             }
-            g_game_state_hi.ot_head = F5_PTR_ADDR(prim_draw_poly_ft4_quad(F5_PTR(void, g_game_state_hi.ot_head), spr, 0));
+            g_game_state_hi.ot_cur = F5_PTR_ADDR(prim_draw_poly_ft4_quad(F5_PTR(void, g_game_state_hi.ot_cur), spr, 0));
         } else if (state == 2) {
             f32 dt = t - BOOT_LOGO_HOLD_SEC_F;
             f32 ratio = 1.0f;
@@ -252,13 +243,13 @@ void boot_intro_logo_sequence(void) {
                 if (angles[i] != 0.0f) {
                     main_rotate_sprite_quad_2d(spr, &q0, angles[i]);
                     spr->b = (u32)(((f32)(i + 1) / count_f) * alpha);
-                    g_game_state_hi.ot_head = F5_PTR_ADDR(prim_draw_poly_ft4_quad(F5_PTR(void, g_game_state_hi.ot_head), spr, 0));
+                    g_game_state_hi.ot_cur = F5_PTR_ADDR(prim_draw_poly_ft4_quad(F5_PTR(void, g_game_state_hi.ot_cur), spr, 0));
                 }
                 if (old0 != 0.0f) {
                     main_rotate_sprite_quad_2d(spr, &q0, old0);
                     old0 = 0.0f;
                     spr->b = 0;
-                    g_game_state_hi.ot_head = F5_PTR_ADDR(prim_draw_poly_ft4_quad(F5_PTR(void, g_game_state_hi.ot_head), spr, 0));
+                    g_game_state_hi.ot_cur = F5_PTR_ADDR(prim_draw_poly_ft4_quad(F5_PTR(void, g_game_state_hi.ot_cur), spr, 0));
                 }
             }
             if (t > BOOT_LOGO_DONE_SEC_F) {
@@ -289,7 +280,7 @@ void boot_intro_logo_sequence(void) {
         task_sleep(1);
     }
     fade_set_bg_clear_mode(2, 0);
-    g_screen_fade_ctrl.fade_active = 0;
+    g_screen_fade_ctrl.pad_cb_flag = 0;
     g_screen_fade_ctrl.intro_sync_state = 0;
     task_exit();
 }

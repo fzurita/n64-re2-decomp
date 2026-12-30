@@ -1,3 +1,4 @@
+#include "re2_types.h"
 #include "common.h"
 #include "re2_constants.h"
 
@@ -83,12 +84,6 @@ typedef struct {
     s16 anchor_dz;
 } ZombieLimbActor;
 
-typedef struct {
-    u8 pad0[0x19AE6];
-    u16 player_rot_y;
-    u8 pad1[0x19CB4 - 0x19AE8];
-    F5_PTR_CELL(u8) player_root_part;
-} ZombieLimbGameState;
 
 extern u32 actor_rand_u8(void);
 extern s32 esp_spawn_basic(u32, s32, void *, SVECTOR *);
@@ -97,7 +92,7 @@ extern void gte_rot_matrix_yxz(SVECTOR *, MATRIX *);
 extern void gte_mul_matrix_asm(void *, MATRIX *);
 extern void mirror_calc_rel_matrix(void *, void *, void *);
 extern void sndmgr_queue_actor_sfx(s32, ZombieLimbActor *);
-extern ZombieLimbGameState g_game_state;
+extern Re2GameState g_game_state;
 
 void zombie_update_severed_arm(ZombieLimbActor *actor) {
     SVECTOR sv;
@@ -114,10 +109,10 @@ void zombie_update_severed_arm(ZombieLimbActor *actor) {
         p[1].flags |= ZOMBIE_ARM_SUBPART_ATTACH_FLAGS;
         p[2].flags |= ZOMBIE_ARM_SUBPART_ATTACH_FLAGS;
         p[0].flags |= ZOMBIE_ARM_FLAG_ATTACHED;
-        F5_PTR_SET(p->parent_mtx, void, F5_PTR_GET(g_game_state.player_root_part, u8) + ZOMBIE_PART_WORLD_MTX_OFS);
-        F5_PTR_SET(p->parent_part, void, F5_PTR_GET(g_game_state.player_root_part, u8));
-        mirror_calc_rel_matrix(F5_PTR_GET(g_game_state.player_root_part, u8) + ZOMBIE_PART_WORLD_MTX_OFS, p->world_mtx, p->local_mtx);
-        mirror_calc_rel_matrix(F5_PTR_GET(g_game_state.player_root_part, u8) + ZOMBIE_PART_WORLD_MTX_OFS, p[2].world_mtx, &mtx);
+        F5_PTR_SET(p->parent_mtx, void, F5_PTR_GET(g_game_state.player_parts, u8) + ZOMBIE_PART_WORLD_MTX_OFS);
+        F5_PTR_SET(p->parent_part, void, F5_PTR_GET(g_game_state.player_parts, u8));
+        mirror_calc_rel_matrix(F5_PTR_GET(g_game_state.player_parts, u8) + ZOMBIE_PART_WORLD_MTX_OFS, p->world_mtx, p->local_mtx);
+        mirror_calc_rel_matrix(F5_PTR_GET(g_game_state.player_parts, u8) + ZOMBIE_PART_WORLD_MTX_OFS, p[2].world_mtx, &mtx);
         actor->anchor_dx = mtx.t[0] >> 1;
         actor->anchor_dy = mtx.t[1] + ZOMBIE_ARM_ANCHOR_Y_OFS;
         actor->anchor_dz = mtx.t[2] >> 1;
@@ -132,7 +127,7 @@ void zombie_update_severed_arm(ZombieLimbActor *actor) {
         if (--actor->arm_timer == INVALID_IDX_U8) {
             actor->arm_state = ZOMBIE_ARM_DETACH_FLY;
         }
-        mirror_calc_rel_matrix(F5_PTR_GET(g_game_state.player_root_part, u8) + ZOMBIE_PART_WORLD_MTX_OFS, p[2].world_mtx, &mtx);
+        mirror_calc_rel_matrix(F5_PTR_GET(g_game_state.player_parts, u8) + ZOMBIE_PART_WORLD_MTX_OFS, p[2].world_mtx, &mtx);
         p->trans_x += actor->anchor_dx - mtx.t[0];
         p->trans_y += actor->anchor_dy - mtx.t[1];
         p->trans_z += actor->anchor_dz - mtx.t[2];
@@ -158,7 +153,7 @@ void zombie_update_severed_arm(ZombieLimbActor *actor) {
         p->fly_speed = 0;
         p->detach_timer = ZOMBIE_ARM_DETACH_FRAMES;
         p->fly_roll = 0;
-        p->spin_yaw = g_game_state.player_rot_y + ((~actor->arm_side & 1) << 11);
+        p->spin_yaw = g_game_state.pl_rot_y + ((~actor->arm_side & 1) << 11);
         p->spin_rate = -ANGLE_90;
         actor->arm_state = ZOMBIE_ARM_DONE;
         break;

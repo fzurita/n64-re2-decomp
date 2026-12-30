@@ -1,5 +1,6 @@
 /* enemies/em_larva.c (25 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 #include "re2_enums.h"
 
@@ -67,18 +68,6 @@ enum LarvaSpawnType {
 #define LARVA_RTN_CORPSE_FADE_BASE  0x07000000
 #define LARVA_BE_FLAG_CHILD_COPY    0x2000
 
-typedef struct {
-    u8 pad[0x19A60];
-    u32 system_flags;
-} LarvaMainGameState;
-typedef struct {
-    u8 pad[0x19AAC];
-    s32 player_pos_y;
-} LarvaWallGameState;
-typedef struct {
-    u8 pad[0x19A78];
-    u16 status_flags;
-} LarvaAiGameState;
 typedef struct {
     s32 vx;
     s32 vy;
@@ -161,23 +150,6 @@ typedef struct {
     LarvaInitSub sub;
 } LarvaInitActor;
 typedef struct {
-    u8 pad0[0x4E];
-    s16 world_x;
-    u8 pad50[2];
-    s16 world_y;
-    u8 pad54[2];
-    s16 world_z;
-    u8 pad58[0x120];
-} LarvaSplatterPart;
-typedef struct {
-    u8 pad0[0x2A];
-    s16 pos_x;
-    u8 pad2C[6];
-    s16 pos_z;
-    u8 pad34[0x200];
-    F5_PTR_CELL(LarvaSplatterPart) parts;
-} LarvaSplatterActor;
-typedef struct {
     u8 pad0[6];
     union {
         u16 pair;
@@ -207,14 +179,6 @@ typedef struct {
     LarvaCrawlSub sub;
 } LarvaCrawlActor;
 typedef struct {
-    u8 pad0[0x19A78];
-    u16 status_flags;
-    u8 pad19A7A[0x2E];
-    s32 player_x;
-    u8 pad19AAC[4];
-    s32 player_z;
-} LarvaCrawlGameState;
-typedef struct {
     s16 vx;
     s16 vy;
     s16 vz;
@@ -226,16 +190,6 @@ typedef struct {
     u16 target_x;
     u16 target_z;
 } LarvaSpawnerWaitSub;
-typedef struct {
-    u8 pad0[4];
-    u8 routine_0;
-    u8 pad05[0x19F];
-    s32 anim_data_ptr;
-    u8 pad1A8[0x70];
-    s32 anim_work_ptr;
-    u8 pad21C[0x53];
-    u8 invuln_timer;
-} LarvaMainActor;
 typedef struct {
     u8 pad0[1];
     u8 ai_timer;
@@ -326,15 +280,6 @@ typedef struct {
 } LarvaChildActor;
 typedef struct {
     u8 pad0[4];
-    s8 routine_0;
-    s8 routine_1;
-    s8 routine_2;
-    s8 routine_3;
-    u8 pad08[0x267];
-    u8 invuln_timer;
-} LarvaTargetActor;
-typedef struct {
-    u8 pad0[4];
     union {
         u32 routine_state;
         struct {
@@ -407,10 +352,6 @@ typedef struct {
     LarvaPatrolSub sub;
 } LarvaPatrolActor;
 typedef struct {
-    u8 pad0[0x19C2A];
-    u16 player_state_code;
-} LarvaPatrolGameState;
-typedef struct {
     u32 flags;
     u8 pad4[0x120];
     s16 scale_x;
@@ -421,11 +362,6 @@ typedef struct {
     s32 blood_color;
     u8 pad138[0x40];
 } LarvaSquashPart;
-typedef struct {
-    u8 pad0[4];
-    u16 radius_x;
-    u16 radius_z;
-} LarvaSquashShadow;
 typedef struct {
     u8 pad0[4];
     union {
@@ -442,25 +378,12 @@ typedef struct {
     u8 pad1EC[8];
     s16 squash_scale;
     u8 pad1F6[0x12];
-    F5_PTR_CELL(LarvaSquashShadow) shadow_slot;
+    F5_PTR_CELL(Re2ShadowSlot) shadow_slot;
     u8 pad20C[0x28];
     F5_PTR_CELL(LarvaSquashPart) parts;
     u8 pad238[0x88];
     u8 wall_mode;
 } LarvaSquashActor;
-typedef struct {
-    u8 pad0[0x19A60];
-    s32 system_flags;
-    u8 pad19A64[0x14];
-    u16 status_flags;
-} LarvaFadeGameState;
-typedef struct {
-    u8 pad0[0x124];
-    s16 scale_x;
-    s16 scale_y;
-    s16 scale_z;
-    u8 pad12A[0x4E];
-} LarvaFadePart;
 typedef struct {
     u8 pad0[4];
     s16 radius_x;
@@ -477,26 +400,16 @@ typedef struct {
     u8 pad1F6[0x12];
     F5_PTR_CELL(LarvaFadeShadow) shadow_slot;
     u8 pad20C[0x28];
-    F5_PTR_CELL(LarvaFadePart) parts;
+    F5_PTR_CELL(Re2PartsWork) parts;
     u8 pad238[0x80];
     u8 spit_cooldown;
 } LarvaFadeActor;
-typedef struct {
-    u8 pad0[0x2A];
-    s16 x;
-    u8 pad1[6];
-    s16 z;
-} PosWork;
 typedef struct {
     u8 b0;
     u8 b1;
     u16 h2;
     u16 h4;
 } Ovl36Tbl;
-typedef struct {
-    u8 pad[0x19D3C];
-    F5_PTR_CELL(LarvaTargetActor) partner_actor;
-} LarvaTargetGameState;
 
 typedef s32 (*LarvaSpawnerStateFn)();
 
@@ -544,15 +457,15 @@ void larva_count_active(LarvaAiActor *actor);
 void larva_spawn_splatter_fx(void *actor_ptr, u8 part_idx, u8 fx_idx);
 void *larva_spawn_child(LarvaChildActor *spawner, s16 spawn_type, s32 pos_x, s32 pos_z);
 
-void larva_main(LarvaMainActor *actor) {
+void larva_main(Re2Actor *actor) {
     u8 invuln_timer;
 
-    if (!(((LarvaMainGameState *)g_game_state)->system_flags & LARVA_SYS_FLAG_FREEZE)) {
+    if (!(((Re2GameState *)g_game_state)->scenario_flags & LARVA_SYS_FLAG_FREEZE)) {
         invuln_timer = actor->invuln_timer;
         if (invuln_timer & BIT_MASK_7) {
             actor->invuln_timer = (u8) (invuln_timer - 1);
         }
-        F5_FPTR_GET(k_larva_main_state_tbl[actor->routine_0], k_larva_main_state_tbl_PcFn)(actor, actor->anim_data_ptr, actor->anim_work_ptr);
+        F5_FPTR_GET(k_larva_main_state_tbl[actor->routine.bytes.routine_0], k_larva_main_state_tbl_PcFn)(actor, actor->anim_chunk_ptr, actor->anim_delta_ptr);
         col_resolve_actor_all(actor);
         col_check_actor_bg(actor, LARVA_BG_COL_RADIUS);
     }
@@ -661,7 +574,7 @@ void larva_init_wall_pose(LarvaInitActor *actor, s32 rot_x, s32 rot_y, s32 rot_z
     actor->rot_z = (s16) rot_z;
     actor->col_y_min = 0;
     actor->sub.fields.wall_mode = 1;
-    if ((((LarvaWallGameState *)g_game_state)->player_pos_y - LARVA_WALL_HEIGHT_THRESH) < actor->pos_y) {
+    if ((((Re2GameState *)g_game_state)->player_pos_y.w - LARVA_WALL_HEIGHT_THRESH) < actor->pos_y) {
         actor->flags |= LARVA_BE_FLAG_WALL_LOW;
     }
 }
@@ -673,7 +586,7 @@ void larva_ai_dispatch(LarvaAiActor *actor, s32 anim_tbl, s32 anim_data) {
     if (p->spit_cooldown != 0) {
         p->spit_cooldown--;
         if (p->spit_cooldown == 0) {
-            ((LarvaAiGameState *)g_game_state)->status_flags &= LARVA_STATUS_SPIT_LOCK_INV;
+            ((Re2GameState *)g_game_state)->ivy_global_flg &= LARVA_STATUS_SPIT_LOCK_INV;
         }
     }
     if (p->ai_timer != 0) {
@@ -731,10 +644,10 @@ void larva_crawl_chase(LarvaCrawlActor *actor, s32 anim_tbl, s32 anim_data) {
     actor->yaw += (s2->spit_cooldown == 0) ? turn : -turn;
     actor_apply_local_vel_xz(actor, 0);
     if (actor->sub.spit_cooldown == 0) {
-        if (!(((LarvaCrawlGameState *)g_game_state)->status_flags & LARVA_STATUS_SPIT_LOCK)) {
-            if (actor_calc_turn_step_xz(actor, ((LarvaCrawlGameState *)g_game_state)->player_x, ((LarvaCrawlGameState *)g_game_state)->player_z, ANGLE_22_5) == 0 && actor->dist_to_player < LARVA_SPIT_DIST_MAX) {
+        if (!(((Re2GameState *)g_game_state)->ivy_global_flg & LARVA_STATUS_SPIT_LOCK)) {
+            if (actor_calc_turn_step_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, ANGLE_22_5) == 0 && actor->dist_to_player < LARVA_SPIT_DIST_MAX) {
                 if ((LARVA_SPIT_PROB_MASK >> (actor_rand_u8() & BIT_MASK_4)) & 1) {
-                    ((LarvaCrawlGameState *)g_game_state)->status_flags |= LARVA_STATUS_SPIT_LOCK;
+                    ((Re2GameState *)g_game_state)->ivy_global_flg |= LARVA_STATUS_SPIT_LOCK;
                     s2->spit_cooldown = LARVA_SPIT_COOLDOWN_FRAMES;
                     actor->sub_state.pair = LARVA_SUBSTATE_ENTER_ACTION;
                 }
@@ -925,7 +838,7 @@ void larva_circle_patrol(LarvaPatrolActor *actor, s32 anim_tbl, s32 anim_data) {
         s1->turn_rate *= -1;
         actor->patrol_timer = FX_ONE;
     }
-    if (((LarvaPatrolGameState *)g_game_state)->player_state_code == LARVA_PL_STATE_STOMP) {
+    if (((Re2GameState *)g_game_state)->player_weapon_id == LARVA_PL_STATE_STOMP) {
         actor->col_y_min = actor->pos_y_lo;
         actor->col_y_max = -actor->pos_y_lo;
     } else {
@@ -961,7 +874,7 @@ void larva_damage_noop(void) {
 }
 
 void larva_death_squash(LarvaSquashActor *actor, s32 anim_tbl, s32 anim_data) {
-    LarvaSquashShadow *p208 = F5_PTR_GET(actor->shadow_slot, LarvaSquashShadow);
+    Re2ShadowSlot *p208 = F5_PTR_GET(actor->shadow_slot, Re2ShadowSlot);
     u32 i;
     LarvaSquashPart *p;
 
@@ -1018,7 +931,7 @@ void larva_corpse_fade(LarvaFadeActor *actor) {
         actor->sub_state = LARVA_FADE_WAIT_DELAY;
         actor->fade_timer = k_larva_corpse_fade_delay_tbl[actor->sub_mode - 1];
     case LARVA_FADE_WAIT_DELAY:
-        if (((LarvaFadeGameState *)g_game_state)->system_flags >= 0) {
+        if (((Re2GameState *)g_game_state)->scenario_flags >= 0) {
             if (--actor->fade_timer == 0) {
                 actor->sub_state = LARVA_FADE_SHRINK_FREE;
                 actor->fade_timer = FX_ONE;
@@ -1026,9 +939,9 @@ void larva_corpse_fade(LarvaFadeActor *actor) {
         }
         break;
     case LARVA_FADE_SHRINK_FREE:
-        if (((LarvaFadeGameState *)g_game_state)->system_flags >= 0) {
+        if (((Re2GameState *)g_game_state)->scenario_flags >= 0) {
             for (i = 0; i < 3; i++) {
-                LarvaFadePart *p = &F5_PTR_GET(actor->parts, LarvaFadePart)[i];
+                Re2PartsWork *p = &F5_PTR_GET(actor->parts, Re2PartsWork)[i];
                 s16 v = actor->fade_timer;
                 p->scale_z = v;
                 p->scale_x = v;
@@ -1047,7 +960,7 @@ void larva_corpse_fade(LarvaFadeActor *actor) {
                 p208->radius_x -= LARVA_FADE_SHADOW_SHRINK_X;
                 if (p208->radius_x <= 0) {
                     if (actor->spit_cooldown != 0) {
-                        ((LarvaFadeGameState *)g_game_state)->status_flags &= LARVA_STATUS_SPIT_LOCK_INV;
+                        ((Re2GameState *)g_game_state)->ivy_global_flg &= LARVA_STATUS_SPIT_LOCK_INV;
                     }
                     p208->active = 0;
                     em_mgr_free_enemy(actor);
@@ -1059,37 +972,37 @@ void larva_corpse_fade(LarvaFadeActor *actor) {
 }
 
 void larva_spawn_splatter_fx(void *actor_ptr, u8 part_idx, u8 fx_idx) {
-    LarvaSplatterActor *actor = (LarvaSplatterActor *)actor_ptr;
+    Re2Actor *actor = (Re2Actor *)actor_ptr;
     SVECTOR sv;
     Ovl36Tbl *tbl;
     s16 ang;
-    LarvaSplatterPart *p;
+    Re2PartsWork *p;
     u32 id;
 
     tbl = &k_larva_splatter_esp_tbl[fx_idx];
-    ang = actor_atan2_xz(actor->pos_x, actor->pos_z, ((PosWork *)g_player_actor)->x, ((PosWork *)g_player_actor)->z);
-    p = &F5_PTR_GET(actor->parts, LarvaSplatterPart)[part_idx];
+    ang = actor_atan2_xz(actor->pos_x.s.lo, actor->pos_z.s.lo, ((Re2Actor *)g_player_actor)->pos_x.s.lo, ((Re2Actor *)g_player_actor)->pos_z.s.lo);
+    p = &F5_PTR_GET(actor->parts, Re2PartsWork)[part_idx];
     id = (tbl->b0 & BIT_MASK_7) << 24;
-    sv.vx = p->world_x;
-    sv.vy = p->world_y;
-    sv.vz = p->world_z;
+    sv.vx = p->world_x.s.lo;
+    sv.vy = p->world_y.s.lo;
+    sv.vz = p->world_z.s.lo;
     id |= (tbl->b1 + tbl->h2) << 16;
     id |= tbl->h4;
     esp_spawn_basic(id, ang, &k_gte_identity_mtx, &sv);
 }
 
 void larva_set_target_damage(s32 is_partner, s32 dmg_sub) {
-    LarvaTargetActor *target;
+    Re2Actor *target;
 
     if (is_partner != 0) {
-        target = F5_PTR_GET(((LarvaTargetGameState *)g_game_state)->partner_actor, LarvaTargetActor);
+        target = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], Re2Actor);
     } else {
-        target = (LarvaTargetActor *)g_player_actor;
+        target = (Re2Actor *)g_player_actor;
     }
-    target->routine_0 = RE2_ROUTINE_DAMAGE;
-    target->routine_1 = (s8) dmg_sub;
-    target->routine_2 = 0;
-    target->routine_3 = 0;
+    target->routine.sbytes.routine_0 = RE2_ROUTINE_DAMAGE;
+    target->routine.sbytes.routine_1 = (s8) dmg_sub;
+    target->routine.sbytes.routine_2 = 0;
+    target->routine.sbytes.routine_3 = 0;
     target->invuln_timer |= S8_SIGN_BIT;
 }
 

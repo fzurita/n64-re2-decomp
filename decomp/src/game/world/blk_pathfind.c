@@ -1,5 +1,6 @@
 /* game/world/blk_pathfind.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 
 #define BLK_LOS_TIMER_MASK      BIT_MASK_7
@@ -24,25 +25,6 @@ typedef struct {
     u8 world_mtx[0x12C];
 } BlkActorPart;
 typedef struct {
-    u8 pad0[0x2A];
-    s16 pos_x;
-    u8 pad2C[6];
-    s16 pos_z;
-    u8 pad34[0x176];
-    u16 path_flags;
-    u8 pad1AC[0x40];
-    u8 los_timer;
-    u8 pad1ED[3];
-    u16 state_flags;
-    u8 pad1F2[0x42];
-    F5_PTR_CELL(BlkActorPart) parts;
-    u8 pad238[0x25];
-    u8 los_part_idx;
-    u8 pad25E[2];
-    s16 dest_x;
-    s16 dest_z;
-} BlkEnemyActor;
-typedef struct {
     u32 header;
     s16 v[2][2];
 } BlkZoneArea;
@@ -51,27 +33,12 @@ typedef struct {
     F5_PTR_CELL(BlkZoneArea) zone_table;
 } BlkRoomData;
 typedef struct {
-    u8 pad0[0x1827C];
-    F5_PTR_CELL(BlkRoomData) room_data;
-    u8 pad18280[8];
-    F5_PTR_CELL(BlkEnemyActor) cur_enemy;
-    u8 pad1828C[0x1A28];
-    F5_PTR_CELL(BlkActorPart) player_parts;
-    u8 pad19CB8[0x25];
-    u8 player_los_part_idx;
-} BlkGameState;
-typedef struct {
     u8 pad[0x38];
     F5_PTR_CELL(u16) zone_count_ptr;
 } BlkRoomZoneCount;
-typedef struct {
-    u8 pad[0x1827C];
-    F5_PTR_CELL(BlkRoomZoneCount) room_data;
-} BlkRandGameState;
 typedef struct { u16 x0, y0, x1, y1, p0, p1; } Rect;
 typedef struct { u16 count, pad, x0, y0, x1, y1; } SRect;
 typedef struct { u8 pad[0x38]; F5_PTR_CELL(SRect) zone_table; } BlkRoomZones;
-typedef struct { u8 pad[0x1827C]; F5_PTR_CELL(BlkRoomZones) room_data; } BlkFindGameState;
 typedef struct {
     s16 x0;
     s16 z0;
@@ -87,21 +54,6 @@ typedef struct {
     u8 pad0[0x38];
     F5_PTR_CELL(BlkZoneRawEntry) nodes_tbl;
 } BlkRoomNodeData;
-typedef struct {
-    u8 pad0[0x28];
-    s32 x;
-    u8 pad2C[4];
-    s32 z;
-    u8 pad34[0x22C];
-    u16 dest_x;
-    u16 dest_z;
-} BlkSearchActor;
-typedef struct {
-    u8 pad0[0x1827C];
-    F5_PTR_CELL(BlkRoomNodeData) room_data;
-    u8 pad18280[8];
-    F5_PTR_CELL(BlkSearchActor) cur_enemy;
-} BlkSearchGameState;
 typedef struct {
     s16 x;
     s16 z;
@@ -128,7 +80,7 @@ extern void gte_vec_cross(VECTOR *, VECTOR *, VECTOR *);
 s32 blk_path_find_zone_at_pos(s16 pos_x, s16 pos_z);
 void blk_path_search_shortest(s32 start_zone, u8 goal_zone, s16 goal_x, s16 goal_z);
 
-s32 blk_path_update_enemy_route(BlkEnemyActor *actor, VecS32 *target_pos, u8 forced_zone, u8 use_forced_zone) {
+s32 blk_path_update_enemy_route(Re2Actor *actor, VecS32 *target_pos, u8 forced_zone, u8 use_forced_zone) {
     u32 r1, r2;
     s32 tx, tz;
 
@@ -137,23 +89,23 @@ s32 blk_path_update_enemy_route(BlkEnemyActor *actor, VecS32 *target_pos, u8 for
     }
     actor->los_timer--;
     if (!(actor->los_timer & BLK_LOS_LOCK_BIT)) {
-        actor->state_flags &= ~BLK_STATE_HAS_LOS;
-        if (sca_raycast_los(F5_PTR_GET(actor->parts, BlkActorPart)[actor->los_part_idx].world_mtx, F5_PTR_GET(((BlkGameState *)g_game_state)->player_parts, BlkActorPart)[((BlkGameState *)g_game_state)->player_los_part_idx].world_mtx, BLK_LOS_RAY_DIST, 1) == 0) {
-            actor->state_flags |= BLK_STATE_HAS_LOS;
+        actor->target_dist &= ~BLK_STATE_HAS_LOS;
+        if (sca_raycast_los(F5_PTR_GET(actor->parts, BlkActorPart)[actor->head_part_idx].world_mtx, F5_PTR_GET(((Re2GameState *)g_game_state)->player_parts, BlkActorPart)[((Re2GameState *)g_game_state)->player_los_part_idx].world_mtx, BLK_LOS_RAY_DIST, 1) == 0) {
+            actor->target_dist |= BLK_STATE_HAS_LOS;
         }
     }
-    if (actor->path_flags & BLK_PATH_DIRECT_CHASE) {
-        actor->dest_x = target_pos->x;
-        actor->dest_z = target_pos->z;
+    if (actor->status_flags & BLK_PATH_DIRECT_CHASE) {
+        actor->aim_yaw_lo = target_pos->x;
+        actor->aim_yaw_hi = target_pos->z;
         return 2;
     }
-    if (actor->path_flags & BLK_PATH_NO_PATHFIND) {
+    if (actor->status_flags & BLK_PATH_NO_PATHFIND) {
         return 2;
     }
     if (actor->los_timer & BLK_LOS_LOCK_BIT) {
         return 2;
     }
-    r1 = (u8)blk_path_find_zone_at_pos(actor->pos_x, actor->pos_z);
+    r1 = (u8)blk_path_find_zone_at_pos(actor->pos_x.s.lo, actor->pos_z.s.lo);
     if (target_pos != NULL) {
         tx = target_pos->x;
         tz = target_pos->z;
@@ -168,17 +120,17 @@ s32 blk_path_update_enemy_route(BlkEnemyActor *actor, VecS32 *target_pos, u8 for
         BlkZoneArea *a;
         s16 *p;
         r2 = forced_zone;
-        a = &F5_PTR_GET(F5_PTR_GET(((BlkGameState *)g_game_state)->room_data, BlkRoomData)->zone_table, BlkZoneArea)[r2];
+        a = &F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, BlkRoomData)->zone_table, BlkZoneArea)[r2];
         p = &a->v[0][0];
         tx = (a->v[0][0] + p[2]) >> 1;
         tz = (p[1] + p[3]) >> 1;
     }
     if (r1 == r2) {
-        actor->dest_x = tx;
-        actor->dest_z = tz;
+        actor->aim_yaw_lo = tx;
+        actor->aim_yaw_hi = tz;
         return 1;
     }
-    if (F5_PTR_GET(((BlkGameState *)g_game_state)->cur_enemy, BlkEnemyActor)->los_timer != 0) {
+    if (F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, Re2Actor)->los_timer != 0) {
         return 2;
     }
     blk_path_search_shortest(r1, r2, tx, tz);
@@ -186,7 +138,7 @@ s32 blk_path_update_enemy_route(BlkEnemyActor *actor, VecS32 *target_pos, u8 for
 }
 
 u32 blk_path_pick_random_zone(void) {
-    u16 n = *F5_PTR_GET(F5_PTR_GET(((BlkRandGameState *)g_game_state)->room_data, BlkRoomZoneCount)->zone_count_ptr, u16);
+    u16 n = *F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, BlkRoomZoneCount)->zone_count_ptr, u16);
     if (n == 0) {
         return INVALID_IDX_U8;
     }
@@ -194,7 +146,7 @@ u32 blk_path_pick_random_zone(void) {
 }
 
 s32 blk_path_find_zone_at_pos(s16 pos_x, s16 pos_z) {
-    SRect *tbl = F5_PTR_GET(F5_PTR_GET(((BlkFindGameState *)g_game_state)->room_data, BlkRoomZones)->zone_table, SRect);
+    SRect *tbl = F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, BlkRoomZones)->zone_table, SRect);
     u16 i = tbl->count;
     Rect *p = (Rect *)&tbl[i].x0;
     do {
@@ -244,7 +196,7 @@ void blk_path_search_shortest(s32 start_zone, u8 goal_zone, s16 goal_x, s16 goal
     u8 cur;
     s32 depth;
     BlkZoneRawEntry *tbl;
-    BlkSearchActor *actor;
+    Re2Actor *actor;
     s16 mx;
     s16 mz;
     s32 off_x;
@@ -257,8 +209,8 @@ void blk_path_search_shortest(s32 start_zone, u8 goal_zone, s16 goal_x, s16 goal
     BlkZoneRect *a;
     BlkZoneRect *b;
 
-    tbl = F5_PTR_GET(F5_PTR_GET(((BlkSearchGameState *)g_game_state)->room_data, BlkRoomNodeData)->nodes_tbl, BlkZoneRawEntry);
-    actor = F5_PTR_GET(((BlkSearchGameState *)g_game_state)->cur_enemy, BlkSearchActor);
+    tbl = F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, BlkRoomNodeData)->nodes_tbl, BlkZoneRawEntry);
+    actor = F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, Re2Actor);
     target_mask = 1 << goal_zone;
     p_adj = stack_adj;
     p_vis = stack_vis;
@@ -270,8 +222,8 @@ void blk_path_search_shortest(s32 start_zone, u8 goal_zone, s16 goal_x, s16 goal
     best_dist = S32_MAX_VAL;
     depth = 0;
     init_adj = (&tbl[start_zone & BYTE_MASK])[1].prev_adj;
-    init_x = actor->x;
-    init_z = actor->z;
+    init_x = actor->pos_x.w;
+    init_z = actor->pos_z.w;
     stack_vis[0] = 1 << (start_zone & BYTE_MASK);
     stack_dist[0] = 0;
     p_pt->x = init_x;
@@ -465,9 +417,9 @@ void blk_path_search_shortest(s32 start_zone, u8 goal_zone, s16 goal_x, s16 goal
     if (best_axis == 0) {
         s32 slope;
         off_x = best_z;
-        off_x -= actor->z;
+        off_x -= actor->pos_z.w;
         if (off_x != 0) {
-            slope = ((best_x - actor->x) << FX_SHIFT) / off_x;
+            slope = ((best_x - actor->pos_x.w) << FX_SHIFT) / off_x;
         } else {
             slope = S32_MAX_VAL;
         }
@@ -484,9 +436,9 @@ void blk_path_search_shortest(s32 start_zone, u8 goal_zone, s16 goal_x, s16 goal
         off_z = 0;
     } else {
         s32 slope;
-        off_x = best_x - actor->x;
+        off_x = best_x - actor->pos_x.w;
         if (off_x != 0) {
-            slope = ((best_z - actor->z) << FX_SHIFT) / off_x;
+            slope = ((best_z - actor->pos_z.w) << FX_SHIFT) / off_x;
         } else {
             slope = S32_MAX_VAL;
         }
@@ -502,21 +454,21 @@ void blk_path_search_shortest(s32 start_zone, u8 goal_zone, s16 goal_x, s16 goal
         off_x = 0;
         off_z = pad;
     }
-    v0.x = best_x2 - actor->x;
+    v0.x = best_x2 - actor->pos_x.w;
     v0.y = 0;
-    v0.z = best_z2 - actor->z;
-    v1.x -= actor->x - off_x;
+    v0.z = best_z2 - actor->pos_z.w;
+    v1.x -= actor->pos_x.w - off_x;
     v1.y = 0;
-    v1.z -= actor->z - off_z;
-    v2.x -= actor->x + off_x;
+    v1.z -= actor->pos_z.w - off_z;
+    v2.x -= actor->pos_x.w + off_x;
     v2.y = 0;
-    v2.z -= actor->z + off_z;
+    v2.z -= actor->pos_z.w + off_z;
     gte_vec_cross(&v1, &v0, &v1);
     gte_vec_cross(&v2, &v0, &v2);
     if ((v1.y & S32_SIGN_BIT) != (v2.y & S32_SIGN_BIT)) {
         best_x = best_x2;
         best_z = best_z2;
     }
-    actor->dest_x = best_x;
-    actor->dest_z = best_z;
+    actor->aim_yaw_lo = best_x;
+    actor->aim_yaw_hi = best_z;
 }

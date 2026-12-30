@@ -1,5 +1,6 @@
 /* enemies/g_embryo/em_g_embryo_main.c (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "common.h"
 #include "re2_constants.h"
 #include "re2_enums.h"
@@ -106,7 +107,6 @@ typedef struct {
     u16 yaw_hist_6;
     u16 yaw_hist_7;
 } GEmbryoActor;
-typedef struct { u8 pad[0x19A60]; u32 game_status_flg; } GEmbryoUpdateGameState;
 typedef struct {
     s16 x, y, z;
 } Vec3s;
@@ -190,13 +190,6 @@ typedef struct {
     u8 pad18498[0x18A8];
     F5_PTR_CELL(GEmbryoInitActor) host_actor;
 } GEmbryoInitGameState;
-typedef struct { u8 pad[5]; u8 routine_1; } GEmbryoDispatchActor;
-typedef struct {
-    u8 pad[0x19AA8];
-    s32 player_pos_x;
-    s32 pad2;
-    s32 player_pos_z;
-} GEmbryoSlitherCheckState;
 typedef struct {
     s16 vx, vy, vz, pad;
 } SVECTOR;
@@ -204,17 +197,6 @@ typedef struct {
     s16 m[3][3];
     s32 t[3];
 } MATRIX;
-typedef struct {
-    u8 pad00[0x18000];
-    struct {
-        u8 pad00[0x1A7A];
-        u16 player_status_flg;
-        u8 pad1A7C[0x2C];
-        s32 player_pos_x;
-        s32 player_pos_y;
-        s32 player_pos_z;
-    } player_block;
-} GEmbryoSlitherGameState;
 typedef struct {
     u8 pad00[4];
     union {
@@ -255,14 +237,6 @@ typedef struct {
     u8 pad290[0x24];
     s16 yaw_hist_0;
 } GEmbryoSlitherActor;
-typedef struct {
-    u8 pad0[0x19AA8];
-    s32 player_pos_x;
-    s32 player_pos_y;
-    s32 player_pos_z;
-    u8 pad1[0x19CEF - 0x19AB4];
-    u8 player_invuln_timer;
-} GEmbryoLeapGameState;
 typedef struct {
     u8 pad00[4];
     union {
@@ -334,21 +308,10 @@ typedef struct {
     u8 pad274[0x40];
     s16 yaw_hist_0;
 } GEmbryoBurstActor;
-typedef struct {
-    u8 pad00[0x18000];
-    struct {
-        u8 pad00[0x1AA8];
-        s32 player_pos_x;
-        u8 pad1AAC[4];
-        s32 player_pos_z;
-        u8 pad1AB4[0x28C];
-        F5_PTR_CELL(GEmbryoBurstActor) host_actor;
-    } player_block;
-} GEmbryoBurstGameState;
 
 typedef void (*GEmbryoMainStateFn)(GEmbryoActor *, s32, s32);
-typedef s32 (*GEmbryoAiThinkFn)(GEmbryoDispatchActor *);
-typedef s32 (*GEmbryoAiActionFn)(GEmbryoDispatchActor *, s32, s32);
+typedef s32 (*GEmbryoAiThinkFn)(Re2Actor *);
+typedef s32 (*GEmbryoAiActionFn)(Re2Actor *, s32, s32);
 
 extern s32 g_player_pos;
 typedef void (*k_g_embryo_main_state_tbl_PcFn)(GEmbryoActor *, s32, s32);
@@ -376,13 +339,13 @@ extern s32 actor_calc_turn_step_xz(void *, s32, s32, s32);
 extern void actor_turn_toward_xz(void *, s32, s32, s32);
 extern void actor_apply_local_vel_yz(void *, s32, s32);
 extern s32 esp_spawn_basic(u32, s16, void *, void *);
-void g_embryo_ai_dispatch(GEmbryoDispatchActor *actor, s32 anim_hdr, s32 anim_data);
+void g_embryo_ai_dispatch(Re2Actor *actor, s32 anim_hdr, s32 anim_data);
 
 void g_embryo_update(GEmbryoActor *actor) {
     s32 pad[2];
     u16 t3, t0, t1, t2, t4, t5, t6;
     blk_path_update_enemy_route(actor, &g_player_pos, 0, 0);
-    if (!(((GEmbryoUpdateGameState *)g_game_state)->game_status_flg & GEMBRYO_SYS_FLAG_PAUSED)) {
+    if (!(((Re2GameState *)g_game_state)->scenario_flags & GEMBRYO_SYS_FLAG_PAUSED)) {
         if (actor->invuln_timer & BIT_MASK_7) {
             actor->invuln_timer--;
         }
@@ -520,9 +483,9 @@ void g_embryo_ai_entry(void *actor, s32 anim_hdr, s32 anim_data) {
     g_embryo_ai_dispatch(actor, anim_hdr, anim_data);
 }
 
-void g_embryo_ai_dispatch(GEmbryoDispatchActor *actor, s32 anim_hdr, s32 anim_data) {
-    F5_FPTR_GET(k_g_embryo_ai_think_tbl[actor->routine_1], GEmbryoAiThinkFn)(actor);
-    F5_FPTR_GET(k_g_embryo_ai_action_tbl[actor->routine_1], GEmbryoAiActionFn)(actor, anim_hdr, anim_data);
+void g_embryo_ai_dispatch(Re2Actor *actor, s32 anim_hdr, s32 anim_data) {
+    F5_FPTR_GET(k_g_embryo_ai_think_tbl[actor->routine.bytes.routine_1], GEmbryoAiThinkFn)(actor);
+    F5_FPTR_GET(k_g_embryo_ai_action_tbl[actor->routine.bytes.routine_1], GEmbryoAiActionFn)(actor, anim_hdr, anim_data);
 }
 
 void g_embryo_idle_check(void) {
@@ -535,7 +498,7 @@ void g_embryo_idle_update(void) {
 
 void g_embryo_slither_check(GEmbryoSlitherActor *actor) {
     u32 dist = actor->dist_to_player;
-    s16 r = actor_calc_turn_step_xz(actor, ((GEmbryoSlitherCheckState *)g_game_state)->player_pos_x, ((GEmbryoSlitherCheckState *)g_game_state)->player_pos_z, GEMBRYO_LEAP_AIM_TOLERANCE);
+    s16 r = actor_calc_turn_step_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, GEMBRYO_LEAP_AIM_TOLERANCE);
     if ((dist < GEMBRYO_LEAP_TRIGGER_DIST_U) && (r == 0)) {
         actor->routine.word = RE2_RTN_MOVE_2;
     }
@@ -571,7 +534,7 @@ void g_embryo_slither_update(GEmbryoSlitherActor *actor, s32 anim_hdr, s32 anim_
     MATRIX mat;
     s16 dir;
 
-    if (actor->dist_to_player < GEMBRYO_STOMP_DIST_U && (((GEmbryoSlitherGameState *)g_game_state)->player_block.player_status_flg & 6)) {
+    if (actor->dist_to_player < GEMBRYO_STOMP_DIST_U && (((Re2GameState *)g_game_state)->hud_flg & 6)) {
         actor->routine.word = GEMBRYO_RTN_STOMP_DIE;
         actor->attack_flg = 0;
         actor->spd_x = 0;
@@ -613,7 +576,7 @@ void g_embryo_slither_update(GEmbryoSlitherActor *actor, s32 anim_hdr, s32 anim_
         }
         dir = actor_calc_turn_step_xz(actor, actor->dest_x, actor->dest_z, GEMBRYO_SLITHER_TURN_TOL);
         if (!(actor_rand_u8() & 3)) {
-            actor_turn_toward_xz(actor, ((GEmbryoSlitherGameState *)g_game_state)->player_block.player_pos_x, ((GEmbryoSlitherGameState *)g_game_state)->player_block.player_pos_z, (s16)((actor_rand_u8() & 1) * -GEMBRYO_SLITHER_JITTER_TURN));
+            actor_turn_toward_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, (s16)((actor_rand_u8() & 1) * -GEMBRYO_SLITHER_JITTER_TURN));
         }
         if (dir > 0) {
             actor->turn_vel += 4;
@@ -681,7 +644,7 @@ void g_embryo_leap_update(GEmbryoLeapActor *actor, s32 anim_hdr, s32 anim_data) 
         actor->phase_timer = 0;
         actor->leap_apex_flg = 0;
     case GEMBRYO_LEAP_AIRBORNE:
-        actor_turn_toward_xz(actor, ((GEmbryoLeapGameState *)g_game_state)->player_pos_x, ((GEmbryoLeapGameState *)g_game_state)->player_pos_z, GEMBRYO_LEAP_TURN_STEP);
+        actor_turn_toward_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, GEMBRYO_LEAP_TURN_STEP);
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), GEMBRYO_ANIM_SPEED_FAST);
         actor_apply_local_vel_yz(actor, 0, 0);
         actor->spd_y += actor->phase_timer * GEMBRYO_LEAP_GRAVITY_FACTOR;
@@ -698,7 +661,7 @@ void g_embryo_leap_update(GEmbryoLeapActor *actor, s32 anim_hdr, s32 anim_data) 
                 actor->routine.word = GEMBRYO_RTN_WAIT;
             }
         }
-        if (actor->dist_to_player < GEMBRYO_LEAP_LATCH_DIST_U && ((GEmbryoLeapGameState *)g_game_state)->player_invuln_timer == 0) {
+        if (actor->dist_to_player < GEMBRYO_LEAP_LATCH_DIST_U && ((Re2GameState *)g_game_state)->player_invuln_flg == 0) {
             actor->routine.word = GEMBRYO_RTN_LATCH;
         }
         break;
@@ -727,9 +690,9 @@ void g_embryo_burst_out_update(GEmbryoBurstActor *actor, s32 anim_hdr, s32 anim_
     case GEMBRYO_BURST_WAIT_TRIGGER:
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), GEMBRYO_ANIM_SPEED_FAST);
         if (actor->burst_flag_or_x & 1) {
-            F5_PTR_GET(((GEmbryoBurstGameState *)g_game_state)->player_block.host_actor, GEmbryoBurstActor)->routine_0 = 8;
-            F5_PTR_GET(((GEmbryoBurstGameState *)g_game_state)->player_block.host_actor, GEmbryoBurstActor)->routine_1 = 0;
-            F5_PTR_GET(((GEmbryoBurstGameState *)g_game_state)->player_block.host_actor, GEmbryoBurstActor)->routine_2 = 0;
+            F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoBurstActor)->routine_0 = 8;
+            F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoBurstActor)->routine_1 = 0;
+            F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoBurstActor)->routine_2 = 0;
             actor->routine_2 = GEMBRYO_BURST_WRITHE_HOST;
             F5_PTR_GET(actor->parts, GEmbryoBurstPart)[5].be_flg &= ~GEMBRYO_FLAG_HIDDEN;
             F5_PTR_GET(actor->parts, GEmbryoBurstPart)[6].be_flg &= ~GEMBRYO_FLAG_HIDDEN;
@@ -750,11 +713,11 @@ void g_embryo_burst_out_update(GEmbryoBurstActor *actor, s32 anim_hdr, s32 anim_
         sv0.vx = 0;
         sv0.vy = -GEMBRYO_HOST_WRITHE_OFS_Y;
         sv0.vz = -GEMBRYO_HOST_WRITHE_OFS_Z;
-        gte_apply_matrix_sv_asm(&F5_PTR_GET(F5_PTR_GET(((GEmbryoBurstGameState *)g_game_state)->player_block.host_actor, GEmbryoBurstActor)->parts, GEmbryoBurstPart)[0].world_mtx, &sv0, &sv0);
-        actor->pos_x = sv0.vx + F5_PTR_GET(F5_PTR_GET(((GEmbryoBurstGameState *)g_game_state)->player_block.host_actor, GEmbryoBurstActor)->parts, GEmbryoBurstPart)[0].world_mtx.t[0];
-        actor->pos_y = sv0.vy + F5_PTR_GET(F5_PTR_GET(((GEmbryoBurstGameState *)g_game_state)->player_block.host_actor, GEmbryoBurstActor)->parts, GEmbryoBurstPart)[0].world_mtx.t[1];
-        actor->pos_z = sv0.vz + F5_PTR_GET(F5_PTR_GET(((GEmbryoBurstGameState *)g_game_state)->player_block.host_actor, GEmbryoBurstActor)->parts, GEmbryoBurstPart)[0].world_mtx.t[2];
-        actor->cdir_y = F5_PTR_GET(((GEmbryoBurstGameState *)g_game_state)->player_block.host_actor, GEmbryoBurstActor)->cdir_y;
+        gte_apply_matrix_sv_asm(&F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoBurstActor)->parts, GEmbryoBurstPart)[0].world_mtx, &sv0, &sv0);
+        actor->pos_x = sv0.vx + F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoBurstActor)->parts, GEmbryoBurstPart)[0].world_mtx.t[0];
+        actor->pos_y = sv0.vy + F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoBurstActor)->parts, GEmbryoBurstPart)[0].world_mtx.t[1];
+        actor->pos_z = sv0.vz + F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoBurstActor)->parts, GEmbryoBurstPart)[0].world_mtx.t[2];
+        actor->cdir_y = F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoBurstActor)->cdir_y;
         break;
     case GEMBRYO_BURST_HIDE_BODY:
         F5_PTR_GET(actor->parts, GEmbryoBurstPart)[5].be_flg |= GEMBRYO_FLAG_HIDDEN;
@@ -788,22 +751,22 @@ void g_embryo_burst_out_update(GEmbryoBurstActor *actor, s32 anim_hdr, s32 anim_
         sv0.vx = actor->phase_timer + GEMBRYO_HOST_EMERGE_OFS;
         sv0.vy = actor->root_ofs_y;
         sv0.vz = -GEMBRYO_HOST_EMERGE_OFS;
-        gte_apply_matrix_sv_asm(&F5_PTR_GET(F5_PTR_GET(((GEmbryoBurstGameState *)g_game_state)->player_block.host_actor, GEmbryoBurstActor)->parts, GEmbryoBurstPart)[0].world_mtx, &sv0, &sv0);
-        actor->pos_x = sv0.vx + F5_PTR_GET(F5_PTR_GET(((GEmbryoBurstGameState *)g_game_state)->player_block.host_actor, GEmbryoBurstActor)->parts, GEmbryoBurstPart)[0].world_mtx.t[0];
-        actor->pos_y = sv0.vy + F5_PTR_GET(F5_PTR_GET(((GEmbryoBurstGameState *)g_game_state)->player_block.host_actor, GEmbryoBurstActor)->parts, GEmbryoBurstPart)[0].world_mtx.t[1];
-        actor->pos_z = sv0.vz + F5_PTR_GET(F5_PTR_GET(((GEmbryoBurstGameState *)g_game_state)->player_block.host_actor, GEmbryoBurstActor)->parts, GEmbryoBurstPart)[0].world_mtx.t[2];
-        actor->cdir_y = F5_PTR_GET(((GEmbryoBurstGameState *)g_game_state)->player_block.host_actor, GEmbryoBurstActor)->cdir_y;
+        gte_apply_matrix_sv_asm(&F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoBurstActor)->parts, GEmbryoBurstPart)[0].world_mtx, &sv0, &sv0);
+        actor->pos_x = sv0.vx + F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoBurstActor)->parts, GEmbryoBurstPart)[0].world_mtx.t[0];
+        actor->pos_y = sv0.vy + F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoBurstActor)->parts, GEmbryoBurstPart)[0].world_mtx.t[1];
+        actor->pos_z = sv0.vz + F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoBurstActor)->parts, GEmbryoBurstPart)[0].world_mtx.t[2];
+        actor->cdir_y = F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoBurstActor)->cdir_y;
         break;
     case GEMBRYO_BURST_HOLD_HOST:
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), GEMBRYO_ANIM_SPEED_FAST);
         sv0.vx = actor->phase_timer + GEMBRYO_HOST_EMERGE_OFS;
         sv0.vy = actor->root_ofs_y;
         sv0.vz = -GEMBRYO_HOST_EMERGE_OFS;
-        gte_apply_matrix_sv_asm(&F5_PTR_GET(F5_PTR_GET(((GEmbryoBurstGameState *)g_game_state)->player_block.host_actor, GEmbryoBurstActor)->parts, GEmbryoBurstPart)[0].world_mtx, &sv0, &sv0);
-        actor->pos_x = sv0.vx + F5_PTR_GET(F5_PTR_GET(((GEmbryoBurstGameState *)g_game_state)->player_block.host_actor, GEmbryoBurstActor)->parts, GEmbryoBurstPart)[0].world_mtx.t[0];
-        actor->pos_y = sv0.vy + F5_PTR_GET(F5_PTR_GET(((GEmbryoBurstGameState *)g_game_state)->player_block.host_actor, GEmbryoBurstActor)->parts, GEmbryoBurstPart)[0].world_mtx.t[1];
-        actor->pos_z = sv0.vz + F5_PTR_GET(F5_PTR_GET(((GEmbryoBurstGameState *)g_game_state)->player_block.host_actor, GEmbryoBurstActor)->parts, GEmbryoBurstPart)[0].world_mtx.t[2];
-        actor->cdir_y = F5_PTR_GET(((GEmbryoBurstGameState *)g_game_state)->player_block.host_actor, GEmbryoBurstActor)->cdir_y;
+        gte_apply_matrix_sv_asm(&F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoBurstActor)->parts, GEmbryoBurstPart)[0].world_mtx, &sv0, &sv0);
+        actor->pos_x = sv0.vx + F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoBurstActor)->parts, GEmbryoBurstPart)[0].world_mtx.t[0];
+        actor->pos_y = sv0.vy + F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoBurstActor)->parts, GEmbryoBurstPart)[0].world_mtx.t[1];
+        actor->pos_z = sv0.vz + F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoBurstActor)->parts, GEmbryoBurstPart)[0].world_mtx.t[2];
+        actor->cdir_y = F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoBurstActor)->cdir_y;
         break;
     case GEMBRYO_BURST_DROP_INIT:
         actor->spd_y = GEMBRYO_DROP_INIT_VY;
@@ -851,7 +814,7 @@ void g_embryo_burst_out_update(GEmbryoBurstActor *actor, s32 anim_hdr, s32 anim_
         } else {
             actor->spd_x -= GEMBRYO_FLEE_PULSE_DECEL;
         }
-        actor_calc_turn_step_xz(actor, ((GEmbryoBurstGameState *)g_game_state)->player_block.player_pos_x, ((GEmbryoBurstGameState *)g_game_state)->player_block.player_pos_z, GEMBRYO_SLITHER_TURN_TOL);
+        actor_calc_turn_step_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, GEMBRYO_SLITHER_TURN_TOL);
         sv1.vx = 0;
         sv1.vy = actor->yaw_hist_0;
         sv1.vz = 0;

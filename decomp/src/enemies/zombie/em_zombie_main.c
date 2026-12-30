@@ -1,5 +1,6 @@
 /* enemies/zombie/em_zombie_main.c (27 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "common.h"
 #include "re2_constants.h"
 #include "re2_enums.h"
@@ -203,10 +204,6 @@ typedef struct {
     s16 pos_z_hi;
     s16 pos_z_lo;
 } ZombiePosBox;
-typedef struct {
-    u8 pad00[0x50];
-    s32 world_y;
-} ZombiePartRef;
 typedef struct ZombieWorkHeader ZombieWorkHeader;
 struct ZombieWorkHeader {
     u32 flags;
@@ -252,7 +249,7 @@ typedef struct {
     s32 main_anim_a;
     s32 main_anim_b;
     u8 pad224[0x10];
-    F5_PTR_CELL(ZombiePartRef) parts;
+    F5_PTR_CELL(Re2PartsWork) parts;
     u8 pad238[0x18];
     F5_PTR_CELL(void) target_actor;
     u8 pad254[0x8];
@@ -275,22 +272,6 @@ typedef struct {
     u8 pad2D6[0x4];
     u8 chase_cooldown;
 } ZombieUpdateActor;
-typedef struct {
-    u8 pad0[0x19A5C];
-    u32 partner_active_flg;
-    u32 game_status_flg;
-    u8 pad1[0x19A78 - 0x19A64];
-    u16 room_alert_flg;
-    u8 pad2[0x19AAC - 0x19A7A];
-    s32 player_pos_y;
-    u8 pad3[0x19C2A - 0x19AB0];
-    u16 player_weapon_id;
-    u8 pad4[0x19C70 - 0x19C2C];
-    u16 player_aim_flg;
-    s16 player_water_flg;
-    u8 pad5[0x19D3C - 0x19C74];
-    F5_PTR_CELL(ZombieWorkHeader) partner_actor;
-} ZombieUpdateGameState;
 typedef struct {
     u8 b[8];
 } ZombieGaitTable;
@@ -387,77 +368,6 @@ typedef struct {
 } ZombieInitGameState;
 typedef struct {
     u8 pad00[4];
-    s32 state_word;
-    u8 pad08[0x1E8];
-    u16 sight_flags;
-    u8 pad1F2[0x9A];
-    u32 dist_to_player;
-} ZombieIdleCheckActor;
-typedef struct {
-    u8 pad00[0x19A7A];
-    u16 player_action_flg;
-    u8 pad19A7C[0x2C];
-    s32 player_pos_x;
-    s32 pad19AAC;
-    s32 player_pos_z;
-} ZombieIdleGameState;
-typedef struct {
-    u8 pad0[0x18000];
-    struct {
-        u8 pad0[0x1A7A];
-        u16 player_action_flg;
-        u8 pad1A7C[0xC];
-        u8 player_char_id;
-        u8 pad1A89[0x1F];
-        s32 player_pos_x;
-        s32 player_pos_y;
-        s32 player_pos_z;
-        u8 pad1AB4[0x16E];
-        u8 player_floor_idx;
-        u8 pad1C23[0x4F];
-        s16 player_water_flg;
-        u8 pad1C74[0x7B];
-        u8 player_invuln_flg;
-    } player_block;
-} ZombieWalkCheckGameState;
-typedef struct {
-    u8 pad0[4];
-    s32 state_word;
-    u8 pad08[0x20];
-    s32 pos_x;
-    u8 pad2C[0x3A];
-    u16 cdir_y;
-    u8 pad68[0x13A];
-    u8 floor_idx;
-    u8 pad1A3[7];
-    u16 attr_flags;
-    u32 move_flags;
-    u8 pad1B0[0xC0];
-    s16 path_flags;
-    u8 pad272[0x1A];
-    u32 dist_to_player;
-    u32 partner_dist_flags;
-    s16 partner_yaw;
-    u8 pad296[0x20];
-    u16 ai_flags;
-    u8 pad2B8[0x22];
-    u8 chase_cooldown;
-} ZombieWalkCheckActor;
-typedef struct {
-    u8 pad00[0x18000];
-    struct {
-        u8 pad00[0x1A7A];
-        u16 player_action_flg;
-        u8 pad1A7C[0x2C];
-        s32 player_pos_x;
-        s32 player_pos_y;
-        s32 player_pos_z;
-        u8 pad1AB4[0x23B];
-        u8 player_invuln_flg;
-    } player_block;
-} ZombieWalkUpdateGameState;
-typedef struct {
-    u8 pad00[4];
     union {
         s32 w;
         struct {
@@ -507,56 +417,6 @@ typedef struct {
     u8 pad2D4[1];
     u8 voice_cooldown;
 } ZombieWalkUpdateActor;
-typedef struct {
-    u8 pad0[0x18000];
-    struct {
-        u8 pad0[0x1A7A];
-        u16 player_action_flg;
-        u8 pad1A7C[0xC];
-        u8 player_char_id;
-        u8 pad1A89[0x1F];
-        s32 player_pos_x;
-        s32 player_pos_y;
-        s32 player_pos_z;
-        u8 pad1AB4[0x16E];
-        u8 player_floor_idx;
-        u8 pad1C23[0x4F];
-        s16 player_water_flg;
-        u8 pad1C74[0x7B];
-        u8 player_invuln_flg;
-    } player_block;
-} ZombieLungeCheckGameState;
-typedef struct {
-    u8 pad0[4];
-    s32 state_word;
-    u8 pad08[0x20];
-    s32 pos_x;
-    u8 pad2C[0x3A];
-    u16 cdir_y;
-    u8 pad68[0x13A];
-    u8 floor_idx;
-    u8 pad1A3[7];
-    u16 attr_flags;
-    u32 move_flags;
-    u8 pad1B0[0xC0];
-    s16 path_flags;
-    u8 pad272[0x1A];
-    u32 dist_to_player;
-    u32 partner_dist_flags;
-    s16 partner_yaw;
-    u8 pad296[0x20];
-    u16 ai_flags;
-    u8 pad2B8[0x22];
-    u8 chase_cooldown;
-} ZombieLungeCheckActor;
-typedef struct {
-    u8 pad0[0x19AA8];
-    s32 player_pos_x;
-    u8 pad19AAC[4];
-    s32 player_pos_z;
-    u8 pad19AB4[0x23B];
-    u8 player_invuln_flg;
-} ZombieLungeGameState;
 typedef struct {
     s16 vx;
     s16 vy;
@@ -700,30 +560,6 @@ typedef struct {
 } ZombiePlayerActorRef;
 typedef struct { u8 v[4][2]; } ZombieGrabAnimTable;
 typedef struct {
-    u8 pad0[4];
-    s32 state_word;
-    u8 pad8[0x20];
-    s32 pos_x;
-    u8 pad2C[0x3A];
-    u16 cdir_y;
-    u8 pad68[0x13A];
-    u8 floor_idx;
-    u8 pad1A3[0xE9];
-    u32 dist_to_player;
-    u8 pad290[0x26];
-    u16 ai_flags;
-} ZombieCrawlCheckActor;
-typedef struct {
-    u8 pad0[0x19AA8];
-    s32 player_pos_x;
-    u8 pad19AAC[4];
-    s32 player_pos_z;
-    u8 pad19AB4[0x16E];
-    u8 player_floor_idx;
-    u8 pad19C23[0xCC];
-    u8 player_invuln_flg;
-} ZombieCrawlCheckGameState;
-typedef struct {
     u32 flags;
     union {
         u32 w;
@@ -747,16 +583,6 @@ typedef struct {
     u8 pad2B8[0x1D];
     u8 voice_cooldown;
 } ZombiePlayDeadActor;
-typedef struct {
-    u8 pad0[0x19AA8];
-    s32 player_pos_x;
-    s32 pad1;
-    s32 player_pos_z;
-    u8 pad2[0x19C22 - 0x19AB4];
-    u8 player_floor_idx;
-    u8 pad3[0x19CEF - 0x19C23];
-    u8 player_invuln_flg;
-} ZombieAmbushGameState;
 
 typedef void (*k_zombie_main_state_tbl_PcFn)(ZombieUpdateActor *, s32, s32);
 extern F5_FPTR_CELL(k_zombie_main_state_tbl_PcFn) k_zombie_main_state_tbl[];
@@ -824,9 +650,9 @@ void zombie_update(ZombieUpdateActor *actor) {
     s32 pad[2];
     ZombiePosBox *tgt = &g_player_pos;
 
-    if (((ZombieUpdateGameState *)g_game_state)->partner_active_flg & ZMB_STATUS_PARTNER_ACTIVE) {
+    if (((Re2GameState *)g_game_state)->status_flg & ZMB_STATUS_PARTNER_ACTIVE) {
         if ((actor->partner_dist_flags & ZMB_PARTNER_DIST_MODE_MASK) == ZMB_PARTNER_DIST_VALID) {
-            tgt = &F5_PTR_GET(((ZombieUpdateGameState *)g_game_state)->partner_actor, ZombieWorkHeader)->pos_box;
+            tgt = &F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], ZombieWorkHeader)->pos_box;
         }
         if ((u8)blk_path_find_zone_at_pos(tgt->pos_x_lo, tgt->pos_z_lo) == INVALID_IDX_U8) {
             tgt = &g_player_pos;
@@ -834,7 +660,7 @@ void zombie_update(ZombieUpdateActor *actor) {
     }
 
     blk_path_update_enemy_route(actor, tgt, actor->path_zone_id, 0);
-    if (((ZombieUpdateGameState *)g_game_state)->game_status_flg & ZMB_GAME_STATUS_PAUSE) {
+    if (((Re2GameState *)g_game_state)->scenario_flags & ZMB_GAME_STATUS_PAUSE) {
         return;
     }
 
@@ -845,12 +671,12 @@ void zombie_update(ZombieUpdateActor *actor) {
     if ((actor->flags & ZMB_BE_FLAG_TARGET_MASK) == ZMB_BE_FLAG_LOW_TARGET) {
         u16 w;
         actor->flags |= ZMB_BE_FLAG_LOW_TARGET;
-        w = ((ZombieUpdateGameState *)g_game_state)->player_weapon_id & ZMB_WEAPON_ID_MASK;
+        w = ((Re2GameState *)g_game_state)->player_weapon_id & ZMB_WEAPON_ID_MASK;
         if (w != WPN_SPARK_SHOT && w != WPN_GATLING_GUN) {
-            if ((((ZombieUpdateGameState *)g_game_state)->player_aim_flg & ZMB_PL_AIM_DOWN_BIT) && (((ZombieUpdateGameState *)g_game_state)->player_pos_y - ZMB_AIM_DOWN_Y_DIFF < actor->pos_y)) {
+            if ((((Re2GameState *)g_game_state)->player_aim_flg & ZMB_PL_AIM_DOWN_BIT) && (((Re2GameState *)g_game_state)->player_pos_y.w - ZMB_AIM_DOWN_Y_DIFF < actor->pos_y)) {
                 actor->flags &= ~ZMB_BE_FLAG_LOW_TARGET;
             }
-            if ((((ZombieUpdateGameState *)g_game_state)->player_aim_flg & ZMB_PL_AIM_MID_BIT) && (((ZombieUpdateGameState *)g_game_state)->player_pos_y - ZMB_AIM_MID_Y_DIFF < actor->pos_y)) {
+            if ((((Re2GameState *)g_game_state)->player_aim_flg & ZMB_PL_AIM_MID_BIT) && (((Re2GameState *)g_game_state)->player_pos_y.w - ZMB_AIM_MID_Y_DIFF < actor->pos_y)) {
                 actor->flags &= ~ZMB_BE_FLAG_LOW_TARGET;
             }
         }
@@ -867,7 +693,7 @@ void zombie_update(ZombieUpdateActor *actor) {
     }
     if (actor->alert_timer != 0) {
         actor->alert_timer--;
-        ((ZombieUpdateGameState *)g_game_state)->room_alert_flg |= ZMB_ROOM_ALERT_BIT;
+        ((Re2GameState *)g_game_state)->ivy_global_flg |= ZMB_ROOM_ALERT_BIT;
     }
 
     F5_FPTR_GET(k_zombie_main_state_tbl[actor->routine.b.r0], k_zombie_main_state_tbl_PcFn)(actor, actor->main_anim_a, actor->main_anim_b);
@@ -883,8 +709,8 @@ void zombie_update(ZombieUpdateActor *actor) {
     ik_update_head_yaw_only(actor, actor->cdir_y);
     zombie_update_crawl_blood(actor, actor->main_anim_a, actor->main_anim_b);
 
-    if (actor->water_height != 0 && ((ZombieUpdateGameState *)g_game_state)->player_water_flg >= 0) {
-        if (F5_PTR_GET(actor->parts, ZombiePartRef)->world_y - ZMB_WATER_SPLASH_Y_OFS < actor->water_height && (actor->anim_frame & BIT_MASK_4) == 1 && actor->vel_x >= ZMB_WATER_SPLASH_MIN_VEL) {
+    if (actor->water_height != 0 && ((Re2GameState *)g_game_state)->pl_hp >= 0) {
+        if (F5_PTR_GET(actor->parts, Re2PartsWork)->world_y.w - ZMB_WATER_SPLASH_Y_OFS < actor->water_height && (actor->anim_frame & BIT_MASK_4) == 1 && actor->vel_x >= ZMB_WATER_SPLASH_MIN_VEL) {
             zombie_spawn_water_splash(actor);
         }
         if ((*F5_PTR_GET(actor->anim_event_ptr, u32) & ZMB_ANIM_EVT_CODE_MASK) == ZMB_ANIM_EVT_STEP_A) {
@@ -1113,24 +939,24 @@ void zombie_crawl_dispatch(ZombieUpdateActor *actor, s32 anim_hdr, s32 anim_data
     F5_FPTR_GET(k_zombie_crawl_action_tbl[actor->routine.b.r1], k_zombie_crawl_action_tbl_PcFn)(actor, anim_hdr, anim_data);
 }
 
-void zombie_idle_check(ZombieIdleCheckActor *actor) {
+void zombie_idle_check(Re2Actor *actor) {
     u32 dist;
     s32 r1;
     s16 r1_b;
     s32 r2;
 
     dist = actor->dist_to_player;
-    r1 = actor_calc_turn_step_xz(actor, ((ZombieIdleGameState *)g_game_state)->player_pos_x, ((ZombieIdleGameState *)g_game_state)->player_pos_z, ANGLE_90);
-    r2 = actor_calc_turn_step_xz(actor, ((ZombieIdleGameState *)g_game_state)->player_pos_x, ((ZombieIdleGameState *)g_game_state)->player_pos_z, ZMB_TURN_CONE_NARROW);
+    r1 = actor_calc_turn_step_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, ANGLE_90);
+    r2 = actor_calc_turn_step_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, ZMB_TURN_CONE_NARROW);
     r1_b = r1;
-    if (dist < ZMB_DIST_SIGHT_IDLE_U && (s16)r1 == 0 && (actor->sight_flags & ZMB_SIGHT_FLAG_VISIBLE)) {
-        actor->state_word = RE2_RTN_MOVE_1;
+    if (dist < ZMB_DIST_SIGHT_IDLE_U && (s16)r1 == 0 && (actor->target_dist & ZMB_SIGHT_FLAG_VISIBLE)) {
+        actor->routine.s_word = RE2_RTN_MOVE_1;
     }
-    if (dist < ZMB_DIST_REACT_MID_U && (s16)r2 != 0 && (((ZombieIdleGameState *)g_game_state)->player_action_flg & ZMB_PL_ACT_NOISY_MASK) && (actor->sight_flags & ZMB_SIGHT_FLAG_VISIBLE) && !(actor_rand_u8() & 1)) {
-        actor->state_word = ZMB_RTN_TURN_ALERT;
+    if (dist < ZMB_DIST_REACT_MID_U && (s16)r2 != 0 && (((Re2GameState *)g_game_state)->hud_flg & ZMB_PL_ACT_NOISY_MASK) && (actor->target_dist & ZMB_SIGHT_FLAG_VISIBLE) && !(actor_rand_u8() & 1)) {
+        actor->routine.s_word = ZMB_RTN_TURN_ALERT;
     }
-    if (dist < ZMB_DIST_REACT_NEAR_U && r1_b != 0 && (actor->sight_flags & ZMB_SIGHT_FLAG_VISIBLE) && (((ZombieIdleGameState *)g_game_state)->player_action_flg & ZMB_PL_ACT_MOVE_MASK) && (actor_rand_u8() & 1)) {
-        actor->state_word = ZMB_RTN_TURN_ALERT;
+    if (dist < ZMB_DIST_REACT_NEAR_U && r1_b != 0 && (actor->target_dist & ZMB_SIGHT_FLAG_VISIBLE) && (((Re2GameState *)g_game_state)->hud_flg & ZMB_PL_ACT_MOVE_MASK) && (actor_rand_u8() & 1)) {
+        actor->routine.s_word = ZMB_RTN_TURN_ALERT;
     }
 }
 
@@ -1226,57 +1052,57 @@ void zombie_play_walk_se(ZombieUpdateActor *actor) {
     }
 }
 
-void zombie_walk_check(ZombieWalkCheckActor *actor) {
+void zombie_walk_check(Re2Actor *actor) {
     u32 dist = actor->dist_to_player;
     s16 r1;
     s16 r2;
 
-    r1 = actor_calc_turn_step_xz(actor, ((ZombieWalkCheckGameState *)g_game_state)->player_block.player_pos_x, ((ZombieWalkCheckGameState *)g_game_state)->player_block.player_pos_z, ANGLE_90);
-    r2 = actor_calc_turn_step_xz(actor, ((ZombieWalkCheckGameState *)g_game_state)->player_block.player_pos_x, ((ZombieWalkCheckGameState *)g_game_state)->player_block.player_pos_z, ANGLE_45);
-    actor_calc_turn_step_xz(actor, ((ZombieWalkCheckGameState *)g_game_state)->player_block.player_pos_x, ((ZombieWalkCheckGameState *)g_game_state)->player_block.player_pos_z, ZMB_CONE_WIDE_CHECK);
+    r1 = actor_calc_turn_step_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, ANGLE_90);
+    r2 = actor_calc_turn_step_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, ANGLE_45);
+    actor_calc_turn_step_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, ZMB_CONE_WIDE_CHECK);
     if (actor->chase_cooldown == 0) {
         if ((actor->partner_dist_flags & ZMB_PARTNER_DIST_MODE_MASK) && (actor->partner_dist_flags & ZMB_DIST_VALUE_MASK) < ZMB_DIST_REACT_NEAR_U && actor_calc_turn_step_yaw(actor, actor->partner_yaw, ANGLE_22_5) == 0) {
-            actor->state_word = ZMB_RTN_VOMIT_ATTACK;
+            actor->routine.s_word = ZMB_RTN_VOMIT_ATTACK;
             return;
         }
-        if (actor->chase_cooldown == 0 && r2 == 0 && dist < ZMB_DIST_REACT_NEAR_U && actor->floor_idx != ((ZombieWalkCheckGameState *)g_game_state)->player_block.player_floor_idx && ((ZombieWalkCheckGameState *)g_game_state)->player_block.player_invuln_flg == 0) {
-            actor->state_word = ZMB_RTN_VOMIT_ATTACK;
+        if (actor->chase_cooldown == 0 && r2 == 0 && dist < ZMB_DIST_REACT_NEAR_U && actor->floor_no != ((Re2GameState *)g_game_state)->player_floor_idx && ((Re2GameState *)g_game_state)->player_invuln_flg == 0) {
+            actor->routine.s_word = ZMB_RTN_VOMIT_ATTACK;
         }
     }
     if (actor->path_flags & ZMB_PATH_FLAG_STAIR_MASK) {
-        if (actor->move_flags & 1) {
-            actor->state_word = ZMB_RTN_STAIR_CLIMB;
+        if (actor->move_flags_1ac & 1) {
+            actor->routine.s_word = ZMB_RTN_STAIR_CLIMB;
         }
     }
     if (dist < ZMB_DIST_WALK_ALERT_FAR_U && r1 != 0) {
-        if ((((ZombieWalkCheckGameState *)g_game_state)->player_block.player_action_flg & ZMB_PL_ACT_NOISY_MASK) && !(actor_rand_u8() & 3)) {
-            actor->state_word = ZMB_RTN_TURN_ALERT;
+        if ((((Re2GameState *)g_game_state)->hud_flg & ZMB_PL_ACT_NOISY_MASK) && !(actor_rand_u8() & 3)) {
+            actor->routine.s_word = ZMB_RTN_TURN_ALERT;
         }
     }
     if (dist < ZMB_DIST_WALK_ALERT_MID_U && r1 != 0) {
-        if ((((ZombieWalkCheckGameState *)g_game_state)->player_block.player_action_flg & ZMB_PL_ACT_MOVE_MASK) && !(actor_rand_u8() & 1)) {
-            actor->state_word = ZMB_RTN_TURN_ALERT;
+        if ((((Re2GameState *)g_game_state)->hud_flg & ZMB_PL_ACT_MOVE_MASK) && !(actor_rand_u8() & 1)) {
+            actor->routine.s_word = ZMB_RTN_TURN_ALERT;
         }
     }
-    if (((ZombieWalkCheckGameState *)g_game_state)->player_block.player_char_id != ZMB_CHAR_ID_SPECIAL) {
-        if (dist < ZMB_DIST_GRAB_RANGE_U && !(((ZombieWalkCheckGameState *)g_game_state)->player_block.player_invuln_flg & ZMB_INVULN_LOCK_BIT)) {
-            if (actor->floor_idx == ((ZombieWalkCheckGameState *)g_game_state)->player_block.player_floor_idx) {
-                if (!(actor->ai_flags & ZMB_AI_FLAG_NO_LEFT_ARM) && actor_is_outside_yaw_cone(&actor->pos_x, &g_player_pos, actor->cdir_y + ANGLE_22_5, ANGLE_22_5) == 0) {
-                    actor->state_word = ZMB_RTN_GRAB_ATTACK;
-                    ((ZombieWalkCheckGameState *)g_game_state)->player_block.player_invuln_flg |= ZMB_INVULN_LOCK_BIT;
+    if (((Re2GameState *)g_game_state)->player_char_id != ZMB_CHAR_ID_SPECIAL) {
+        if (dist < ZMB_DIST_GRAB_RANGE_U && !(((Re2GameState *)g_game_state)->player_invuln_flg & ZMB_INVULN_LOCK_BIT)) {
+            if (actor->floor_no == ((Re2GameState *)g_game_state)->player_floor_idx) {
+                if (!(actor->ai_flags & ZMB_AI_FLAG_NO_LEFT_ARM) && actor_is_outside_yaw_cone(&actor->pos_x.w, &g_player_pos, actor->rot_y.u + ANGLE_22_5, ANGLE_22_5) == 0) {
+                    actor->routine.s_word = ZMB_RTN_GRAB_ATTACK;
+                    ((Re2GameState *)g_game_state)->player_invuln_flg |= ZMB_INVULN_LOCK_BIT;
                 }
-                if (!(actor->ai_flags & ZMB_AI_FLAG_NO_RIGHT_ARM) && actor_is_outside_yaw_cone(&actor->pos_x, &g_player_pos, actor->cdir_y - ANGLE_22_5, ANGLE_22_5) == 0) {
-                    actor->state_word = ZMB_RTN_GRAB_ATTACK;
-                    ((ZombieWalkCheckGameState *)g_game_state)->player_block.player_invuln_flg |= ZMB_INVULN_LOCK_BIT;
+                if (!(actor->ai_flags & ZMB_AI_FLAG_NO_RIGHT_ARM) && actor_is_outside_yaw_cone(&actor->pos_x.w, &g_player_pos, actor->rot_y.u - ANGLE_22_5, ANGLE_22_5) == 0) {
+                    actor->routine.s_word = ZMB_RTN_GRAB_ATTACK;
+                    ((Re2GameState *)g_game_state)->player_invuln_flg |= ZMB_INVULN_LOCK_BIT;
                 }
             }
         }
-    } else if (actor->chase_cooldown == 0 && r2 == 0 && dist < ZMB_DIST_REACT_NEAR_U && ((ZombieWalkCheckGameState *)g_game_state)->player_block.player_invuln_flg == 0) {
-        actor->state_word = ZMB_RTN_VOMIT_ATTACK;
+    } else if (actor->chase_cooldown == 0 && r2 == 0 && dist < ZMB_DIST_REACT_NEAR_U && ((Re2GameState *)g_game_state)->player_invuln_flg == 0) {
+        actor->routine.s_word = ZMB_RTN_VOMIT_ATTACK;
     }
-    if (((ZombieWalkCheckGameState *)g_game_state)->player_block.player_water_flg == ZMB_WATER_DEPTH_PRONE && r2 == 0 && dist < ZMB_DIST_WATER_FEAST_U) {
-        actor->state_word = ZMB_RTN_FEAST_WATER;
-        actor->attr_flags |= ZMB_ATTR_NO_TARGET;
+    if (((Re2GameState *)g_game_state)->pl_hp == ZMB_WATER_DEPTH_PRONE && r2 == 0 && dist < ZMB_DIST_WATER_FEAST_U) {
+        actor->routine.s_word = ZMB_RTN_FEAST_WATER;
+        actor->status_flags |= ZMB_ATTR_NO_TARGET;
     }
 }
 
@@ -1365,13 +1191,13 @@ void zombie_walk_update(ZombieWalkUpdateActor *actor) {
             }
         }
         if (actor->dist_to_player < ZMB_DIST_REACT_NEAR_U) {
-            if (actor_calc_turn_step_xz(actor, ((ZombieWalkUpdateGameState *)g_game_state)->player_block.player_pos_x, ((ZombieWalkUpdateGameState *)g_game_state)->player_block.player_pos_z, ANGLE_45) == 0 &&
-                !(((ZombieWalkUpdateGameState *)g_game_state)->player_block.player_invuln_flg & ZMB_INVULN_LOCK_BIT)) {
+            if (actor_calc_turn_step_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, ANGLE_45) == 0 &&
+                !(((Re2GameState *)g_game_state)->player_invuln_flg & ZMB_INVULN_LOCK_BIT)) {
                 actor->state.w = RE2_RTN_MOVE_2;
             }
         }
-        if ((((ZombieWalkUpdateGameState *)g_game_state)->player_block.player_action_flg & 4) && actor->dist_to_player < ZMB_DIST_WALK_ALERT_MID_U) {
-            if (actor_calc_turn_step_xz(actor, ((ZombieWalkUpdateGameState *)g_game_state)->player_block.player_pos_x, ((ZombieWalkUpdateGameState *)g_game_state)->player_block.player_pos_z, ZMB_CONE_PLAYER_RUN) == 0) {
+        if ((((Re2GameState *)g_game_state)->hud_flg & 4) && actor->dist_to_player < ZMB_DIST_WALK_ALERT_MID_U) {
+            if (actor_calc_turn_step_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, ZMB_CONE_PLAYER_RUN) == 0) {
                 actor->state.w = RE2_RTN_MOVE_2;
             }
         }
@@ -1379,52 +1205,52 @@ void zombie_walk_update(ZombieWalkUpdateActor *actor) {
     }
 }
 
-void zombie_lunge_walk_check(ZombieLungeCheckActor *actor) {
+void zombie_lunge_walk_check(Re2Actor *actor) {
     u32 dist = actor->dist_to_player;
     s16 r1;
     s16 r2;
 
-    r1 = actor_calc_turn_step_xz(actor, ((ZombieLungeCheckGameState *)g_game_state)->player_block.player_pos_x, ((ZombieLungeCheckGameState *)g_game_state)->player_block.player_pos_z, ANGLE_90);
-    r2 = actor_calc_turn_step_xz(actor, ((ZombieLungeCheckGameState *)g_game_state)->player_block.player_pos_x, ((ZombieLungeCheckGameState *)g_game_state)->player_block.player_pos_z, ANGLE_45);
-    actor_calc_turn_step_xz(actor, ((ZombieLungeCheckGameState *)g_game_state)->player_block.player_pos_x, ((ZombieLungeCheckGameState *)g_game_state)->player_block.player_pos_z, ZMB_CONE_WIDE_CHECK);
+    r1 = actor_calc_turn_step_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, ANGLE_90);
+    r2 = actor_calc_turn_step_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, ANGLE_45);
+    actor_calc_turn_step_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, ZMB_CONE_WIDE_CHECK);
     if (actor->chase_cooldown == 0) {
         if ((actor->partner_dist_flags & ZMB_PARTNER_DIST_MODE_MASK) && (actor->partner_dist_flags & ZMB_DIST_VALUE_MASK) < ZMB_DIST_REACT_NEAR_U && actor_calc_turn_step_yaw(actor, actor->partner_yaw, ANGLE_22_5) == 0) {
-            actor->state_word = ZMB_RTN_VOMIT_ATTACK;
+            actor->routine.s_word = ZMB_RTN_VOMIT_ATTACK;
             return;
         }
-        if (actor->chase_cooldown == 0 && r2 == 0 && dist < ZMB_DIST_REACT_NEAR_U && actor->floor_idx != ((ZombieLungeCheckGameState *)g_game_state)->player_block.player_floor_idx && ((ZombieLungeCheckGameState *)g_game_state)->player_block.player_invuln_flg == 0) {
-            actor->state_word = ZMB_RTN_VOMIT_ATTACK;
+        if (actor->chase_cooldown == 0 && r2 == 0 && dist < ZMB_DIST_REACT_NEAR_U && actor->floor_no != ((Re2GameState *)g_game_state)->player_floor_idx && ((Re2GameState *)g_game_state)->player_invuln_flg == 0) {
+            actor->routine.s_word = ZMB_RTN_VOMIT_ATTACK;
         }
     }
     if (actor->path_flags & ZMB_PATH_FLAG_STAIR_MASK) {
-        if (actor->move_flags & 1) {
-            actor->state_word = ZMB_RTN_STAIR_CLIMB;
+        if (actor->move_flags_1ac & 1) {
+            actor->routine.s_word = ZMB_RTN_STAIR_CLIMB;
         }
     }
     if (dist < ZMB_DIST_REACT_MID_U && r1 != 0) {
-        if ((((ZombieLungeCheckGameState *)g_game_state)->player_block.player_action_flg & ZMB_PL_ACT_MOVE_MASK) && !(actor_rand_u8() & 1)) {
-            actor->state_word = ZMB_RTN_TURN_ALERT;
+        if ((((Re2GameState *)g_game_state)->hud_flg & ZMB_PL_ACT_MOVE_MASK) && !(actor_rand_u8() & 1)) {
+            actor->routine.s_word = ZMB_RTN_TURN_ALERT;
         }
     }
-    if (((ZombieLungeCheckGameState *)g_game_state)->player_block.player_char_id != ZMB_CHAR_ID_SPECIAL) {
-        if (dist < ZMB_DIST_GRAB_RANGE_U && !(((ZombieLungeCheckGameState *)g_game_state)->player_block.player_invuln_flg & ZMB_INVULN_LOCK_BIT)) {
-            if (actor->floor_idx == ((ZombieLungeCheckGameState *)g_game_state)->player_block.player_floor_idx) {
-                if (!(actor->ai_flags & ZMB_AI_FLAG_NO_LEFT_ARM) && actor_is_outside_yaw_cone(&actor->pos_x, &g_player_pos, actor->cdir_y + ANGLE_22_5, ANGLE_22_5) == 0) {
-                    actor->state_word = ZMB_RTN_GRAB_ATTACK;
-                    ((ZombieLungeCheckGameState *)g_game_state)->player_block.player_invuln_flg |= ZMB_INVULN_LOCK_BIT;
+    if (((Re2GameState *)g_game_state)->player_char_id != ZMB_CHAR_ID_SPECIAL) {
+        if (dist < ZMB_DIST_GRAB_RANGE_U && !(((Re2GameState *)g_game_state)->player_invuln_flg & ZMB_INVULN_LOCK_BIT)) {
+            if (actor->floor_no == ((Re2GameState *)g_game_state)->player_floor_idx) {
+                if (!(actor->ai_flags & ZMB_AI_FLAG_NO_LEFT_ARM) && actor_is_outside_yaw_cone(&actor->pos_x.w, &g_player_pos, actor->rot_y.u + ANGLE_22_5, ANGLE_22_5) == 0) {
+                    actor->routine.s_word = ZMB_RTN_GRAB_ATTACK;
+                    ((Re2GameState *)g_game_state)->player_invuln_flg |= ZMB_INVULN_LOCK_BIT;
                 }
-                if (!(actor->ai_flags & ZMB_AI_FLAG_NO_RIGHT_ARM) && actor_is_outside_yaw_cone(&actor->pos_x, &g_player_pos, actor->cdir_y - ANGLE_22_5, ANGLE_22_5) == 0) {
-                    actor->state_word = ZMB_RTN_GRAB_ATTACK;
-                    ((ZombieLungeCheckGameState *)g_game_state)->player_block.player_invuln_flg |= ZMB_INVULN_LOCK_BIT;
+                if (!(actor->ai_flags & ZMB_AI_FLAG_NO_RIGHT_ARM) && actor_is_outside_yaw_cone(&actor->pos_x.w, &g_player_pos, actor->rot_y.u - ANGLE_22_5, ANGLE_22_5) == 0) {
+                    actor->routine.s_word = ZMB_RTN_GRAB_ATTACK;
+                    ((Re2GameState *)g_game_state)->player_invuln_flg |= ZMB_INVULN_LOCK_BIT;
                 }
             }
         }
-    } else if (actor->chase_cooldown == 0 && r2 == 0 && dist < ZMB_DIST_REACT_NEAR_U && ((ZombieLungeCheckGameState *)g_game_state)->player_block.player_invuln_flg == 0) {
-        actor->state_word = ZMB_RTN_VOMIT_ATTACK;
+    } else if (actor->chase_cooldown == 0 && r2 == 0 && dist < ZMB_DIST_REACT_NEAR_U && ((Re2GameState *)g_game_state)->player_invuln_flg == 0) {
+        actor->routine.s_word = ZMB_RTN_VOMIT_ATTACK;
     }
-    if (((ZombieLungeCheckGameState *)g_game_state)->player_block.player_water_flg == ZMB_WATER_DEPTH_PRONE && r2 == 0 && dist < ZMB_DIST_WATER_FEAST_U) {
-        actor->state_word = ZMB_RTN_FEAST_WATER;
-        actor->attr_flags |= ZMB_ATTR_NO_TARGET;
+    if (((Re2GameState *)g_game_state)->pl_hp == ZMB_WATER_DEPTH_PRONE && r2 == 0 && dist < ZMB_DIST_WATER_FEAST_U) {
+        actor->routine.s_word = ZMB_RTN_FEAST_WATER;
+        actor->status_flags |= ZMB_ATTR_NO_TARGET;
     }
 }
 
@@ -1486,10 +1312,10 @@ void zombie_lunge_walk_update(ZombieActionWork *actor) {
                 actor->rot_y.u -= r;
             }
         }
-        if ((--actor->timer_a == -1) || (((ZombieLungeGameState *)g_game_state)->player_invuln_flg & ZMB_INVULN_LOCK_BIT)) {
+        if ((--actor->timer_a == -1) || (((Re2GameState *)g_game_state)->player_invuln_flg & ZMB_INVULN_LOCK_BIT)) {
             actor->state.w = RE2_RTN_MOVE_1;
         }
-        if ((actor->dist_to_player > ZMB_DIST_SIGHT_IDLE_U) || (actor_calc_turn_step_xz(actor, ((ZombieLungeGameState *)g_game_state)->player_pos_x, ((ZombieLungeGameState *)g_game_state)->player_pos_z, ANGLE_90) != 0)) {
+        if ((actor->dist_to_player > ZMB_DIST_SIGHT_IDLE_U) || (actor_calc_turn_step_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, ANGLE_90) != 0)) {
             if (actor->timer_a < ZMB_LUNGE_ABORT_TIME_THRESH) {
                 actor->state.w = RE2_RTN_MOVE_1;
             }
@@ -1712,21 +1538,21 @@ void zombie_grab_update(ZombieActionWork *actor, s32 anim_hdr, s32 anim_data) {
     }
 }
 
-void zombie_crawl_check(ZombieCrawlCheckActor *actor) {
+void zombie_crawl_check(Re2Actor *actor) {
     u32 dist = actor->dist_to_player;
 
-    actor_calc_turn_step_xz(actor, ((ZombieCrawlCheckGameState *)g_game_state)->player_pos_x, ((ZombieCrawlCheckGameState *)g_game_state)->player_pos_z, ANGLE_90);
-    actor_calc_turn_step_xz(actor, ((ZombieCrawlCheckGameState *)g_game_state)->player_pos_x, ((ZombieCrawlCheckGameState *)g_game_state)->player_pos_z, ANGLE_22_5);
+    actor_calc_turn_step_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, ANGLE_90);
+    actor_calc_turn_step_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, ANGLE_22_5);
     if (dist < ZMB_DIST_CRAWL_GRAB) {
-        if (!(((ZombieCrawlCheckGameState *)g_game_state)->player_invuln_flg & ZMB_INVULN_LOCK_BIT)) {
-            if (actor->floor_idx == ((ZombieCrawlCheckGameState *)g_game_state)->player_floor_idx) {
-                if (!(actor->ai_flags & ZMB_AI_FLAG_NO_LEFT_ARM) && actor_is_outside_yaw_cone(&actor->pos_x, &g_player_pos, (s16)(actor->cdir_y + ANGLE_22_5), ANGLE_22_5) == 0) {
-                    actor->state_word = RE2_RTN_MOVE_1;
-                    ((ZombieCrawlCheckGameState *)g_game_state)->player_invuln_flg |= ZMB_INVULN_LOCK_BIT;
+        if (!(((Re2GameState *)g_game_state)->player_invuln_flg & ZMB_INVULN_LOCK_BIT)) {
+            if (actor->floor_no == ((Re2GameState *)g_game_state)->player_floor_idx) {
+                if (!(actor->ai_flags & ZMB_AI_FLAG_NO_LEFT_ARM) && actor_is_outside_yaw_cone(&actor->pos_x.w, &g_player_pos, (s16)(actor->rot_y.u + ANGLE_22_5), ANGLE_22_5) == 0) {
+                    actor->routine.s_word = RE2_RTN_MOVE_1;
+                    ((Re2GameState *)g_game_state)->player_invuln_flg |= ZMB_INVULN_LOCK_BIT;
                 }
-                if (!(actor->ai_flags & ZMB_AI_FLAG_NO_RIGHT_ARM) && actor_is_outside_yaw_cone(&actor->pos_x, &g_player_pos, (s16)(actor->cdir_y - ANGLE_22_5), ANGLE_22_5) == 0) {
-                    actor->state_word = RE2_RTN_MOVE_1;
-                    ((ZombieCrawlCheckGameState *)g_game_state)->player_invuln_flg |= ZMB_INVULN_LOCK_BIT;
+                if (!(actor->ai_flags & ZMB_AI_FLAG_NO_RIGHT_ARM) && actor_is_outside_yaw_cone(&actor->pos_x.w, &g_player_pos, (s16)(actor->rot_y.u - ANGLE_22_5), ANGLE_22_5) == 0) {
+                    actor->routine.s_word = RE2_RTN_MOVE_1;
+                    ((Re2GameState *)g_game_state)->player_invuln_flg |= ZMB_INVULN_LOCK_BIT;
                 }
             }
         }
@@ -2024,14 +1850,14 @@ void zombie_crawl_ambush_check(ZombieActionWork *actor) {
     u32 player_dist;
 
     player_dist = actor->dist_to_player;
-    actor_calc_turn_step_xz(actor, ((ZombieAmbushGameState *)g_game_state)->player_pos_x, ((ZombieAmbushGameState *)g_game_state)->player_pos_z, ANGLE_90);
-    if (((s16)actor_calc_turn_step_xz(actor, ((ZombieAmbushGameState *)g_game_state)->player_pos_x, ((ZombieAmbushGameState *)g_game_state)->player_pos_z, ANGLE_45) == 0)
+    actor_calc_turn_step_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, ANGLE_90);
+    if (((s16)actor_calc_turn_step_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, ANGLE_45) == 0)
         && (player_dist < ZMB_DIST_CRAWL_AMBUSH_U)
-        && !(((ZombieAmbushGameState *)g_game_state)->player_invuln_flg & ZMB_INVULN_LOCK_BIT)
+        && !(((Re2GameState *)g_game_state)->player_invuln_flg & ZMB_INVULN_LOCK_BIT)
         && (actor->sight_flags & ZMB_SIGHT_FLAG_VISIBLE)
-        && (actor->floor_idx == ((ZombieAmbushGameState *)g_game_state)->player_floor_idx)) {
+        && (actor->floor_idx == ((Re2GameState *)g_game_state)->player_floor_idx)) {
         actor->state.w = RE2_RTN_MOVE_1;
-        ((ZombieAmbushGameState *)g_game_state)->player_invuln_flg |= ZMB_INVULN_LOCK_BIT;
+        ((Re2GameState *)g_game_state)->player_invuln_flg |= ZMB_INVULN_LOCK_BIT;
     }
 }
 

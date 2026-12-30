@@ -1,17 +1,16 @@
 --- a/game/sys/pad_rumble_input.c
 +++ b/game/sys/pad_rumble_input.c
-@@ -68,8 +68,8 @@
+@@ -69,8 +69,8 @@
  typedef union {
      u32 l;
      struct {
--        u16 h;
-         u16 l;
-+        u16 h;
++        u16 l;
+         u16 h;
+-        u16 l;
      } w;
  } U32Split;
  typedef struct {
-@@ -485,7 +485,10 @@
-     ((GameStatePadUpdate *)g_game_state)->p1_raw_held = ((GameStatePadUpdate *)g_game_state)->raw_held.w.l;
+@@ -466,6 +466,9 @@
      ((GameStatePadUpdate *)g_game_state)->p2_raw_held = ((GameStatePadUpdate *)g_game_state)->raw_held.l >> 16;
      ((GameStatePadUpdate *)g_game_state)->p2_raw_trig = ((GameStatePadUpdate *)g_game_state)->raw_trig.l >> 16;
      ((GameStatePadUpdate *)g_game_state)->p1_raw_trig = ((GameStatePadUpdate *)g_game_state)->raw_trig.w.l;
@@ -19,5 +18,5 @@
 +     * readers at g_game_state+0x1825E see P1's edge-triggered buttons on LE. */
 +    ((GameStatePadUpdate *)g_game_state)->raw_trig.w.h = ((GameStatePadUpdate *)g_game_state)->raw_trig.w.l;
  
-     if (((GameStatePadUpdate *)g_game_state)->raw_trig.l & ((ScreenFadePadCtrl *)g_screen_fade_ctrl)->repeat_mask) {
-         g_pad_key_repeat_timer = ((ScreenFadePadCtrl *)g_screen_fade_ctrl)->repeat_delay;
+     if (((GameStatePadUpdate *)g_game_state)->raw_trig.l & ((Re2ScreenFadeCtrl *)g_screen_fade_ctrl)->repeat_mask) {
+         g_pad_key_repeat_timer = ((Re2ScreenFadeCtrl *)g_screen_fade_ctrl)->repeat_delay;

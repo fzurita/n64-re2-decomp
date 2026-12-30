@@ -1,5 +1,6 @@
 /* enemies/em_dummy.c (5 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 #include "re2_enums.h"
 
@@ -31,31 +32,10 @@
 #define DUMMY_KB_RECOVER_DECEL           0x14
 
 typedef struct {
-    u8 pad[0x19A60];
-    s32 status_flags;
-} DummyEmGameStatus;
-typedef struct {
     u8 pad0[0x18298];
     F5_PTR_CELL(void) pl_hit_cbs[0x40];
     F5_PTR_CELL(void) pl_dead_cbs[0x40];
 } DummyEmCallbackTable;
-typedef struct { u8 pad[5]; u8 routine_1; } DummyEmRoutineWork;
-typedef struct {
-    u8 pad[0x19AA8];
-    s32 player_pos_x;
-    s32 pad19AAC;
-    s32 player_pos_z;
-} DummyEmPlayerTarget;
-typedef struct {
-    u8 pad0[0x19AA8];
-    s32 player_pos_x;
-    s32 player_pos_y;
-    s32 player_pos_z;
-} DummyEmPlayerTrackPos;
-typedef struct {
-    u8 pad00[0x4C];
-    s32 world_x;
-} DummyEmPart;
 typedef struct {
     u32 be_flg;
     union {
@@ -94,7 +74,7 @@ typedef struct {
     u8 pad20C[0xC];
     s32 skel_data_ptr;
     u8 pad21C[0x18];
-    F5_PTR_CELL(DummyEmPart) parts;
+    F5_PTR_CELL(Re2PartsWork) parts;
     u8 pad238[0x24];
     u8 damage_state;
     u8 pad25D[7];
@@ -131,10 +111,6 @@ typedef struct {
     u8 invuln_flags;
 } DummyEmStaggerWork;
 typedef struct {
-    u8 pad00[0x19A5C];
-    u32 event_flags;
-} DummyEmGlobalFlags;
-typedef struct {
     u8 pad00[4];
     union {
         s32 w;
@@ -155,8 +131,8 @@ typedef struct {
 } DummyEmKnockbackWork;
 
 typedef s32 (*DummyEmFn0)(void);
-typedef s32 (*DummyEmRoutineFn1)(DummyEmRoutineWork *);
-typedef s32 (*DummyEmRoutineFn3)(DummyEmRoutineWork *, s32, s32);
+typedef s32 (*DummyEmRoutineFn1)(Re2Actor *);
+typedef s32 (*DummyEmRoutineFn3)(Re2Actor *, s32, s32);
 typedef void (*DummyEmDamageReactFn)(void *, s32, s32);
 
 extern u8 g_game_state[];
@@ -190,7 +166,7 @@ void dummy_em_main(DummyEmWork *em) {
     u8 cooldown;
 
     blk_path_update_enemy_route(em, &g_player_pos, 0, 0);
-    if (!(((DummyEmGameStatus *)g_game_state)->status_flags & DUMMY_SYS_FLAG_FREEZE)) {
+    if (!(((Re2GameState *)g_game_state)->scenario_flags & DUMMY_SYS_FLAG_FREEZE)) {
         cooldown = em->hit_cooldown;
         if (cooldown & BIT_MASK_7) {
             em->hit_cooldown = (u8) (cooldown - 1);
@@ -228,7 +204,7 @@ void dummy_em_init(DummyEmWork *em) {
     em->col_ofs_x = 0;
     em->col_ofs_z = 0;
     em->be_flg |= DUMMY_BE_FLAG_INIT;
-    shadow_alloc_slot(&em->shadow_slot, 0, DUMMY_SHADOW_SIZE_PACKED, 0, &F5_PTR_GET(em->parts, DummyEmPart)->world_x);
+    shadow_alloc_slot(&em->shadow_slot, 0, DUMMY_SHADOW_SIZE_PACKED, 0, &F5_PTR_GET(em->parts, Re2PartsWork)->world_x.w);
     F5_PTR_SET(((DummyEmCallbackTable *)g_game_state)->pl_hit_cbs[em->actor_id - EM_ID_ZOMBIE_COP], void, &dummy_em_player_hit_dispatch);
     F5_PTR_SET(((DummyEmCallbackTable *)g_game_state)->pl_dead_cbs[em->actor_id - EM_ID_ZOMBIE_COP], void, &dummy_em_player_dead_dispatch);
     em->be_flg |= BE_FLAG_COLLIDE;
@@ -238,20 +214,20 @@ void dummy_em_ai_dispatch(DummyEmWork *em) {
     F5_FPTR_GET((&k_dummy_em_ai_mode_tbl)[em->status_flags & BIT_MASK_6], DummyEmFn0)();
 }
 
-void dummy_em_mode_a_dispatch(DummyEmRoutineWork *em, s32 anim_data, s32 skel_data) {
-    F5_FPTR_GET(k_dummy_em_mode_a_think_tbl[em->routine_1], DummyEmRoutineFn1)(em);
-    F5_FPTR_GET(k_dummy_em_mode_a_exec_tbl[em->routine_1], DummyEmRoutineFn3)(em, anim_data, skel_data);
+void dummy_em_mode_a_dispatch(Re2Actor *em, s32 anim_data, s32 skel_data) {
+    F5_FPTR_GET(k_dummy_em_mode_a_think_tbl[em->routine.bytes.routine_1], DummyEmRoutineFn1)(em);
+    F5_FPTR_GET(k_dummy_em_mode_a_exec_tbl[em->routine.bytes.routine_1], DummyEmRoutineFn3)(em, anim_data, skel_data);
 }
 
-void dummy_em_mode_b_dispatch(DummyEmRoutineWork *em, s32 anim_data, s32 skel_data) {
+void dummy_em_mode_b_dispatch(Re2Actor *em, s32 anim_data, s32 skel_data) {
 
-    ((DummyEmRoutineFn1 *)k_dummy_em_damage_react_tbl)[em->routine_1](em);
-    F5_FPTR_GET(ovl34_D_80162628_b[em->routine_1], DummyEmRoutineFn3)(em, anim_data, skel_data);
+    ((DummyEmRoutineFn1 *)k_dummy_em_damage_react_tbl)[em->routine.bytes.routine_1](em);
+    F5_FPTR_GET(ovl34_D_80162628_b[em->routine.bytes.routine_1], DummyEmRoutineFn3)(em, anim_data, skel_data);
 }
 
 void dummy_em_turn_init(DummyEmWork *em) {
-    actor_calc_turn_step_xz(em, ((DummyEmPlayerTarget *)g_game_state)->player_pos_x, ((DummyEmPlayerTarget *)g_game_state)->player_pos_z, DUMMY_TURN_RANGE_MID);
-    actor_calc_turn_step_xz(em, ((DummyEmPlayerTarget *)g_game_state)->player_pos_x, ((DummyEmPlayerTarget *)g_game_state)->player_pos_z, DUMMY_TURN_RANGE_INIT);
+    actor_calc_turn_step_xz(em, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, DUMMY_TURN_RANGE_MID);
+    actor_calc_turn_step_xz(em, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, DUMMY_TURN_RANGE_INIT);
     em->routine.b.sub_state = 1;
 }
 
@@ -292,9 +268,9 @@ s32 dummy_em_idle_anim(DummyEmWork *em, s32 anim_data, s32 skel_data) {
 
 void dummy_em_turn_track(void *em) {
     s32 pad[14];
-    actor_calc_turn_step_xz(em, ((DummyEmPlayerTrackPos *)g_game_state)->player_pos_x, ((DummyEmPlayerTrackPos *)g_game_state)->player_pos_z, DUMMY_TURN_RANGE_WIDE);
-    actor_calc_turn_step_xz(em, ((DummyEmPlayerTrackPos *)g_game_state)->player_pos_x, ((DummyEmPlayerTrackPos *)g_game_state)->player_pos_z, DUMMY_TURN_RANGE_NEAR);
-    actor_calc_turn_step_xz(em, ((DummyEmPlayerTrackPos *)g_game_state)->player_pos_x, ((DummyEmPlayerTrackPos *)g_game_state)->player_pos_z, DUMMY_TURN_RANGE_MID);
+    actor_calc_turn_step_xz(em, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, DUMMY_TURN_RANGE_WIDE);
+    actor_calc_turn_step_xz(em, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, DUMMY_TURN_RANGE_NEAR);
+    actor_calc_turn_step_xz(em, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, DUMMY_TURN_RANGE_MID);
 }
 
 void dummy_em_action_01_noop(void) {
@@ -407,7 +383,7 @@ void dummy_em_player_hit_stagger(DummyEmStaggerWork *em, s32 anim_data, s32 skel
     case DUMMY_STAGGER_INIT:
         em->routine.b.step = DUMMY_STAGGER_PLAY;
         em->anim_cmd = (em->routine.b.sub_state << 24) + DUMMY_ANIM_CMD_STAGGER_BASE;
-        ((DummyEmGlobalFlags *)g_game_state)->event_flags |= DUMMY_EVENT_FLAG_PLAYER_HIT;
+        ((Re2GameState *)g_game_state)->status_flg |= DUMMY_EVENT_FLAG_PLAYER_HIT;
         em->damage_state = 1;
         em->invuln_flags |= S8_SIGN_BIT;
         if (em->routine.b.sub_state == 0) {
@@ -421,7 +397,7 @@ void dummy_em_player_hit_stagger(DummyEmStaggerWork *em, s32 anim_data, s32 skel
             em->routine.word = RE2_RTN_MOVE_0;
             em->damage_state = 0;
             em->invuln_flags &= ~S8_SIGN_BIT;
-            ((DummyEmGlobalFlags *)g_game_state)->event_flags &= ~DUMMY_EVENT_FLAG_PLAYER_HIT;
+            ((Re2GameState *)g_game_state)->status_flg &= ~DUMMY_EVENT_FLAG_PLAYER_HIT;
         }
         actor_apply_local_vel_xz(em, 0);
         break;
@@ -435,7 +411,7 @@ void dummy_em_player_hit_knockback(DummyEmKnockbackWork *em, s32 anim_data, s32 
         em->routine.b.b2 = DUMMY_KNOCKBACK_LAUNCH_SLIDE;
         em->move_speed_x = DUMMY_KB_LAUNCH_SPEED;
         em->move_speed_z = 0;
-        ((DummyEmGlobalFlags *)g_game_state)->event_flags |= DUMMY_EVENT_FLAG_PLAYER_HIT;
+        ((Re2GameState *)g_game_state)->status_flg |= DUMMY_EVENT_FLAG_PLAYER_HIT;
         em->damage_state = 1;
         em->invuln_flags |= S8_SIGN_BIT;
     case DUMMY_KNOCKBACK_LAUNCH_SLIDE:
@@ -459,7 +435,7 @@ void dummy_em_player_hit_knockback(DummyEmKnockbackWork *em, s32 anim_data, s32 
         em->routine.w = RE2_RTN_MOVE_0;
         em->damage_state = 1;
         em->invuln_flags &= ~S8_SIGN_BIT;
-        ((DummyEmGlobalFlags *)g_game_state)->event_flags &= ~DUMMY_EVENT_FLAG_PLAYER_HIT;
+        ((Re2GameState *)g_game_state)->status_flg &= ~DUMMY_EVENT_FLAG_PLAYER_HIT;
         break;
     }
     actor_apply_local_vel_xz(em, ANGLE_180);

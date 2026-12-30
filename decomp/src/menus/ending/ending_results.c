@@ -1,5 +1,6 @@
 /* menus/ending/ending_results.c (11 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "common.h"
 #include "re2_constants.h"
 #include "re2_enums.h"
@@ -149,17 +150,6 @@ typedef enum EndingSeqPhase {
 } EndingSeqPhase;
 
 typedef struct {
-    u8 pad0[0x1827C];
-    F5_PTR_CELL(void) room_data;
-    u8 pad18280[4];
-    s32 scratch_buf;
-    u8 pad18288[0x17D4];
-    s32 scenario_flags;
-    u8 pad19A60[0x14];
-    s8 bgm_vol_a;
-    s8 bgm_vol_b;
-} EndingInitGameState;
-typedef struct {
     u8 pad0[0x18];
     s32 tlut_addr;
 } ImgInfo;
@@ -171,17 +161,6 @@ typedef struct {
 typedef struct {
     s32 w[0x13B];
 } Copy4EC;
-typedef struct {
-    u8 pad0[0x18000];
-    struct {
-        u8 pad0[0x25C];
-        u16 pad_repeat;
-        u8 pad25E[0x17DE];
-        u32 game_flags;
-        u8 pad1A40[0x1C];
-        u32 scenario_flags;
-    } s18000;
-} EndingSeqGameState;
 typedef struct {
     u8 track_id;
     u8 play_state;
@@ -248,10 +227,6 @@ typedef struct {
     u32 tex;
 } PolyFT4;
 typedef struct {
-    u8 pad0[0x204];
-    s32 dl_ptr;
-} Ovl07Disp;
-typedef struct {
     u16 v[10];
 } Arr10;
 typedef struct {
@@ -290,26 +265,8 @@ typedef struct {
     s32 tex;
 } EndingStatPolyFT4;
 typedef struct {
-    u8 pad00[0x204];
-    s32 dl_ptr;
-} OtStruct;
-typedef struct {
     u16 a[5];
 } RankTable;
-typedef struct {
-    u8 pad00[0x18000];
-    struct {
-        u8 pad00[0x534];
-        s32 start_frame;
-        u8 pad538[0x1524];
-        u32 scenario_flags;
-    } s18000;
-    u8 pad19A60[0x65A0];
-    struct {
-        u8 pad00[0x1480];
-        s32 accum_frames;
-    } s20000;
-} EndingRankGameState;
 typedef struct {
     u8 pad00[0x1E];
     u16 spray_count;
@@ -438,39 +395,39 @@ void ending_init(void) {
     main_queue_video_mode(0);
     sndmgr_fade_out_bgm(ENDING_BGM_FADE_RATE, ENDING_BGM_FADE_VOL);
     g_pad_rumble_stop_req = 1;
-    ((EndingInitGameState *)g_game_state)->scenario_flags &= ~ENDING_SCEN_FLAG_CLR_10;
+    ((Re2GameState *)g_game_state)->status_flg &= ~ENDING_SCEN_FLAG_CLR_10;
     fade_set_bg_clear_mode(2, 1);
     g_screen_fade_ctrl[ENDING_FADE_CTRL_IDX_F] = 0;
     pad_ctrl_set_repeat_config(ENDING_PAD_REPEAT_MASK, ENDING_PAD_REPEAT_CFG);
     gfx_cam_set_projection(ENDING_CAM_PROJECTION);
     g_screen_fade_ctrl[ENDING_FADE_CTRL_IDX_E] = 0;
     g_ending_backdrop_loaded_flag = 0;
-    ((EndingInitGameState *)g_game_state)->scratch_buf = (g_arena_room_scratch_buf + ENDING_SCRATCH_BASE_ALIGN) & ~7;
-    ((EndingInitGameState *)g_game_state)->scratch_buf = ((s32)F5_PTR_ADDR(prim_load_rom_tex(F5_PTR(void, ((EndingInitGameState *)g_game_state)->scratch_buf), &g_ending_tex_info_0, ENDING_TEX_ROM_ID_0, 1)) + 7) & ~7;
-    ((EndingInitGameState *)g_game_state)->scratch_buf = ((s32)F5_PTR_ADDR(prim_load_rom_tex(F5_PTR(void, ((EndingInitGameState *)g_game_state)->scratch_buf), &g_ending_tex_info_1, ENDING_TEX_ROM_ID_1, 1)) + 7) & ~7;
-    ((EndingInitGameState *)g_game_state)->scratch_buf = ((s32)F5_PTR_ADDR(prim_load_rom_tex(F5_PTR(void, ((EndingInitGameState *)g_game_state)->scratch_buf), &g_ending_tex_info_2, ENDING_TEX_ROM_ID_2, 1)) + 7) & ~7;
-    ((EndingInitGameState *)g_game_state)->scratch_buf = ((s32)F5_PTR_ADDR(prim_load_rom_tex(F5_PTR(void, ((EndingInitGameState *)g_game_state)->scratch_buf), &g_ending_tex_info_3, ENDING_TEX_ROM_ID_3, 1)) + 7) & ~7;
+    ((Re2GameState *)g_game_state)->morph_pool_ptr = (g_arena_room_scratch_buf + ENDING_SCRATCH_BASE_ALIGN) & ~7;
+    ((Re2GameState *)g_game_state)->morph_pool_ptr = ((s32)F5_PTR_ADDR(prim_load_rom_tex(F5_PTR(void, ((Re2GameState *)g_game_state)->morph_pool_ptr), &g_ending_tex_info_0, ENDING_TEX_ROM_ID_0, 1)) + 7) & ~7;
+    ((Re2GameState *)g_game_state)->morph_pool_ptr = ((s32)F5_PTR_ADDR(prim_load_rom_tex(F5_PTR(void, ((Re2GameState *)g_game_state)->morph_pool_ptr), &g_ending_tex_info_1, ENDING_TEX_ROM_ID_1, 1)) + 7) & ~7;
+    ((Re2GameState *)g_game_state)->morph_pool_ptr = ((s32)F5_PTR_ADDR(prim_load_rom_tex(F5_PTR(void, ((Re2GameState *)g_game_state)->morph_pool_ptr), &g_ending_tex_info_2, ENDING_TEX_ROM_ID_2, 1)) + 7) & ~7;
+    ((Re2GameState *)g_game_state)->morph_pool_ptr = ((s32)F5_PTR_ADDR(prim_load_rom_tex(F5_PTR(void, ((Re2GameState *)g_game_state)->morph_pool_ptr), &g_ending_tex_info_3, ENDING_TEX_ROM_ID_3, 1)) + 7) & ~7;
     {
         s32 p = g_ending_tex_info_0.tlut_addr;
-        ((EndingInitGameState *)g_game_state)->scratch_buf = (((EndingInitGameState *)g_game_state)->scratch_buf + 7) & ~7;
-        ((EndingInitGameState *)g_game_state)->bgm_vol_b = ENDING_BGM_VOL_B_INIT;
-        ((EndingInitGameState *)g_game_state)->bgm_vol_a = 8;
+        ((Re2GameState *)g_game_state)->morph_pool_ptr = (((Re2GameState *)g_game_state)->morph_pool_ptr + 7) & ~7;
+        ((Re2GameState *)g_game_state)->bg_slide_dirty = ENDING_BGM_VOL_B_INIT;
+        ((Re2GameState *)g_game_state)->bg_slide_idx = 8;
         g_ending_tex_info_3.tlut_addr = p;
         g_ending_tex_info_2.tlut_addr = p;
         g_ending_tex_info_1.tlut_addr = p;
     }
-    sz = rom_archive_load_entry(ENDING_SND_BANK_ROM_ID, F5_PTR(void, ((EndingInitGameState *)g_game_state)->scratch_buf), 1, g_ending_room_snd_load_ctx);
+    sz = rom_archive_load_entry(ENDING_SND_BANK_ROM_ID, F5_PTR(void, ((Re2GameState *)g_game_state)->morph_pool_ptr), 1, g_ending_room_snd_load_ctx);
     g_ending_room_obj.room_flags = 0;
-    F5_PTR_SET(((EndingInitGameState *)g_game_state)->room_data, void, &g_ending_room_obj);
+    F5_PTR_SET(((Re2GameState *)g_game_state)->rdt_hdr, void, &g_ending_room_obj);
     {
-        s32 cur = ((EndingInitGameState *)g_game_state)->scratch_buf;
+        s32 cur = ((Re2GameState *)g_game_state)->morph_pool_ptr;
         g_ending_room_obj.snd_bank_addr = cur;
         cur += sz;
-        ((EndingInitGameState *)g_game_state)->scratch_buf = cur;
+        ((Re2GameState *)g_game_state)->morph_pool_ptr = cur;
         bgm_ctrl_load_room_se_bank();
     }
     g_ending_main_state = 1;
-    if (((EndingInitGameState *)g_game_state)->scenario_flags & ENDING_SCEN_FLAG_EXTRA_MODE) {
+    if (((Re2GameState *)g_game_state)->status_flg & ENDING_SCEN_FLAG_EXTRA_MODE) {
         g_ending_seq_phase = ENDING_SEQ_EXTRA_START;
     } else {
         g_ending_seq_phase = ENDING_SEQ_START_BGM;
@@ -571,7 +528,7 @@ void ending_state_sequence(void) {
     switch (g_ending_seq_phase) {
     case ENDING_SEQ_START_BGM:
         if (g_snd_bgm_fade_state == 0) {
-            if (((EndingSeqGameState *)g_game_state)->s18000.scenario_flags & ENDING_SCEN_FLAG_SCENARIO_B) {
+            if (((Re2GameState *)g_game_state)->status_flg & ENDING_SCEN_FLAG_SCENARIO_B) {
                 fmvplay_start_movie(ENDING_FMV_ID_SCENARIO_B);
             }
             bgm_track_pair = ENDING_BGM_PAIR_RESULTS;
@@ -595,8 +552,8 @@ void ending_state_sequence(void) {
     case ENDING_SEQ_CREDITS_IDLE:
         break;
     case ENDING_SEQ_WAIT_CREDITS:
-        if (!(((EndingSeqGameState *)g_game_state)->s18000.game_flags & ENDING_GAME_FLAG_CREDITS_BUSY)) {
-            if (!(((EndingSeqGameState *)g_game_state)->s18000.scenario_flags & ENDING_SCEN_FLAG_SCENARIO_B)) {
+        if (!(((Re2GameState *)g_game_state)->sys_flags & ENDING_GAME_FLAG_CREDITS_BUSY)) {
+            if (!(((Re2GameState *)g_game_state)->status_flg & ENDING_SCEN_FLAG_SCENARIO_B)) {
                 g_ending_unlock_flags |= ENDING_FLAG_BG_KEEP;
                 sndmgr_fade_out_bgm(ENDING_BGM_FADE_RATE, ENDING_BGM_FADE_VOL);
             }
@@ -606,7 +563,7 @@ void ending_state_sequence(void) {
         break;
     case ENDING_SEQ_SHOW_RESULTS:
         if (g_snd_bgm_fade_state == 0) {
-            if (!(((EndingSeqGameState *)g_game_state)->s18000.scenario_flags & ENDING_SCEN_FLAG_SCENARIO_B)) {
+            if (!(((Re2GameState *)g_game_state)->status_flg & ENDING_SCEN_FLAG_SCENARIO_B)) {
                 bgm_track_pair = ENDING_BGM_PAIR_STOP;
                 F5_PTR_SET(g_bgm_room_track_pair_ptr, u16, &bgm_track_pair);
                 g_snd_bgm_slot_states[0].play_state = 0;
@@ -614,7 +571,7 @@ void ending_state_sequence(void) {
                 g_snd_bgm_slot_states[0].vol_target = ENDING_BGM_VOL_FULL;
                 sndmgr_load_main_bgm();
             }
-            if (((EndingSeqGameState *)g_game_state)->s18000.scenario_flags & ENDING_SCEN_FLAG_CLAIRE) {
+            if (((Re2GameState *)g_game_state)->status_flg & ENDING_SCEN_FLAG_CLAIRE) {
                 ending_load_backdrop(1);
             } else {
                 ending_load_backdrop(0);
@@ -635,7 +592,7 @@ void ending_state_sequence(void) {
         }
         break;
     case ENDING_SEQ_RESULTS_HOLD:
-        if (((EndingSeqGameState *)g_game_state)->s18000.pad_repeat & ENDING_PAD_SKIP_MASK) {
+        if (((Re2GameState *)g_game_state)->pad_repeat & ENDING_PAD_SKIP_MASK) {
             if (g_ending_phase_timer < ENDING_RESULTS_SKIP_MIN_U) {
                 if (g_ending_seq_substep == 0) {
                     g_ending_phase_timer = ENDING_RESULTS_SHOW_TIME;
@@ -651,14 +608,14 @@ void ending_state_sequence(void) {
         }
         if (g_ending_phase_timer == ENDING_RESULTS_SHOW_TIME && g_ending_seq_substep == 0) {
             g_ending_label_entries[g_ending_clear_rank + 4].flags = 5;
-            if (((EndingSeqGameState *)g_game_state)->s18000.scenario_flags & ENDING_SCEN_FLAG_SCENARIO_B) {
-                if (((EndingSeqGameState *)g_game_state)->s18000.scenario_flags & ENDING_SCEN_FLAG_CLAIRE) {
+            if (((Re2GameState *)g_game_state)->status_flg & ENDING_SCEN_FLAG_SCENARIO_B) {
+                if (((Re2GameState *)g_game_state)->status_flg & ENDING_SCEN_FLAG_CLAIRE) {
                     g_ending_label_entries[12].flags = 5;
                 } else {
                     g_ending_label_entries[11].flags = 5;
                 }
             } else {
-                if (((EndingSeqGameState *)g_game_state)->s18000.scenario_flags & ENDING_SCEN_FLAG_CLAIRE) {
+                if (((Re2GameState *)g_game_state)->status_flg & ENDING_SCEN_FLAG_CLAIRE) {
                     g_ending_label_entries[10].flags = 5;
                 } else {
                     g_ending_label_entries[9].flags = 5;
@@ -684,7 +641,7 @@ void ending_state_sequence(void) {
         }
         break;
     case ENDING_SEQ_WEAPON_UNLOCK:
-        if (g_ending_phase_timer >= ENDING_WPN_SKIP_MIN_U && (((EndingSeqGameState *)g_game_state)->s18000.pad_repeat & ENDING_PAD_SKIP_MASK)) {
+        if (g_ending_phase_timer >= ENDING_WPN_SKIP_MIN_U && (((Re2GameState *)g_game_state)->pad_repeat & ENDING_PAD_SKIP_MASK)) {
             g_ending_phase_timer = ENDING_WPN_HOLD_END;
         }
         if (g_ending_phase_timer >= ENDING_WPN_HOLD_END_U) {
@@ -697,32 +654,32 @@ void ending_state_sequence(void) {
         break;
     case ENDING_SEQ_SAVE_CLEAR_DATA:
         if (g_snd_bgm_fade_state == 0) {
-            if (((EndingSeqGameState *)g_game_state)->s18000.scenario_flags & ENDING_SCEN_FLAG_SCENARIO_B) {
+            if (((Re2GameState *)g_game_state)->status_flg & ENDING_SCEN_FLAG_SCENARIO_B) {
                 s32 id = g_gfx_bg_zbuf_scratch_addr;
-                ((EndingSeqGameState *)g_game_state)->s18000.scenario_flags &= ~ENDING_SCEN_FLAG_SCENARIO_B;
+                ((Re2GameState *)g_game_state)->status_flg &= ~ENDING_SCEN_FLAG_SCENARIO_B;
                 sram_write_header_word(F5_PTR(void, g_gfx_bg_zbuf_scratch_addr), sram_read_header_word(F5_PTR(void, id)) | 1);
             } else {
-                ((EndingSeqGameState *)g_game_state)->s18000.scenario_flags |= ENDING_SCEN_FLAG_SCENARIO_B;
+                ((Re2GameState *)g_game_state)->status_flg |= ENDING_SCEN_FLAG_SCENARIO_B;
             }
-            if (((EndingSeqGameState *)g_game_state)->s18000.scenario_flags & ENDING_SCEN_FLAG_CLAIRE) {
-                ((EndingSeqGameState *)g_game_state)->s18000.scenario_flags &= ~ENDING_SCEN_FLAG_CLAIRE;
+            if (((Re2GameState *)g_game_state)->status_flg & ENDING_SCEN_FLAG_CLAIRE) {
+                ((Re2GameState *)g_game_state)->status_flg &= ~ENDING_SCEN_FLAG_CLAIRE;
             } else {
-                ((EndingSeqGameState *)g_game_state)->s18000.scenario_flags |= ENDING_SCEN_FLAG_CLAIRE;
+                ((Re2GameState *)g_game_state)->status_flg |= ENDING_SCEN_FLAG_CLAIRE;
             }
             ending_prep_next_scenario_save();
-            ((EndingSeqGameState *)g_game_state)->s18000.game_flags &= ~ENDING_GAME_FLAG_SAVE_LOCK;
+            ((Re2GameState *)g_game_state)->sys_flags &= ~ENDING_GAME_FLAG_SAVE_LOCK;
             mode_ovl_load_and_spawn(1, 2);
             task_sleep(1);
             {
-                u32 f = ((EndingSeqGameState *)g_game_state)->s18000.scenario_flags;
-                ((EndingSeqGameState *)g_game_state)->s18000.scenario_flags = (f & ENDING_SCEN_FLAG_SCENARIO_B) ? (f & ~ENDING_SCEN_FLAG_SCENARIO_B) : (f | ENDING_SCEN_FLAG_SCENARIO_B);
+                u32 f = ((Re2GameState *)g_game_state)->status_flg;
+                ((Re2GameState *)g_game_state)->status_flg = (f & ENDING_SCEN_FLAG_SCENARIO_B) ? (f & ~ENDING_SCEN_FLAG_SCENARIO_B) : (f | ENDING_SCEN_FLAG_SCENARIO_B);
             }
-            if (((EndingSeqGameState *)g_game_state)->s18000.scenario_flags & ENDING_SCEN_FLAG_CLAIRE) {
-                ((EndingSeqGameState *)g_game_state)->s18000.scenario_flags &= ~ENDING_SCEN_FLAG_CLAIRE;
+            if (((Re2GameState *)g_game_state)->status_flg & ENDING_SCEN_FLAG_CLAIRE) {
+                ((Re2GameState *)g_game_state)->status_flg &= ~ENDING_SCEN_FLAG_CLAIRE;
             } else {
-                ((EndingSeqGameState *)g_game_state)->s18000.scenario_flags |= ENDING_SCEN_FLAG_CLAIRE;
+                ((Re2GameState *)g_game_state)->status_flg |= ENDING_SCEN_FLAG_CLAIRE;
             }
-            if (((EndingSeqGameState *)g_game_state)->s18000.scenario_flags & ENDING_SCEN_FLAG_SCENARIO_B) {
+            if (((Re2GameState *)g_game_state)->status_flg & ENDING_SCEN_FLAG_SCENARIO_B) {
                 bgm_track_pair = ENDING_BGM_PAIR_STOP;
                 F5_PTR_SET(g_bgm_room_track_pair_ptr, u16, &bgm_track_pair);
                 g_snd_bgm_slot_states[0].play_state = 0;
@@ -761,7 +718,7 @@ void ending_state_sequence(void) {
         g_ending_seq_substep = 1;
         break;
     case ENDING_SEQ_HUNK_UNLOCK_HOLD:
-        if ((((EndingSeqGameState *)g_game_state)->s18000.pad_repeat & ENDING_PAD_SKIP_MASK) && g_ending_phase_timer >= ENDING_CHAR_UNLOCK_SKIP_MIN_U && g_ending_seq_substep == 1) {
+        if ((((Re2GameState *)g_game_state)->pad_repeat & ENDING_PAD_SKIP_MASK) && g_ending_phase_timer >= ENDING_CHAR_UNLOCK_SKIP_MIN_U && g_ending_seq_substep == 1) {
             g_ending_phase_timer = ENDING_CHAR_UNLOCK_HOLD_END;
         }
         if (g_ending_phase_timer == ENDING_UNLOCK_LABEL_DELAY && g_ending_seq_substep == 0) {
@@ -779,14 +736,14 @@ void ending_state_sequence(void) {
     case ENDING_SEQ_HUNK_UNLOCK_SAVE:
         if (g_ending_phase_timer == ENDING_FRAMES_PER_SEC) {
             *(Copy1260 *)g_save_slot_summary_buf = *(Copy1260 *)g_ending_clear_data_snapshot;
-            ((EndingSeqGameState *)g_game_state)->s18000.game_flags |= 8;
+            ((Re2GameState *)g_game_state)->sys_flags |= 8;
             ending_prep_next_scenario_save();
-            ((EndingSeqGameState *)g_game_state)->s18000.game_flags &= ~ENDING_GAME_FLAG_SAVE_LOCK;
+            ((Re2GameState *)g_game_state)->sys_flags &= ~ENDING_GAME_FLAG_SAVE_LOCK;
             mode_ovl_load_and_spawn(1, 2);
             task_sleep(1);
             g_ending_seq_phase = ENDING_SEQ_CHECK_TOFU_UNLOCK;
             g_ending_phase_timer = 0;
-            ((EndingSeqGameState *)g_game_state)->s18000.game_flags &= ~8;
+            ((Re2GameState *)g_game_state)->sys_flags &= ~8;
         }
         break;
     case ENDING_SEQ_CHECK_TOFU_UNLOCK:
@@ -804,7 +761,7 @@ void ending_state_sequence(void) {
         g_ending_seq_substep = 1;
         break;
     case ENDING_SEQ_TOFU_UNLOCK_HOLD:
-        if ((((EndingSeqGameState *)g_game_state)->s18000.pad_repeat & ENDING_PAD_SKIP_MASK) && g_ending_phase_timer >= ENDING_CHAR_UNLOCK_SKIP_MIN_U && g_ending_seq_substep == 1) {
+        if ((((Re2GameState *)g_game_state)->pad_repeat & ENDING_PAD_SKIP_MASK) && g_ending_phase_timer >= ENDING_CHAR_UNLOCK_SKIP_MIN_U && g_ending_seq_substep == 1) {
             g_ending_phase_timer = ENDING_CHAR_UNLOCK_HOLD_END;
         }
         if (g_ending_phase_timer == ENDING_UNLOCK_LABEL_DELAY && g_ending_seq_substep == 0) {
@@ -823,15 +780,15 @@ void ending_state_sequence(void) {
     case ENDING_SEQ_TOFU_UNLOCK_SAVE:
         if (g_ending_phase_timer == ENDING_FRAMES_PER_SEC) {
             *(Copy1260 *)g_save_slot_summary_buf = *(Copy1260 *)g_ending_clear_data_snapshot;
-            ((EndingSeqGameState *)g_game_state)->s18000.game_flags |= 9;
+            ((Re2GameState *)g_game_state)->sys_flags |= 9;
             ending_prep_next_scenario_save();
-            ((EndingSeqGameState *)g_game_state)->s18000.game_flags &= ~ENDING_GAME_FLAG_SAVE_LOCK;
+            ((Re2GameState *)g_game_state)->sys_flags &= ~ENDING_GAME_FLAG_SAVE_LOCK;
             mode_ovl_load_and_spawn(1, 2);
             task_sleep(1);
             g_ending_seq_phase = ENDING_SEQ_CHECK_EX_UNLOCK;
             g_ending_phase_timer = 0;
-            ((EndingSeqGameState *)g_game_state)->s18000.game_flags &= ~8;
-            ((EndingSeqGameState *)g_game_state)->s18000.game_flags &= ~1;
+            ((Re2GameState *)g_game_state)->sys_flags &= ~8;
+            ((Re2GameState *)g_game_state)->sys_flags &= ~1;
         }
         break;
     case ENDING_SEQ_CHECK_EX_UNLOCK:
@@ -1011,7 +968,7 @@ void ending_draw_result_labels(void) {
                 p->v3 = v1;
                 p->tex = k_ending_tex_info_ptrs[(p->tpage - ENDING_TPAGE_TEX_BASE) >> 1];
                 p->color.c.code = 4;
-                ((Ovl07Disp *)g_game_state_hi)->dl_ptr = (s32)F5_PTR_ADDR(prim_draw_poly_ft4_quad(F5_PTR(void, ((Ovl07Disp *)g_game_state_hi)->dl_ptr), p, 0));
+                ((Re2GameStateHi *)g_game_state_hi)->ot_cur = (s32)F5_PTR_ADDR(prim_draw_poly_ft4_quad(F5_PTR(void, ((Re2GameStateHi *)g_game_state_hi)->ot_cur), p, 0));
                 x += g->w;
             }
         }
@@ -1087,7 +1044,7 @@ void ending_draw_clear_stats(void) {
         p->v3 = v1;
         p->tex = k_ending_tex_info_ptrs[(p->tpage - ENDING_TPAGE_TEX_BASE) >> 1];
         p->color.c.code = 4;
-        ((OtStruct *)g_game_state_hi)->dl_ptr = (s32)F5_PTR_ADDR(prim_draw_poly_ft4_quad(F5_PTR(void, ((OtStruct *)g_game_state_hi)->dl_ptr), p, 0));
+        ((Re2GameStateHi *)g_game_state_hi)->ot_cur = (s32)F5_PTR_ADDR(prim_draw_poly_ft4_quad(F5_PTR(void, ((Re2GameStateHi *)g_game_state_hi)->ot_cur), p, 0));
     } while (i != 0);
 }
 
@@ -1115,16 +1072,16 @@ void ending_set_label_flags(u32 label_mask, s8 flags, u8 clear_unmatched) {
 void ending_calc_rank_and_unlocks(void) {
 
     RankTable tbl;
-    EndingRankGameState *gs;
+    Re2GameState *gs;
     u32 elapsed;
     u32 limit;
     u32 i;
 
     tbl = k_ending_rank_thresholds;
-    gs = ((EndingRankGameState *)g_game_state);
+    gs = ((Re2GameState *)g_game_state);
     {
-        s32 tmp = gs->s20000.accum_frames + n64_sched_wait_retrace(-1);
-        elapsed = tmp - gs->s18000.start_frame;
+        s32 tmp = gs->accum_frames + n64_sched_wait_retrace(-1);
+        elapsed = tmp - gs->start_frame;
     }
     g_ending_clear_hours = elapsed / ENDING_FRAMES_PER_HOUR;
     if (g_ending_clear_hours != 0) {
@@ -1183,7 +1140,7 @@ void ending_calc_rank_and_unlocks(void) {
     }
 
     g_ending_clear_rank = g_ending_score_time + g_ending_score_saves + g_ending_score_sprays;
-    if (((EndingRankGameState *)g_game_state)->s18000.scenario_flags & ENDING_SCEN_FLAG_SPECIAL_WPN) {
+    if (((Re2GameState *)g_game_state)->status_flg & ENDING_SCEN_FLAG_SPECIAL_WPN) {
         if (g_ending_clear_rank >= ENDING_RANK_SPECIAL_PENALTY) {
             g_ending_clear_rank -= ENDING_RANK_SPECIAL_PENALTY;
         } else {
@@ -1197,7 +1154,7 @@ void ending_calc_rank_and_unlocks(void) {
     }
     g_ending_clear_rank = i;
 
-    if (!(((EndingRankGameState *)g_game_state)->s18000.scenario_flags & ENDING_SCEN_FLAG_NO_UNLOCK)) {
+    if (!(((Re2GameState *)g_game_state)->status_flg & ENDING_SCEN_FLAG_NO_UNLOCK)) {
         if (g_ending_score_time == ENDING_RANK_SCORE_MAX && g_ending_clear_rank < 2) {
             if (ending_find_unlocked_weapon(WPN_ROCKET_LAUNCHER) == 0) {
                 g_ending_unlock_rocket_color = ENDING_UNLOCK_COLOR_BRIGHT;
@@ -1211,7 +1168,7 @@ void ending_calc_rank_and_unlocks(void) {
             g_ending_unlock_flags |= ENDING_FLAG_UNLOCK_ROCKET;
         }
 
-        if (((EndingRankGameState *)g_game_state)->s18000.scenario_flags & ENDING_SCEN_FLAG_SCENARIO_B) {
+        if (((Re2GameState *)g_game_state)->status_flg & ENDING_SCEN_FLAG_SCENARIO_B) {
             if (g_ending_score_sprays == ENDING_RANK_SCORE_MAX && g_ending_clear_rank < 2) {
                 if (ending_find_unlocked_weapon(WPN_SMG) == 0) {
                     g_ending_unlock_smg_color = ENDING_UNLOCK_COLOR_BRIGHT;

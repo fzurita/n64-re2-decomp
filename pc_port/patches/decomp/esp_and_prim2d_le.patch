@@ -4,13 +4,13 @@
      union {
          u32 w;
          struct {
--            u8 b0;
--            u8 b1;
--            u8 b2;
-             u8 b3;
++            u8 b3;
 +            u8 b2;
 +            u8 b1;
-+            u8 b0;
+             u8 b0;
+-            u8 b1;
+-            u8 b2;
+-            u8 b3;
          } b;
      } f_0;
      u32 f_4;          /* 0x04 */
@@ -43,7 +43,7 @@
      }
 --- a/game/esp/esp_renderer.c
 +++ b/game/esp/esp_renderer.c
-@@ -473,32 +473,27 @@
+@@ -437,32 +437,27 @@
          sp.a = ya;
          ya >>= ESP_PACKED_HALFWORD_SHIFT;
          {
@@ -56,14 +56,16 @@
 -            poly->xy3 = (u32)t_scale | tmp2;
 -            poly->xy0 = c4;
 -            poly->xy2 = sub;
+-        }
+-
+-        u0 = (u32)p[0] << 24;
+-        t_scale = u0 + (tile_size << 24);
 +            poly->xy0 = ((u32)ya << 16) | x0_lo;
 +            poly->xy1 = ((u32)ya << 16) | x1_lo;
 +            poly->xy2 = ((u32)tmp2 << 16) | x0_lo;
 +            poly->xy3 = ((u32)tmp2 << 16) | x1_lo;
-         }
- 
--        u0 = (u32)p[0] << 24;
--        t_scale = u0 + (tile_size << 24);
++        }
++
 +        u0 = p[0];
 +        t_scale = (u0 + tile_size) & BYTE_MASK;
          sp.b = u0;
@@ -89,7 +91,7 @@
          }
          ((s16 *)poly)[ESP_POLY_S16_FLAG_IDX] = 1;
          ((s16 *)poly)[ESP_POLY_S16_DEPTH_IDX] = gte_read_screen_z();
-@@ -565,10 +560,10 @@
+@@ -529,10 +524,10 @@
      v[2].vy = d;
      v[3].vy = d;
  
@@ -104,7 +106,7 @@
  
      gte_rot_trans_pers(&v[0]);
      if ((F5_PTR_ADDR(p) << 1) & 1U) { pp->uv2 = d; }
-@@ -585,16 +580,20 @@
+@@ -549,16 +544,20 @@
          if ((u32)z > ESP_SCREEN_Z_MAX_U) {
              return;
          }
@@ -121,16 +123,16 @@
 +        pp->xy1 = (pp->xy1 >> 16) | (pp->xy1 << 16);
 +        pp->xy2 = (pp->xy2 >> 16) | (pp->xy2 << 16);
 +        pp->xy3 = (pp->xy3 >> 16) | (pp->xy3 << 16);
-         F5_PTR_SET(pp->tex, void, &g_esprnd_tex_descriptors[work->tex_id]);
+         F5_PTR_SET(pp->tex, void, &g_esprnd_tex_descriptors[work->bank_id]);
          ((s16 *)&pp->uv3)[1] = 1;
 -        ((u8 *)&pp->tag)[3] = clut.b[1];
 +        ((u8 *)&pp->tag)[3] = (u8)(clut.s & BYTE_MASK);
-         ((EspOrientedGameState *)g_game_state)->ot_gfx_ptr = (s32)F5_PTR_ADDR(prim_draw_poly_ft4_quad(F5_PTR(void, ((EspOrientedGameState *)g_game_state)->ot_gfx_ptr), pp, 0));
+         ((Re2GameState *)g_game_state)->ot_cur = (s32)F5_PTR_ADDR(prim_draw_poly_ft4_quad(F5_PTR(void, ((Re2GameState *)g_game_state)->ot_cur), pp, 0));
          p++;
          if (--quad_count != 0) {
 --- a/game/esp/esp_mgr.c
 +++ b/game/esp/esp_mgr.c
-@@ -1562,17 +1562,17 @@
+@@ -1514,17 +1514,17 @@
          while (count != 0) {
              src_end--;
              dst_end--;

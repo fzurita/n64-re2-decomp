@@ -1,5 +1,6 @@
 /* game/sys/sound_manager.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 #include "re2_enums.h"
 
@@ -69,10 +70,6 @@ typedef enum SndBgmCmd {
 } SndBgmCmd;
 
 typedef struct {
-    u8 pad0[0x19A3C];
-    s32 sys_flags;
-} SndGameStateFlags;
-typedef struct {
     u8 play_state;
     u8 track_id;
     s8 seq_slot;
@@ -85,10 +82,6 @@ typedef struct {
     u16 sample_ids[4];
     u16 seq_ids[4];
 } BgmSampleSlotReq;
-typedef struct {
-    u8 pad_0[0x19A3C];
-    s32 sys_flags;
-} SndSubBgmGameState;
 typedef struct {
     u8 pad_0[6];
     s8 sub_bgm1_group;
@@ -108,27 +101,6 @@ typedef struct {
     u8 pad_13;
     s16 slot2_vol;   /* 80119ef8 */
 } SndSubBgmSlotPair;
-typedef struct {
-    u8 pad[0x19A3C];
-    s32 sys_flags;
-} SndFadeGameState;
-typedef struct {
-    u8 play_state;
-    u8 pad0;
-    s8 seq_slot;
-    u8 pad1[5];
-} BgmFadeSlotState;
-typedef struct {
-    u8 pad0[0x19A3C];
-    u32 sys_flags;
-} SndFadeUpdGameState;
-typedef struct {
-    u8 play_state;
-    u8 track_id;
-    s8 seq_slot;
-    s16 volume;
-    u8 pad6[2];
-} BgmCmdSlotState;
 typedef union {
     s32 w;
     struct {
@@ -136,10 +108,6 @@ typedef union {
         u16 lo;
     } h;
 } SndMasterVolLR;
-typedef struct {
-    u8 pad0[0x19A3C];
-    u32 sys_flags;
-} SndCmdGameState;
 typedef struct {
     u8 pad0[0x14];
     s32 track_ptrs[4];
@@ -169,30 +137,9 @@ typedef struct {
     s16 reverb_on;
 } SndSfxQueueItemSigned;
 typedef struct {
-    s32 be_flg;
-    u8 pad04[0x24];
-    s32 pos_x;
-    s32 pos_y;
-    s32 pos_z;
-} SndActorWork;
-typedef struct {
     u8 prio;
     u8 chan_idx;
 } SndChanPrio;
-typedef struct {
-    u8 active;
-    u8 sfx_idx;
-    u8 pad02[2];
-    s16 bank_id;
-    s16 attr_flags;
-    s16 pan_param;
-    u8 pad0A[8];
-    s16 is_3d;
-    f32 pos_x;
-    f32 pos_y;
-    f32 pos_z;
-    s16 reverb_on;
-} SndSfxQueueItem;
 typedef struct {
     s16 vx, vy, vz, pad;
 } SVECTOR;
@@ -232,24 +179,6 @@ typedef struct {
     u8 chan_idx;
 } SndFootstepChanPrio;
 typedef struct {
-    u8 active;
-    u8 sfx_idx;
-    u8 pad02[2];
-    s16 bank_id;
-    s16 attr_flags;
-    s16 pan_param;
-    u8 pad0A[8];
-    s16 is_3d;
-    f32 pos_x;
-    f32 pos_y;
-    f32 pos_z;
-    s16 reverb_on;
-} SndFootstepQueueItem;
-typedef struct {
-    u8 pad00[0x19AE6];
-    s16 cam_yaw;
-} SndFootstepGameState;
-typedef struct {
     u8 prio;
     u8 chan_idx;
 } SndFlushChanPrio;
@@ -277,10 +206,6 @@ typedef struct {
     u8 pad0[0xC];
     u8 door_se_bank_idx;
 } SndRoomDoorInfo;
-typedef struct {
-    u8 pad0[0x184A8];
-    F5_PTR_CELL(SndRoomDoorInfo) room_door_info;
-} SndDoorBankGameState;
 
 extern u16 k_snd_main_bgm_track_table[][7];
 extern s32 k_bgm_playback_enabled;
@@ -363,7 +288,7 @@ s32 sndmgr_load_main_bgm(void) {
     u16 *src;
     s8 ch;
 
-    if (!(((SndGameStateFlags *)g_game_state)->sys_flags & SND_SYS_FLAG_AUDIO_DISABLED)) {
+    if (!(((Re2GameState *)g_game_state)->sys_flags & SND_SYS_FLAG_AUDIO_DISABLED)) {
         g_bgm_main_active_flag = 0;
         if (g_snd_bgm_slot_states[0].seq_slot >= 0) {
             if (g_snd_bgm_slot_states[0].play_state != 0) {
@@ -443,7 +368,7 @@ s32 sndmgr_load_sub_bgm(void) {
     u8 id1, id2;
     u16 *p;
 
-    if (((SndSubBgmGameState *)g_game_state)->sys_flags & SND_SYS_FLAG_AUDIO_DISABLED) {
+    if (((Re2GameState *)g_game_state)->sys_flags & SND_SYS_FLAG_AUDIO_DISABLED) {
         return 0;
     }
 
@@ -540,7 +465,7 @@ s32 sndmgr_load_sub_bgm(void) {
 
 void sndmgr_fade_out_bgm(s32 fade_frames, s32 fade_mode) {
 
-    if (!(((SndFadeGameState *)g_game_state)->sys_flags & SND_SYS_FLAG_AUDIO_DISABLED)) {
+    if (!(((Re2GameState *)g_game_state)->sys_flags & SND_SYS_FLAG_AUDIO_DISABLED)) {
         g_snd_bgm_fade_mode = fade_mode;
         g_snd_bgm_fade_state = SND_BGM_FADE_ACTIVE;
         g_snd_bgm_fade_timer = fade_frames;
@@ -560,7 +485,7 @@ void sndmgr_update_bgm_fade(void) {
 
     s32 i;
 
-    if (((SndFadeUpdGameState *)g_game_state)->sys_flags & SND_SYS_FLAG_AUDIO_DISABLED) {
+    if (((Re2GameState *)g_game_state)->sys_flags & SND_SYS_FLAG_AUDIO_DISABLED) {
         return;
     }
     switch (g_snd_bgm_fade_state) {
@@ -616,7 +541,7 @@ void sndmgr_update_bgm_fade(void) {
         }
         break;
     case SND_BGM_FADE_FINISH:
-        if (!(((SndFadeUpdGameState *)g_game_state)->sys_flags & SND_SYS_FLAG_KEEP_MUSYX)) {
+        if (!(((Re2GameState *)g_game_state)->sys_flags & SND_SYS_FLAG_KEEP_MUSYX)) {
 #if defined(__mips__) || defined(_MIPS_SZPTR)
             ((void (*)(s32))bgmseq_stop_all_musyx)(0);
 #else
@@ -636,7 +561,7 @@ void sndmgr_exec_bgm_cmd(u32 cmd_word) {
     u32 sub;
     u32 val;
 
-    if (((SndCmdGameState *)g_game_state)->sys_flags & SND_SYS_FLAG_AUDIO_DISABLED) {
+    if (((Re2GameState *)g_game_state)->sys_flags & SND_SYS_FLAG_AUDIO_DISABLED) {
         return;
     }
     idx = cmd_word >> 28;
@@ -784,7 +709,7 @@ void sndmgr_queue_sfx_3d(u32 packed_sfx, s32 *pos_xyz) {
     }
 }
 
-void sndmgr_queue_actor_sfx(u8 sfx_idx, SndActorWork *actor) {
+void sndmgr_queue_actor_sfx(u8 sfx_idx, Re2Actor *actor) {
 
     SndEntry *p;
     s32 ch;
@@ -822,7 +747,7 @@ void sndmgr_queue_actor_sfx(u8 sfx_idx, SndActorWork *actor) {
     ((SndChanPrio *)g_snd_sfx_chan_prios)[ch].prio = pri & 7;
     ((SndChanPrio *)g_snd_sfx_chan_prios)[ch].chan_idx = ch;
     {
-        SndSfxQueueItem *c = F5_PTR(SndSfxQueueItem, (u32)(ch * SND_SFX_QUEUE_ITEM_SIZE) + F5_PTR_ADDR(g_snd_sfx_chan_queue));
+        Re2SndChanQueue *c = F5_PTR(Re2SndChanQueue, (u32)(ch * SND_SFX_QUEUE_ITEM_SIZE) + F5_PTR_ADDR(g_snd_sfx_chan_queue));
         c->active = 1;
         c->sfx_idx = sfx_idx;
         c->bank_id = vol;
@@ -831,9 +756,9 @@ void sndmgr_queue_actor_sfx(u8 sfx_idx, SndActorWork *actor) {
         attr &= BIT_MASK_7;
         c->attr_flags = attr;
         c->pan_param = pan;
-        c->pos_x = (f32)actor->pos_x;
-        c->pos_y = (f32)actor->pos_y;
-        c->pos_z = (f32)actor->pos_z;
+        c->pos_x = (f32)actor->pos_x.w;
+        c->pos_y = (f32)actor->pos_y.w;
+        c->pos_z = (f32)actor->pos_z.w;
         c->is_3d = 1;
         if (g_snd_room_reverb_amount != 0) {
             c->reverb_on = 1;
@@ -848,25 +773,25 @@ void sndmgr_queue_actor_sfx(u8 sfx_idx, SndActorWork *actor) {
         ((SndChanPrio *)g_snd_sfx_chan_prios)[ch].chan_idx = ch;
         pan++;
         if (g_snd_room_reverb_amount != 0) {
-            ((SndSfxQueueItem *)g_snd_sfx_chan_queue)[ch].reverb_on = 1;
+            ((Re2SndChanQueue *)g_snd_sfx_chan_queue)[ch].reverb_on = 1;
         } else {
-            ((SndSfxQueueItem *)g_snd_sfx_chan_queue)[ch].reverb_on = 0;
+            ((Re2SndChanQueue *)g_snd_sfx_chan_queue)[ch].reverb_on = 0;
         }
-        ((SndSfxQueueItem *)g_snd_sfx_chan_queue)[ch].sfx_idx = sfx_idx;
-        ((SndSfxQueueItem *)g_snd_sfx_chan_queue)[ch].active = 1;
-        ((SndSfxQueueItem *)g_snd_sfx_chan_queue)[ch].bank_id = vol;
-        ((SndSfxQueueItem *)g_snd_sfx_chan_queue)[ch].attr_flags = attr;
-        ((SndSfxQueueItem *)g_snd_sfx_chan_queue)[ch].pan_param = pan;
-        ((SndSfxQueueItem *)g_snd_sfx_chan_queue)[ch].pos_x = (f32)actor->pos_x;
-        ((SndSfxQueueItem *)g_snd_sfx_chan_queue)[ch].pos_y = (f32)actor->pos_y;
-        ((SndSfxQueueItem *)g_snd_sfx_chan_queue)[ch].pos_z = (f32)actor->pos_z;
-        ((SndSfxQueueItem *)g_snd_sfx_chan_queue)[ch].is_3d = 1;
+        ((Re2SndChanQueue *)g_snd_sfx_chan_queue)[ch].sfx_idx = sfx_idx;
+        ((Re2SndChanQueue *)g_snd_sfx_chan_queue)[ch].active = 1;
+        ((Re2SndChanQueue *)g_snd_sfx_chan_queue)[ch].bank_id = vol;
+        ((Re2SndChanQueue *)g_snd_sfx_chan_queue)[ch].attr_flags = attr;
+        ((Re2SndChanQueue *)g_snd_sfx_chan_queue)[ch].pan_param = pan;
+        ((Re2SndChanQueue *)g_snd_sfx_chan_queue)[ch].pos_x = (f32)actor->pos_x.w;
+        ((Re2SndChanQueue *)g_snd_sfx_chan_queue)[ch].pos_y = (f32)actor->pos_y.w;
+        ((Re2SndChanQueue *)g_snd_sfx_chan_queue)[ch].pos_z = (f32)actor->pos_z.w;
+        ((Re2SndChanQueue *)g_snd_sfx_chan_queue)[ch].is_3d = 1;
     }
     if ((F5_PTR_ADDR(actor) << 1) & 1U) {
         SndCheckChPriorityRawFn fn = (SndCheckChPriorityRawFn)(void *)sndmgr_check_ch_priority;
         fn(pan, cnt, attr);
         pri = actor->be_flg;
-        actor->pos_x = pri;
+        actor->pos_x.w = pri;
     }
 }
 
@@ -879,7 +804,7 @@ void sndmgr_play_footstep_sfx(u16 step_type, u16 foot_side, SndFootstepActor *ac
     SndEdhBankEntry *tbl;
     s32 fp;
     s32 prio;
-    SndFootstepQueueItem *slot;
+    Re2SndChanQueue *slot;
 
     if (actor->actor_id == SND_ACTOR_ID_SHERRY_STEP) {
         tbl = F5_PTR_GET(g_snd_edh_bank_player_ptr, SndEdhBankEntry);
@@ -924,17 +849,17 @@ void sndmgr_play_footstep_sfx(u16 step_type, u16 foot_side, SndFootstepActor *ac
             splash_ofs.vy += SND_SPLASH_OFS_SMALL_WALK;
             if (step_type == 0) {
                 splash_ofs.vx = SND_SPLASH_OFS_SMALL_WALK;
-                esp_spawn_basic(SND_ESP_SPLASH_WALK_FWD, ((SndFootstepGameState *)g_game_state)->cam_yaw, p->world_mat, &splash_ofs);
+                esp_spawn_basic(SND_ESP_SPLASH_WALK_FWD, ((Re2GameState *)g_game_state)->pl_rot_y, p->world_mat, &splash_ofs);
                 splash_ofs.vx = 0;
-                esp_spawn_basic(SND_ESP_SPLASH_WALK_SIDE, ((SndFootstepGameState *)g_game_state)->cam_yaw + ANGLE_90, p->world_mat, &splash_ofs);
-                esp_spawn_basic(SND_ESP_SPLASH_WALK_SIDE, ((SndFootstepGameState *)g_game_state)->cam_yaw + ANGLE_270, p->world_mat, &splash_ofs);
+                esp_spawn_basic(SND_ESP_SPLASH_WALK_SIDE, ((Re2GameState *)g_game_state)->pl_rot_y + ANGLE_90, p->world_mat, &splash_ofs);
+                esp_spawn_basic(SND_ESP_SPLASH_WALK_SIDE, ((Re2GameState *)g_game_state)->pl_rot_y + ANGLE_270, p->world_mat, &splash_ofs);
             }
             if (step_type == 1) {
                 splash_ofs.vx = SND_SPLASH_OFS_SMALL_RUN;
-                esp_spawn_basic(SND_ESP_SPLASH_SMALL_RUN_FWD, ((SndFootstepGameState *)g_game_state)->cam_yaw, p->world_mat, &splash_ofs);
+                esp_spawn_basic(SND_ESP_SPLASH_SMALL_RUN_FWD, ((Re2GameState *)g_game_state)->pl_rot_y, p->world_mat, &splash_ofs);
                 splash_ofs.vx = 0;
-                esp_spawn_basic(SND_ESP_SPLASH_WALK_FWD, ((SndFootstepGameState *)g_game_state)->cam_yaw + ANGLE_90, p->world_mat, &splash_ofs);
-                esp_spawn_basic(SND_ESP_SPLASH_WALK_FWD, ((SndFootstepGameState *)g_game_state)->cam_yaw + ANGLE_270, p->world_mat, &splash_ofs);
+                esp_spawn_basic(SND_ESP_SPLASH_WALK_FWD, ((Re2GameState *)g_game_state)->pl_rot_y + ANGLE_90, p->world_mat, &splash_ofs);
+                esp_spawn_basic(SND_ESP_SPLASH_WALK_FWD, ((Re2GameState *)g_game_state)->pl_rot_y + ANGLE_270, p->world_mat, &splash_ofs);
             }
         } else {
             if (splash_ofs.vy < SND_SPLASH_DEPTH_STD_MAX && actor->actor_id < EM_ID_ZOMBIE_COP) {
@@ -949,17 +874,17 @@ void sndmgr_play_footstep_sfx(u16 step_type, u16 foot_side, SndFootstepActor *ac
             }
             if (step_type == 0) {
                 splash_ofs.vx = SND_SPLASH_OFS_STD_WALK;
-                esp_spawn_basic(SND_ESP_SPLASH_WALK_FWD, ((SndFootstepGameState *)g_game_state)->cam_yaw, p->world_mat, &splash_ofs);
+                esp_spawn_basic(SND_ESP_SPLASH_WALK_FWD, ((Re2GameState *)g_game_state)->pl_rot_y, p->world_mat, &splash_ofs);
                 splash_ofs.vx = 0;
-                esp_spawn_basic(SND_ESP_SPLASH_WALK_SIDE, ((SndFootstepGameState *)g_game_state)->cam_yaw + ANGLE_90, p->world_mat, &splash_ofs);
-                esp_spawn_basic(SND_ESP_SPLASH_WALK_SIDE, ((SndFootstepGameState *)g_game_state)->cam_yaw + ANGLE_270, p->world_mat, &splash_ofs);
+                esp_spawn_basic(SND_ESP_SPLASH_WALK_SIDE, ((Re2GameState *)g_game_state)->pl_rot_y + ANGLE_90, p->world_mat, &splash_ofs);
+                esp_spawn_basic(SND_ESP_SPLASH_WALK_SIDE, ((Re2GameState *)g_game_state)->pl_rot_y + ANGLE_270, p->world_mat, &splash_ofs);
             }
             if (step_type == 1) {
                 splash_ofs.vx = SND_SPLASH_OFS_STD_RUN;
-                esp_spawn_basic(SND_ESP_SPLASH_STD_RUN_FWD, ((SndFootstepGameState *)g_game_state)->cam_yaw, p->world_mat, &splash_ofs);
+                esp_spawn_basic(SND_ESP_SPLASH_STD_RUN_FWD, ((Re2GameState *)g_game_state)->pl_rot_y, p->world_mat, &splash_ofs);
                 splash_ofs.vx = 0;
-                esp_spawn_basic(SND_ESP_SPLASH_STD_RUN_SIDE, ((SndFootstepGameState *)g_game_state)->cam_yaw + ANGLE_90, p->world_mat, &splash_ofs);
-                esp_spawn_basic(SND_ESP_SPLASH_STD_RUN_SIDE, ((SndFootstepGameState *)g_game_state)->cam_yaw + ANGLE_270, p->world_mat, &splash_ofs);
+                esp_spawn_basic(SND_ESP_SPLASH_STD_RUN_SIDE, ((Re2GameState *)g_game_state)->pl_rot_y + ANGLE_90, p->world_mat, &splash_ofs);
+                esp_spawn_basic(SND_ESP_SPLASH_STD_RUN_SIDE, ((Re2GameState *)g_game_state)->pl_rot_y + ANGLE_270, p->world_mat, &splash_ofs);
             }
         }
     }
@@ -993,7 +918,7 @@ void sndmgr_play_footstep_sfx(u16 step_type, u16 foot_side, SndFootstepActor *ac
         ((SndFootstepChanPrio *)g_snd_sfx_chan_prios)[ch].prio = prio & 7;
         ((SndFootstepChanPrio *)g_snd_sfx_chan_prios)[ch].chan_idx = ch;
 
-        slot = &((SndFootstepQueueItem *)g_snd_sfx_chan_queue)[ch];
+        slot = &((Re2SndChanQueue *)g_snd_sfx_chan_queue)[ch];
         if (g_snd_room_reverb_amount != 0) {
             slot->reverb_on = 1;
         } else {
@@ -1141,7 +1066,7 @@ void sndmgr_load_door_edh_bank(void) {
     s32 idx;
 
     buf = ((s32)F5_PTR_ADDR(F5_PTR_GET(g_arena_asset_work_buf, u8)) + SND_DOOR_EDH_BUF_ALIGN_OFS) & ~BIT_MASK_4;
-    idx = F5_PTR_GET(((SndDoorBankGameState *)g_game_state)->room_door_info, SndRoomDoorInfo)->door_se_bank_idx;
+    idx = F5_PTR_GET(((Re2GameState *)g_game_state)->active_door, SndRoomDoorInfo)->door_se_bank_idx;
     if (g_snd_se_group_handles[0] >= 0) {
         se_bank_remove_group(0, 1);
         g_snd_se_group_handles[0] = -1;

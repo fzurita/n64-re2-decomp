@@ -1,5 +1,6 @@
 /* game/world/skel_anim_engine.c (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 
 #define SKEL_ACTOR_FLAG_USE_ROOT_MTX    0x02000000
@@ -81,10 +82,6 @@ typedef struct {
     u8 world_mtx_38[0x14];
     u8 world_tx[0x12C];
 } SkelRenderPart;
-typedef struct {
-    u8 pad0[0x18290];
-    s32 room_light_ptr;
-} SkelGameStateRender;
 typedef union {
     MATRIX m;
     s32 w[8];
@@ -119,10 +116,6 @@ typedef struct SkelDrawBone {
     F5_PTR_CELL(struct SkelDrawBone) parent;
 } SkelDrawBone;
 typedef struct {
-    u8 pad_0[0x18290];
-    s32 room_light_ptr;
-} SkelGameStateDrawBone;
-typedef struct {
     s32 be_flg;
     u8 pad4[4];
     u8 local_mtx_buf[0x5C];
@@ -131,14 +124,6 @@ typedef struct {
     F5_PTR_CELL(s32) child_part_ptr;
 } SkelCulledBone;
 typedef struct { u8 pad[7]; u8 bone_count; } SkelMeshHeader;
-typedef struct {
-    u8 pad0[0xC4];
-    F5_PTR_CELL(SkelMeshHeader) mesh_hdr_ptr;
-    u8 pad1[0x1A3 - 0xC8];
-    u8 part_count;
-    u8 pad2[0x234 - 0x1A4];
-    F5_PTR_CELL(void) parts;
-} SkelPartBufActor;
 typedef struct {
     s32 be_flg;
     s32 bone_param;
@@ -340,12 +325,6 @@ typedef struct {
     F5_PTR_CELL(SkelMeshPartBuf) mesh_buf_b;
     u8 padC0[0xB8];
 } SkelMeshSizeBone;
-typedef struct {
-    u8 pad0[0x1A3];
-    u8 part_count;
-    u8 pad1[0x90];
-    F5_PTR_CELL(SkelMeshSizeBone) parts;
-} SkelMeshSizeActor;
 typedef struct SkelNodrawActor {
     s32 be_flg;
     u8 pad_04[0x10];
@@ -365,10 +344,6 @@ typedef struct {
     s16 vz;
     s16 pad;
 } SVECTOR;
-typedef struct {
-    u8 pad0[0x18288];
-    F5_PTR_CELL(u32) cur_actor_ptr;
-} SkelGameStateLimb;
 typedef struct {
     u32 flags;          /* 0x000 */
     u8 pad04[0x24];
@@ -410,12 +385,6 @@ typedef struct {
     u16 rot_y_66;
 } SkelDetachOwner;
 typedef struct {
-    u8 pad0[0x18288];
-    F5_PTR_CELL(SkelDetachOwner) cur_actor_ptr;
-    u8 pad1[0x96D6];
-    u8 detach_fx_flg;
-} SkelGameStateDetach;
-typedef struct {
     s32 be_flg;
     u8 pad0[0x24];
     s16 ofs_x;
@@ -435,27 +404,6 @@ typedef struct {
     s8 detach_sub_b;
     u16 ang_vel_x;
 } SkelDetachPart;
-typedef struct {
-    u8 pad0[0x1E8];
-    u8 move_no;
-    u8 move_cnt;
-    u8 pad1[0x214 - 0x1EA];
-    F5_PTR_CELL(void) keyframe_flg_ptr;
-} SkelEulerStepActor;
-typedef struct {
-    u8 pad0[0x1E8];
-    u8 move_no;
-    u8 move_cnt;
-    u8 blend_flg;
-    u8 pad1EB[0x49];
-    F5_PTR_CELL(void) parts;
-    u8 pad238[0x42];
-    s16 anim_mask_flg;
-} SkelEulerBlendActor;
-typedef struct {
-    u8 pad0[0x18288];
-    F5_PTR_CELL(SkelEulerBlendActor) cur_actor_ptr;
-} SkelGameStateEuler;
 typedef struct {
     u16 be_flg;
     u16 frame_count;
@@ -546,23 +494,6 @@ typedef struct {
     SkelMtxBoneInner sub;
 } SkelMtxBone;
 typedef struct {
-    u8 pad0[0x234];
-    F5_PTR_CELL(SkelMtxBone) parts;
-    u8 pad238[0x42];
-    s16 anim_mask_flg;
-} SkelMaskedActor;
-typedef struct {
-    u8 pad0[0x18288];
-    F5_PTR_CELL(SkelMaskedActor) cur_actor_ptr;
-} SkelGameStateMasked;
-typedef struct {
-    u8 pad0[0x1E8];
-    u8 move_no;
-    u8 move_cnt;
-    u8 pad1[0x214 - 0x1EA];
-    F5_PTR_CELL(void) keyframe_flg_ptr;
-} SkelMtxStepActor;
-typedef struct {
     s32 m[5];
 } Mat5;
 typedef struct {
@@ -583,13 +514,6 @@ typedef struct {
     s16 target_rot_z;
     u8 pad11A[0x5E];
 } SkelMtxBlendBone;
-typedef struct {
-    u8 pad0[0x1E8];
-    u8 move_no;
-    u8 move_cnt;
-    u8 pad1[0x214 - 0x1EA];
-    F5_PTR_CELL(void) keyframe_flg_ptr;
-} SkelFrameOnlyActor;
 
 extern s32 g_skelanim_blend_rot_tmp[3];
 extern u8 g_game_state[];
@@ -648,7 +572,7 @@ void skelanim_render_actor(SkelRenderActor *actor, SkelRenderPart *part, u32 fla
     }
     camutil_calc_actor_lights(actor->actor_work_buf, part->world_tx);
     cnt = actor->part_count;
-    if (geom2d_point_in_quad(root_pos, F5_PTR(void, ((SkelGameStateRender *)g_game_state)->room_light_ptr)) != 0 && !(flags & SKEL_ACTOR_FLAG_FORCE_CULL)) {
+    if (geom2d_point_in_quad(root_pos, F5_PTR(void, ((Re2GameState *)g_game_state)->room_light_ptr)) != 0 && !(flags & SKEL_ACTOR_FLAG_FORCE_CULL)) {
         do {
             if (part->be_flg & SKEL_BONE_FLAG_ACTIVE) {
                 skelanim_update_draw_bone(actor, (SkelDrawBone *)part, part->be_flg, (SkelBoneMtx *)part->world_mtx_38);
@@ -756,7 +680,7 @@ void skelanim_update_draw_bone(void *actor, SkelDrawBone *bone, s32 flags, SkelB
         gte_mul_matrix0_asm(&loc.s.mat.m, &world_mtx->m, &loc.s.mat.m);
         loc.t4.trans = world_mtx->t4.trans;
     }
-    if (geom2d_point_in_quad(bone->world_trans_buf, F5_PTR(void, ((SkelGameStateDrawBone *)g_game_state)->room_light_ptr)) == 0) {
+    if (geom2d_point_in_quad(bone->world_trans_buf, F5_PTR(void, ((Re2GameState *)g_game_state)->room_light_ptr)) == 0) {
         flags |= SKEL_BONE_FLAG_CULLED;
     }
     if (!(flags & SKEL_BONE_FLAG_CULLED)) {
@@ -804,8 +728,8 @@ void skelanim_update_culled_bone(void *actor, SkelCulledBone *bone, s32 flags, v
     }
 }
 
-void *skelanim_assign_part_buffer(SkelPartBufActor *actor, void *buf_addr) {
-    actor->part_count = F5_PTR_GET(actor->mesh_hdr_ptr, SkelMeshHeader)->bone_count;
+void *skelanim_assign_part_buffer(Re2Actor *actor, void *buf_addr) {
+    actor->part_count = F5_PTR_GET(actor->part_hdr, SkelMeshHeader)->bone_count;
     F5_PTR_SET(actor->parts, void, buf_addr);
     return (u8 *)buf_addr + actor->part_count * SKEL_PART_STRIDE;
 }
@@ -1052,7 +976,7 @@ void skelanim_rebuild_hierarchy(SkelRebuildActor *actor, SkelRebuildHdr *hier_hd
     }
 }
 
-s32 skelanim_calc_mesh_buf_size(SkelMeshSizeActor *actor) {
+s32 skelanim_calc_mesh_buf_size(Re2Actor *actor) {
     s32 count = actor->part_count;
     SkelMeshSizeBone *p = F5_PTR_GET(actor->parts, SkelMeshSizeBone);
     s32 total = 0;
@@ -1096,7 +1020,7 @@ void skelanim_step_detached_limb(SkelDetachedLimb *limb, MATRIX *world_mtx) {
     MATRIX m2;
     MATRIX m3;
     MATRIX m4;
-    u32 *gptr = F5_PTR_GET(((SkelGameStateLimb *)g_game_state)->cur_actor_ptr, u32);
+    u32 *gptr = F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, u32);
     s32 floor_y;
 
     if (limb->state == 0) {
@@ -1192,7 +1116,7 @@ void skelanim_countdown_detach_part(SkelDetachPart *part) {
         part->cur_rot_y += part->detach_sub_b;
         if (part->ang_vel_x == S16_SIGN_BIT) {
             s32 flags = part->be_flg;
-            if (((SkelGameStateDetach *)g_game_state)->detach_fx_flg & 8) {
+            if (((Re2GameState *)g_game_state)->opt_flags & 8) {
                 flags |= SKEL_BONE_FLAG_DETACH_GORE_MASK;
             }
             part->be_flg = flags;
@@ -1202,7 +1126,7 @@ void skelanim_countdown_detach_part(SkelDetachPart *part) {
             part->ofs_y = 0;
             part->detach_timer = SKEL_DETACH_INIT_TIMER;
             part->rot_x = 0;
-            part->rot_y = F5_PTR_GET(((SkelGameStateDetach *)g_game_state)->cur_actor_ptr, SkelDetachOwner)->rot_y_66;
+            part->rot_y = F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, SkelDetachOwner)->rot_y_66;
             part->rot_z = ANGLE_90;
         }
     }
@@ -1224,14 +1148,14 @@ void skelanim_lerp_rot_matrix(void *src_a, void *src_b, void *dst, s32 weight) {
     gte_mtx_orthonormalize_y_alt((s16 *)m2, (s16 *)m2);
 }
 
-s32 skelanim_step_euler_keyframe(SkelEulerStepActor *actor, SkelAnimTableHdr *anim_hdr, u8 *seq_tbl, u32 blend_param) {
-    u8 *ptr = seq_tbl + (actor->move_no << 2);
+s32 skelanim_step_euler_keyframe(Re2Actor *actor, SkelAnimTableHdr *anim_hdr, u8 *seq_tbl, u32 blend_param) {
+    u8 *ptr = seq_tbl + (actor->anim_state.bytes.routine_0 << 2);
     u32 v = *(u32 *)ptr;
     u32 cnt = v & HALFWORD_MASK;
     s32 idx;
     if (blend_param & SKEL_BLEND_REVERSE_MASK) {
         v = F5_PTR_ADDR(seq_tbl + (v >> 16));
-        idx = cnt - actor->move_cnt - 1;
+        idx = cnt - actor->anim_state.bytes.routine_1 - 1;
         if (((u32)blend_param << 1) & 1U) {
             ptr = seq_tbl + blend_param; cnt = blend_param ^ 1; { u32 p0 = seq_tbl[0]; u32 p1 = seq_tbl[1]; seq_tbl[9] = p0 + p1 + *ptr + cnt; seq_tbl[8] = *ptr ^ cnt; }
             return 0;
@@ -1239,7 +1163,7 @@ s32 skelanim_step_euler_keyframe(SkelEulerStepActor *actor, SkelAnimTableHdr *an
     } else {
         u8 *b;
         v >>= SKEL_HALFWORD_SHIFT;
-        idx = actor->move_cnt;
+        idx = actor->anim_state.bytes.routine_1;
         b = seq_tbl + v;
         v = F5_PTR_ADDR(b);
     }
@@ -1250,7 +1174,7 @@ s32 skelanim_step_euler_keyframe(SkelEulerStepActor *actor, SkelAnimTableHdr *an
 
 s32 skelanim_unpack_blend_euler(SkelAnimTableHdr *anim_hdr, u8 *seq_tbl, u32 *frame_entry, u32 blend_param) {
     u8 pad_stack[SKEL_EULER_STACK_PAD_BYTES];
-    SkelEulerBlendActor *actor;
+    Re2Actor *actor;
     SkelEulerBone *part;
     SkelEulerBone *part0;
     u32 *p;
@@ -1262,11 +1186,11 @@ s32 skelanim_unpack_blend_euler(SkelAnimTableHdr *anim_hdr, u8 *seq_tbl, u32 *fr
     u32 max_frame;
     u32 cur_frame;
 
-    actor = F5_PTR_GET(((SkelGameStateEuler *)g_game_state)->cur_actor_ptr, SkelEulerBlendActor);
+    actor = F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, Re2Actor);
     {
         u32 off = (anim_hdr->info.bone_param >> 18) * (*frame_entry & ANGLE_MASK);
         p = (u32 *)((u8 *)anim_hdr + anim_hdr->be_flg);
-        max_frame = ((SkelSeqDirEntry *)seq_tbl)[actor->move_no].frame_count;
+        max_frame = ((SkelSeqDirEntry *)seq_tbl)[actor->anim_state.bytes.routine_0].frame_count;
         part = (SkelEulerBone *)F5_PTR_GET(actor->parts, void);
         p += off;
     }
@@ -1277,7 +1201,7 @@ s32 skelanim_unpack_blend_euler(SkelAnimTableHdr *anim_hdr, u8 *seq_tbl, u32 *fr
     part0 = part;
     part->trans_z = ((s16 *)p)[3];
     count = anim_hdr->info.parts.bone_count;
-    lerp_cnt = actor->blend_flg;
+    lerp_cnt = actor->anim_state.bytes.routine_2;
     count2 = count;
     if (lerp_cnt != 0) {
         s32 x0;
@@ -1365,7 +1289,7 @@ L_unpack_done:
         part0++;
         if (--count2 != 0) goto L_copy;
     } else {
-        actor->blend_flg--;
+        actor->anim_state.bytes.routine_2--;
     L_lerp:
         {
             u32 dx, dy, dz;
@@ -1402,9 +1326,9 @@ L_rot:
     part++;
     if (--count != 0) goto L_rot;
 
-    cur_frame = ++actor->move_cnt;
+    cur_frame = ++actor->anim_state.bytes.routine_1;
     if (cur_frame >= max_frame) {
-        actor->move_cnt = 0;
+        actor->anim_state.bytes.routine_1 = 0;
         return 1;
     }
     return 0;
@@ -1418,7 +1342,7 @@ s32 skelanim_unpack_masked_bones(SkelMaskedAnimHdr *anim_state, SkelAnimTableHdr
     u8 *tbl;
     s32 root_idx;
     u32 mask;
-    SkelMaskedActor *obj;
+    Re2Actor *obj;
     SkelMtxBone *bones;
     SkelMtxBone *bone;
     SkelPackedWord *pw;
@@ -1442,7 +1366,7 @@ s32 skelanim_unpack_masked_bones(SkelMaskedAnimHdr *anim_state, SkelAnimTableHdr
         tbl = seq_tbl + hdr;
     }
     entry = (u32 *)(tbl + frame_idx * 4);
-    obj = F5_PTR_GET(((SkelGameStateMasked *)g_game_state)->cur_actor_ptr, SkelMaskedActor);
+    obj = F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, Re2Actor);
     blend_flag = anim_state->hdr_b2;
     root_idx = anim_state->hdr_b3;
     mask = anim_state->hdr_flags;
@@ -1652,22 +1576,22 @@ s32 skelanim_unpack_masked_bones(SkelMaskedAnimHdr *anim_state, SkelAnimTableHdr
     return 0;
 }
 
-s32 skelanim_step_mtx_keyframe(SkelMtxStepActor *actor, SkelAnimTableHdr *anim_hdr, u8 *seq_tbl, u32 blend_param) {
+s32 skelanim_step_mtx_keyframe(Re2Actor *actor, SkelAnimTableHdr *anim_hdr, u8 *seq_tbl, u32 blend_param) {
     u32 val;
     u32 cnt;
     u8 *base;
     s32 idx;
     u8 *ptr;
 
-    ptr = seq_tbl + actor->move_no * 4;
+    ptr = seq_tbl + actor->anim_state.bytes.routine_0 * 4;
     val = *(u32 *)ptr;
     cnt = val & HALFWORD_MASK;
     if ((blend_param & SKEL_BLEND_REVERSE_MASK_U) != 0) {
         base = seq_tbl + (val >> 16);
-        idx = cnt - actor->move_cnt - 1;
+        idx = cnt - actor->anim_state.bytes.routine_1 - 1;
     } else {
         val >>= SKEL_HALFWORD_SHIFT;
-        idx = actor->move_cnt;
+        idx = actor->anim_state.bytes.routine_1;
         base = seq_tbl + val;
     }
     idx <<= 2;
@@ -1680,7 +1604,7 @@ s32 skelanim_unpack_blend_mtx(SkelAnimTableHdr *anim_hdr, u8 *seq_tbl, u32 *fram
     s32 mat1[8];
     s32 mat2[8];
     u8 pad_hi[SKEL_MTX_STACK_PAD_BYTES];
-    SkelEulerBlendActor *actor;
+    Re2Actor *actor;
     SkelMtxBlendBone *part;
     SkelMtxBlendBone *part0;
     u32 *p;
@@ -1693,7 +1617,7 @@ s32 skelanim_unpack_blend_mtx(SkelAnimTableHdr *anim_hdr, u8 *seq_tbl, u32 *fram
     u32 cur_frame;
     u32 b;
 
-    actor = F5_PTR_GET(((SkelGameStateEuler *)g_game_state)->cur_actor_ptr, SkelEulerBlendActor);
+    actor = F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, Re2Actor);
     {
         u32 off = (anim_hdr->info.bone_param >> 18) * (*frame_entry & ANGLE_MASK);
         p = (u32 *)((u8 *)anim_hdr + anim_hdr->be_flg);
@@ -1701,12 +1625,12 @@ s32 skelanim_unpack_blend_mtx(SkelAnimTableHdr *anim_hdr, u8 *seq_tbl, u32 *fram
         p += off;
     }
     weight = ((s16 *)p)[0];
-    max_frame = ((SkelSeqDirEntry *)seq_tbl)[actor->move_no].frame_count;
+    max_frame = ((SkelSeqDirEntry *)seq_tbl)[actor->anim_state.bytes.routine_0].frame_count;
     weight *= actor->anim_mask_flg;
     part0->trans_x = ((s16 *)p)[1];
     part0->trans_y = weight >> FX_SHIFT;
     part0->trans_z = ((s16 *)p)[3];
-    lerp_cnt = actor->blend_flg;
+    lerp_cnt = actor->anim_state.bytes.routine_2;
     count2 = anim_hdr->info.parts.bone_count;
     if (lerp_cnt != 0) {
         s32 x0;
@@ -1794,7 +1718,7 @@ s32 skelanim_unpack_blend_mtx(SkelAnimTableHdr *anim_hdr, u8 *seq_tbl, u32 *fram
             part0++;
         } while (--count2 != 0);
     } else {
-        actor->blend_flg--;
+        actor->anim_state.bytes.routine_2--;
         do {
             mat1[0] = part0->local_mtx.m[0];
             mat1[1] = part0->local_mtx.m[1];
@@ -1807,30 +1731,30 @@ s32 skelanim_unpack_blend_mtx(SkelAnimTableHdr *anim_hdr, u8 *seq_tbl, u32 *fram
         } while (--count2 != 0);
     }
 
-    cur_frame = ++actor->move_cnt;
+    cur_frame = ++actor->anim_state.bytes.routine_1;
     if (cur_frame >= max_frame) {
-        actor->move_cnt = 0;
+        actor->anim_state.bytes.routine_1 = 0;
         return 1;
     }
     return 0;
 }
 
-s32 skelanim_advance_frame_only(SkelFrameOnlyActor *actor, u8 *seq_tbl) {
+s32 skelanim_advance_frame_only(Re2Actor *actor, u8 *seq_tbl) {
     u8 *ent = seq_tbl;
     u32 v;
     u32 cnt;
     u8 *base;
     u8 old;
 
-    ent += actor->move_no * 4;
+    ent += actor->anim_state.bytes.routine_0 * 4;
     v = *(u32 *)ent;
     cnt = v & HALFWORD_MASK;
     base = seq_tbl + (v >> 16);
-    old = actor->move_cnt;
+    old = actor->anim_state.bytes.routine_1;
     ent = base + old * 4;
     F5_PTR_SET(actor->keyframe_flg_ptr, void, ent);
-    if (++actor->move_cnt >= cnt) {
-        actor->move_cnt = 0;
+    if (++actor->anim_state.bytes.routine_1 >= cnt) {
+        actor->anim_state.bytes.routine_1 = 0;
         return 1;
     }
     return 0;

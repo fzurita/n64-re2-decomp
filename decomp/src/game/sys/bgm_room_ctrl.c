@@ -1,5 +1,6 @@
 /* game/sys/bgm_room_ctrl.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 
 #define BGM_SEQ_SLOT_COUNT            15
@@ -81,12 +82,6 @@ typedef struct {
     s16 coeff3;
 } StudioReverbCfg;
 typedef struct {
-    u8 play_state;
-    u8 pending_mode;
-    s8 seq_slot;
-    u8 pad[5];
-} BgmSlotStopState;
-typedef struct {
     u8 a;
     u8 b;
 } Pair2;
@@ -132,34 +127,6 @@ typedef struct {
     s32 player_sfx_table;
 } SndSfxIdTablePtrs;
 typedef struct {
-    u8 pad0[0x19A5C];
-    s32 game_flags;
-    u8 pad1[0x215F8 - 0x19A60];
-    s16 stage_id;
-} GameStateStageBgm;
-typedef struct {
-    u8 pad0[6];
-    u8 reverb_level;
-    s32 room_edh_ptr;
-} RdtBgmHeader;
-typedef struct {
-    u8 pad0[0x1827C];
-    F5_PTR_CELL(RdtBgmHeader) rdt_hdr;
-    u8 pad1[0x17BC];
-    u32 sys_flags;
-    u8 pad2[0x7BB8];
-    s16 stage_id;
-    s16 room_id;
-} GameStateRoomSe;
-typedef struct {
-    u8 pad[0x20F6F];
-    u8 enemy_se_idx;
-} GameStateEnemySe;
-typedef struct {
-    u8 pad[0x214AC];
-    u16 arr[0x8E];
-} GameStateRoomBgmTable;
-typedef struct {
     u8 main_track;
     u8 sub_track;
 } BgmPair;
@@ -172,20 +139,6 @@ typedef struct {
     u16 cur_vol;
 } SoundSlot;
 typedef struct {
-    u8 pad0[0x19A3C];
-    u32 sys_flags;
-    u8 pad19A40[0x7BB8];
-    s16 stage_id;
-    s16 room_id;
-} GameStateRoomBgmPrep;
-typedef struct {
-    u8 pad0[0x19A3C];
-    u32 sys_flags;
-    u8 pad19A40[0x7BB8];
-    s16 stage_id;
-    s16 room_id;
-} GameStateRoomBgmFade;
-typedef struct {
     u8 play_state;
     u8 pending_mode;
     s8 seq_slot;
@@ -193,16 +146,6 @@ typedef struct {
     s16 target_vol;
     s16 cur_vol;
 } BgmFadeSlotState;
-typedef struct {
-    u8 pad0[0x19A3C];
-    u32 sys_flags;
-} GameStateRoomBgmStart;
-typedef struct {
-    u8 play_state;
-    u8 pending_mode;
-    s8 seq_slot;
-    u8 pad3[5];
-} BgmStartSlotState;
 
 extern u8 g_game_state[];
 extern F5_PTR_CELL(u8) g_arena_asset_work_buf;
@@ -536,12 +479,12 @@ void bgm_ctrl_load_weapon_se_bank(u8 weapon_id) {
 void bgm_ctrl_select_stage_bgm_table(void) {
     g_bgm_stage_voice_ready_flag = 0;
     g_bgm_stage_voice_ready_flag = 1;
-    g_bgm_stage_voice_table_ptr = F5_PTR_GET(k_bgm_stage_voice_table_ptrs[(((GameStateStageBgm *)g_game_state)->game_flags & S32_SIGN_BIT) != 0], s32)[((GameStateStageBgm *)g_game_state)->stage_id + 1];
+    g_bgm_stage_voice_table_ptr = F5_PTR_GET(k_bgm_stage_voice_table_ptrs[(((Re2GameState *)g_game_state)->status_flg & S32_SIGN_BIT) != 0], s32)[((Re2GameState *)g_game_state)->stage_no + 1];
 }
 
 void bgm_ctrl_load_room_se_bank(void) {
     bgm_ctrl_select_stage_bgm_table();
-    g_snd_edh_bank_ptrs.room_ptr = g_snd_edh_bank_ptrs.room_dup_ptr = F5_PTR_GET(((GameStateRoomSe *)g_game_state)->rdt_hdr, RdtBgmHeader)->room_edh_ptr;
+    g_snd_edh_bank_ptrs.room_ptr = g_snd_edh_bank_ptrs.room_dup_ptr = F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->room_edh_ptr;
     bgm_ctrl_clear_non_looping_se();
     task_sleep(1);
     if (g_snd_se_group_handles[2] >= 0) {
@@ -552,18 +495,18 @@ void bgm_ctrl_load_room_se_bank(void) {
         se_bank_remove_group(7, 1);
         g_snd_se_group_handles[3] = -1;
     }
-    if (((GameStateRoomSe *)g_game_state)->sys_flags & BGM_SYS_FLAG_EXTRA_ROOM_SE) {
+    if (((Re2GameState *)g_game_state)->sys_flags & BGM_SYS_FLAG_EXTRA_ROOM_SE) {
         g_snd_sfx_id_table_room_ptr[0] = *F5_PTR_GET(k_bgm_room_se_sfx_table_extra_ptr, s32);
         g_snd_se_group_handles[2] = se_bank_push_group(*F5_PTR_GET(k_bgm_room_se_group_id_extra_ptr, u16), 6, 1);
     } else {
-        g_snd_sfx_id_table_room_ptr[0] = F5_PTR_GET(k_bgm_room_se_sfx_table_ptrs[((GameStateRoomSe *)g_game_state)->stage_id], s32)[((GameStateRoomSe *)g_game_state)->room_id];
-        g_snd_se_group_handles[2] = se_bank_push_group(F5_PTR_GET(k_bgm_room_se_group_id_ptrs[((GameStateRoomSe *)g_game_state)->stage_id], u16)[((GameStateRoomSe *)g_game_state)->room_id], 6, 1);
+        g_snd_sfx_id_table_room_ptr[0] = F5_PTR_GET(k_bgm_room_se_sfx_table_ptrs[((Re2GameState *)g_game_state)->stage_no], s32)[((Re2GameState *)g_game_state)->room_no];
+        g_snd_se_group_handles[2] = se_bank_push_group(F5_PTR_GET(k_bgm_room_se_group_id_ptrs[((Re2GameState *)g_game_state)->stage_no], u16)[((Re2GameState *)g_game_state)->room_no], 6, 1);
     }
-    g_snd_room_reverb_amount = F5_PTR_GET(((GameStateRoomSe *)g_game_state)->rdt_hdr, RdtBgmHeader)->reverb_level << 2;
+    g_snd_room_reverb_amount = F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->reverb_level << 2;
 }
 
 void bgm_ctrl_load_enemy_se_bank(void) {
-    u8 idx = ((GameStateEnemySe *)g_game_state)->enemy_se_idx;
+    u8 idx = ((Re2GameState *)g_game_state)->enemy_se_idx;
 
     if (idx != INVALID_IDX_U8) {
         g_snd_edh_bank_enemy_ptr[0] = ((s32)F5_PTR_ADDR(F5_PTR_GET(g_arena_asset_work_buf, u8)) + BGM_ARENA_EM_EDH_OFS) & ~BGM_ALIGN_16_MASK;
@@ -589,7 +532,7 @@ void bgm_ctrl_copy_room_bgm_table(u16 *src_table) {
 
     do {
         i--;
-        ((GameStateRoomBgmTable *)g_game_state)->arr[i] = src_table[i];
+        ((Re2GameState *)g_game_state)->arr[i] = src_table[i];
     } while (i != 0);
 }
 
@@ -598,12 +541,12 @@ void bgm_ctrl_room_prepare_bgm(void) {
     s32 changed;
 
     g_rdt_load_step_counters[g_rdt_load_step_depth]++;
-    if ((((GameStateRoomBgmPrep *)g_game_state)->sys_flags & BGM_SYS_FLAG_MUTE_ROOM_BGM) != 0) {
+    if ((((Re2GameState *)g_game_state)->sys_flags & BGM_SYS_FLAG_MUTE_ROOM_BGM) != 0) {
         return;
     }
     g_rdt_load_step_counters[g_rdt_load_step_depth]++;
-    F5_PTR_SET(g_bgm_room_track_pair_ptr, BgmPair, &g_room_bgm_table[k_bgm_stage_room_base_offsets[((GameStateRoomBgmPrep *)g_game_state)->stage_id]]);
-    F5_PTR_ADD(g_bgm_room_track_pair_ptr, BgmPair, ((GameStateRoomBgmPrep *)g_game_state)->room_id);
+    F5_PTR_SET(g_bgm_room_track_pair_ptr, BgmPair, &g_room_bgm_table[k_bgm_stage_room_base_offsets[((Re2GameState *)g_game_state)->stage_no]]);
+    F5_PTR_ADD(g_bgm_room_track_pair_ptr, BgmPair, ((Re2GameState *)g_game_state)->room_no);
     b0 = F5_PTR_GET(g_bgm_room_track_pair_ptr, BgmPair)->main_track;
     b1 = F5_PTR_GET(g_bgm_room_track_pair_ptr, BgmPair)->sub_track;
     g_rdt_load_step_counters[g_rdt_load_step_depth]++;
@@ -675,11 +618,11 @@ void bgm_ctrl_room_fadeout_bgm(void) {
     s32 i;
     u8 *p;
 
-    if (((GameStateRoomBgmFade *)g_game_state)->sys_flags & BGM_SYS_FLAG_MUTE_ROOM_BGM) {
+    if (((Re2GameState *)g_game_state)->sys_flags & BGM_SYS_FLAG_MUTE_ROOM_BGM) {
         return;
     }
-    F5_PTR_SET(g_bgm_room_track_pair_ptr, BgmPair, &g_room_bgm_table[k_bgm_stage_room_base_offsets[((GameStateRoomBgmFade *)g_game_state)->stage_id]]);
-    p = F5_PTR_GET(g_bgm_room_track_pair_ptr, u8) + ((GameStateRoomBgmFade *)g_game_state)->room_id * 2;
+    F5_PTR_SET(g_bgm_room_track_pair_ptr, BgmPair, &g_room_bgm_table[k_bgm_stage_room_base_offsets[((Re2GameState *)g_game_state)->stage_no]]);
+    p = F5_PTR_GET(g_bgm_room_track_pair_ptr, u8) + ((Re2GameState *)g_game_state)->room_no * 2;
     F5_PTR_SET(g_bgm_room_track_pair_ptr, BgmPair, (BgmPair *)p);
     if ((p[0] & BIT_MASK_6) != (g_bgm_cur_room_track_pair[0] & BIT_MASK_6)) {
         sndmgr_fade_out_bgm(BGM_FADE_DURATION_FRAMES, BGM_FADE_MAIN_RATE);
@@ -703,7 +646,7 @@ void bgm_ctrl_room_fadeout_bgm(void) {
 }
 
 void bgm_ctrl_room_start_bgm(void) {
-    if (!(((GameStateRoomBgmStart *)g_game_state)->sys_flags & BGM_SYS_FLAG_MUTE_ROOM_BGM)) {
+    if (!(((Re2GameState *)g_game_state)->sys_flags & BGM_SYS_FLAG_MUTE_ROOM_BGM)) {
         if (g_snd_bgm_slot_states[0].pending_mode != INVALID_IDX_U8) {
             if (g_snd_bgm_slot_states[0].pending_mode == 0) {
                 if (g_snd_bgm_slot_states[0].seq_slot >= 0) {

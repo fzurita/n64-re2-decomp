@@ -1,5 +1,6 @@
 /* game/world/rdt_room_load.c (4 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 #include "re2_enums.h"
 
@@ -188,10 +189,6 @@ typedef struct {
     u8 game_config_flags;
 } RdtLoadGameState;
 typedef struct {
-    u8 pad[0x18280];
-    s32 rdt_base;
-} RdtHeapGameState;
-typedef struct {
     u32 off0;
     u32 off1;
 } RdtCompactEntry;
@@ -203,12 +200,6 @@ typedef struct {
     u8 pad0[0x60];
     F5_PTR_CELL(RdtCompactHdr) compact_hdr;
 } RdtCompactRoot;
-typedef struct {
-    u8 pad0[0x1827C];
-    F5_PTR_CELL(RdtCompactRoot) rdt_root;
-    u8 pad18280[0x17B8];
-    s32 model_compact_mask;
-} RdtCompactGameState;
 typedef struct {
     u32 flags;
     u32 state_word;
@@ -903,14 +894,14 @@ void rdt_room_load_all(void) {
 
 void rdt_room_reset_heap(void) {
     sram_clear_state_flags();
-    ((RdtHeapGameState *)&g_game_state)->rdt_base = (s32)F5_PTR_ADDR(F5_PTR_GET(g_arena_room_scratch_buf, u8));
+    ((Re2GameState *)&g_game_state)->rdt_base = (s32)F5_PTR_ADDR(F5_PTR_GET(g_arena_room_scratch_buf, u8));
     task_sleep(1);
 }
 
-#define HDR F5_PTR_GET(F5_PTR_GET(g->rdt_root, RdtCompactRoot)->compact_hdr, RdtCompactHdr)
+#define HDR F5_PTR_GET(F5_PTR_GET(g->rdt_hdr, RdtCompactRoot)->compact_hdr, RdtCompactHdr)
 #define ENT(h, idx) ((RdtCompactEntry *)((u8 *)((RdtCompactEntry *)(h) + (idx)) + (h)->table_off))
 void rdt_room_compact_models(void) {
-    RdtCompactGameState *g = (RdtCompactGameState *)&g_game_state;
+    Re2GameState *g = (Re2GameState *)&g_game_state;
     RdtCompactHdr *h = HDR;
     u32 i;
     u32 dst_idx;

@@ -1,6 +1,6 @@
 --- a/enemies/em_cerberus.c
 +++ b/enemies/em_cerberus.c
-@@ -14,7 +14,7 @@
+@@ -15,7 +15,7 @@
  #define CERB_PL_RTN_GRAPPLED        RE2_BE4(0x06000000)
  #define CERB_ROUTINE_HI_MASK        0xFFFF0000
  
@@ -11,7 +11,7 @@
  #define CERB_SUB_3_1                0x301
 --- a/enemies/em_ivy.c
 +++ b/enemies/em_ivy.c
-@@ -12,7 +12,7 @@
+@@ -13,7 +13,7 @@
  #define IVY_PL_RTN_DECAP              RE2_BE4(0x06000000)
  #define IVY_RTN_UPPER_MASK            0xFFFF0000
  #define IVY_SUB_STEP_1                0x0100
@@ -22,7 +22,7 @@
  #define IVY_WORD_SHIFT_19             19
 --- a/enemies/em_ivy_tendril.c
 +++ b/enemies/em_ivy_tendril.c
-@@ -31,7 +31,7 @@
+@@ -32,7 +32,7 @@
  #define IVY_RTN_DESPAWN             0x07000000
  #define IVY_SUB_SHAFT_PACKED        0x90000
  #define IVY_SUB_STATE_ATTACK_PACKED 0x100
@@ -33,7 +33,7 @@
  #define IVY_CMD_TARGET_SINGLE_BIT   0x80
 --- a/enemies/em_larva.c
 +++ b/enemies/em_larva.c
-@@ -36,7 +36,7 @@
+@@ -37,7 +37,7 @@
  #define LARVA_SPIT_DIST_MAX         1800
  #define LARVA_SPIT_PROB_MASK        0x27E4
  #define LARVA_SPIT_COOLDOWN_FRAMES  90
@@ -44,7 +44,7 @@
  #define LARVA_ANIM_STEP_SPIT        0x40
 --- a/enemies/em_moth.c
 +++ b/enemies/em_moth.c
-@@ -68,8 +68,8 @@
+@@ -69,8 +69,8 @@
  #define MOTH_RTN_LAND_IDLE             RE2_BE4(0x010C0000)
  #define MOTH_RTN_PLAYER_GRAB           RE2_BE4(0x05000000)
  #define MOTH_RTN_CORPSE                RE2_BE4(0x07000000)
@@ -57,7 +57,7 @@
  #define MOTH_ANIM_SPD_2X               0x200
 --- a/enemies/licker/em_licker_actions.c
 +++ b/enemies/licker/em_licker_actions.c
-@@ -27,7 +27,7 @@
+@@ -28,7 +28,7 @@
  #define LICKER_ANIM_EVADE           RE2_BE4(0x1E000F00)
  
  #define LICKER_SUBSTEP_1            0x100
@@ -68,7 +68,7 @@
  
 --- a/game/partners/partner_combat_ai.c
 +++ b/game/partners/partner_combat_ai.c
-@@ -3,9 +3,9 @@
+@@ -4,9 +4,9 @@
  #include "re2_constants.h"
  #include "re2_enums.h"
  
@@ -82,7 +82,7 @@
  #define PARTNER_ANIM_TRACK_TURN        RE2_BE4(0x09030F00)
 --- a/game/weapons/wpn_auto_fire.c
 +++ b/game/weapons/wpn_auto_fire.c
-@@ -19,10 +19,10 @@
+@@ -20,10 +20,10 @@
  #define WPN_BTN_FIRE                    0x40
  #define WPN_BTN_AIM                     0x100
  
@@ -99,7 +99,7 @@
  #define WPN_PITCH_FLAG_LEVEL            0x4000
 --- a/game/weapons/wpn_burst_fire.c
 +++ b/game/weapons/wpn_burst_fire.c
-@@ -5,7 +5,7 @@
+@@ -6,7 +6,7 @@
  #define WPN_ID_MASK                 0xFFF
  #define WPN_BURST_ANIM_CMD_BASE     0x700
  #define WPN_BURST_ANIM_STEP_FLAG    0x200
@@ -110,7 +110,7 @@
  #define WPN_BURST_BTN_AIM           0x100
 --- a/game/weapons/wpn_gatling_fire.c
 +++ b/game/weapons/wpn_gatling_fire.c
-@@ -15,10 +15,10 @@
+@@ -16,10 +16,10 @@
  #define PL_INPUT_FIRE            0x40
  #define PL_INPUT_TURN_LEFT       8
  #define PL_INPUT_TURN_RIGHT      2
@@ -127,7 +127,7 @@
  typedef struct {
 --- a/game/weapons/wpn_heavy_fx.c
 +++ b/game/weapons/wpn_heavy_fx.c
-@@ -4,7 +4,7 @@
+@@ -5,7 +5,7 @@
  #include "re2_enums.h"
  
  #define WPN_ID_MASK                   0xFFF

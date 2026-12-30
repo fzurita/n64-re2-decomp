@@ -1,5 +1,6 @@
 /* game/world/door_transition.c (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 
 #define DOOR_HEAP_BASE_OFS            0x40807
@@ -98,21 +99,9 @@ typedef struct {
     u32 w1;
 } Gfx;
 typedef struct {
-    u8 pad0[0x19A3C];
-    s32 engine_flags;
-} GameStateDoorLoopView;
-typedef struct {
     u8 pad0[0x200];
     F5_PTR_CELL(Gfx) gdl;
 } GameStateGdlHiView;
-typedef struct {
-    u8 pad0[0x15E6];
-    s16 door_id;
-} GameStateSaveDoorView;
-typedef struct {
-    u8 pad0[0xE89];
-    u8 door_thread_active;
-} ScdVmDoorLoopView;
 typedef struct {
     u8 pad0[0x1E0];
     u16 obj_flags;
@@ -141,7 +130,6 @@ typedef struct {
     u8 pad1460[4];
     u8 is_door_script;
 } ScdVmDoorStepView;
-typedef struct { u8 pad[0x19A3C]; u32 engine_flags; } GameStateDoorExitView;
 typedef struct {
     s32 active;
     u8 pad4[0x10];
@@ -259,7 +247,7 @@ extern u16 k_doortrans_script_asset_ids[];
 extern u16 k_doortrans_model_asset_ids[];
 extern u16 k_doortrans_tex_asset_ids[];
 extern GameStateGdlHiView g_game_state_hi;
-extern GameStateSaveDoorView g_game_state_save_hi;
+extern Re2GameStateSaveHi g_game_state_save_hi;
 extern u8 k_doortrans_msg_str_blob[];
 extern u16 k_doortrans_msg_str_offs[];
 extern s32 g_doortrans_show_debug_msg;
@@ -407,7 +395,7 @@ void doortrans_run_frame_loop(void) {
     tmp = F5_PTR_GET(g_doortrans_obj_ptrs[0], DoorObjFlagsView)->obj_flags & DOOR_OBJ_FLG_HALF_RATE;
     flag = (tmp == 0);
     while (1) {
-        if (((ScdVmDoorLoopView *)g_scd_vm_work)->door_thread_active == 0) {
+        if (((Re2ScdVmWork *)g_scd_vm_work)->door_thread_active == 0) {
             break;
         }
         if (g_doortrans_show_debug_msg != 0) {

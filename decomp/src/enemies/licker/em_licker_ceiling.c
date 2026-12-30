@@ -1,5 +1,6 @@
 /* enemies/licker/em_licker_ceiling.c (3 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "common.h"
 #include "re2_constants.h"
 #include "re2_enums.h"
@@ -117,10 +118,6 @@ struct Work {
     s8 posture_mode;
 };
 typedef struct {
-    u8 pad00[0x18288];
-    F5_PTR_CELL(Work) player_actor;
-} GState;
-typedef struct {
     s16 x, y, z, pad;
 } SVec;
 typedef struct {
@@ -213,7 +210,7 @@ struct LickerCombatActor {
     u8 attack_cooldown;
 };
 
-extern GState g_game_state;
+extern Re2GameState g_game_state;
 extern SVECTOR k_licker_ceiling_drop_vec;
 extern SVec k_licker_wall_descend_vec;
 typedef void (*k_licker_ai_state_tbl_PcFn)(void *, s32, s32);
@@ -263,7 +260,7 @@ void licker_state_ceiling_drop(Work *actor, s32 anim_hdr, s32 anim_data) {
             SVECTOR sv = k_licker_ceiling_drop_vec;
             actor->pos_y += LICKER_CEIL_DETACH_DROP_Y;
             camutil_rotate_vec_y_mtx(actor->yaw, F5_PTR(void, actor->local_rot_mtx), &sv, &sv);
-            F5_PTR_GET(g_game_state.player_actor, Work)->yaw = (actor_atan2_xz(0, 0, sv.vx, sv.vz) + ANGLE_22_5) & ANGLE_270;
+            F5_PTR_GET(g_game_state.cur_actor_ptr, Work)->yaw = (actor_atan2_xz(0, 0, sv.vx, sv.vz) + ANGLE_22_5) & ANGLE_270;
             em_util_reset_local_rot_mtx(actor);
             actor->state.b.b2++;
         }

@@ -1,5 +1,6 @@
 /* game/ui/status_core.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 #include "re2_enums.h"
 
@@ -94,10 +95,6 @@ enum StatStageId {
 };
 
 typedef struct {
-    u8 pad0[0x19A5C];
-    s32 status_flg;
-} StatTexLoadGameState;
-typedef struct {
     s32 tex_id;
     s32 stride;
     s32 width;
@@ -117,33 +114,6 @@ typedef struct {
     u8 quantity;
     u8 size_flag;
 } StatInitInvEntry;
-typedef struct {
-    u8 pad0[8];
-    u8 equip_slot_idx;
-    u8 pad09;
-    u8 equip_item_id;
-} StatInitWork;
-typedef struct {
-    u8 pad0[0x19A3C];
-    u32 system_flg;
-    u8 pad19A40[0x1C];
-    s32 status_flg;
-    u8 pad19A60[0x28];
-    u8 player_id;
-    u8 pad19A89[0x79FF];
-    u8 max_inv_slots;
-    u8 pad21489[0x1F];
-    s32 map_flags;
-    u8 pad214AC[0x378];
-    u8 bonus_slot_item;
-    u8 bonus_slot_qty;
-    u8 bonus_slot_size;
-    u8 pad21827[0x11D];
-    u8 file_log[24];
-    u8 pad2195C[7];
-    u8 ex_file_nibbles[8];
-    u8 ex_file_count;
-} StatInitInvGameState;
 typedef struct {
     u8 a;
     u8 b;
@@ -229,10 +199,6 @@ typedef struct {
     StatMainInvSlot slots[10];
     u8 special_item_id;
 } StatMainGameState;
-typedef struct {
-    u8 pad0[0x215FD];
-    u8 cam_cut_lo;
-} StatMainCamCutState;
 typedef struct {
     u8 routine_0;
     u8 routine_1;
@@ -344,24 +310,6 @@ typedef struct {
     StatPartnerInvSlot inv_slots[12];
 } StatPartnerGameState;
 typedef struct {
-    u8 pad0[8];
-    u8 equip_slot_idx;
-    u8 pad09;
-    u8 equip_item_id;
-} StatPartnerWork;
-typedef struct {
-    u8 pad0[0x21944];
-    u8 file_log[24];
-    u8 pad2195C[7];
-    u8 ex_file_nibbles[8];
-    u8 ex_file_count;
-} StatFileLogGameState;
-typedef struct {
-    u8 pad[0x215F8];
-    s16 stage_id;
-    s16 room_id;
-} StatVisitedRoomGameState;
-typedef struct {
     u8 pad0[1];
     u8 examine_flag_idx;
     u8 pad1[6];
@@ -402,14 +350,6 @@ typedef struct {
     StatCombineInvSlot inv_slots[32];
 } StatCombineGameState;
 typedef struct {
-    u8 pad0[0xC];
-    u8 cursor_slot;
-    u8 combine_slot;
-    u8 pad1[0x26 - 0xE];
-    u8 result_qty;
-    u8 result_size;
-} StatCombineWork;
-typedef struct {
     u8 partner_item_id;
     u8 result_item_id;
     u8 result_qty;
@@ -428,10 +368,6 @@ typedef struct {
     } arr[256];
 } StatEmptySlotGameState;
 typedef struct {
-    u8 pad0[0x1488];
-    u8 max_inv_slots;
-} StatEmptySlotSaveHi;
-typedef struct {
     u8 item_id;
     u8 pad[3];
 } StatFindInvSlot;
@@ -439,10 +375,6 @@ typedef struct {
     u8 pad[0x21818];
     StatFindInvSlot arr[32];
 } StatFindItemGameState;
-typedef struct {
-    u8 pad[0x1488];
-    u8 max_inv_slots;
-} StatFindItemSaveHi;
 typedef struct {
     u8 id;
     u8 qty;
@@ -467,12 +399,6 @@ typedef struct {
     u8 pad21489[0x38F];
     StatExitInvSlot inv_slots[16];
 } StatShiftGameState;
-typedef struct {
-    u8 pad0[8];
-    u8 equip_slot_idx;
-    u8 pad9;
-    s8 equip_item_id;
-} StatShiftWork;
 
 extern s32 g_gfx_bg_color_buf_0;
 extern s32 g_stat_ui_main_tex;
@@ -569,7 +495,7 @@ void statcore_load_ui_textures(void) {
     StatInvSlot *p;
 
     base = F5_PTR(void, g_gfx_bg_color_buf_0);
-    if (((StatTexLoadGameState *)g_game_state)->status_flg >= 0) {
+    if (((Re2GameState *)g_game_state)->status_flg >= 0) {
         tmp = prim_load_rom_tex(base, &g_stat_ui_main_tex, STAT_TEX_MAIN_LEON, 1);
     } else {
         tmp = prim_load_rom_tex(base, &g_stat_ui_main_tex, STAT_TEX_MAIN_CLAIRE, 1);
@@ -602,19 +528,19 @@ void statcore_init_player_inventory(void) {
     StatInvSlot *slot;
     s32 i;
     s32 base;
-    StatInitWork *bf;
+    Re2StatusWork *bf;
 
     slot = g_player_inventory_slots;
     i = STAT_INIT_INV_STRIDE;
     base = 0;
-    bf = (StatInitWork *)g_stat_work;
-    if (((StatInitInvGameState *)g_game_state)->status_flg < 0) {
+    bf = (Re2StatusWork *)g_stat_work;
+    if (((Re2GameState *)g_game_state)->status_flg < 0) {
         base = STAT_INIT_INV_STRIDE;
     }
-    if (((StatInitInvGameState *)g_game_state)->player_id == STAT_PLAYER_ID_HUNK) {
+    if (((Re2GameState *)g_game_state)->player_char_id == STAT_PLAYER_ID_HUNK) {
         base = STAT_INIT_INV_STRIDE * 2;
     }
-    if (((StatInitInvGameState *)g_game_state)->player_id == STAT_PLAYER_ID_TOFU) {
+    if (((Re2GameState *)g_game_state)->player_char_id == STAT_PLAYER_ID_TOFU) {
         base = STAT_INIT_INV_STRIDE * 3;
     }
     do {
@@ -638,34 +564,34 @@ void statcore_init_player_inventory(void) {
         slot[i].quantity = 0;
         slot[i].size_flag = 0;
     } while (i != 0);
-    ((StatInitInvGameState *)g_game_state)->max_inv_slots = 8;
-    ((StatInitInvGameState *)g_game_state)->map_flags = 0;
+    ((Re2GameState *)g_game_state)->max_inv_slots = 8;
+    ((Re2GameState *)g_game_state)->ctrl_flg = 0;
     bitflag_set(&g_inf_ammo_weapon_flags, WPN_GATLING_GUN);
     bitflag_clear(&g_common_flags, STAT_COMMON_FLAG_INIT_CLR);
     i = STAT_FILE_LOG_MAX;
     do {
         i--;
-        ((StatInitInvGameState *)g_game_state)->file_log[i] = INVALID_IDX_U8;
+        ((Re2GameState *)g_game_state)->file_log[i] = INVALID_IDX_U8;
     } while (i != 0);
     if (g_status_keep_files_flag == 0) {
         i = 8;
         do {
             i--;
-            ((StatInitInvGameState *)g_game_state)->ex_file_nibbles[i] = 0;
+            ((Re2GameState *)g_game_state)->ex_file_nibbles[i] = 0;
         } while (i != 0);
-        ((StatInitInvGameState *)g_game_state)->ex_file_count = INVALID_IDX_U8;
+        ((Re2GameState *)g_game_state)->ex_file_count = INVALID_IDX_U8;
     }
-    if (((StatInitInvGameState *)g_game_state)->status_flg & STAT_STATUS_FLAG_ARRANGE_MODE) {
-        if (!(((StatInitInvGameState *)g_game_state)->system_flg & STAT_SYS_FLAG_ALT_FILES) && !(((StatInitInvGameState *)g_game_state)->status_flg & STAT_STATUS_FLAG_SCENARIO_B)) {
-            if (((StatInitInvGameState *)g_game_state)->status_flg >= 0) {
-                ((StatInitInvGameState *)g_game_state)->file_log[0] = STAT_FILE_ID_LEON_MEMO;
+    if (((Re2GameState *)g_game_state)->status_flg & STAT_STATUS_FLAG_ARRANGE_MODE) {
+        if (!(((Re2GameState *)g_game_state)->sys_flags & STAT_SYS_FLAG_ALT_FILES) && !(((Re2GameState *)g_game_state)->status_flg & STAT_STATUS_FLAG_SCENARIO_B)) {
+            if (((Re2GameState *)g_game_state)->status_flg >= 0) {
+                ((Re2GameState *)g_game_state)->file_log[0] = STAT_FILE_ID_LEON_MEMO;
             } else {
-                ((StatInitInvGameState *)g_game_state)->file_log[0] = STAT_FILE_ID_CLAIRE_MEMO;
+                ((Re2GameState *)g_game_state)->file_log[0] = STAT_FILE_ID_CLAIRE_MEMO;
             }
         }
-        ((StatInitInvGameState *)g_game_state)->bonus_slot_item = STAT_BONUS_ITEM_SMG_ID;
-        ((StatInitInvGameState *)g_game_state)->bonus_slot_qty = STAT_BONUS_ITEM_SMG_QTY;
-        ((StatInitInvGameState *)g_game_state)->bonus_slot_size = 0;
+        ((Re2GameState *)g_game_state)->bonus_slot_item = STAT_BONUS_ITEM_SMG_ID;
+        ((Re2GameState *)g_game_state)->bonus_slot_qty = STAT_BONUS_ITEM_SMG_QTY;
+        ((Re2GameState *)g_game_state)->bonus_slot_size = 0;
         slot[1].item_id = STAT_BONUS_ITEM_SPRAY_ID;
         slot[1].quantity = 1;
         slot[1].size_flag = 0;
@@ -948,7 +874,7 @@ void statcore_wait_fade_out(void) {
 void statcore_swap_partner_inventory(s32 partner_id) {
 
     StatPartnerGameState *g = (StatPartnerGameState *)g_game_state;
-    StatPartnerWork *m = (StatPartnerWork *)g_stat_work;
+    Re2StatusWork *m = (Re2StatusWork *)g_stat_work;
     u32 i = 0;
 
     if ((u32)(partner_id - STAT_PARTNER_ID_ADA) < 2U) {
@@ -1015,29 +941,29 @@ s32 statcore_add_collected_file(s32 file_id) {
     if ((u32)(file_id - STAT_EX_FILE_BASE_ID) < STAT_EX_FILE_COUNT_U) {
         u8 idx;
         u8 mod;
-        if (((StatFileLogGameState *)g_game_state)->ex_file_count == INVALID_IDX_U8) {
-            ((StatFileLogGameState *)g_game_state)->ex_file_count = 1;
+        if (((Re2GameState *)g_game_state)->ex_file_count == INVALID_IDX_U8) {
+            ((Re2GameState *)g_game_state)->ex_file_count = 1;
         } else {
-            ((StatFileLogGameState *)g_game_state)->ex_file_count++;
-            if (((StatFileLogGameState *)g_game_state)->ex_file_count >= STAT_EX_FILE_MAX_COUNT) {
+            ((Re2GameState *)g_game_state)->ex_file_count++;
+            if (((Re2GameState *)g_game_state)->ex_file_count >= STAT_EX_FILE_MAX_COUNT) {
                 task_exit();
                 return 0;
             }
         }
-        idx = (((StatFileLogGameState *)g_game_state)->ex_file_count - 1) / 2;
-        mod = (((StatFileLogGameState *)g_game_state)->ex_file_count - 1) % 2;
+        idx = (((Re2GameState *)g_game_state)->ex_file_count - 1) / 2;
+        mod = (((Re2GameState *)g_game_state)->ex_file_count - 1) % 2;
         if (mod == 0) {
-            ((StatFileLogGameState *)g_game_state)->ex_file_nibbles[idx] = (((StatFileLogGameState *)g_game_state)->ex_file_nibbles[idx] & BIT_MASK_4) | ((file_id - STAT_EX_FILE_BASE_ID) << 4);
-            return ((StatFileLogGameState *)g_game_state)->ex_file_count - 1;
+            ((Re2GameState *)g_game_state)->ex_file_nibbles[idx] = (((Re2GameState *)g_game_state)->ex_file_nibbles[idx] & BIT_MASK_4) | ((file_id - STAT_EX_FILE_BASE_ID) << 4);
+            return ((Re2GameState *)g_game_state)->ex_file_count - 1;
         } else {
-            ((StatFileLogGameState *)g_game_state)->ex_file_nibbles[idx] = (((StatFileLogGameState *)g_game_state)->ex_file_nibbles[idx] & STAT_HI_NIBBLE_MASK) | (file_id - STAT_EX_FILE_BASE_ID);
-            return ((StatFileLogGameState *)g_game_state)->ex_file_count - 1;
+            ((Re2GameState *)g_game_state)->ex_file_nibbles[idx] = (((Re2GameState *)g_game_state)->ex_file_nibbles[idx] & STAT_HI_NIBBLE_MASK) | (file_id - STAT_EX_FILE_BASE_ID);
+            return ((Re2GameState *)g_game_state)->ex_file_count - 1;
         }
     }
 
     for (; i < STAT_FILE_LOG_MAX_U; i++) {
-        if (((StatFileLogGameState *)g_game_state)->file_log[i] == INVALID_IDX_U8) {
-            ((StatFileLogGameState *)g_game_state)->file_log[i] = file_id;
+        if (((Re2GameState *)g_game_state)->file_log[i] == INVALID_IDX_U8) {
+            ((Re2GameState *)g_game_state)->file_log[i] = file_id;
             return i;
         }
     }
@@ -1049,7 +975,7 @@ void statcore_mark_room_visited(void) {
     s32 room_bit_idx;
 
     room_bit_idx = 0;
-    switch (((StatVisitedRoomGameState *)g_game_state)->stage_id) {
+    switch (((Re2GameState *)g_game_state)->stage_no) {
     case STAT_STAGE_1:
         break;
     case STAT_STAGE_2:
@@ -1071,9 +997,9 @@ void statcore_mark_room_visited(void) {
         room_bit_idx = STAT_STAGE7_ROOM_BIT_BASE;
         break;
     }
-    room_bit_idx += ((StatVisitedRoomGameState *)g_game_state)->room_id;
+    room_bit_idx += ((Re2GameState *)g_game_state)->room_no;
     bitflag_set(&g_map_visited_room_flags, room_bit_idx);
-    bitflag_set(&g_map_visited_area_flags, mapui_room_to_area_index(((StatVisitedRoomGameState *)g_game_state)->stage_id, ((StatVisitedRoomGameState *)g_game_state)->room_id));
+    bitflag_set(&g_map_visited_area_flags, mapui_room_to_area_index(((Re2GameState *)g_game_state)->stage_no, ((Re2GameState *)g_game_state)->room_no));
 }
 
 void statcore_draw_item_name(s32 pos_x, s32 pos_y, s32 color_flags, u32 item_id) {
@@ -1135,7 +1061,7 @@ s32 statcore_is_two_slot_item(s32 item_id) {
 
 u8 statcore_find_combine_recipe(void) {
 
-    StatCombineWork *m = (StatCombineWork *)g_stat_work;
+    Re2StatusWork *m = (Re2StatusWork *)g_stat_work;
     u32 c = m->cursor_slot;
     u32 d = m->combine_slot;
     u32 vc = ((StatCombineGameState *)g_game_state)->inv_slots[c].item_id;
@@ -1176,7 +1102,7 @@ s32 statcore_find_or_count_empty(s32 count_all) {
             }
         }
         i++;
-    } while (i < ((StatEmptySlotSaveHi *)g_game_state_save_hi)->max_inv_slots);
+    } while (i < ((Re2GameStateSaveHi *)g_game_state_save_hi)->max_inv_slots);
     return count_all ? (s32)cnt : -1;
 }
 
@@ -1189,7 +1115,7 @@ u32 statcore_find_item_slot(s32 item_id) {
             return i;
         }
         i++;
-    } while (i < ((StatFindItemSaveHi *)g_game_state_save_hi)->max_inv_slots);
+    } while (i < ((Re2GameStateSaveHi *)g_game_state_save_hi)->max_inv_slots);
     return -1U;
 }
 
@@ -1231,7 +1157,7 @@ void statcore_compact_inventory(void) {
 void statcore_shift_inv_two_slots(s32 shift_down) {
 
     StatShiftGameState *g = (StatShiftGameState *)g_game_state;
-    StatShiftWork *m = (StatShiftWork *)g_stat_work;
+    Re2StatusWork *m = (Re2StatusWork *)g_stat_work;
     u32 i;
 
     if (shift_down == 1) {

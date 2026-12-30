@@ -1,3 +1,4 @@
+#include "re2_types.h"
 #include "common.h"
 #include "re2_constants.h"
 #include "re2_enums.h"
@@ -118,18 +119,7 @@ typedef struct {
     u8 prev_pad_config;
 } SaveBuf;
 
-typedef struct {
-    u8 pad0[8];
-    u8 equip_slot_idx;
-    u8 pad09;
-    u8 equip_weapon_id;
-} StatWork;
 
-typedef struct {
-    u8 pad0[0xE];
-    s8 fade_mode;
-    s8 fade_start_flag;
-} ScreenFadeCtrl;
 
 extern void fade_set_bg_clear_mode(s32, s32);
 extern void em_mgr_init_overlay_tables(void);
@@ -157,11 +147,11 @@ typedef struct {
 
 extern GameState g_game_state;
 extern Chunk44 g_player_inventory_slots;
-extern ScreenFadeCtrl g_screen_fade_ctrl;
+extern Re2ScreenFadeCtrl g_screen_fade_ctrl;
 extern u8 g_pad_control_scheme;
 extern u8 g_pause_disable_flag;
 extern ByteWrap g_title_return_mode;
-extern StatWork g_stat_work;
+extern Re2StatusWork g_stat_work;
 extern SaveBuf g_gameloop_ctrl;
 extern u8 g_title_keep_files_flag;
 
@@ -277,7 +267,7 @@ void title_init_game_session(void) {
             pG->stage_no = g_gameloop_ctrl.stage_no;
             pG->room_no = g_gameloop_ctrl.room_no;
             pG->cut_no = g_gameloop_ctrl.cut_no;
-            g_stat_work.equip_weapon_id = pG->equip_weapon_id = g_gameloop_ctrl.equip_weapon_id;
+            g_stat_work.equip_item_id = pG->equip_weapon_id = g_gameloop_ctrl.equip_weapon_id;
             g_stat_work.equip_slot_idx = pG->equip_slot_idx = g_gameloop_ctrl.equip_slot_idx;
             pG->pl_id = g_gameloop_ctrl.pl_id;
             pG->pl_pos_x = g_gameloop_ctrl.pos_x;
@@ -338,7 +328,7 @@ void title_init_game_session(void) {
     pG->retrace_count = n64_sched_wait_retrace(-1);
     g_screen_fade_ctrl.fade_mode = 2;
     fade_set_bg_clear_mode(0, 0);
-    g_screen_fade_ctrl.fade_start_flag = 1;
+    g_screen_fade_ctrl.vi_hold_flag = 1;
     camutil_switch_camera_cut(pG->cut_no);
     camutil_check_camera_zones(1);
 }

@@ -1,4 +1,5 @@
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 
 #define GATLING_ANIM_SPINUP      0x0A000700
@@ -55,14 +56,6 @@ typedef struct {
     s16 pos_y;
 } PlayerGatlingWork;
 
-typedef struct {
-    u8 pad0[0x18210];
-    s8 stick_x;
-    u8 pad18211[0x57];
-    u32 pad_trig;
-    u8 pad1826C[0x180E];
-    u16 weapon_fire_flags;
-} GameStateGatling;
 
 typedef struct {
     u8 pad[8];
@@ -84,7 +77,7 @@ extern s32 skelanim_step_euler_keyframe(PlayerGatlingWork *, void *, void *, u32
 extern s32 statmenu_has_weapon_ammo(s32);
 extern u8 statmenu_can_reload_equipped(void);
 
-extern GameStateGatling g_game_state;
+extern Re2GameState g_game_state;
 extern s8 k_analog_stick_deadzone_pos_x;
 extern s8 k_analog_stick_deadzone_neg_x;
 extern WpnHitConeParam k_wpn_hit_cone_params[][3];
@@ -126,7 +119,7 @@ void wpn_action_fire_gatling(PlayerGatlingWork *player, s32 anim_hdr, s32 anim_d
         break;
     case GATLING_FIRE_LOOP:
         wpn_trigger_gatling_spin(player);
-        g_game_state.weapon_fire_flags |= 1;
+        g_game_state.hud_flg |= 1;
         {
             s32 w = player->equipped_weapon & WPN_ID_MASK;
             wpn_check_hit_enemies(player, ((w - 1) << 16) | (mode & BYTE_MASK), &k_wpn_hit_cone_params[w][k_wpn_aim_pitch_to_cone_idx[mode & BYTE_MASK]]);
@@ -158,7 +151,7 @@ void wpn_action_fire_gatling(PlayerGatlingWork *player, s32 anim_hdr, s32 anim_d
                 player->state.h = PL_WPN_STATE_REFIRE;
                 return;
             }
-            if (g_game_state.pad_trig & PL_INPUT_FIRE) {
+            if (g_game_state.pad_trig_18268 & PL_INPUT_FIRE) {
                 if (statmenu_can_reload_equipped() != 0) {
                     player->state.h = PL_WPN_STATE_RELOAD;
                 } else {

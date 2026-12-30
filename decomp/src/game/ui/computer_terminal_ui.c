@@ -1,5 +1,6 @@
 /* game/ui/computer_terminal_ui.c (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 
 #define PC_TERM_KBD_BOX_OFS_X        0x30
@@ -67,10 +68,6 @@
 #define PC_TERM_SHIFT_SHADE          8
 
 typedef struct {
-    u8 pad[0x1A40];
-    u8 term_mode;
-} GameStateTermModeView;
-typedef struct {
     u8 cursor_col;
     u8 pad1[0x2D7];
     u8 input_len;
@@ -105,14 +102,6 @@ typedef struct {
     u16 base_y;
 } PcTermSpriteDefHdr;
 typedef struct {
-    u8 pad0[0x1825C];
-    u16 pad_repeat;
-    u8 pad1825E[0xA];
-    u32 pad_trig;
-    u8 pad1826C[0x17D0];
-    s32 engine_flags;
-} GameStateTermKbdView;
-typedef struct {
     u8 pad0[2];
     union {
         u16 xy;
@@ -145,10 +134,6 @@ typedef struct {
     s8 border_anim_dir;
 } GameStateWinAnimView;
 typedef struct {
-    u8 pad0[0x18538];
-    u8 frame_buf_idx;
-} GameStateFrameBufView;
-typedef struct {
     s32 color_cmd;
     s16 x0;
     s16 y0;
@@ -160,10 +145,6 @@ typedef struct {
     u8 pad0[0x52A0];
     PcTermBorderLine lines[2][4];
 } PcTermBorderWork;
-typedef struct {
-    u8 pad0[0x20F5B];
-    u8 border_anim_dir;
-} GameStateBorderDirView;
 typedef struct {
     u8 pad0[0x2DC];
     u8 border_step;
@@ -286,7 +267,7 @@ typedef struct {
     u8 sprt_pools[2][0x1C70];
 } TermRenderWork;
 
-extern GameStateTermModeView g_game_state_hi;
+extern Re2GameStateHi g_game_state_hi;
 extern u8 g_screen_overlay_mode;
 extern s32 g_pad_menu_mode_stack;
 extern s32 k_pc_term_newline_str;
@@ -489,8 +470,8 @@ s32 pc_term_update_kbd_cursor(void) {
 
     pad_ctrl_set_repeat_config(PC_TERM_PAD_REPEAT_MASK, PC_TERM_PAD_REPEAT_RATE);
 
-    if (((GameStateTermKbdView *)g_game_state)->engine_flags < 0) {
-        if (((GameStateTermKbdView *)g_game_state)->pad_repeat & PC_TERM_PAD_UP) {
+    if (((Re2GameState *)g_game_state)->sys_flags < 0) {
+        if (((Re2GameState *)g_game_state)->pad_repeat & PC_TERM_PAD_UP) {
             w->cursor.pos.cy--;
             moved = 1;
             if (w->cursor.xy == PC_TERM_CURSOR_ENTER_POS_XY) {
@@ -500,21 +481,21 @@ s32 pc_term_update_kbd_cursor(void) {
                 w->cursor.pos.cy = 2;
             }
         }
-        if (((GameStateTermKbdView *)g_game_state)->pad_repeat & PC_TERM_PAD_DOWN) {
+        if (((Re2GameState *)g_game_state)->pad_repeat & PC_TERM_PAD_DOWN) {
             moved = 1;
             w->cursor.pos.cy++;
             if (w->cursor.pos.cy >= 3) {
                 w->cursor.pos.cy = 0;
             }
         }
-        if (((GameStateTermKbdView *)g_game_state)->pad_repeat & PC_TERM_PAD_LEFT) {
+        if (((Re2GameState *)g_game_state)->pad_repeat & PC_TERM_PAD_LEFT) {
             w->cursor.pos.cx--;
             moved = 1;
             if (w->cursor.pos.cx < 0) {
                 w->cursor.pos.cx = 9;
             }
         }
-        if (((GameStateTermKbdView *)g_game_state)->pad_repeat & PC_TERM_PAD_RIGHT) {
+        if (((Re2GameState *)g_game_state)->pad_repeat & PC_TERM_PAD_RIGHT) {
             moved = 1;
             w->cursor.pos.cx++;
             if (w->cursor.pos.cx >= PC_TERM_KBD_COLS) {
@@ -545,7 +526,7 @@ s32 pc_term_update_kbd_cursor(void) {
     }
     w->key_flash_flag = 0;
 
-    if (((GameStateTermKbdView *)g_game_state)->pad_trig & PC_TERM_PAD_CONFIRM) {
+    if (((Re2GameState *)g_game_state)->pad_trig_18268 & PC_TERM_PAD_CONFIRM) {
         sndmgr_queue_sfx_3d(PC_TERM_SFX_SELECT, NULL);
         w->selected_key = w->cursor.pos.cx + w->cursor.pos.cy * PC_TERM_KBD_COLS;
         if (w->selected_key == 9) {
@@ -565,7 +546,7 @@ s32 pc_term_update_kbd_cursor(void) {
         w->selected_key = 0;
     }
 
-    if (((GameStateTermKbdView *)g_game_state)->pad_trig & PC_TERM_PAD_CANCEL) {
+    if (((Re2GameState *)g_game_state)->pad_trig_18268 & PC_TERM_PAD_CANCEL) {
         w->selected_key = 1;
     }
     return w->selected_key;
@@ -617,7 +598,7 @@ s32 pc_term_update_window_anim(void) {
 }
 
 void pc_term_set_border_lines(s32 x0, s32 y0, s32 x1, s32 y1) {
-    PcTermBorderLine *p = ((PcTermBorderWork *)F5_PTR_GET(g_pc_term_work_ptr, void))->lines[((GameStateFrameBufView *)g_game_state)->frame_buf_idx];
+    PcTermBorderLine *p = ((PcTermBorderWork *)F5_PTR_GET(g_pc_term_work_ptr, void))->lines[((Re2GameState *)g_game_state)->frame_toggle];
     s32 val = PC_TERM_BORDER_LINE_CMD;
     s32 i;
 
@@ -647,7 +628,7 @@ void pc_term_set_border_lines(s32 x0, s32 y0, s32 x1, s32 y1) {
 s32 pc_term_step_border_anim(s32 x, s32 y, u32 width, u32 height) {
     PcTermBorderStepWork *s = (PcTermBorderStepWork *)F5_PTR_GET(g_pc_term_work_ptr, void);
 
-    switch (((GameStateBorderDirView *)g_game_state)->border_anim_dir) {
+    switch (((Re2GameState *)g_game_state)->border_anim_dir) {
     case PC_TERM_BORDER_EXPAND:
         if (s->border_step < PC_TERM_BORDER_ANIM_STEPS_U) {
             pc_term_set_border_lines(x, y, x + s->border_step * (width / PC_TERM_BORDER_ANIM_DIV_U), y + s->border_step * (height / PC_TERM_BORDER_ANIM_DIV_U));
@@ -655,12 +636,12 @@ s32 pc_term_step_border_anim(s32 x, s32 y, u32 width, u32 height) {
             return 1;
         }
         s->border_step = 0;
-        ((GameStateBorderDirView *)g_game_state)->border_anim_dir = 0;
+        ((Re2GameState *)g_game_state)->border_anim_dir = 0;
         return 0;
     case PC_TERM_BORDER_CONTRACT:
         if (s->border_step >= PC_TERM_BORDER_ANIM_STEPS_U) {
             s->border_step = 0;
-            ((GameStateBorderDirView *)g_game_state)->border_anim_dir = 0;
+            ((Re2GameState *)g_game_state)->border_anim_dir = 0;
             return 0;
         }
         pc_term_set_border_lines(x, y, (x + width) - ((u32)(s->border_step * width) / PC_TERM_BORDER_ANIM_DIV_U), (y + height) - ((u32)(s->border_step * height) / PC_TERM_BORDER_ANIM_DIV_U));

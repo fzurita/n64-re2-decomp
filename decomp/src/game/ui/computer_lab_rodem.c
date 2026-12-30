@@ -1,5 +1,6 @@
 /* game/ui/computer_lab_rodem.c (3 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 
 #define RODEM_PAD_CONFIRM_MASK      0x1000
@@ -64,10 +65,6 @@ typedef struct {
     u8 pad2E5[0x5320 - 0x2E5];
 } PcTermWorkRodemView;
 typedef struct {
-    u8 pad0[0xE];
-    u8 fade_mode;
-} ScreenFadeCtrlOpenView;
-typedef struct {
     u8 pad0[2];
     u8 cursor_col;
     u8 cursor_row;
@@ -92,19 +89,6 @@ typedef struct {
 typedef struct {
     u16 d[8];
 } PcTermSpriteDef;
-typedef struct {
-    u8 pad0[0x18284];
-    s32 work_heap_addr;
-    u8 pad1[0x20F58 - 0x18288];
-    u8 pc_active_flag;
-    u8 pc_sub_state;
-    u8 pad2[1];
-    u8 border_anim_dir;
-} GameStateTermCloseView;
-typedef struct {
-    u8 pad[0xE];
-    u8 fade_mode;
-} ScreenFadeCtrlCloseView;
 typedef struct {
     u8 pad[0x2DD];
     u8 saved_camera_cut;
@@ -132,7 +116,7 @@ extern PcTermSpriteDef k_pc_term_sprite_defs[0x16C];
 extern s32 g_pc_term_font_tex;
 extern s32 g_pad_menu_mode_stack;
 extern u8 g_game_state[];
-extern ScreenFadeCtrlOpenView g_screen_fade_ctrl;
+extern Re2ScreenFadeCtrl g_screen_fade_ctrl;
 extern F5_PTR_CELL(void) g_pc_term_work_ptr;
 
 extern s32 pc_term_read_input_line(s32, s32);
@@ -339,14 +323,14 @@ void pc_term_close_session(s32 play_close_anim) {
 
     if (play_close_anim != 0) {
         sndmgr_queue_sfx_3d(RODEM_SFX_SESSION_CLOSE, NULL);
-        ((GameStateTermCloseView *)g_game_state)->border_anim_dir = 1;
+        ((Re2GameState *)g_game_state)->border_anim_dir = 1;
         while (pc_term_step_border_anim(RODEM_BORDER_X, RODEM_BORDER_Y, RODEM_BORDER_W, RODEM_BORDER_H) != 0) {
             task_sleep(1);
         }
     }
-    ((GameStateTermCloseView *)g_game_state)->pc_active_flag = 0;
-    ((GameStateTermCloseView *)g_game_state)->pc_sub_state = 0;
-    ((GameStateTermCloseView *)g_game_state)->work_heap_addr -= RODEM_WORK_HEAP_SIZE;
+    ((Re2GameState *)g_game_state)->pc_active_flag = 0;
+    ((Re2GameState *)g_game_state)->pc_sub_state = 0;
+    ((Re2GameState *)g_game_state)->morph_pool_ptr -= RODEM_WORK_HEAP_SIZE;
     main_set_room_camera_cut(p->saved_camera_cut);
     g_screen_fade_ctrl.fade_mode = 2;
     g_pad_menu_mode_stack <<= 1;

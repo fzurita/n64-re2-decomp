@@ -1,6 +1,6 @@
 --- a/game/sys/boot_intro.c
 +++ b/game/sys/boot_intro.c
-@@ -30,13 +30,12 @@
+@@ -31,10 +31,9 @@
  #define BOOT_SPIN_DELAY_ITERS       0x1F
  
  typedef struct {
@@ -8,15 +8,9 @@
 -    u16 w;      /* 0x06 */
 -    u16 w4;
 -    u16 h;      /* 0x0A */
--    u8 pad[0x20 - 0x0C];
--    u16 cx;     /* 0x20 */
--    u16 cy;     /* 0x22 */
 +    u32 fmt;    /* 0x00 */
 +    u32 w;      /* 0x04 (low u16 on N64 BE was +0x06; on host LE it is +0x04) */
 +    u32 h;      /* 0x08 (low u16 on N64 BE was +0x0A; on host LE it is +0x08) */
-+    u8 pad[0x20 - 0x0C];
-+    u16 cx;     /* 0x20 */
-+    u16 cy;     /* 0x22 */
-     u8 pad2[4]; /* 0x24..0x27 */
- } TexInfo;
- typedef struct {
+     u8 pad[0x20 - 0x0C];
+     u16 cx;     /* 0x20 */
+     u16 cy;     /* 0x22 */

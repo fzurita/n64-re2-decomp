@@ -1,6 +1,6 @@
 --- a/enemies/zombie/em_zombie_main.c
 +++ b/enemies/zombie/em_zombie_main.c
-@@ -57,22 +57,22 @@
+@@ -58,22 +58,22 @@
  #define ZMB_PART_FLAG_HEAD_LOCK     0x4000
  
  /* Packed routine state words */
@@ -39,7 +39,7 @@
  
  /* Animation commands, event codes, speeds, and frame cues */
  #define ZMB_ANIM_EVT_CODE_MASK      0xF8000000
-@@ -82,14 +82,14 @@
+@@ -83,14 +83,14 @@
  #define ZMB_ANIM_FLAGS_BLEND        0xF00
  #define ZMB_ANIM_SPEED_NORMAL       0x100
  #define ZMB_ANIM_SPEED_DOUBLE       0x200
@@ -62,7 +62,7 @@
  #define ZMB_ANIM_ID_DOWN_SUPINE     22
  #define ZMB_ANIM_ID_DOWN_PRONE      23
  #define ZMB_SHOVE_FALL_FRM_STEP     10
-@@ -111,7 +111,7 @@
+@@ -112,7 +112,7 @@
  #define ZMB_DOWN_WAIT_EXT_LOW       160
  #define ZMB_DOWN_WAIT_EXT           170
  #define ZMB_DOWN_WAIT_MAX           180
@@ -71,23 +71,24 @@
  #define ZMB_FRAME_HEAD_STOMP        0x16
  #define ZMB_FRAME_BLOOD_START       0x17
  #define ZMB_FRAME_SHOVE_HIT_END     0x19
-@@ -196,12 +196,12 @@
+@@ -197,12 +197,12 @@
  #define ZMB_ESP_HEAD_CRUSH          0x08001000
  
  typedef struct {
--    s16 pos_x_hi;
-     s16 pos_x_lo;
--    s16 pos_y_hi;
-+    s16 pos_x_hi;
-     s16 pos_y_lo;
--    s16 pos_z_hi;
-+    s16 pos_y_hi;
-     s16 pos_z_lo;
-+    s16 pos_z_hi;
++    s16 pos_x_lo;
+     s16 pos_x_hi;
+-    s16 pos_x_lo;
++    s16 pos_y_lo;
+     s16 pos_y_hi;
+-    s16 pos_y_lo;
++    s16 pos_z_lo;
+     s16 pos_z_hi;
+-    s16 pos_z_lo;
  } ZombiePosBox;
- typedef struct {
-     u8 pad00[0x50];
-@@ -1530,11 +1530,11 @@
+ typedef struct ZombieWorkHeader ZombieWorkHeader;
+ struct ZombieWorkHeader {
+@@ -1355,12 +1355,12 @@
+ 
      switch (actor->state.b.sub) {
      case ZOMBIE_GRAB_LATCH_INIT:
 -        actor->anim_state.w = (tbl1.v[idx][0] << 24) + ZMB_ANIM_FLAGS_BLEND;
@@ -101,7 +102,7 @@
          if (idx & 1) {
              ((ZombieGrabGameState *)g_game_state)->player_block.player_routine_1 += 2;
          }
-@@ -1555,7 +1555,7 @@
+@@ -1381,7 +1381,7 @@
          actor->state.b.sub += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), ZMB_ANIM_SPEED_NORMAL);
          break;
      case ZOMBIE_GRAB_BITE_INIT:
@@ -110,7 +111,7 @@
          actor->state.b.sub = 3;
          actor->timer_a = ZMB_BITE_STRUGGLE_INIT;
          /* fallthrough */
-@@ -1585,11 +1585,11 @@
+@@ -1411,13 +1411,13 @@
              }
              if (res & 2) {
                  actor->state.u = ZMB_RTN_BITE_RELEASE;
@@ -124,7 +125,9 @@
 -        actor->anim_state.w = ((tbl1.v[idx][0] + 2) << 24) + ZMB_ANIM_FLAGS_FAST_BLEND;
 +        actor->anim_state.w = RE2_BE4(((tbl1.v[idx][0] + 2) << 24) + ZMB_ANIM_FLAGS_FAST_BLEND);
          actor->state.b.sub = 5;
-@@ -1970,9 +1970,9 @@
+         actor->timer_a = 0;
+         actor->sway_timer = 0;
+@@ -1796,9 +1796,9 @@
          }
          break;
      case ZOMBIE_PLAY_DEAD_RISE_INIT:
@@ -138,7 +141,7 @@
          if (actor->voice_cooldown == 0) {
 --- a/game/player/pl_locomotion.c
 +++ b/game/player/pl_locomotion.c
-@@ -86,13 +86,13 @@
+@@ -87,13 +87,13 @@
  #define PL_RTN_IDLE                 RE2_RTN_MOVE_0
  #define PL_RTN_WALK                 RE2_RTN_MOVE_1
  #define PL_RTN_RUN                  RE2_RTN_MOVE_2
@@ -163,9 +166,9 @@
      u16 r1[3];
      s16 r2[3];
      s32 tx;
--    s16 ty_hi;
-     u16 ty_lo;
-+    s16 ty_hi;
++    u16 ty_lo;
+     s16 ty_hi;
+-    u16 ty_lo;
      s32 tz;
  } GteMatrixN64Src;
  typedef struct {

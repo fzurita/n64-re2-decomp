@@ -1,5 +1,6 @@
 /* enemies/zombie/em_zombie_event.c (7 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "common.h"
 #include "re2_constants.h"
 
@@ -155,10 +156,6 @@ struct ZombieGrabWork {
     s16 target_idx;
 };
 typedef struct {
-    u8 pad0[0x19D38];
-    F5_PTR_CELL(ZombieGrabWork) actor_list[1];
-} ZombieGrabGameState;
-typedef struct {
     u8 b[8];
 } Chunk8;
 typedef struct {
@@ -200,16 +197,8 @@ struct ZombieFeastWork {
     s16 target_idx;
 };
 typedef struct {
-    u8 pad0[0x19D38];
-    F5_PTR_CELL(ZombieFeastWork) actor_list[1];
-} ZombieFeastGameState;
-typedef struct {
     s16 vx, vy, vz, pad;
 } SVECTOR;
-typedef struct {
-    u8 pad0[0x21962];
-    u8 gore_flags;
-} ZombieDieGameState;
 typedef struct {
     u32 flags;
     u8 pad04[0x1A];
@@ -267,11 +256,6 @@ typedef struct {
     u8 pad64[0x114];
 } ZombieCorpsePart;
 typedef struct {
-    u8 pad0[4];
-    u16 size_x;
-    u16 size_z;
-} ZombieShadowSlot;
-typedef struct {
     u32 flags;
     u8 routine_main;
     u8 routine_sub;
@@ -293,7 +277,7 @@ typedef struct {
     u8 pad1F8[0xE];
     s8 shadow_timer;
     s8 twitch_delay;
-    F5_PTR_CELL(ZombieShadowSlot) shadow_slot;
+    F5_PTR_CELL(Re2ShadowSlot) shadow_slot;
     u8 pad20C[0x28];
     F5_PTR_CELL(ZombieCorpsePart) parts;
     u8 pad238[0x24];
@@ -373,20 +357,6 @@ typedef struct {
     F5_PTR_CELL(ZombieBiteActor) actor_list[32];
 } ZombieBiteGameState;
 
-typedef struct {
-    u8 pad_00[0x50];
-    s32 world_y;
-} ZombieBiteRootPart;
-typedef struct {
-    u8 pad_00[5];
-    u8 sub_state;
-    u8 pad_06[0x1A2];
-    s16 water_y;
-    u8 pad_1AA[0x3F];
-    u8 anim_frame;
-    u8 pad_1EA[0x4A];
-    F5_PTR_CELL(ZombieBiteRootPart) parts;
-} ZombieBiteDispatchWork;
 typedef s32 (*ZombieBiteStateFn)();
 
 extern u8 g_game_state[];
@@ -406,13 +376,13 @@ extern s32 esp_spawn_basic(u32, s32, void *, void *);
 extern void sndmgr_queue_actor_sfx(s32, void *);
 extern u32 skelanim_step_euler_keyframe(void *, void *, void *, s32);
 extern u32 actor_rand_u8(void);
-extern void shadow_set_slot_color(ZombieShadowSlot *, u32);
+extern void shadow_set_slot_color(Re2ShadowSlot *, u32);
 extern void zombie_spawn_water_splash(void *);
 extern s32 actor_is_target_in_front(void *, void *);
 extern void sndmgr_queue_sfx_3d(s32, void *);
 
 void zombie_event_grab_npc(ZombieGrabWork *actor, s32 anim_seq, s32 skel_data) {
-    ZombieGrabWork *s1 = F5_PTR_GET(((ZombieGrabGameState *)g_game_state)->actor_list[actor->target_idx], ZombieGrabWork);
+    ZombieGrabWork *s1 = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[actor->target_idx], ZombieGrabWork);
 
     switch (actor->routine.bytes.step) {
     case ZOMBIE_GRAB_INIT:
@@ -456,7 +426,7 @@ void zombie_event_grab_npc(ZombieGrabWork *actor, s32 anim_seq, s32 skel_data) {
 
 void zombie_event_feast(ZombieFeastWork *actor, s32 anim_seq, s32 skel_data) {
     Chunk8 tbl = k_zombie_feast_anim_tbl;
-    ZombieFeastWork *s1 = F5_PTR_GET(((ZombieFeastGameState *)g_game_state)->actor_list[actor->target_idx], ZombieFeastWork);
+    ZombieFeastWork *s1 = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[actor->target_idx], ZombieFeastWork);
 
     switch (actor->routine.bytes.step) {
     case ZOMBIE_FEAST_INIT:
@@ -520,7 +490,7 @@ void zombie_event_die(ZombieDieWork *actor, s32 anim_seq, s32 skel_data) {
         base = F5_PTR_GET(actor->parts, ZombieDiePart);
         flags = base[8].flags;
         p = &base[8];
-        if (((ZombieDieGameState *)g_game_state)->gore_flags & 8) {
+        if (((Re2GameState *)g_game_state)->opt_flags & 8) {
             flags |= ZOMBIE_GORE_PART_FLAGS;
         }
         base[8].flags = flags;
@@ -554,7 +524,7 @@ void zombie_event_die(ZombieDieWork *actor, s32 anim_seq, s32 skel_data) {
 }
 
 void zombie_dead_corpse(ZombieCorpseWork *actor, s32 anim_seq, s32 skel_data) {
-    ZombieShadowSlot *s1 = F5_PTR_GET(actor->shadow_slot, ZombieShadowSlot);
+    Re2ShadowSlot *s1 = F5_PTR_GET(actor->shadow_slot, Re2ShadowSlot);
 
     switch (actor->routine_sub) {
     case ZOMBIE_CORPSE_INIT:
@@ -585,8 +555,8 @@ void zombie_dead_corpse(ZombieCorpseWork *actor, s32 anim_seq, s32 skel_data) {
     case ZOMBIE_CORPSE_TWITCH_ANIM:
         if (actor->shadow_timer != 0) {
             actor->shadow_timer--;
-            s1->size_x += 5;
-            s1->size_z += 5;
+            s1->radius_x += 5;
+            s1->radius_z += 5;
         }
         actor->routine_sub += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_seq), F5_PTR(void, skel_data), ZOMBIE_ANIM_STEP_NORMAL);
         break;
@@ -601,8 +571,8 @@ void zombie_dead_corpse(ZombieCorpseWork *actor, s32 anim_seq, s32 skel_data) {
     case ZOMBIE_CORPSE_TWITCH_WAIT:
         if (actor->shadow_timer != 0) {
             actor->shadow_timer--;
-            s1->size_x += 5;
-            s1->size_z += 5;
+            s1->radius_x += 5;
+            s1->radius_z += 5;
         }
         if (--actor->twitch_delay == -1) {
             actor->routine_sub = 1;
@@ -633,8 +603,8 @@ void zombie_dead_corpse(ZombieCorpseWork *actor, s32 anim_seq, s32 skel_data) {
     case ZOMBIE_CORPSE_BLOOD_POOL:
         if (actor->shadow_timer != 0) {
             actor->shadow_timer--;
-            s1->size_x += 5;
-            s1->size_z += 5;
+            s1->radius_x += 5;
+            s1->radius_z += 5;
         }
         if (actor->shadow_timer == 0) {
             actor->routine_sub = 7;
@@ -686,12 +656,12 @@ void zombie_dead_corpse(ZombieCorpseWork *actor, s32 anim_seq, s32 skel_data) {
     }
 }
 
-void zombie_pl_bite_dispatch(ZombieBiteDispatchWork *actor) {
+void zombie_pl_bite_dispatch(Re2Actor *actor) {
     s16 water_y;
 
-    F5_FPTR_GET(k_zombie_pl_bite_state_tbl[actor->sub_state], ZombieBiteStateFn)();
+    F5_FPTR_GET(k_zombie_pl_bite_state_tbl[actor->routine.bytes.routine_1], ZombieBiteStateFn)();
     water_y = actor->water_y;
-    if ((water_y != 0) && ((F5_PTR_GET(actor->parts, ZombieBiteRootPart)->world_y - ZOMBIE_WATER_SPLASH_Y_OFS) < water_y) && ((actor->anim_frame & BIT_MASK_4) == 1)) {
+    if ((water_y != 0) && ((F5_PTR_GET(actor->parts, Re2PartsWork)->world_y.w - ZOMBIE_WATER_SPLASH_Y_OFS) < water_y) && ((actor->anim_state.bytes.routine_1 & BIT_MASK_4) == 1)) {
         zombie_spawn_water_splash(actor);
     }
 }

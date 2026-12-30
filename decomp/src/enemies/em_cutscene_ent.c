@@ -1,5 +1,6 @@
 /* enemies/em_cutscene_ent.c (5 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 #include "re2_enums.h"
 
@@ -10,14 +11,6 @@
 #define CUTSCENE_ANIM_CMD_BANK1     0x01000700
 #define CUTSCENE_ANIM_STEP_FLAG     0x200
 
-typedef struct {
-    u8 pad[0x19A60];
-    u32 status_flags;
-} CutsceneGameState;
-typedef struct {
-    u8 pad0[0xE];
-    s8 active;
-} CutsceneShadowSlot;
 typedef struct {
     u32 be_flg;
     union {
@@ -38,7 +31,7 @@ typedef struct {
     u8 pad1AC[0x3C];
     s32 anim_seq_cmd;
     u8 pad1EC[0x1C];
-    F5_PTR_CELL(CutsceneShadowSlot) shadow_slot;
+    F5_PTR_CELL(Re2ShadowSlot) shadow_slot;
     u8 pad20C[0xC];
     s32 skel_data_ptr;
     u8 pad21C[0x41];
@@ -51,7 +44,7 @@ typedef struct {
     s32 work_ext[8];
 } CutsceneEntWork;
 
-extern CutsceneGameState g_game_state;
+extern Re2GameState g_game_state;
 typedef void (*k_cutscene_ent_main_state_tbl_PcFn)(void *, s32, s32);
 extern F5_FPTR_CELL(k_cutscene_ent_main_state_tbl_PcFn) k_cutscene_ent_main_state_tbl[];
 
@@ -59,7 +52,7 @@ extern void shadow_alloc_slot(void *, u32, u32, s32, void *);
 extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 
 void cutscene_ent_main(CutsceneEntWork *ent) {
-    if (!(g_game_state.status_flags & CUTSCENE_SYS_FLAG_PAUSED)) {
+    if (!(g_game_state.scenario_flags & CUTSCENE_SYS_FLAG_PAUSED)) {
         F5_FPTR_GET(k_cutscene_ent_main_state_tbl[ent->state.b.routine_0], k_cutscene_ent_main_state_tbl_PcFn)(ent, ent->anim_data_ptr, ent->skel_data_ptr);
     }
 }
@@ -73,7 +66,7 @@ s32 cutscene_ent_init(CutsceneEntWork *ent) {
     ent->invuln_flag = 0;
     ent->hit_state = 0;
     shadow_alloc_slot(&ent->shadow_slot, 0, 0, 0, &ent->pos_x);
-    F5_PTR_GET(ent->shadow_slot, CutsceneShadowSlot)->active = 0;
+    F5_PTR_GET(ent->shadow_slot, Re2ShadowSlot)->active = 0;
     ent->anim_slot_idx = 0;
     ent->next_anim_bank = 0;
     ent->work_ext[0] = 0;

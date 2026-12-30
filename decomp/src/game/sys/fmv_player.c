@@ -1,5 +1,6 @@
 /* game/sys/fmv_player.c (3 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 
 #define FMV_MOVIE_FLAG_CLEAR_BG0     0x0001
@@ -33,18 +34,12 @@ typedef enum FmvRspJobKind {
 } FmvRspJobKind;
 
 typedef struct {
-    u8 pad0[0x19A3C];
-    u32 sys_flags;
-    u8 pad1[0x1C];
-    s32 scenario_flags;
-} FmvGameState;
-typedef struct {
     u16 movie_id;
     u16 flags;
     u8 pad4[0x10E];
 } FmvMovieDesc;
 
-extern FmvGameState g_game_state;
+extern Re2GameState g_game_state;
 extern FmvMovieDesc k_fmvplay_movie_table[];
 extern volatile s32 g_fmvplay_movie_idx;
 extern volatile s32 g_fmv_ovl_skip_flag;
@@ -85,7 +80,7 @@ void fmvplay_start_movie(s32 movie_id) {
     s32 flag;
     s32 da = movie_id, db = mask;
 
-    mask = (g_game_state.scenario_flags < 0) ? FMV_MOVIE_FLAG_SCENARIO_B : FMV_MOVIE_FLAG_SCENARIO_A;
+    mask = (g_game_state.status_flg < 0) ? FMV_MOVIE_FLAG_SCENARIO_B : FMV_MOVIE_FLAG_SCENARIO_A;
     g_fmvplay_movie_idx = 0;
     while ((da ^= db, db ^= da, da ^= db, db ^= da, k_fmvplay_movie_table[g_fmvplay_movie_idx].movie_id != movie_id) || !(k_fmvplay_movie_table[g_fmvplay_movie_idx].flags & mask)) {
         g_fmvplay_movie_idx++;

@@ -1,5 +1,6 @@
 /* enemies/licker/em_licker_main.c (6 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "common.h"
 #include "re2_constants.h"
 #include "re2_enums.h"
@@ -97,10 +98,6 @@ typedef struct {
     u8 pad00[0x66];
     s16 yaw;
 } Player;
-typedef struct {
-    u8 pad00[0x18288];
-    F5_PTR_CELL(Player) cur_enemy;
-} GState;
 typedef struct {
     u8 pad00[4];
     union {
@@ -211,15 +208,6 @@ typedef struct {
     s16 vz;
     s16 pad;
 } LickerInitRotVec;
-typedef struct {
-    u8 pad0[0x18000];
-    struct {
-        u8 pad0[0x2E0];
-        F5_PTR_CELL(void) pl_attack_cb;
-        u8 pad2E4[0x19A3C - 0x182E4];
-        u32 game_flags;
-    } s18000;
-} GameState;
 typedef struct {
     s16 x, y, z, pad;
 } SVec;
@@ -362,7 +350,7 @@ void licker_state_ceiling_ambush(LickerAmbushActor *actor, s32 anim_hdr, s32 ani
             SVECTOR sv = k_licker_ceiling_drop_vec;
             actor->pos_y += LICKER_DROP_Y_OFFSET;
             camutil_rotate_vec_y_mtx(actor->yaw, F5_PTR(void, actor->local_mtx), &sv, &sv);
-            F5_PTR_GET(((GState *)g_game_state)->cur_enemy, Player)->yaw = (actor_atan2_xz(0, 0, sv.vx, sv.vz) + ANGLE_22_5) & ANGLE_270;
+            F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, Player)->yaw = (actor_atan2_xz(0, 0, sv.vx, sv.vz) + ANGLE_22_5) & ANGLE_270;
             em_util_reset_local_rot_mtx(actor);
             actor->state.parts.sub_state++;
         }
@@ -565,7 +553,7 @@ void licker_init(LickerActor *actor, s32 anim_hdr, void *anim_data) {
     actor->invuln_timer = 0;
     actor->dmg_y = 0;
     actor->dmg_x = 0;
-    F5_PTR_SET(((GameState *)g_game_state)->s18000.pl_attack_cb, void, (void *)&licker_pl_attack_dispatch);
+    F5_PTR_SET(((Re2GameState *)g_game_state)->pl_attack_cb, void, (void *)&licker_pl_attack_dispatch);
     actor->anim_ctrl = LICKER_ANIM_INIT;
     skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_hdr), anim_data, LICKER_ANIM_STEP_FAST);
     actor->head_part_idx = 8;
@@ -593,7 +581,7 @@ void licker_init(LickerActor *actor, s32 anim_hdr, void *anim_data) {
     gte_rot_matrix_yxz(&part->rot_x, part->local_mtx);
 
     g_licker_active_tongue_id = 0;
-    if (((GameState *)g_game_state)->s18000.game_flags & LICKER_GAME_FLG_EASY) {
+    if (((Re2GameState *)g_game_state)->sys_flags & LICKER_GAME_FLG_EASY) {
         actor->hp = k_licker_hp_easy_tbl[actor_rand_u8() & BIT_MASK_4];
         if (bitflag_test(&g_common_flags, LICKER_COMMON_FLG_HP_NERF) != 0) {
             actor->hp -= LICKER_HP_NERF_EASY;

@@ -1,5 +1,6 @@
 /* menus/save/saveui_render.c (13 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "common.h"
 #include "re2_constants.h"
 #include "re2_enums.h"
@@ -213,99 +214,6 @@ typedef struct {
     F5_PTR_CELL(void) ot_gfx_ptr;
 } SaveUiGfxGameState;
 typedef struct {
-    u8 pad0[0x2148A];
-    u8 save_player_id;
-    u8 save_stage_id;
-    u8 pad1[0x21494 - 0x2148C];
-    s32 save_status_flags;
-    u8 pad2[0x214A0 - 0x21498];
-    u16 save_count;
-} SaveUiLabelGameState;
-typedef struct {
-    u8 pad_0[0x18534];
-    s32 playtime_retrace_base;
-    u8 pad_18538;
-    u8 audio_stereo_mode;
-    u8 pad_1853A[0x19A3C - 0x1853A];
-    s32 system_flags;
-    u8 pad_19A40[0x19A5C - 0x19A40];
-    s32 status_flags;
-    u8 pad_19A60[0x19A88 - 0x19A60];
-    u8 player_id;
-    u8 pad_19A89[0x19AAA - 0x19A89];
-    u16 player_pos_x;
-    u16 pad_19AAC;
-    u16 player_pos_y;
-    u16 pad_19AB0;
-    u16 player_pos_z;
-    u8 pad_19AB4[0x19AE6 - 0x19AB4];
-    u16 player_rot_y;
-    u8 pad_19AE8[0x19C72 - 0x19AE8];
-    u16 player_hp;
-    u8 pad_19C74[0x19D34 - 0x19C74];
-    u16 equip_item_id;
-    u8 equip_weapon_id;
-    u8 pad_19D37[0x21480 - 0x19D37];
-    s32 save_playtime;
-    u8 pad_21484[0x21489 - 0x21484];
-    u8 save_stereo_mode;
-    u8 save_player_id;
-    u8 pad_2148B;
-    u8 save_se_vol;
-    u8 save_bgm_vol;
-    u8 save_ctrl_scheme;
-    u8 save_equip_weapon_id;
-    u16 save_equip_item_id;
-    u16 pad_21492;
-    s32 save_status_flags;
-    u8 save_inv_cursor;
-    u8 save_inv_mode;
-    u16 save_player_hp;
-    u8 pad_2149C[0x214A2 - 0x2149C];
-    u16 save_pos_x;
-    u16 save_pos_y;
-    u16 save_pos_z;
-    u8 pad_214A8[0x2195C - 0x214A8];
-    u16 save_rot_y;
-} SaveUiPackGameState;
-typedef struct {
-    u8 pad[8];
-    u8 inv_mode;
-    u8 pad9;
-    u8 inv_cursor;
-} SaveUiPackStatWork;
-typedef struct {
-    u8 pad0[0x18539];
-    u8 audio_stereo_mode;
-    u8 pad1[0x1502];
-    s32 system_flags;
-    u8 pad2[0x1C];
-    s32 status_flags;
-    u8 pad3[0x212];
-    u16 player_hp;
-    u8 pad4[0xC0];
-    u16 equip_item_id;
-    u8 equip_weapon_id;
-    u8 pad5[0x7752];
-    u8 save_stereo_mode;
-    u8 pad6[2];
-    u8 save_se_vol;
-    u8 save_bgm_vol;
-    u8 save_ctrl_scheme;
-    u8 save_equip_weapon_id;
-    u16 save_equip_item_id;
-    s32 save_status_flags;
-    u8 save_inv_cursor;
-    u8 save_inv_mode;
-    u16 save_player_hp;
-} SaveUiUnpackGameState;
-typedef struct {
-    u8 pad[8];
-    u8 inv_mode;
-    u8 inv_sub;
-    u8 inv_cursor;
-} SaveUiUnpackStatWork;
-typedef struct {
     u8 b[6];
 } Str6;
 typedef struct {
@@ -368,7 +276,7 @@ extern F5_PTR_CELL(void) g_saveui_fileio_reply_mq_ptr;
 extern s32 g_saveui_reply_mesg_queue;
 extern SaveUiSramSlot g_saveui_sram_slots[];
 extern u8 g_game_state[];
-extern SaveUiUnpackStatWork g_stat_work;
+extern Re2StatusWork g_stat_work;
 extern F5_PTR_CELL(u8) g_saveui_work_ptr;
 
 typedef void *OSMesg;
@@ -743,7 +651,7 @@ s32 saveui_probe_devices(void) {
 }
 
 void saveui_format_slot_label(u8 *dst_label, void *unused_buf, u8 slot_idx) {
-    SaveUiLabelGameState *g = (SaveUiLabelGameState *)g_game_state;
+    Re2GameState *g = (Re2GameState *)g_game_state;
     u8 s2;
     u8 a0;
 
@@ -781,54 +689,54 @@ void saveui_format_slot_label(u8 *dst_label, void *unused_buf, u8 slot_idx) {
     dst_label[SAVEUI_LABEL_ONE_OFF] += (u32)s2 % SAVEUI_DECIMAL_BASE_U;
     dst_label[SAVEUI_LABEL_COUNT_TEN_OFF] += (u32)g->save_count / SAVEUI_DECIMAL_BASE_U;
     dst_label[SAVEUI_LABEL_COUNT_ONE_OFF] += (u32)g->save_count % SAVEUI_DECIMAL_BASE_U;
-    camutil_byte_copy(dst_label + SAVEUI_LABEL_BASE_LEN, &k_saveui_stage_names[g->save_stage_id * SAVEUI_STAGE_NAME_STRIDE], SAVEUI_STAGE_NAME_LEN);
+    camutil_byte_copy(dst_label + SAVEUI_LABEL_BASE_LEN, &k_saveui_stage_names[g->stage_id * SAVEUI_STAGE_NAME_STRIDE], SAVEUI_STAGE_NAME_LEN);
 }
 
 void saveui_pack_game_state(void) {
-    SaveUiPackGameState *g = (SaveUiPackGameState *)g_game_state;
+    Re2GameState *g = (Re2GameState *)g_game_state;
 
-    g->save_player_id = g->player_id;
-    g->save_pos_x = g->player_pos_x;
-    g->save_pos_y = g->player_pos_y;
-    g->save_pos_z = g->player_pos_z;
-    g->save_rot_y = g->player_rot_y;
-    if (g->system_flags & SAVEUI_SYSFLAG_RESET_TIME) {
-        g->save_playtime = 0;
+    g->save_player_id = g->player_char_id;
+    g->save_pos_x = g->player_pos_x.u.lo;
+    g->save_pos_y = g->player_pos_y.u.lo;
+    g->save_pos_z = g->player_pos_z.u.lo;
+    g->save_rot_y = g->pl_rot_y;
+    if (g->sys_flags & SAVEUI_SYSFLAG_RESET_TIME) {
+        g->accum_frames = 0;
     } else {
-        g->save_playtime += n64_sched_wait_retrace(-1) - g->playtime_retrace_base;
-        g->playtime_retrace_base = n64_sched_wait_retrace(-1);
+        g->accum_frames += n64_sched_wait_retrace(-1) - g->start_frame;
+        g->start_frame = n64_sched_wait_retrace(-1);
     }
-    g->save_inv_cursor = g_stat_work.inv_cursor;
-    g->save_inv_mode = g_stat_work.inv_mode;
-    if (((SaveUiPackGameState *)g_game_state)->system_flags & SAVEUI_SYSFLAG_ARRANGE_MODE) {
-        ((SaveUiPackGameState *)g_game_state)->status_flags |= SAVEUI_STATUS_ARRANGE_MODE;
+    g->save_inv_cursor = g_stat_work.equip_item_id;
+    g->save_inv_mode = g_stat_work.equip_slot_idx;
+    if (((Re2GameState *)g_game_state)->sys_flags & SAVEUI_SYSFLAG_ARRANGE_MODE) {
+        ((Re2GameState *)g_game_state)->status_flg |= SAVEUI_STATUS_ARRANGE_MODE;
     }
-    g->save_status_flags = g->status_flags;
-    g->save_player_hp = g->player_hp;
-    g->save_equip_weapon_id = g->equip_weapon_id;
-    g->save_equip_item_id = g->equip_item_id;
+    g->save_status_flags = g->status_flg;
+    g->save_player_hp = g->pl_hp;
+    g->save_equip_weapon_id = g->player_poison_tick;
+    g->save_equip_item_id = g->poison_flg;
     g->save_se_vol = g_snd_se_master_vol;
     g->save_bgm_vol = g_snd_bgm_master_vol;
-    g->save_stereo_mode = g->audio_stereo_mode;
-    g->save_ctrl_scheme = g_pad_control_scheme;
+    g->save_stereo_mode = g->sound_mode;
+    g->control_mode = g_pad_control_scheme;
 }
 
 void saveui_unpack_game_state(void) {
-    ((SaveUiUnpackGameState *)g_game_state)->status_flags = ((SaveUiUnpackGameState *)g_game_state)->save_status_flags;
-    if (((SaveUiUnpackGameState *)g_game_state)->save_status_flags & SAVEUI_STATUS_ARRANGE_MODE) {
-        ((SaveUiUnpackGameState *)g_game_state)->system_flags |= SAVEUI_SYSFLAG_ARRANGE_MODE;
+    ((Re2GameState *)g_game_state)->status_flg = ((Re2GameState *)g_game_state)->save_status_flags;
+    if (((Re2GameState *)g_game_state)->save_status_flags & SAVEUI_STATUS_ARRANGE_MODE) {
+        ((Re2GameState *)g_game_state)->sys_flags |= SAVEUI_SYSFLAG_ARRANGE_MODE;
     }
-    bgm_ctrl_set_stereo_mode(((SaveUiUnpackGameState *)g_game_state)->save_stereo_mode);
-    g_stat_work.inv_cursor = ((SaveUiUnpackGameState *)g_game_state)->save_inv_cursor;
-    g_stat_work.inv_mode = ((SaveUiUnpackGameState *)g_game_state)->save_inv_mode;
-    ((SaveUiUnpackGameState *)g_game_state)->player_hp = ((SaveUiUnpackGameState *)g_game_state)->save_player_hp;
-    ((SaveUiUnpackGameState *)g_game_state)->equip_weapon_id = ((SaveUiUnpackGameState *)g_game_state)->save_equip_weapon_id;
-    ((SaveUiUnpackGameState *)g_game_state)->equip_item_id = ((SaveUiUnpackGameState *)g_game_state)->save_equip_item_id;
-    g_snd_se_master_vol = ((SaveUiUnpackGameState *)g_game_state)->save_se_vol;
-    g_snd_bgm_master_vol = ((SaveUiUnpackGameState *)g_game_state)->save_bgm_vol;
+    bgm_ctrl_set_stereo_mode(((Re2GameState *)g_game_state)->save_stereo_mode);
+    g_stat_work.equip_item_id = ((Re2GameState *)g_game_state)->save_inv_cursor;
+    g_stat_work.equip_slot_idx = ((Re2GameState *)g_game_state)->save_inv_mode;
+    ((Re2GameState *)g_game_state)->pl_hp = ((Re2GameState *)g_game_state)->save_player_hp;
+    ((Re2GameState *)g_game_state)->player_poison_tick = ((Re2GameState *)g_game_state)->save_equip_weapon_id;
+    ((Re2GameState *)g_game_state)->poison_flg = ((Re2GameState *)g_game_state)->save_equip_item_id;
+    g_snd_se_master_vol = ((Re2GameState *)g_game_state)->save_se_vol;
+    g_snd_bgm_master_vol = ((Re2GameState *)g_game_state)->save_bgm_vol;
     se_bank_apply_master_volume(1);
-    ((SaveUiUnpackGameState *)g_game_state)->audio_stereo_mode = ((SaveUiUnpackGameState *)g_game_state)->save_stereo_mode;
-    g_pad_control_scheme = ((SaveUiUnpackGameState *)g_game_state)->save_ctrl_scheme;
+    ((Re2GameState *)g_game_state)->sound_mode = ((Re2GameState *)g_game_state)->save_stereo_mode;
+    g_pad_control_scheme = ((Re2GameState *)g_game_state)->control_mode;
 }
 
 void saveui_clear_events_noop(void) {

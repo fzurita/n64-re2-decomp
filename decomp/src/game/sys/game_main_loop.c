@@ -1,5 +1,6 @@
 /* game/sys/game_main_loop.c (9 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 #include "re2_enums.h"
 
@@ -206,17 +207,6 @@ typedef struct {
     u32 scenario_flags;
 } GameStateMainView;
 typedef struct {
-    u8 pad00[0xCC];
-    u8 logic_paused;
-    s8 demo_wait_flag;
-    u8 fade_state;
-    u8 demo_fast_fade;
-} ScreenFadeCtrlMainView;
-typedef struct {
-    u8 pad00[0xD00C];
-    u8 dialog_flags;
-} MsgWork;
-typedef struct {
     u8 loop_mode;
     u8 muzzle_light_active;
     u8 pad02[0x3E];
@@ -228,10 +218,6 @@ typedef struct {
     u8 demo_next_code;
 } MainCtrl;
 typedef struct {
-    u8 pad[0xCD];
-    u8 demo_wait_flag;
-} ScreenFadeDemoWaitView;
-typedef struct {
     s16 dest_x;
     s16 dest_y;
     s16 dest_z;
@@ -241,35 +227,6 @@ typedef struct {
     u8 dest_cut;
     u8 dest_floor;
 } DoorData;
-typedef struct {
-    u8 pad0[0x184A8];
-    F5_PTR_CELL(DoorData) active_door;
-    u8 pad184AC[0x1590];
-    u32 engine_flags;
-    u8 pad19A40[0x1C];
-    u32 system_flags;
-    u8 pad19A60[0x48];
-    s32 pl_pos_x;
-    s32 pl_pos_y;
-    s32 pl_pos_z;
-    s16 pl_prev_x;
-    s16 pl_prev_y;
-    s16 pl_prev_z;
-    u8 pad19ABA[0x2C];
-    s16 pl_rot_y;
-    u8 pad19AE8[0x13A];
-    u8 pl_floor_level;
-    u8 pad19C23[0x11];
-    s16 pl_col_x;
-    s16 pl_col_z;
-    u8 pad19C38[0xA6];
-    s16 pl_ground_y;
-    u8 pad19CE0[0x7918];
-    s16 cur_stage;
-    u16 cur_room;
-    s16 cur_camera_cut;
-    u16 prev_stage_room;
-} GameStateRoomTransView;
 typedef struct {
     s16 vx;
     s16 vy;
@@ -295,18 +252,6 @@ typedef struct {
     F5_PTR_CELL(RoomLightData) lights;
 } RdtHeaderLightView;
 typedef struct {
-    u8 pad0[0x1827C];
-    F5_PTR_CELL(RdtHeaderLightView) cur_rdt_hdr;
-    u8 pad18280[0x1828];
-    s32 pl_pos_x;
-    u8 pad19AAC[4];
-    s32 pl_pos_z;
-    u8 pad19AB4[0x32];
-    s16 pl_rot_y;
-    u8 pad19AE8[0x7B14];
-    s16 cur_camera_cut;
-} GameStateMuzzleLightView;
-typedef struct {
     u8 pad0;
     u8 muzzle_flags;
     u8 flash_frame;
@@ -323,16 +268,6 @@ typedef struct {
     u8 pad[0x2C];
     F5_PTR_CELL(u8) lights_raw;
 } RdtHeaderRestoreView;
-typedef struct {
-    u8 pad0[0x1827C];
-    F5_PTR_CELL(RdtHeaderRestoreView) cur_rdt_hdr;
-    u8 pad1[0x937C];
-    s16 cur_camera_cut;
-} GameStateLightRestoreView;
-typedef struct {
-    u8 pad[0x21962];
-    u8 costume_flags;
-} GameStateCostumeView;
 
 extern u32 g_boot_build_version_str;
 extern s32 g_debug_hud_enable;
@@ -347,7 +282,7 @@ extern s32 g_main_cached_bg0_id;
 extern s32 g_main_cached_bg1_id;
 extern u8 g_cam_cut_pending_flag;
 extern u8 g_title_return_mode;
-extern MsgWork g_msg_work;
+extern Re2MsgWork g_msg_work;
 extern u32 g_pad_menu_mode_stack;
 extern s32 g_wpn_emd_area_overflow_bytes;
 extern u32 g_rdt_min_free_mem_bytes;
@@ -368,7 +303,7 @@ extern u8 g_gameloop_saved_room_light[];
 extern s8 g_gameloop_saved_costume_nibble;
 extern s32 g_common_flags;
 extern GameStateMainView g_game_state;
-extern ScreenFadeCtrlMainView g_screen_fade_ctrl;
+extern Re2ScreenFadeCtrl g_screen_fade_ctrl;
 extern MainCtrl g_gameloop_ctrl;
 
 extern s32 bitflag_test(void *, s32);
@@ -522,7 +457,7 @@ demo_end:
             if (g_game_state.engine_flags & ENG_FLAG_GAME_OVER) {
                 if (++timer_frm == GAMELOOP_GAMEOVER_DELAY) {
                     mode_ovl_load_and_spawn(1, 3);
-                    g_msg_work.dialog_flags = 0;
+                    g_msg_work.msg_status = 0;
                     timer_frm = -GAMELOOP_GAMEOVER_SENTINEL;
                 }
                 goto after_logic;
@@ -551,7 +486,7 @@ demo_end:
             };
             switch (g_gameloop_ctrl.loop_mode) {
             case GAMELOOP_MODE_FADE_OUT_PREP:
-                if (g_msg_work.dialog_flags & S8_SIGN_BIT) {
+                if (g_msg_work.msg_status & S8_SIGN_BIT) {
                     break;
                 }
                 if (fade_is_channel_done(0) == 0) {
@@ -903,7 +838,7 @@ exit_main:
     g_pad_menu_mode_stack >>= 1;
     if ((g_game_state.engine_flags & ENG_FLAG_DEMO_MODE) && g_screen_fade_ctrl.demo_fast_fade == 0) {
         main_reset_global_game_state();
-        g_screen_fade_ctrl.demo_wait_flag = 0;
+        g_screen_fade_ctrl.intro_sync_state = 0;
         g_game_state.engine_flags |= ENG_FLAG_DEMO_WAIT_EXIT;
         task_spawn(1, (void *)gameloop_wait_demo_exit);
     } else {
@@ -915,7 +850,7 @@ exit_main:
 }
 
 void gameloop_wait_demo_exit(void) {
-    while (((ScreenFadeDemoWaitView *)&g_screen_fade_ctrl)->demo_wait_flag == 0) {
+    while (((Re2ScreenFadeCtrl *)&g_screen_fade_ctrl)->intro_sync_state == 0) {
         task_sleep(1);
     }
     g_demo_skip_flag = 0;
@@ -927,7 +862,7 @@ void gameloop_exec_room_transition(void) {
     s32 prev_room;
 
     pad_rumble_reset_all();
-    while (((GameStateRoomTransView *)&g_game_state)->engine_flags & ENG_FLAG_ROOM_TRANS_REQ) {
+    while (((Re2GameState *)&g_game_state)->sys_flags & ENG_FLAG_ROOM_TRANS_REQ) {
         task_sleep(1);
     }
     if (g_gameloop_enable_door_trans != 0) {
@@ -935,35 +870,35 @@ void gameloop_exec_room_transition(void) {
         task_spawn(1, k_doortrans_task_entry);
     }
     task_sleep(1);
-    d = F5_PTR_GET(((GameStateRoomTransView *)&g_game_state)->active_door, DoorData);
-    ((GameStateRoomTransView *)&g_game_state)->pl_pos_x = ((GameStateRoomTransView *)&g_game_state)->pl_col_x = ((GameStateRoomTransView *)&g_game_state)->pl_prev_x = d->dest_x;
-    ((GameStateRoomTransView *)&g_game_state)->pl_pos_y = ((GameStateRoomTransView *)&g_game_state)->pl_prev_y = d->dest_y;
-    ((GameStateRoomTransView *)&g_game_state)->pl_pos_z = ((GameStateRoomTransView *)&g_game_state)->pl_col_z = ((GameStateRoomTransView *)&g_game_state)->pl_prev_z = d->dest_z;
-    ((GameStateRoomTransView *)&g_game_state)->pl_rot_y = d->dest_rot_y;
-    ((GameStateRoomTransView *)&g_game_state)->pl_floor_level = d->dest_floor;
-    ((GameStateRoomTransView *)&g_game_state)->pl_ground_y = -(((GameStateRoomTransView *)&g_game_state)->pl_floor_level * GAMELOOP_FLOOR_HEIGHT_UNIT);
+    d = F5_PTR_GET(((Re2GameState *)&g_game_state)->active_door, DoorData);
+    ((Re2GameState *)&g_game_state)->player_pos_x.w = ((Re2GameState *)&g_game_state)->pl_col_x = ((Re2GameState *)&g_game_state)->pl_prev_x = d->dest_x;
+    ((Re2GameState *)&g_game_state)->player_pos_y.w = ((Re2GameState *)&g_game_state)->pl_prev_y = d->dest_y;
+    ((Re2GameState *)&g_game_state)->player_pos_z.w = ((Re2GameState *)&g_game_state)->pl_col_z = ((Re2GameState *)&g_game_state)->pl_prev_z = d->dest_z;
+    ((Re2GameState *)&g_game_state)->pl_rot_y = d->dest_rot_y;
+    ((Re2GameState *)&g_game_state)->player_floor_idx = d->dest_floor;
+    ((Re2GameState *)&g_game_state)->player_ground_y = -(((Re2GameState *)&g_game_state)->player_floor_idx * GAMELOOP_FLOOR_HEIGHT_UNIT);
     main_set_room_camera_cut(d->dest_cut);
-    prev_room = ((GameStateRoomTransView *)&g_game_state)->cur_stage;
-    ((GameStateRoomTransView *)&g_game_state)->prev_stage_room = ((prev_room + 1) << 8) + ((GameStateRoomTransView *)&g_game_state)->cur_room;
-    ((GameStateRoomTransView *)&g_game_state)->cur_room = F5_PTR_GET(((GameStateRoomTransView *)&g_game_state)->active_door, DoorData)->dest_room;
-    if (prev_room != F5_PTR_GET(((GameStateRoomTransView *)&g_game_state)->active_door, DoorData)->dest_stage) {
-        ((GameStateRoomTransView *)&g_game_state)->cur_stage = F5_PTR_GET(((GameStateRoomTransView *)&g_game_state)->active_door, DoorData)->dest_stage;
+    prev_room = ((Re2GameState *)&g_game_state)->stage_no;
+    ((Re2GameState *)&g_game_state)->prev_room_cut = ((prev_room + 1) << 8) + ((Re2GameState *)&g_game_state)->room_no;
+    ((Re2GameState *)&g_game_state)->room_no = F5_PTR_GET(((Re2GameState *)&g_game_state)->active_door, DoorData)->dest_room;
+    if (prev_room != F5_PTR_GET(((Re2GameState *)&g_game_state)->active_door, DoorData)->dest_stage) {
+        ((Re2GameState *)&g_game_state)->stage_no = F5_PTR_GET(((Re2GameState *)&g_game_state)->active_door, DoorData)->dest_stage;
         rdt_room_reset_heap();
     }
     bgm_ctrl_room_fadeout_bgm();
     shadow_system_init();
     rdt_room_load_all();
-    while (((GameStateRoomTransView *)&g_game_state)->engine_flags & ENG_FLAG_DOOR_WAIT) {
+    while (((Re2GameState *)&g_game_state)->sys_flags & ENG_FLAG_DOOR_WAIT) {
         task_sleep(1);
     }
-    camutil_switch_camera_cut(((GameStateRoomTransView *)&g_game_state)->cur_camera_cut);
+    camutil_switch_camera_cut(((Re2GameState *)&g_game_state)->cam_id);
     analog_cam_update_yaw();
     fade_set_bg_clear_mode(0, 0);
     camutil_check_camera_zones(1);
     g_cam_cut_pending_flag = 1;
     task_sleep(1);
-    if (((GameStateRoomTransView *)&g_game_state)->system_flags & SYS_FLAG_POST_TRANS_CLR) {
-        ((GameStateRoomTransView *)&g_game_state)->system_flags &= ~SYS_FLAG_POST_TRANS_CLR;
+    if (((Re2GameState *)&g_game_state)->status_flg & SYS_FLAG_POST_TRANS_CLR) {
+        ((Re2GameState *)&g_game_state)->status_flg &= ~SYS_FLAG_POST_TRANS_CLR;
     }
 }
 
@@ -977,7 +912,7 @@ void gameloop_apply_muzzle_light(void) {
     RoomLightData *lt;
     GameloopMuzzleLightCtrl *p;
 
-    lt = &F5_PTR_GET(F5_PTR_GET(((GameStateMuzzleLightView *)&g_game_state)->cur_rdt_hdr, RdtHeaderLightView)->lights, RoomLightData)[((GameStateMuzzleLightView *)&g_game_state)->cur_camera_cut];
+    lt = &F5_PTR_GET(F5_PTR_GET(((Re2GameState *)&g_game_state)->rdt_hdr, RdtHeaderLightView)->lights, RoomLightData)[((Re2GameState *)&g_game_state)->cam_id];
     camutil_byte_copy(g_gameloop_saved_room_light, lt, GAMELOOP_ROOM_LIGHT_SIZE);
     p = (GameloopMuzzleLightCtrl *)(g_gameloop_saved_room_light - 8);
     lt->light_type = 0;
@@ -986,13 +921,13 @@ void gameloop_apply_muzzle_light(void) {
         sv.vx = GAMELOOP_MUZZLE_FWD_OFS;
         sv.vy = 0;
         sv.vz = 0;
-        camutil_rotate_vec_y(((GameStateMuzzleLightView *)&g_game_state)->pl_rot_y, &sv, &sv);
+        camutil_rotate_vec_y(((Re2GameState *)&g_game_state)->pl_rot_y, &sv, &sv);
         p->light_y = -GAMELOOP_MUZZLE_Y_OFS;
         p->color_r = GAMELOOP_MUZZLE_RGB_R;
         p->color_g = GAMELOOP_MUZZLE_RGB_G;
         p->color_b = GAMELOOP_MUZZLE_RGB_B;
-        p->light_x = ((GameStateMuzzleLightView *)&g_game_state)->pl_pos_x + sv.vx;
-        p->light_z = ((GameStateMuzzleLightView *)&g_game_state)->pl_pos_z + sv.vz;
+        p->light_x = ((Re2GameState *)&g_game_state)->player_pos_x.w + sv.vx;
+        p->light_z = ((Re2GameState *)&g_game_state)->player_pos_z.w + sv.vz;
     }
     switch (p->flash_frame) {
     case MUZZLE_FLASH_FRAME_FULL:
@@ -1019,7 +954,7 @@ void gameloop_apply_muzzle_light(void) {
 
 void gameloop_restore_room_light(void) {
     u8 *p;
-    camutil_byte_copy(F5_PTR_GET(F5_PTR_GET(((GameStateLightRestoreView *)&g_game_state)->cur_rdt_hdr, RdtHeaderRestoreView)->lights_raw, u8) + ((GameStateLightRestoreView *)&g_game_state)->cur_camera_cut * GAMELOOP_ROOM_LIGHT_SIZE, g_gameloop_saved_room_light, GAMELOOP_ROOM_LIGHT_SIZE);
+    camutil_byte_copy(F5_PTR_GET(F5_PTR_GET(((Re2GameState *)&g_game_state)->rdt_hdr, RdtHeaderRestoreView)->lights_raw, u8) + ((Re2GameState *)&g_game_state)->cam_id * GAMELOOP_ROOM_LIGHT_SIZE, g_gameloop_saved_room_light, GAMELOOP_ROOM_LIGHT_SIZE);
     p = g_gameloop_saved_room_light - 8;
     if (p[2] >= 2) {
         p[1] = 0;
@@ -1029,9 +964,9 @@ void gameloop_restore_room_light(void) {
 
 void gameloop_sync_costume_nibble(void) {
     if (g_gameloop_saved_costume_nibble == -1) {
-        g_gameloop_saved_costume_nibble = (s8)(((GameStateCostumeView *)&g_game_state)->costume_flags >> 4);
+        g_gameloop_saved_costume_nibble = (s8)(((Re2GameState *)&g_game_state)->opt_flags >> 4);
     } else {
-        ((GameStateCostumeView *)&g_game_state)->costume_flags = (((GameStateCostumeView *)&g_game_state)->costume_flags & BIT_MASK_4) | (((u8)g_gameloop_saved_costume_nibble & BIT_MASK_4) << 4);
+        ((Re2GameState *)&g_game_state)->opt_flags = (((Re2GameState *)&g_game_state)->opt_flags & BIT_MASK_4) | (((u8)g_gameloop_saved_costume_nibble & BIT_MASK_4) << 4);
     }
 }
 

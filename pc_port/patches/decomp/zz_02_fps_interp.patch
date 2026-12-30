@@ -1,6 +1,7 @@
 --- a/game/world/camera_light_util.c
 +++ b/game/world/camera_light_util.c
-@@ -907,7 +907,10 @@
+@@ -844,9 +844,12 @@
+     return 0;
  }
  
 +u32 g_pc_re2_cam_cut_gen = 1U;
@@ -11,16 +12,13 @@
 +    g_pc_re2_cam_cut_gen++;
      main_set_room_camera_cut(cam_id);
      g->cam_zone_ptr = (s32)F5_PTR_ADDR(camutil_find_zone_list_for_cam(cam_id));
+     if (F5_PTR_GET(g->rdt_hdr, Re2RdtHeader) != NULL) {
 --- a/engine/gfx_camera.c
 +++ b/engine/gfx_camera.c
-@@ -178,7 +178,22 @@
+@@ -152,6 +152,21 @@
+     }
      {
          Gfx *_g = gdl++;
-         _g->w0 = GBI_RDPPIPESYNC_W0;
-         _g->w1 = 0;
-     }
-+    {
-+        Gfx *_g = gdl++;
 +        _g->w0 = 0xE0525464U; /* RT64 gEXEnable(0x64) */
 +        _g->w1 = 0x10000064U;
 +    }
@@ -34,8 +32,11 @@
 +        _g->w0 = 0x6400000EU; /* RT64 gEXForceUpscale2D(0) for 3D pass */
 +        _g->w1 = 0U;
 +    }
-     {
-         Gfx *_g = gdl++;
++    {
++        Gfx *_g = gdl++;
+         _g->w0 = GBI_MOVEMEM_VP_W0;
+         _g->w1 = F5_PTR_ADDR(&s->viewport);
+     }
 --- a/game/world/t64_render_queue.c
 +++ b/game/world/t64_render_queue.c
 @@ -650,6 +650,15 @@
@@ -62,7 +63,8 @@
      EMIT(GBI_CMD_MW_NUMLIGHT_W0, T64RQ_NUMLIGHT_STRIDE);
      EMIT(GBI_CMD_MOVEMEM_LIGHT1_W0, F5_PTR_ADDR(&k_t64rq_default_light_ambient[2]));
      EMIT(GBI_CMD_MOVEMEM_LIGHT2_W0, F5_PTR_ADDR(&k_t64rq_default_light_ambient[0]));
-@@ -715,13 +725,16 @@
+@@ -714,6 +724,8 @@
+             }
              EMIT(GBI_CMD_SETPRIMCOLOR_W0, (col->r << 24) | (col->g << 16) | (col->b << 8) | col->a);
              EMIT(GBI_CMD_SETENVCOLOR_W0, (col->er << 24) | (col->eg << 16) | (col->eb << 8) | col->ea);
 +            EMIT(0x6400000CU, pc_re2_xform_id(F5_PTR_ADDR(node->obj), F5_PTR_ADDR(node->sub)));
@@ -70,8 +72,7 @@
              EMIT(GBI_CMD_MTX_MODEL_PUSH_W0, F5_PTR_ADDR(F5_PTR_GET(node->obj, T64DrawObj)->mtx));
              if (node->seg6 != 0) {
                  EMIT(GBI_CMD_MW_SEG2_W0, node->seg6);
-             } else {
-                 EMIT(GBI_CMD_MW_SEG2_W0, F5_PTR_GET(node->sub, T64DrawSubElem)->seg_addr);
+@@ -722,6 +734,7 @@
              }
              EMIT(GBI_CMD_DL_PUSH_W0, F5_PTR_GET(node->sub, T64DrawSubElem)->dl_addr);
              EMIT(GBI_CMD_POPMTX_W0, GBI_MTX_SIZE);
@@ -79,7 +80,8 @@
              node = F5_PTR_GET(node->next, T64DrawNode);
          }
      }
-@@ -1044,13 +1057,16 @@
+@@ -1043,6 +1056,8 @@
+                                     cur_lights = F5_PTR_GET(rn->lights, LightGroup);
                                  }
                              }
 +                            EMIT(0x6400000CU, pc_re2_xform_id(F5_PTR_ADDR(rn->obj), F5_PTR_ADDR(rn->sub)));
@@ -87,8 +89,7 @@
                              EMIT(GBI_CMD_MTX_MODEL_PUSH_W0, F5_PTR_ADDR(F5_PTR_GET(rn->obj, T64DrawObj)->mtx));
                              if (rn->seg6 != 0) {
                                  EMIT(GBI_CMD_MW_SEG2_W0, rn->seg6);
-                             } else {
-                                 EMIT(GBI_CMD_MW_SEG2_W0, F5_PTR_GET(rn->sub, T64DrawSubElem)->seg_addr);
+@@ -1051,6 +1066,7 @@
                              }
                              EMIT(GBI_CMD_DL_PUSH_W0, F5_PTR_GET(rn->sub, T64DrawSubElem)->dl_addr);
                              EMIT(GBI_CMD_POPMTX_W0, GBI_MTX_SIZE);

@@ -1,5 +1,6 @@
 /* enemies/licker_lab/em_licker_lab_actions.c (12 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 
 #define LICKER_RTN_RELAX            0x01040000
@@ -237,15 +238,6 @@ struct LickerTongueActor {
     u8 pad2CB[3];
     s8 height_aim_mode;
 };
-typedef struct {
-    u8 pad00[0x4E];
-    u16 world_x;
-    u16 world_pad0;
-    u16 world_y;
-    u16 world_pad1;
-    u16 world_z;
-    u8 pad58[0x120];
-} LickerClawPart;
 typedef struct LickerClawActor LickerClawActor;
 struct LickerClawActor {
     u8 pad00[4];
@@ -265,7 +257,7 @@ struct LickerClawActor {
     s16 hp;
     s16 attack_hit_flag;
     u8 pad1F6[0x3E];
-    F5_PTR_CELL(LickerClawPart) parts;
+    F5_PTR_CELL(Re2PartsWork) parts;
     u8 pad238[0x18];
     F5_PTR_CELL(LickerClawActor) attacker;
     u8 pad254[0x1B];
@@ -724,7 +716,7 @@ void licker_lab_state_tongue_attack(LickerTongueActor *actor, s32 anim_tbl, s32 
 void licker_lab_state_claw_slash(LickerClawActor *actor, s32 anim_tbl, s32 anim_data) {
 
     SVECTOR sv;
-    LickerClawPart *part = &F5_PTR_GET(actor->parts, LickerClawPart)[13];
+    Re2PartsWork *part = &F5_PTR_GET(actor->parts, Re2PartsWork)[13];
 
     switch (actor->state.b.b2) {
     case LICKER_CLAW_CROUCH_PREP:
@@ -757,9 +749,9 @@ void licker_lab_state_claw_slash(LickerClawActor *actor, s32 anim_tbl, s32 anim_
                     F5_PTR_SET(F5_PTR_GET(actor->target_actor, LickerClawActor)->attacker, LickerClawActor, actor);
                     F5_PTR_GET(actor->target_actor, LickerClawActor)->state.w = RE2_RTN_DAMAGE_0;
                     F5_PTR_GET(actor->target_actor, LickerClawActor)->state.b.b1 += actor_same_facing_hemi(actor, (LickerClawActor *)g_player_actor);
-                    sv.vx = part->world_x;
-                    sv.vy = part->world_y + LICKER_CLAW_BLOOD_Y_OFS;
-                    sv.vz = part->world_z;
+                    sv.vx = part->world_x.u.lo;
+                    sv.vy = part->world_y.u.lo + LICKER_CLAW_BLOOD_Y_OFS;
+                    sv.vz = part->world_z.u.lo;
                     esp_spawn_basic(LICKER_ESP_CLAW_BLOOD, 0, &k_gte_identity_mtx, &sv);
                     pad_rumble_add_small(5, 0);
                     pad_rumble_add_ramp(LICKER_RUMBLE_CLAW_DUR, LICKER_RUMBLE_CLAW_HI, LICKER_RUMBLE_CLAW_LO, 3);

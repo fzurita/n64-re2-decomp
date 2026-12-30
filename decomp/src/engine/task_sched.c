@@ -1,5 +1,6 @@
 /* engine/task_sched.c (15 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 
 #define TASK_SLOT_COUNT           2
@@ -74,15 +75,6 @@ typedef struct {
     s16 state;
     s16 sleep_ticks;
 } TaskSleepSlot;
-typedef struct {
-    u8 pad[0x390];
-    F5_PTR_CELL(TaskSleepSlot) cur_slot;
-} TaskSchedSleepCtx;
-typedef struct {
-    u8 pad[0x390];
-    F5_PTR_CELL(TaskSlot) cur;
-} TaskSchedChainCtx;
-typedef struct { u8 pad[0x390]; F5_PTR_CELL(s16) cur_state_ptr; } TaskSchedExitCtx;
 typedef struct {
     volatile u16 state;
     u8 pad[0x1C6];
@@ -212,15 +204,15 @@ TaskSpawnSlot *task_spawn(s32 slot_idx, s32 entry_addr) {
 }
 
 void task_sleep(s16 sleep_ticks) {
-    F5_PTR_GET(((TaskSchedSleepCtx *)g_task_sched_ctx)->cur_slot, TaskSleepSlot)->sleep_ticks = sleep_ticks;
-    F5_PTR_GET(((TaskSchedSleepCtx *)g_task_sched_ctx)->cur_slot, TaskSleepSlot)->state = TASK_STATE_SLEEPING;
+    F5_PTR_GET(((Re2TaskSchedCtx *)g_task_sched_ctx)->cur_slot, TaskSleepSlot)->sleep_ticks = sleep_ticks;
+    F5_PTR_GET(((Re2TaskSchedCtx *)g_task_sched_ctx)->cur_slot, TaskSleepSlot)->state = TASK_STATE_SLEEPING;
     osJamMesg(&g_tasksched_yield_mq, 0, 0);
     osStopThread(NULL);
 }
 
 void task_exit(void) {
-    TaskSchedExitCtx *p = (TaskSchedExitCtx *)g_task_sched_ctx;
-    *F5_PTR_GET(p->cur_state_ptr, s16) = TASK_STATE_IDLE;
+    Re2TaskSchedCtx *p = (Re2TaskSchedCtx *)g_task_sched_ctx;
+    *F5_PTR_GET(p->cur_slot, s16) = TASK_STATE_IDLE;
     osJamMesg(&g_tasksched_yield_mq, ((F5_PTR_ADDR(p) << 1) & 1U), 0);
     osStopThread(NULL);
 }
@@ -230,8 +222,8 @@ void task_kill(s32 slot_idx) {
 }
 
 s32 task_chain(s32 entry_addr) {
-    TaskSchedChainCtx *ctx = (TaskSchedChainCtx *)g_task_sched_ctx;
-    TaskSlot *cur = F5_PTR_GET(ctx->cur, TaskSlot);
+    Re2TaskSchedCtx *ctx = (Re2TaskSchedCtx *)g_task_sched_ctx;
+    TaskSlot *cur = F5_PTR_GET(ctx->cur_slot, TaskSlot);
 
     if (cur == NULL) {
         return (s32)F5_PTR_ADDR(ctx);

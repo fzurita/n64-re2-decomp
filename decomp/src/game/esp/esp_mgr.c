@@ -1,5 +1,6 @@
 /* game/esp/esp_mgr.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 
 #define ESP_SLOT_COUNT               96
@@ -39,33 +40,11 @@ typedef struct {
     u8 pad1[0x62];
 } EspInitSlot;
 typedef struct {
-    u8 pad0[0x18];
-    s16 flags;
-    u8 pad1[0x7C - 0x1A];
-} EspRoomInitSlot;
-typedef struct {
-    u8 pad0[0x50];
-    F5_PTR_CELL(s32) esp_bank_ids;
-    u8 pad1[4];
-    s32 esp_eff_ptr;
-    s32 esp_tim_ptr;
-} EspRdtHeader;
-typedef struct {
-    u8 pad0[0x1827C];
-    F5_PTR_CELL(EspRdtHeader) rdt_hdr;
-    u8 pad1[4];
-    s32 arena_cur_ptr;
-} EspRoomGameState;
-typedef struct {
     u8 u_ofs;
     u8 v_ofs;
     u8 width;
     u8 height;
 } EspSpriteDef;
-typedef struct {
-    u8 pad0[0x21962];
-    u8 gore_flags;
-} EspSpawnGameState;
 typedef struct {
     s32 m[8];
 } EspBasicMtx;
@@ -350,25 +329,6 @@ typedef struct {
     F5_PTR_CELL(void) src_mtx;
     u8 pad70[0xC];
 } EspKillBankSlot;
-typedef struct { u8 cmd_id; u8 sub_cmd_id; u8 pad2[0x16]; s16 flags; u8 pad1A[3]; u8 tag_id; u8 pad1E[0x5E]; } EspKillTagSlot;
-typedef struct {
-    u8 cmd_id;
-    u8 sub_cmd_id;
-    u8 pad0[0x18 - 2];
-    s16 flags;
-    u8 pad1[2];
-    u8 bank_id;
-    u8 pad2[1];
-    u8 seq_id;
-    u8 pad3[0x7C - 0x1F];
-} EspKillNonPersistSlot;
-typedef struct {
-    u8 cmd_id;
-    u8 sub_cmd_id;
-    u8 pad2[0x16];
-    s16 flags;
-    u8 pad1A[0x62];
-} EspKillAllSlot;
 typedef struct {
     s8 cmd_id;
     u8 pad0[0x1C - 1];
@@ -379,10 +339,6 @@ typedef struct {
     s32 src_mtx_addr;
     u8 pad3[0x7C - 0x70];
 } EspSetCmdSlot;
-typedef struct {
-    s8 cmd_id;
-    u8 pad[0x7B];
-} EspSlotCmdByte;
 typedef struct {
     u8 pad0[4];
     s16 scale_param;
@@ -419,10 +375,6 @@ typedef struct {
     u8 bank_id;
     u8 pad1D[0x5F];
 } EspUpdateSlot;
-typedef struct {
-    u8 pad0[0x19A60];
-    u32 stop_flg;
-} EspUpdateGameState;
 typedef struct {
     u8 cmd_id;
     u8 sub_cmd_id;
@@ -546,14 +498,14 @@ s32 esp_room_init(void) {
 
 
     u32 i = ESP_SLOT_COUNT;
-    EspRoomInitSlot *e = (EspRoomInitSlot *)g_esp_slot_pool;
+    Re2EspWork *e = (Re2EspWork *)g_esp_slot_pool;
     s32 *p;
 
     e += ESP_SLOT_COUNT;
     do {
         e--;
         i--;
-        e->flags = 0;
+        e->be_flg = 0;
     } while (i != 0);
 
     i = ESP_COMMON_BANK_MAX;
@@ -570,14 +522,14 @@ s32 esp_room_init(void) {
         }
     } while (i < ESP_LOADED_BANK_MAX);
 
-    p = F5_PTR_GET(F5_PTR_GET(((EspRoomGameState *)g_game_state)->rdt_hdr, EspRdtHeader)->esp_bank_ids, s32);
+    p = F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->esp_bank_ids, s32);
     if (p == NULL) {
         return 0;
     }
     if (*p != -1) {
-        ((EspRoomGameState *)g_game_state)->arena_cur_ptr = esp_load_banks((u8 *)p, ((EspRoomGameState *)g_game_state)->arena_cur_ptr, ESP_COMMON_BANK_MAX);
+        ((Re2GameState *)g_game_state)->morph_pool_ptr = esp_load_banks((u8 *)p, ((Re2GameState *)g_game_state)->morph_pool_ptr, ESP_COMMON_BANK_MAX);
     }
-    esp_normalize_sprite_y_offsets(F5_PTR_GET(((EspRoomGameState *)g_game_state)->rdt_hdr, EspRdtHeader)->esp_tim_ptr, F5_PTR_GET(((EspRoomGameState *)g_game_state)->rdt_hdr, EspRdtHeader)->esp_eff_ptr);
+    esp_normalize_sprite_y_offsets(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->esp_tim_ptr, F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->esp_eff_ptr);
     return 0;
 }
 
@@ -668,7 +620,7 @@ s32 esp_spawn_basic(u32 spawn_desc, s16 rot_y, EspBasicMtx *src_mtx, s32 *offset
     EspBasicSlot *q;
 
     bank = spawn_desc >> 24;
-    if (!(((EspSpawnGameState *)g_game_state)->gore_flags & ESP_GORE_ENABLE_MASK)) {
+    if (!(((Re2GameState *)g_game_state)->opt_flags & ESP_GORE_ENABLE_MASK)) {
         if ((bank == 0) || (bank == 8) || (bank == 9) || (bank == ESP_BANK_BLOOD_1F) || (bank == ESP_BANK_BLOOD_26)) {
 #if defined(__mips__) || defined(_MIPS_SZPTR)
             return;
@@ -1286,14 +1238,14 @@ s32 esp_kill_by_bank_id(u8 bank_id, u8 seq_id, void *src_mtx) {
 
 s32 esp_kill_by_tag(s32 tag_id) {
 
-    EspKillTagSlot *end = (EspKillTagSlot *)g_esp_work_pool_end;
-    EspKillTagSlot *p = end - ESP_SLOT_COUNT;
+    Re2EspWork *end = (Re2EspWork *)g_esp_work_pool_end;
+    Re2EspWork *p = end - ESP_SLOT_COUNT;
     do {
         p++;
-        if (p->tag_id == tag_id) {
-            p->sub_cmd_id = 0;
+        if (p->owner_id == tag_id) {
+            p->cmd_id_1 = 0;
             p->cmd_id = 0;
-            p->flags = 0;
+            p->be_flg = 0;
         }
     } while (p != end);
     return 0;
@@ -1301,8 +1253,8 @@ s32 esp_kill_by_tag(s32 tag_id) {
 
 void esp_kill_non_persistent(void) {
 
-    EspKillNonPersistSlot *end = (EspKillNonPersistSlot *)g_esp_work_pool_end;
-    EspKillNonPersistSlot *p = end - ESP_SLOT_COUNT;
+    Re2EspWork *end = (Re2EspWork *)g_esp_work_pool_end;
+    Re2EspWork *p = end - ESP_SLOT_COUNT;
 
     do {
         s32 clear;
@@ -1311,32 +1263,32 @@ void esp_kill_non_persistent(void) {
         if (p->bank_id == 0) {
             clear = 0;
         } else if (p->bank_id == 5) {
-            if (p->seq_id == 2) {
+            if (p->sub_id_flags == 2) {
                 clear = 0;
             }
-            if (p->seq_id == 3) {
+            if (p->sub_id_flags == 3) {
                 clear = 0;
             }
         }
         if (clear) {
-            p->sub_cmd_id = 0;
+            p->cmd_id_1 = 0;
             p->cmd_id = 0;
-            p->flags = 0;
+            p->be_flg = 0;
         }
     } while (p != end);
 }
 
 void esp_kill_all(void) {
 
-    EspKillAllSlot *p;
-    EspKillAllSlot *end = (EspKillAllSlot *)g_esp_work_pool_end;
+    Re2EspWork *p;
+    Re2EspWork *end = (Re2EspWork *)g_esp_work_pool_end;
 
     p = end - ESP_SLOT_COUNT;
     do {
         p++;
-        p->sub_cmd_id = 0;
+        p->cmd_id_1 = 0;
         p->cmd_id = 0;
-        p->flags = 0;
+        p->be_flg = 0;
     } while (p != end);
 }
 
@@ -1363,7 +1315,7 @@ s32 esp_set_cmd_by_bank_id(u8 bank_id, u8 seq_id, s8 cmd_id, s32 src_mtx_addr) {
 }
 
 s32 esp_set_slot_cmd(u16 slot_idx, s8 cmd_id) {
-    EspSlotCmdByte *slots = (EspSlotCmdByte *)g_esp_slot_pool;
+    Re2EspWork *slots = (Re2EspWork *)g_esp_slot_pool;
 
     slots[slot_idx].cmd_id = cmd_id;
     return 0;
@@ -1420,7 +1372,7 @@ void esp_update_all(void) {
     EspUpdateSlot *start = (EspUpdateSlot *)g_esp_slot_pool;
     EspUpdateSlot *end = start + ESP_SLOT_COUNT;
 
-    if (((EspUpdateGameState *)g_game_state)->stop_flg & ESP_STOP_FLG_FILTER) {
+    if (((Re2GameState *)g_game_state)->scenario_flags & ESP_STOP_FLG_FILTER) {
         F5_PTR_SET(g_esp_cur_slot, EspUpdateSlot, start);
         do {
             u8 t = F5_PTR_GET(g_esp_cur_slot, EspUpdateSlot)->bank_id;

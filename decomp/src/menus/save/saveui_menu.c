@@ -1,5 +1,6 @@
 /* menus/save/saveui_menu.c (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "common.h"
 #include "re2_constants.h"
 #include "n64_pad.h"
@@ -116,13 +117,6 @@ typedef struct {
     F5_PTR_CELL(PadRing) ring;
 } PadHandle;
 typedef struct {
-    u8 pad0[0x18000];
-    struct {
-        u8 pad0[0x1A3C];
-        u32 sys_flags;
-    } s18000;
-} GameState;
-typedef struct {
     u8 b[21];
 } Name21;
 typedef union {
@@ -215,15 +209,6 @@ typedef struct {
 typedef struct {
     s16 x, y, w, h;
 } Rect;
-typedef struct {
-    u8 pad[0x19A3C];
-    s32 sys_flags;
-} GameStateFadeOut;
-typedef struct {
-    u8 pad[0xE];
-    s8 chan0_mode;
-    s8 chan1_mode;
-} ScreenFadeChannelState;
 
 extern s32 g_main_cached_bg0_id;
 extern s32 g_main_cached_bg1_id;
@@ -261,7 +246,7 @@ extern u8 g_saveui_reply_mesg_buf[];
 extern u8 g_saveui_reply_mesg_queue[];
 extern s32 g_saveui_saved_bg_image_menu;
 extern u8 g_screen_overlay_mode;
-extern ScreenFadeChannelState g_screen_fade_ctrl;
+extern Re2ScreenFadeCtrl g_screen_fade_ctrl;
 extern GameStateSaveUi g_game_state;
 extern F5_PTR_CELL(Work04) g_saveui_work_ptr;
 
@@ -473,7 +458,7 @@ s32 saveui_check_cheat_codes(void) {
     if (btn_pressed_u32(pad, k_saveui_cheat_invuln_seq[g_saveui_cheat_invuln_pos])) {
         g_saveui_cheat_invuln_pos++;
         if (k_saveui_cheat_invuln_seq[g_saveui_cheat_invuln_pos] == 0) {
-            ((GameState *)&g_game_state)->s18000.sys_flags |= SAVEUI_SYS_FLAG_TOFU_EXTRA;
+            ((Re2GameState *)&g_game_state)->sys_flags |= SAVEUI_SYS_FLAG_TOFU_EXTRA;
             return 1;
         }
     } else if (any) {
@@ -483,7 +468,7 @@ s32 saveui_check_cheat_codes(void) {
     if (btn_pressed_u32(pad, k_saveui_cheat_ammo_seq[g_saveui_cheat_ammo_pos])) {
         g_saveui_cheat_ammo_pos++;
         if (k_saveui_cheat_ammo_seq[g_saveui_cheat_ammo_pos] == 0) {
-            ((GameState *)&g_game_state)->s18000.sys_flags = (((GameState *)&g_game_state)->s18000.sys_flags | SAVEUI_SYS_FLAG_EXTRA) & ~SAVEUI_SYS_FLAG_TOFU;
+            ((Re2GameState *)&g_game_state)->sys_flags = (((Re2GameState *)&g_game_state)->sys_flags | SAVEUI_SYS_FLAG_EXTRA) & ~SAVEUI_SYS_FLAG_TOFU;
             return 1;
         }
     } else if (any) {
@@ -1120,8 +1105,8 @@ void saveui_fade_out(s32 is_load) {
     fade_start_channel(SAVEUI_FADE_TARGET, 0, 7, 1);
     fade_set_channel_rect(0, S16_MAX_VAL, HALFWORD_MASK, NULL);
     task_sleep(1);
-    if (is_load == 0 && !(((GameStateFadeOut *)&g_game_state)->sys_flags & SAVEUI_SYS_FLAG_QUIT_PROMPT)) {
-        g_screen_fade_ctrl.chan0_mode = 2;
-        g_screen_fade_ctrl.chan1_mode = 2;
+    if (is_load == 0 && !(((Re2GameState *)&g_game_state)->sys_flags & SAVEUI_SYS_FLAG_QUIT_PROMPT)) {
+        g_screen_fade_ctrl.fade_mode = 2;
+        g_screen_fade_ctrl.vi_hold_flag = 2;
     }
 }

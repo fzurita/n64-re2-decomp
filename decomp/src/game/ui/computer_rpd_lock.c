@@ -1,4 +1,5 @@
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 
 #define PC_RPD_PAD_CONFIRM            0x1000
@@ -73,12 +74,6 @@ typedef struct {
     u8 cancel_requested;
 } PcTermWorkRpdView;
 
-typedef struct {
-    u8 pad00[0xD00C];
-    u8 dialog_flags;
-    u8 padD00D[2];
-    u8 item_prompt_id;
-} MsgWork;
 
 extern u8 k_str_rpd_door_lock_hdr[];
 extern u8 k_str_rpd_doors_released[];
@@ -91,7 +86,7 @@ extern u8 k_str_rpd_press_any_key[];
 extern GameStateRpdLockView g_game_state;
 extern u32 g_common_flags;
 extern u32 g_zapping_event_flags;
-extern MsgWork g_msg_work;
+extern Re2MsgWork g_msg_work;
 extern F5_PTR_CELL(PcTermWorkRpdView) g_pc_term_work_ptr;
 extern u8 k_pc_rpd_text_blob[];
 extern u16 k_pc_rpd_text_offsets[];
@@ -202,7 +197,7 @@ void pc_rpd_door_lock_task(void) {
 
         case PC_RPD_STATE_PROMPT_KEYCARD:
             if (statcore_find_item_slot(ITEM_ID_RPD_KEYCARD) >= 0) {
-                g_msg_work.item_prompt_id = ITEM_ID_RPD_KEYCARD;
+                g_msg_work.msg_item_id = ITEM_ID_RPD_KEYCARD;
                 msg_open_dialogue(0, PC_RPD_KEYCARD_MSG_ID, PC_RPD_KEYCARD_MSG_MODE, MSG_PROMPT_FLAGS_DEFAULT);
             } else {
                 g_game_state.pc_sub_state = PC_RPD_STATE_CLOSE;
@@ -211,9 +206,9 @@ void pc_rpd_door_lock_task(void) {
             break;
 
         case PC_RPD_STATE_WAIT_KEYCARD:
-            if (!(g_msg_work.dialog_flags & MSG_DIALOG_FLAG_ACTIVE)) {
+            if (!(g_msg_work.msg_status & MSG_DIALOG_FLAG_ACTIVE)) {
                 if (statcore_find_item_slot(ITEM_ID_RPD_KEYCARD) >= 0) {
-                    if (!(g_msg_work.dialog_flags & MSG_DIALOG_FLAG_CANCEL)) {
+                    if (!(g_msg_work.msg_status & MSG_DIALOG_FLAG_CANCEL)) {
                         s32 idx;
                         bitflag_set(&g_common_flags, COMMON_FLAG_RPD_LOCKS_OPEN);
                         idx = statcore_find_item_slot(ITEM_ID_RPD_KEYCARD);

@@ -1,25 +1,24 @@
 --- a/game/world/camera_light_util.c
 +++ b/game/world/camera_light_util.c
-@@ -1099,6 +1099,12 @@
-     }
+@@ -1038,6 +1038,12 @@
  
      score = CAM_LOD_MAX_SCORE;
-+    {
+     {
 +        extern s32 pc_hires_lock_enabled(void);
 +        if (pc_hires_lock_enabled()) {
 +            return CAM_LOD_MAX_SCORE;
 +        }
 +    }
-     {
++    {
          s32 sub = (s32)(factor * sum);
          tbl = F5_PTR_GET(F5_PTR_GET(k_camutil_room_lod_bias_ptrs[g->stage_id], F5_PTR_CELL(s8))[g->room_id], s8);
+         score -= sub;
 --- a/engine/gfx_task.c
 +++ b/engine/gfx_task.c
-@@ -781,6 +781,15 @@
-         _g->w0 = GBI_CMD_DL_PUSH_W0;
+@@ -723,6 +723,15 @@
          _g->w1 = F5_PTR_ADDR(&k_gfx_dl_rdp_init_2d);
      }
-+    {
+     {
 +        extern s32 pc_hd_ui_enabled(void);
 +        Gfx *_g = g++;
 +        _g->w0 = 0xE0525464U; /* RT64 gEXEnable(0x64) */
@@ -28,14 +27,13 @@
 +        _g->w0 = 0x6400000EU; /* RT64 gEXForceUpscale2D */
 +        _g->w1 = pc_hd_ui_enabled() ? 1U : 0U;
 +    }
-     {
++    {
          Gfx *_g = g++;
          _g->w0 = GBI_CMD_SETSCISSOR_W0;
+         _g->w1 = (((s32)((f32)g_n64_sched_vi_width * 4.0f) & GBI_SCISSOR_COORD_MASK) << 12) | ((s32)((f32)g_n64_sched_vi_height * 4.0f) & GBI_SCISSOR_COORD_MASK);
 --- a/engine/gfx_prim2d.c
 +++ b/engine/gfx_prim2d.c
-@@ -803,7 +803,13 @@
-                 EMIT(gdl, RDP_CMD_PIPE_SYNC, 0);
-                 g_prim2d_pipe_synced = 1;
+@@ -805,6 +805,12 @@
              }
              EMIT(gdl, GBI_CMD_DL, F5_PTR_ADDR(k_prim2d_dl_setup_fast));
          }
@@ -47,17 +45,17 @@
 +        }
  
          if (g_prim2d_cached_rgba_tag != spr->tag.word || g_prim2d_cached_tex_fmt != tex->fmt) {
-@@ -1018,7 +1024,13 @@
-             GBI(dl, RDP_CMD_PIPE_SYNC, 0);
+             switch (spr->tag.c.mode) {
+@@ -1019,6 +1025,12 @@
              g_prim2d_pipe_synced = 1;
          }
          GBI(dl, GBI_CMD_DL, F5_PTR_ADDR(k_prim2d_dl_setup_fast));
-     }
++    }
 +    {
 +        extern s32 pc_hd_ui_enabled(void);
 +        if (pc_hd_ui_enabled()) {
 +            GBI(dl, RDP_CMD_SET_TEXTFILT, 0);
 +        }
-+    }
+     }
  
      if ((u32)g_prim2d_cached_rgba_tag != poly->u.rgba || (u32)g_prim2d_cached_tex_fmt != tex->f_0.w) {

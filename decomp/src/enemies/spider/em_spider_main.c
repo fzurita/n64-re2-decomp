@@ -1,5 +1,6 @@
 /* enemies/spider/em_spider_main.c (5 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 #include "re2_enums.h"
 
@@ -48,35 +49,6 @@ typedef enum SpiderIdleStep {
     SPIDER_IDLE_WAIT = 1
 } SpiderIdleStep;
 
-typedef struct {
-    u8 pad00[0x19A60];
-    s32 status_flags;
-} SpiderGameStatus;
-typedef struct {
-    u8 pad00[4];
-    u8 routine_0;
-    u8 pad05[0x23];
-    s32 pos_x;
-    s32 pos_y;
-    s32 pos_z;
-    u8 pad34[0x16E];
-    s8 floor_idx;
-    s32 anim_data_ptr;
-    u8 pad1A8[0x70];
-    s32 parts_ptr;
-    u8 pad21C[0x42];
-    s16 ground_y;
-    u8 pad260[0x0F];
-    u8 damage_timer;
-    u8 pad270[0x69];
-    u8 attack_cooldown;
-    u8 pad2DA;
-    u8 in_water_flag;
-} SpiderWork;
-typedef struct {
-    u8 pad0[0x19A3C];
-    s32 difficulty_flags;
-} SpiderGameConfig;
 typedef struct {
     s32 w[8];
 } Copy32;
@@ -194,7 +166,7 @@ typedef struct {
 typedef s32 (*SpiderFloorStateFn)();
 
 extern u8 g_game_state[];
-typedef void (*k_spider_main_state_tbl_PcFn)(SpiderWork *, s32, s32);
+typedef void (*k_spider_main_state_tbl_PcFn)(Re2Actor *, s32, s32);
 extern F5_FPTR_CELL(k_spider_main_state_tbl_PcFn) k_spider_main_state_tbl[];
 extern u16 k_spider_hp_normal_tbl[];
 extern u16 k_spider_hp_easy_tbl[];
@@ -203,11 +175,11 @@ typedef void (*k_spider_surface_mode_tbl_PcFn)(void *, void *, void *);
 extern F5_FPTR_CELL(k_spider_surface_mode_tbl_PcFn) k_spider_surface_mode_tbl[];
 extern s32 k_spider_floor_state_tbl;
 
-extern void col_resolve_actor_all(SpiderWork *);
-extern void col_check_actor_bg(SpiderWork *, s32);
+extern void col_resolve_actor_all(Re2Actor *);
+extern void col_check_actor_bg(Re2Actor *, s32);
 extern s32 aot_get_water_height_at(s32, s32);
-extern void spider_update_blood_pool(SpiderWork *);
-extern void spider_update_spark_fx(SpiderWork *);
+extern void spider_update_blood_pool(Re2Actor *);
+extern void spider_update_spark_fx(Re2Actor *);
 extern s32 actor_rand_u8(void);
 extern void shadow_alloc_slot(void *, u32, u32, s32, void *);
 extern s32 em_util_find_active_by_type(void *, void *, s32, s32);
@@ -217,26 +189,26 @@ extern s32 spider_find_adjacent_wall(void *);
 extern s32 *spider_select_target(void *);
 extern void spider_set_height_aim_flags(void *);
 
-void spider_update(SpiderWork *actor) {
-    if (!(((SpiderGameStatus *)g_game_state)->status_flags & SPIDER_GAME_FLAG_EVENT_PAUSE)) {
-        if (actor->damage_timer & BIT_MASK_7) {
-            actor->damage_timer--;
+void spider_update(Re2Actor *actor) {
+    if (!(((Re2GameState *)g_game_state)->scenario_flags & SPIDER_GAME_FLAG_EVENT_PAUSE)) {
+        if (actor->invuln_timer & BIT_MASK_7) {
+            actor->invuln_timer--;
         }
-        if (actor->attack_cooldown != 0) {
-            actor->attack_cooldown--;
+        if (actor->knockback_flag != 0) {
+            actor->knockback_flag--;
         }
-        F5_FPTR_GET(k_spider_main_state_tbl[actor->routine_0], k_spider_main_state_tbl_PcFn)(actor, actor->anim_data_ptr, actor->parts_ptr);
-        actor->floor_idx = -actor->pos_y / SPIDER_FLOOR_HEIGHT;
+        F5_FPTR_GET(k_spider_main_state_tbl[actor->routine.bytes.routine_0], k_spider_main_state_tbl_PcFn)(actor, actor->anim_chunk_ptr, actor->anim_delta_ptr);
+        actor->floor_no = -actor->pos_y.w / SPIDER_FLOOR_HEIGHT;
         col_resolve_actor_all(actor);
         col_check_actor_bg(actor, SPIDER_BG_COL_RADIUS);
         spider_update_blood_pool(actor);
         spider_update_spark_fx(actor);
-    } else if (actor->in_water_flag != 0) {
-        s32 y = aot_get_water_height_at(actor->pos_x, actor->pos_z) + SPIDER_WATER_SURFACE_OFFSET;
+    } else if (actor->sfx_cooldown != 0) {
+        s32 y = aot_get_water_height_at(actor->pos_x.w, actor->pos_z.w) + SPIDER_WATER_SURFACE_OFFSET;
         if (y < actor->ground_y) {
-            actor->pos_y = y;
+            actor->pos_y.w = y;
         } else {
-            actor->pos_y = actor->ground_y;
+            actor->pos_y.w = actor->ground_y;
         }
     }
 }
@@ -253,7 +225,7 @@ void spider_init(SpiderActorWork *actor, s32 anim_data_ptr, s32 parts_ptr) {
     s0 = actor_rand_u8() & 3;
     {
         s32 hp;
-        if (((SpiderGameConfig *)g_game_state)->difficulty_flags & SPIDER_CFG_EASY_MODE) {
+        if (((Re2GameState *)g_game_state)->sys_flags & SPIDER_CFG_EASY_MODE) {
             hp = k_spider_hp_easy_tbl[actor_rand_u8() & BIT_MASK_4] + s0;
         } else {
             hp = k_spider_hp_normal_tbl[actor_rand_u8() & BIT_MASK_4] + s0;

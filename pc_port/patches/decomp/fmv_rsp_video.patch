@@ -1,14 +1,14 @@
 --- a/game/sys/fmv_rsp_video.c
 +++ b/game/sys/fmv_rsp_video.c
-@@ -1,6 +1,7 @@
- /* game/sys/fmv_rsp_video.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
+@@ -2,6 +2,7 @@
  #include "types.h"
+ #include "re2_types.h"
  #include "re2_constants.h"
 +extern void pc_hle_spin_yield(void);
  
  #define FMVRSP_PHYS_ADDR_MASK        0x0FFFFFFF
  #define FMVRSP_YUV_DMA_CTRL_4ROWS    0x3000
-@@ -302,6 +303,7 @@
+@@ -297,6 +298,7 @@
          g_fmvplay_rsp_job_kind[0] = FMVRSP_JOB_SCALE_BLIT;
          n64_sched_submit_custom_task(&k_fmvrsp_scale_blit_task_tpl, 1);
          while (g_fmvplay_rsp_job_kind[0] != 0) {

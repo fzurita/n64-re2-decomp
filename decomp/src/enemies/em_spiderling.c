@@ -1,5 +1,6 @@
 /* enemies/em_spiderling.c (3 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "common.h"
 #include "re2_constants.h"
 #include "re2_enums.h"
@@ -93,10 +94,6 @@ typedef struct {
     u8 invuln_flags;
 } SpiderlingActor;
 typedef struct {
-    u8 pad[0x19A60];
-    u32 sys_flags;
-} SpiderlingPauseGameState;
-typedef struct {
     u32 flags;
     u32 state_word;
     u8 pad08[0x20];
@@ -187,24 +184,6 @@ typedef struct SpiderlingScurryActor {
     /* 0x2B4 */ F5_PTR_CELL(struct SpiderlingScurryActor) target_actor;
     /* 0x2B8 */ s16 jump_cooldown;
 } SpiderlingScurryActor;
-typedef struct {
-    u8 pad0[0x19A5C];
-    s32 status_flags;
-    u8 pad19A60[0x1A];
-    u16 player_noise_flags;
-    u8 pad19A7C[0x2C0];
-    F5_PTR_CELL(SpiderlingScurryActor) partner_actor;
-} SpiderlingScurryGameState;
-typedef struct {
-    u8 pad0[0x19A5C];
-    s32 status_flags;
-    u8 pad1[0x19D3C - 0x19A60];
-    F5_PTR_CELL(void) partner_actor;
-} SpiderlingPauseTargetState;
-typedef struct {
-    u8 pad[0x19A5C];
-    s32 status_flags;
-} SpiderlingJumpGameState;
 typedef struct SpiderlingWaterActor SpiderlingWaterActor;
 struct SpiderlingWaterActor {
     u32 flags;
@@ -266,31 +245,18 @@ typedef struct {
     SpiderlingBiteState sub;
 } SpiderlingBiteActor;
 typedef struct {
-    u8 pad00[0x19D3C];
-    F5_PTR_CELL(SpiderlingBiteActor) partner_actor;
-} SpiderlingBiteGameState;
-typedef struct {
     s16 vx;
     s16 vy;
     s16 vz;
     s16 pad;
 } SVECTOR;
 typedef struct {
-    u8 pad00[0x4E];
-    u16 world_x;
-    u16 pad50;
-    u16 world_y;
-    u16 pad54;
-    u16 world_z;
-    u8 pad58[0x120];
-} SpiderlingPart;
-typedef struct {
     u8 pad00[0x66];
     s16 rot_y;
     u8 pad68[0x140];
     s16 water_y;
     u8 pad1AA[0x8A];
-    F5_PTR_CELL(SpiderlingPart) parts;
+    F5_PTR_CELL(Re2PartsWork) parts;
     u8 pad238[0x26];
     s16 floor_y;
 } SpiderlingFxActor;
@@ -410,7 +376,7 @@ void spiderling_set_player_flinch(SpiderlingWork *target, u8 hemi);
 s32 spiderling_check_floor_or_water(SpiderlingWork *work);
 
 void spiderling_update(SpiderlingActor *work) {
-    if (!(((SpiderlingPauseGameState *)g_game_state)->sys_flags & SPIDERLING_SYS_FLAG_PAUSED)) {
+    if (!(((Re2GameState *)g_game_state)->scenario_flags & SPIDERLING_SYS_FLAG_PAUSED)) {
         if (work->invuln_flags & BIT_MASK_7) {
             work->invuln_flags--;
         }
@@ -508,7 +474,7 @@ void spiderling_state_scurry_dispatch(SpiderlingScurryActor *work, s32 anim_a, s
     }
     target = (SpiderlingScurryActor *)g_player_actor;
     if ((u32)work->dist_player < SPIDERLING_STOMP_DIST_U) {
-        if ((((SpiderlingScurryGameState *)g_game_state)->player_noise_flags & 6) && work->floor_idx == target->floor_idx) {
+        if ((((Re2GameState *)g_game_state)->hud_flg & 6) && work->floor_idx == target->floor_idx) {
             u32 st = target->state.w & SPIDERLING_STATE_HI16_MASK_U;
             if (st == SPIDERLING_PL_WALK_STATE_1_U || st == SPIDERLING_PL_WALK_STATE_2_U || st == SPIDERLING_PL_WALK_STATE_3_U || st == SPIDERLING_PL_WALK_STATE_4_U) {
                 work->state.w = RE2_RTN_DEAD_0;
@@ -517,8 +483,8 @@ void spiderling_state_scurry_dispatch(SpiderlingScurryActor *work, s32 anim_a, s
             }
         }
     }
-    if (((SpiderlingScurryGameState *)g_game_state)->status_flags & SPIDERLING_STATUS_HAS_PARTNER) {
-        target = F5_PTR_GET(((SpiderlingScurryGameState *)g_game_state)->partner_actor, SpiderlingScurryActor);
+    if (((Re2GameState *)g_game_state)->status_flg & SPIDERLING_STATUS_HAS_PARTNER) {
+        target = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], SpiderlingScurryActor);
         if (work->floor_idx == target->floor_idx && (u32)(work->dist_partner & SPIDERLING_DIST_MASK) < SPIDERLING_STOMP_DIST_U) {
             u32 st = target->state.w & SPIDERLING_STATE_HI16_MASK_U;
             if (st == SPIDERLING_PL_WALK_STATE_1_U || st == SPIDERLING_PL_WALK_STATE_2_U || st == SPIDERLING_PL_WALK_STATE_3_U || st == SPIDERLING_PL_WALK_STATE_4_U) {
@@ -536,11 +502,11 @@ void spiderling_scurry_pause(SpiderlingWork *work) {
         work->action_timer.u = ((actor_rand_u8() & BYTE_MASK) + SPIDERLING_TIMER_BASE) & (work->ai.bite_hit_flag * SPIDERLING_TIMER_BASE + BIT_MASK_6);
         work->ai.bite_hit_flag = 0;
         work->ai.turn_speed = ((SPIDERLING_TURN_SIGN_PATTERN >> (actor_rand_u8() & BIT_MASK_4)) & 1) ? -SPIDERLING_CHASE_TURN_SPEED : SPIDERLING_CHASE_TURN_SPEED;
-        if (((SpiderlingPauseTargetState *)g_game_state)->status_flags & SPIDERLING_STATUS_HAS_PARTNER) {
+        if (((Re2GameState *)g_game_state)->status_flg & SPIDERLING_STATUS_HAS_PARTNER) {
             if (work->dist_player < (work->dist_partner & SPIDERLING_DIST_MASK)) {
                 F5_PTR_SET(work->ai.target_actor, SpiderlingWork, (SpiderlingWork *)g_player_actor);
             } else {
-                F5_PTR_SET(work->ai.target_actor, SpiderlingWork, (SpiderlingWork *)F5_PTR_GET(((SpiderlingPauseTargetState *)g_game_state)->partner_actor, void));
+                F5_PTR_SET(work->ai.target_actor, SpiderlingWork, (SpiderlingWork *)F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], void));
             }
         }
     case SPIDERLING_STEP_RUN:
@@ -643,7 +609,7 @@ void spiderling_state_jump_attack(SpiderlingWork *work) {
     }
     actor_apply_local_vel_yz(work, 0, 0);
     work->vel_y.u += SPIDERLING_GRAVITY_STEP;
-    if ((spiderling_apply_bite_hit((SpiderlingBiteActor *)work, 0) == 0) && (((SpiderlingJumpGameState *)g_game_state)->status_flags & SPIDERLING_STATUS_HAS_PARTNER)) {
+    if ((spiderling_apply_bite_hit((SpiderlingBiteActor *)work, 0) == 0) && (((Re2GameState *)g_game_state)->status_flg & SPIDERLING_STATUS_HAS_PARTNER)) {
         spiderling_apply_bite_hit((SpiderlingBiteActor *)work, 1);
     }
     surface_res = spiderling_check_floor_or_water(work);
@@ -787,7 +753,7 @@ s32 spiderling_apply_bite_hit(SpiderlingBiteActor *work, s32 is_partner) {
         target = (SpiderlingBiteActor *)g_player_actor;
         dist = work->dist_player;
     } else {
-        target = F5_PTR_GET(((SpiderlingBiteGameState *)g_game_state)->partner_actor, SpiderlingBiteActor);
+        target = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], SpiderlingBiteActor);
         dist = work->dist_partner & SPIDERLING_DIST_MASK;
     }
     if (dist < (u32)(target->hit_rad + SPIDERLING_HIT_EXTENT) && (u32)(target->pos_y - work->pos_y) < SPIDERLING_BITE_Y_RANGE_U && s->bite_hit_flag == 0 && !(target->invuln_flags & SPIDERLING_INVULN_LOCK_BIT)) {
@@ -809,20 +775,20 @@ s32 spiderling_apply_bite_hit(SpiderlingBiteActor *work, s32 is_partner) {
 
 void spiderling_spawn_fx(SpiderlingFxActor *work, u8 part_idx, s32 fx_id) {
     SVECTOR sv;
-    SpiderlingPart *p;
+    Re2PartsWork *p;
     SpiderlingFxDesc *e;
     s32 ang;
 
-    p = F5_PTR_GET(work->parts, SpiderlingPart);
+    p = F5_PTR_GET(work->parts, Re2PartsWork);
     p += part_idx;
     e = &k_spiderling_fx_desc_tbl[fx_id & BIT_MASK_7];
     ang = work->rot_y + e->c;
-    sv.vx = p->world_x;
-    sv.vy = p->world_y;
+    sv.vx = p->world_x.u.lo;
+    sv.vy = p->world_y.u.lo;
     if ((fx_id & SPIDERLING_FX_WATER_SURFACE_BIT) && work->water_y < work->floor_y) {
         sv.vy = work->water_y + SPIDERLING_WATER_SURFACE_Y_OFS;
     }
-    sv.vz = p->world_z;
+    sv.vz = p->world_z.u.lo;
     esp_spawn_basic((e->a << 24) | (e->b << 16) | e->d, (s16)ang, &k_gte_identity_mtx, &sv);
 }
 

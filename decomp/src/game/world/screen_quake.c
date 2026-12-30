@@ -1,11 +1,8 @@
 /* game/world/screen_quake.c (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 
-typedef struct {
-    u8 pad[0x19A5C];
-    u32 status_flags;
-} QuakeGameState;
 typedef struct {
     s32 params[10];
 } VideoModeEntry;
@@ -14,7 +11,7 @@ typedef struct {
     u8 step_idx;
 } ScreenQuakeState;
 
-extern QuakeGameState g_game_state;
+extern Re2GameState g_game_state;
 extern VideoModeEntry g_gfx_video_mode_table[];
 extern s32 g_main_active_video_mode;
 extern u8 k_quake_offset_small[];
@@ -25,9 +22,9 @@ extern void n64_sched_vi_configure_mode(s32, s32, s32, s32, s32, s32, s32, s32, 
 void screen_quake_apply_vi_offset(s32 intensity);
 
 void screen_quake_update(void) {
-    if (g_game_state.status_flags & 8) {
+    if (g_game_state.status_flg & 8) {
         screen_quake_apply_vi_offset(1);
-    } else if (g_game_state.status_flags & 4) {
+    } else if (g_game_state.status_flg & 4) {
         screen_quake_apply_vi_offset(2);
     }
 }

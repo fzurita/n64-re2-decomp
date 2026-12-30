@@ -1,5 +1,6 @@
 /* game/weapons/wpn_projectile.c (9 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 #include "re2_enums.h"
 
@@ -246,13 +247,6 @@ typedef struct EnemyHitObj {
 } EnemyHitObj;
 typedef F5_PTR_CELL(EnemyHitObj) EnemyHitObjPtrCell;
 typedef struct {
-    u8 pad00[0x18288];
-    F5_PTR_CELL(EnemyHitObj) player_actor;
-    F5_PTR_CELL(EnemyHitObjPtrCell) enemy_list_end;
-    u8 pad18290[0x17E6];
-    u8 enemy_count;
-} GameStateEnemyHit;
-typedef struct {
     s32 x;
     s32 y;
     s32 z;
@@ -277,27 +271,6 @@ typedef struct {
     u8 pad26E;
     u8 invuln_timer;
 } PlayerHitWork;
-typedef struct {
-    u8 pad0[0x19A5C];
-    u32 status_flags;
-    u8 pad19A60[0x2D8];
-    F5_PTR_CELL(PlayerHitWork) player_ptrs[2];
-    u8 pad19D40[0x7C20];
-    u16 partner_hp;
-} GameStatePlayerHit;
-typedef struct {
-    u8 pad0[0x18210];
-    s8 analog_stick_x;
-    s8 analog_stick_y;
-    u8 pad18212[0x4C];
-    u16 pad_held;
-    u8 pad18260[0x8];
-    u32 pad_trigger;
-    u8 pad1826C[0x180E];
-    u16 weapon_status_flags;
-    u8 pad19A7C[0x7A2C];
-    u32 config_flags;
-} GameStateAim;
 typedef struct {
     u8 pad0[6];
     union {
@@ -680,7 +653,7 @@ s32 wpn_atan2_12bit(s32 dx, s32 dz) {
 }
 
 EnemyHitObj *wpn_check_box_hit_enemies(PosVec *origin, s32 yaw_in, HitBox *hitbox, u32 hit_flags) {
-    GameStateEnemyHit *g = (GameStateEnemyHit *)g_game_state;
+    Re2GameState *g = (Re2GameState *)g_game_state;
     EnemyHitObj *ret = 0;
     EnemyHitObjPtrCell *pp;
     u32 sh;
@@ -793,7 +766,7 @@ EnemyHitObj *wpn_check_box_hit_enemies(PosVec *origin, s32 yaw_in, HitBox *hitbo
             }
         }
         if (hit_flags & WPN_HIT_FLAG_FLOOR_LOW_ZONE) {
-            if (ret->floor_no == F5_PTR_GET(((GameStateEnemyHit *)g_game_state)->player_actor, EnemyHitObj)->floor_no) {
+            if (ret->floor_no == F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, EnemyHitObj)->floor_no) {
                 ret->hit_zone = 0;
             }
         }
@@ -830,10 +803,10 @@ PlayerHitWork *wpn_check_radius_hit_players(VECTOR *origin, u32 radius, s32 dmg)
     ret = NULL;
     i = 0;
     cnt = 1;
-    if (((GameStatePlayerHit *)g_game_state)->status_flags & GAME_STATUS_PARTNER_ACTIVE) {
+    if (((Re2GameState *)g_game_state)->status_flg & GAME_STATUS_PARTNER_ACTIVE) {
         cnt = 2;
     }
-    pp = ((GameStatePlayerHit *)g_game_state)->player_ptrs;
+    pp = ((Re2GameState *)g_game_state)->target_actor_ptrs;
     do {
         pl = F5_PTR_GET(*pp, PlayerHitWork);
         if (!(pl->flags & BE_FLAG_ALIVE) || pl->invuln_timer != 0 || pl->hp < 0 || (pl->status_flags & ACTOR_STATUS_UNHITTABLE_MASK)) {
@@ -849,7 +822,7 @@ PlayerHitWork *wpn_check_radius_hit_players(VECTOR *origin, u32 radius, s32 dmg)
                     ret->state = RE2_RTN_DAMAGE_0;
                     if (i != 0) {
                         ret->hp -= dmg;
-                        ((GameStatePlayerHit *)g_game_state)->partner_hp -= dmg;
+                        ((Re2GameState *)g_game_state)->extra_flags -= dmg;
                         if (ret->hp < 0) {
                             ret->state = RE2_RTN_DEAD_0;
                         }
@@ -927,7 +900,7 @@ void wpn_action_hold_aim_heavy(PlayerAimWork *player, s32 anim_tbl, s32 anim_dat
         }
         player->state_sub.b.sub_state = 1;
         player->anim_seq_state = (tbl[idx] << 24) + WPN_AIM_SEQ_BASE_FLAGS;
-        ((GameStateAim *)g_game_state)->weapon_status_flags |= WPN_STATUS_AIMING_HEAVY;
+        ((Re2GameState *)g_game_state)->hud_flg |= WPN_STATUS_AIMING_HEAVY;
     }
 
     if (!(pad_input & WPN_PAD_AIM)) {
@@ -936,7 +909,7 @@ void wpn_action_hold_aim_heavy(PlayerAimWork *player, s32 anim_tbl, s32 anim_dat
     }
 
     if ((player->weapon_id_flags & WPN_ID_MASK) != WPN_SPARK_SHOT && (player->weapon_id_flags & WPN_ID_MASK) != WPN_GATLING_GUN) {
-        s32 sy = ((GameStateAim *)g_game_state)->analog_stick_y;
+        s32 sy = ((Re2GameState *)g_game_state)->stick_y;
         if ((pad_input & WPN_PAD_UP) || k_analog_stick_deadzone_pos_y < sy) {
             if (!(player->aim_pose_flags.raw & AIM_POSE_UP_BIT)) {
                 player->state_sub.b.sub_state = 0;
@@ -959,8 +932,8 @@ void wpn_action_hold_aim_heavy(PlayerAimWork *player, s32 anim_tbl, s32 anim_dat
         }
     }
 
-    if (!(((GameStateAim *)g_game_state)->config_flags & 1)) {
-        if (((GameStateAim *)g_game_state)->pad_held & WPN_PAD_QUICK_TURN) {
+    if (!(((Re2GameState *)g_game_state)->ctrl_flg & 1)) {
+        if (((Re2GameState *)g_game_state)->pad_trig & WPN_PAD_QUICK_TURN) {
             player->state_sub.h = WPN_STATE_QUICK_TURN;
         }
     }
@@ -970,7 +943,7 @@ void wpn_action_hold_aim_heavy(PlayerAimWork *player, s32 anim_tbl, s32 anim_dat
             player->state_sub.h = WPN_STATE_FIRE;
             return;
         }
-        if (((GameStateAim *)g_game_state)->pad_trigger & WPN_PAD_FIRE) {
+        if (((Re2GameState *)g_game_state)->pad_trig_18268 & WPN_PAD_FIRE) {
             if (statmenu_can_reload_equipped()) {
                 player->state_sub.h = WPN_STATE_RELOAD;
             } else {
@@ -980,7 +953,7 @@ void wpn_action_hold_aim_heavy(PlayerAimWork *player, s32 anim_tbl, s32 anim_dat
     }
 
     {
-        s32 sx = ((GameStateAim *)g_game_state)->analog_stick_x;
+        s32 sx = ((Re2GameState *)g_game_state)->stick_x;
         if ((pad_input & WPN_PAD_LEFT) || sx < k_analog_stick_deadzone_neg_x) {
             player->rot_y -= WPN_HEAVY_AIM_TURN_STEP;
         }

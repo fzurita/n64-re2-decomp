@@ -1,71 +1,71 @@
 --- a/game/world/skel_anim_engine.c
 +++ b/game/world/skel_anim_engine.c
-@@ -130,7 +130,7 @@
+@@ -123,7 +123,7 @@
      u8 pad68[0xC4];
      F5_PTR_CELL(s32) child_part_ptr;
  } SkelCulledBone;
 -typedef struct { u8 pad[7]; u8 bone_count; } SkelMeshHeader;
 +typedef struct { u8 pad[4]; u8 bone_count; u8 pad5[3]; } SkelMeshHeader;
  typedef struct {
-     u8 pad0[0xC4];
-     F5_PTR_CELL(SkelMeshHeader) mesh_hdr_ptr;
-@@ -212,10 +212,10 @@
+     s32 be_flg;
+     s32 bone_param;
+@@ -197,10 +197,10 @@
      F5_PTR_CELL(SkelInitBone) parts;
  } SkelInitActor;
  typedef struct {
--    u16 be_flg;
-     u16 frame_count;
--    u16 bone_param;
-+    u16 be_flg;
-     u16 hdr_flags;
-+    u16 bone_param;
++    u16 frame_count;
+     u16 be_flg;
+-    u16 frame_count;
++    u16 hdr_flags;
+     u16 bone_param;
+-    u16 hdr_flags;
      s16 bone_tree[1];
  } SkelHierarchyHdr;
  typedef struct {
-@@ -323,10 +323,10 @@
+@@ -308,10 +308,10 @@
      F5_PTR_CELL(SkelRebuildBone) parts;
  } SkelRebuildActor;
  typedef struct {
--    u16 be_flg;
-     u16 frame_count;
--    u16 bone_param;
-+    u16 be_flg;
-     u16 hdr_flags;
-+    u16 bone_param;
++    u16 frame_count;
+     u16 be_flg;
+-    u16 frame_count;
++    u16 hdr_flags;
+     u16 bone_param;
+-    u16 hdr_flags;
      s16 bone_tree[1];
  } SkelRebuildHdr;
  typedef struct {
-@@ -457,25 +457,25 @@
-     F5_PTR_CELL(SkelEulerBlendActor) cur_actor_ptr;
- } SkelGameStateEuler;
+@@ -405,25 +405,25 @@
+     u16 ang_vel_x;
+ } SkelDetachPart;
  typedef struct {
--    u16 be_flg;
-     u16 frame_count;
-+    u16 be_flg;
++    u16 frame_count;
+     u16 be_flg;
+-    u16 frame_count;
      union {
          u32 bone_param;
          struct {
--            u16 frame_stride_hi;
-             u16 bone_count;
-+            u16 frame_stride_hi;
++            u16 bone_count;
+             u16 frame_stride_hi;
+-            u16 bone_count;
          } parts;
      } info;
  } SkelAnimTableHdr;
  typedef struct {
--    u16 frame_table_off;
-     u16 frame_count;
-+    u16 frame_table_off;
++    u16 frame_count;
+     u16 frame_table_off;
+-    u16 frame_count;
  } SkelSeqDirEntry;
  typedef union {
      u32 w;
      struct {
--        u16 hi;
-         u16 lo;
-+        u16 hi;
++        u16 lo;
+         u16 hi;
+-        u16 lo;
      } h;
      struct {
          u8 b0;
-@@ -497,13 +497,13 @@
+@@ -445,13 +445,13 @@
      u8 pad2E[0x2A];
      union {
          u32 w;
@@ -81,27 +81,27 @@
      } target_rot_xy;
      s16 target_rot_z;
      u8 pad11A[0x5E];
-@@ -525,17 +525,17 @@
+@@ -473,8 +473,8 @@
      union {
          u32 xy_packed;
          struct {
--            s16 rx;
-             s16 ry;
-+            s16 rx;
++            s16 ry;
+             s16 rx;
+-            s16 ry;
          } pair;
      } rot_xy;
      u16 rz;
-     u8 pad56[0xB6];
+@@ -482,8 +482,8 @@
      union {
          u32 xy_packed;
          struct {
--            s16 tx;
-             s16 ty;
-+            s16 tx;
++            s16 ty;
+             s16 tx;
+-            s16 ty;
          } pair;
      } target_xy;
      s16 tz;
-@@ -578,7 +578,7 @@
+@@ -509,7 +509,7 @@
      u8 pad2E[0xE6];
      union {
          u32 w;
@@ -110,7 +110,7 @@
      } target_rot_xy;
      s16 target_rot_z;
      u8 pad11A[0x5E];
-@@ -883,9 +883,9 @@
+@@ -807,9 +807,9 @@
          F5_PTR_SET(p->mesh_buf_a, void, NULL);
          p->mesh_buf_b = 0;
  
@@ -123,7 +123,7 @@
          model_off += SKEL_MODEL_PART_HEADER_STEP;
          pos_idx += 3;
  
-@@ -894,7 +894,7 @@
+@@ -818,7 +818,7 @@
              u8 *child_ptr = (u8 *)hier_base + (entry >> 16);
              k = entry & HALFWORD_MASK;
              for (k--; k != -1; k--) {
@@ -132,7 +132,7 @@
                  child_ptr++;
                  F5_PTR_SET(base[*cp].parent_mtx, void, &p->m38);
                  F5_PTR_SET(base[*cp].child_part_ptr, void, p);
-@@ -961,9 +961,9 @@
+@@ -885,9 +885,9 @@
          p->ang_vel_x = 0;
          p->ang_vel_y = 0;
          p->ang_vel_z = 0;
@@ -145,7 +145,7 @@
          k += 3;
          p++;
      }
-@@ -1027,16 +1027,16 @@
+@@ -951,16 +951,16 @@
          part->be_flg = SKEL_BONE_FLAG_ACTIVE;
          part->mat.raw.tx_hi = 0;
          part->child_cnt = part_id;
@@ -166,7 +166,7 @@
                  ch++;
                  F5_PTR_SET(base_part[*p].parent_mtx, void, &part->mat.m);
                  F5_PTR_SET(base_part[*p].child_part_ptr, void, part);
-@@ -1270,12 +1270,12 @@
+@@ -1194,12 +1194,12 @@
          part = (SkelEulerBone *)F5_PTR_GET(actor->parts, void);
          p += off;
      }
@@ -180,27 +180,27 @@
 -    part->trans_z = ((s16 *)p)[3];
 +    part->trans_z = ((s16 *)p)[2];
      count = anim_hdr->info.parts.bone_count;
-     lerp_cnt = actor->blend_flg;
+     lerp_cnt = actor->anim_state.bytes.routine_2;
      count2 = count;
-@@ -1700,12 +1700,12 @@
+@@ -1624,12 +1624,12 @@
          part0 = (SkelMtxBlendBone *)F5_PTR_GET(actor->parts, void);
          p += off;
      }
 -    weight = ((s16 *)p)[0];
 +    weight = ((s16 *)p)[1];
-     max_frame = ((SkelSeqDirEntry *)seq_tbl)[actor->move_no].frame_count;
+     max_frame = ((SkelSeqDirEntry *)seq_tbl)[actor->anim_state.bytes.routine_0].frame_count;
      weight *= actor->anim_mask_flg;
 -    part0->trans_x = ((s16 *)p)[1];
 +    part0->trans_x = ((s16 *)p)[0];
      part0->trans_y = weight >> FX_SHIFT;
 -    part0->trans_z = ((s16 *)p)[3];
 +    part0->trans_z = ((s16 *)p)[2];
-     lerp_cnt = actor->blend_flg;
+     lerp_cnt = actor->anim_state.bytes.routine_2;
      count2 = anim_hdr->info.parts.bone_count;
      if (lerp_cnt != 0) {
 --- a/game/world/morph_vertex_anim.c
 +++ b/game/world/morph_vertex_anim.c
-@@ -353,7 +353,7 @@
+@@ -336,7 +336,7 @@
          count = n | ((n << 1) & 1);
          while (--n != -1) {
              Vec3s *v;
@@ -209,7 +209,7 @@
              bn = &bones[b];
              v = F5_PTR(Vec3s, (u32)(b * 6) + F5_PTR_ADDR(frames));
              bn->x = v->x;
-@@ -389,7 +389,7 @@
+@@ -372,7 +372,7 @@
                          s16 *vp;
                          s16 t0, t1, t2;
                          s32 x, y, z;

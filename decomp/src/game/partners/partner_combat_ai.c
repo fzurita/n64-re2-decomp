@@ -1,5 +1,6 @@
 /* game/partners/partner_combat_ai.c (15 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 #include "re2_enums.h"
 
@@ -99,10 +100,6 @@ struct PartnerTargetCheckWork {
     u8 dead_flag;
 };
 typedef struct {
-    u8 pad[8];
-    u8 actor_id;
-} PartnerTargetIdView;
-typedef struct {
     u8 pad0[6];
     s16 sub_state_word;
     u8 pad8[0x1A2];
@@ -112,7 +109,7 @@ typedef struct {
     u8 pad1EB[5];
     u16 aim_flags;
     u8 pad1F2[0x5E];
-    F5_PTR_CELL(PartnerTargetIdView) target_actor;
+    F5_PTR_CELL(Re2Actor) target_actor;
     u8 pad254[0x64];
     u16 ai_flags;
 } PartnerFireAngleWork;
@@ -286,7 +283,7 @@ void partner_gun_check_fire_angle(PartnerFireAngleWork *partner) {
         return;
     }
     if (!(partner->aim_flags & PARTNER_AIM_FLAG_LOCKED_MASK) || (partner->anim_speed == 0)) {
-        F5_FPTR_GET(k_partner_gun_fire_angle_table[k_adaai_enemy_class_table[F5_PTR_GET(partner->target_actor, PartnerTargetIdView)->actor_id - EM_ID_ZOMBIE_COP]], PartnerFireAngleFn)(partner, partner->attr_flags);
+        F5_FPTR_GET(k_partner_gun_fire_angle_table[k_adaai_enemy_class_table[F5_PTR_GET(partner->target_actor, Re2Actor)->id - EM_ID_ZOMBIE_COP]], PartnerFireAngleFn)(partner, partner->attr_flags);
     }
 }
 

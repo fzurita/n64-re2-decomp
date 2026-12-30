@@ -1,5 +1,6 @@
 /* boot/app/rom_archive.c (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_debug.h"
 #include "re2_constants.h"
 
@@ -42,23 +43,6 @@ enum RomArchiveCodecMode {
     ROM_CODEC_ZLIB  = 15
 };
 
-typedef struct { u8 pad[0x19a5c]; u32 flags; } GameState4954;
-typedef struct {
-    u8 pad[0x19a5c];
-    u32 flags;
-} GameState4a20;
-typedef struct {
-    u8 pad[0x19a5c];
-    u32 flags;
-} GameState4a6c;
-typedef struct {
-    u8 pad[0x19a5c];
-    u32 flags;
-} GameState4be4;
-typedef struct {
-    u8 pad[0x19a5c];
-    u32 flags;
-} GameState4c6c;
 typedef struct { s32 off; s32 len; } RomArchiveEntry;
 typedef struct FileEntry {
     s32 off;
@@ -90,7 +74,7 @@ extern s32 g_rom_bitstream_bits_left;
 extern F5_PTR_CELL(u8) g_arena_room_scratch_buf;
 extern F5_PTR_CELL(FileEntry) g_rom_archive_entries;
 extern u32 g_rom_archive_rom_base;
-extern GameState4954 g_game_state;
+extern Re2GameState g_game_state;
 extern F5_PTR_CELL(u8) g_rom_unpack_scratch_top;
 
 extern void romdma_read_sync_swapped_args(u32, void *, s32);
@@ -130,12 +114,12 @@ void rom_archive_init(void) {
     g_rom_archive_load_state = 0;
     F5_PTR_SET(g_rom_archive_entries, FileEntry, (FileEntry *)(F5_PTR_GET(g_rom_archive_dir_buf, u8) + ROM_ARCHIVE_HDR_SIZE));
     F5_PTR_SET(g_rom_archive_name_ptr, u8, F5_PTR_GET(g_rom_archive_dir_buf, u8) + 8);
-    g_game_state.flags &= ~ROM_GAME_FLAG_VOICE_BUSY;
+    g_game_state.status_flg &= ~ROM_GAME_FLAG_VOICE_BUSY;
 }
 
 void rom_voice_reset(void) {
     g_rom_voice_state = 0;
-    g_game_state.flags &= ~ROM_GAME_FLAG_VOICE_BUSY;
+    g_game_state.status_flg &= ~ROM_GAME_FLAG_VOICE_BUSY;
 }
 
 void rom_voice_update(void) {
@@ -147,7 +131,7 @@ void rom_voice_play(s32 bank_id, s32 voice_idx) {
     if (F5_PTR_GET(g_rom_voice_table_ptr_alias, u16) == NULL) {
         return;
     }
-    g_game_state.flags |= ROM_GAME_FLAG_VOICE_BUSY;
+    g_game_state.status_flg |= ROM_GAME_FLAG_VOICE_BUSY;
     g_rom_voice_state = 1;
     val = F5_PTR_GET(g_rom_voice_table_ptr_alias, u16)[voice_idx];
     if (val & ROM_VOICE_LOW_RATE_FLAG) {
@@ -170,7 +154,7 @@ void rom_voice_dispatch_state(void) {
 
 void rom_voice_state_idle(void) {
     g_rom_voice_state = 0;
-    g_game_state.flags &= ~ROM_GAME_FLAG_VOICE_BUSY;
+    g_game_state.status_flg &= ~ROM_GAME_FLAG_VOICE_BUSY;
 }
 
 void rom_voice_state_start(void) {
@@ -193,7 +177,7 @@ void rom_voice_state_wait_end(void) {
 
 void rom_voice_state_finish(void) {
     g_rom_voice_state = 0;
-    g_game_state.flags &= ~ROM_GAME_FLAG_VOICE_BUSY;
+    g_game_state.status_flg &= ~ROM_GAME_FLAG_VOICE_BUSY;
 }
 
 s32 rom_archive_get_unpacked_size(s32 entry_idx) {

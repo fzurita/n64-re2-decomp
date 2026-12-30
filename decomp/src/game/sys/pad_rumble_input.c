@@ -1,5 +1,6 @@
 /* game/sys/pad_rumble_input.c (10 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 #include "n64_pad.h"
 
@@ -100,27 +101,6 @@ typedef struct {
     u16 demo_frame_idx;
 } GameStatePadUpdate;
 typedef struct {
-    u8 pad0[0xD00C];
-    u8 demo_flag0;
-    u8 demo_flag1;
-    u8 demo_flag2;
-    u8 demo_flag3;
-} MsgWorkDemo;
-typedef struct {
-    u8 pad0[0x7C];
-    u16 demo_len;
-    u8 pad7E[8];
-    u16 demo_inputs[1];
-} GameLoopDemoCtrl;
-typedef struct {
-    u8 pad0[8];
-    u32 repeat_mask;
-    u8 repeat_delay;
-    u8 repeat_rate;
-    u8 padE[0xC1];
-    u8 demo_skip_flag;
-} ScreenFadePadCtrl;
-typedef struct {
     u8 pad[8];
     s32 repeat_mask;
     s16 repeat_cfg;
@@ -166,12 +146,12 @@ extern s32 g_pad_menu_mode_stack;
 extern s32 k_pad_dpad_emulate_enabled;
 extern s32 g_pad_stick_dir_pressed;
 extern s32 g_pad_stick_dir_held;
-extern MsgWorkDemo g_msg_work;
+extern Re2MsgWork g_msg_work;
 extern u16 k_pad_btn_remap_table[];
 extern u32 g_pad_input_lock_mask_prev;
 extern u8 g_pad_key_repeat_timer;
 extern u8 g_n64_sched_rumble_duty[2];
-extern GameLoopDemoCtrl g_gameloop_ctrl;
+extern Re2GameLoopCtrl g_gameloop_ctrl;
 extern s32 g_pad_rumble_active_flag;
 extern u8 g_game_state[];
 extern u8 g_screen_fade_ctrl[];
@@ -437,20 +417,20 @@ void pad_ctrl_update_state(void) {
     } else {
         raw = ~((((GameStatePadUpdate *)g_game_state)->p2_btn_hi << 24) + (((GameStatePadUpdate *)g_game_state)->p2_btn_lo << 16) + (((GameStatePadUpdate *)g_game_state)->p1_btn_hi << 8) | ((GameStatePadUpdate *)g_game_state)->p1_btn_lo);
         ((GameStatePadUpdate *)g_game_state)->raw_held.l = raw;
-        if ((((((GameStatePadUpdate *)g_game_state)->raw_trig.l ^ raw) & raw) & PS1_BTN_CIRCLE) || ((GameStatePadUpdate *)g_game_state)->demo_frame_idx >= g_gameloop_ctrl.demo_len) {
+        if ((((((GameStatePadUpdate *)g_game_state)->raw_trig.l ^ raw) & raw) & PS1_BTN_CIRCLE) || ((GameStatePadUpdate *)g_game_state)->demo_frame_idx >= g_gameloop_ctrl.demo_max_frames) {
             if (((GameStatePadUpdate *)g_game_state)->sys_flags & PAD_SYS_DEMO_PLAYBACK) {
-                if (((GameStatePadUpdate *)g_game_state)->demo_frame_idx < g_gameloop_ctrl.demo_len) {
-                    ((ScreenFadePadCtrl *)g_screen_fade_ctrl)->demo_skip_flag = 1;
+                if (((GameStatePadUpdate *)g_game_state)->demo_frame_idx < g_gameloop_ctrl.demo_max_frames) {
+                    ((Re2ScreenFadeCtrl *)g_screen_fade_ctrl)->demo_fast_fade = 1;
                 }
                 ((GameStatePadUpdate *)g_game_state)->raw_held.l = 0;
-                ((GameStatePadUpdate *)g_game_state)->demo_frame_idx = g_gameloop_ctrl.demo_len + 1;
+                ((GameStatePadUpdate *)g_game_state)->demo_frame_idx = g_gameloop_ctrl.demo_max_frames + 1;
             } else {
                 ((GameStatePadUpdate *)g_game_state)->sys_flags |= PAD_SYS_DEMO_DONE;
             }
-            g_msg_work.demo_flag0 = 0;
+            g_msg_work.msg_status = 0;
             g_msg_work.demo_flag1 = 0;
             g_msg_work.demo_flag2 = 0;
-            g_msg_work.demo_flag3 = 0;
+            g_msg_work.msg_item_id = 0;
         } else if (((GameStatePadUpdate *)g_game_state)->sys_flags & PAD_SYS_DEMO_PLAYBACK) {
             ((GameStatePadUpdate *)g_game_state)->p1_stick_x = 0;
             ((GameStatePadUpdate *)g_game_state)->p1_stick_y = 0;
@@ -487,17 +467,17 @@ void pad_ctrl_update_state(void) {
     ((GameStatePadUpdate *)g_game_state)->p2_raw_trig = ((GameStatePadUpdate *)g_game_state)->raw_trig.l >> 16;
     ((GameStatePadUpdate *)g_game_state)->p1_raw_trig = ((GameStatePadUpdate *)g_game_state)->raw_trig.w.l;
 
-    if (((GameStatePadUpdate *)g_game_state)->raw_trig.l & ((ScreenFadePadCtrl *)g_screen_fade_ctrl)->repeat_mask) {
-        g_pad_key_repeat_timer = ((ScreenFadePadCtrl *)g_screen_fade_ctrl)->repeat_delay;
+    if (((GameStatePadUpdate *)g_game_state)->raw_trig.l & ((Re2ScreenFadeCtrl *)g_screen_fade_ctrl)->repeat_mask) {
+        g_pad_key_repeat_timer = ((Re2ScreenFadeCtrl *)g_screen_fade_ctrl)->repeat_delay;
     } else {
         if (g_pad_key_repeat_timer != 0) {
-            if (((GameStatePadUpdate *)g_game_state)->raw_held.l & ((ScreenFadePadCtrl *)g_screen_fade_ctrl)->repeat_mask) {
+            if (((GameStatePadUpdate *)g_game_state)->raw_held.l & ((Re2ScreenFadeCtrl *)g_screen_fade_ctrl)->repeat_mask) {
                 g_pad_key_repeat_timer--;
             }
             ((GameStatePadUpdate *)g_game_state)->sys_flags &= S32_MAX_VAL;
             return;
         }
-        g_pad_key_repeat_timer = ((ScreenFadePadCtrl *)g_screen_fade_ctrl)->repeat_rate;
+        g_pad_key_repeat_timer = ((Re2ScreenFadeCtrl *)g_screen_fade_ctrl)->repeat_rate;
     }
     ((GameStatePadUpdate *)g_game_state)->sys_flags |= S32_SIGN_BIT;
 }

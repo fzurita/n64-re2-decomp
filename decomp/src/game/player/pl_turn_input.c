@@ -1,4 +1,5 @@
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 
 #define PL_TURN_SPD_FINE        80
@@ -38,24 +39,13 @@ typedef struct {
     s16 hp;
 } PlayerTurnActor;
 
-typedef struct {
-    u8 pad0[0x18210];
-    s8 stick_x;
-    s8 stick_y;
-    u8 pad18212[0x184A];
-    s32 status_flags;
-    u8 pad19A60[0x2D4];
-    u16 poison_timer;
-    u8 pad19D36[0x7758];
-    u8 control_mode;
-} PlayerInputGameState;
 
 extern f32 fmath_rsqrtf(f32);
 extern s32 col_pl_check_climb_drop(s32);
 extern void analog_cam_update_yaw(void);
 extern void analog_pl_steer_heading(PlayerTurnActor *, u32);
 extern s32 sca_trigger_stairs(PlayerTurnActor *, s32, void *);
-extern PlayerInputGameState g_game_state;
+extern Re2GameState g_game_state;
 extern s8 k_analog_stick_deadzone_pos_x;
 extern s8 k_analog_stick_deadzone_neg_x;
 extern s8 k_analog_stick_deadzone_pos_y;
@@ -76,7 +66,7 @@ void pl_input_turn(PlayerTurnActor *player, s32 btn_held, s32 btn_trig) {
         if (hp < PL_HP_CAUTION_THRESH) {
             player->health_tier = 1;
         }
-        if (g_game_state.poison_timer != 0) {
+        if (g_game_state.poison_flg != 0) {
             player->health_tier = 1;
         }
         if (hp < PL_HP_DANGER_THRESH) {
@@ -106,7 +96,7 @@ void pl_input_turn(PlayerTurnActor *player, s32 btn_held, s32 btn_trig) {
     }
     if ((btn_held & PL_BTN_FORWARD) || k_analog_stick_deadzone_pos_y < v1) {
         player->state_word = RE2_RTN_MOVE_1;
-        if (((btn_held & PL_BTN_RUN) || k_analog_stick_run_thresh_y < v1) && !(g_game_state.status_flags & GS_STATUS_NO_RUN)) {
+        if (((btn_held & PL_BTN_RUN) || k_analog_stick_run_thresh_y < v1) && !(g_game_state.status_flg & GS_STATUS_NO_RUN)) {
             player->state_word = RE2_RTN_MOVE_2;
         }
     }
@@ -126,7 +116,7 @@ void pl_input_turn(PlayerTurnActor *player, s32 btn_held, s32 btn_trig) {
             return;
         }
         if (btn_trig & PL_BTN_ACTION) {
-            g_game_state.status_flags |= GS_STATUS_ACTION_TRIG;
+            g_game_state.status_flg |= GS_STATUS_ACTION_TRIG;
         }
     }
     if ((btn_held & PL_BTN_AIM) && (player->equip_flags & PL_EQUIP_WEAPON_MASK)) {

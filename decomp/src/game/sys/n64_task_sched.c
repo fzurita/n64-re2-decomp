@@ -66,9 +66,6 @@ typedef enum N64SchedTaskId {
 } N64SchedTaskId;
 
 typedef struct {
-    u8 pad[0x38];
-} SchedProfSlot;
-typedef struct {
     u8 state;
     u64 t_start;
     u64 t_end;
@@ -80,10 +77,6 @@ typedef struct {
 typedef struct {
     u8 raw[0x40];
 } Task64;
-typedef struct {
-    u8 pad[4];
-    u8 audio_state;
-} SchedTaskStateRow;
 typedef struct {
     u32 d[20];
 } SchedViModeBlock;

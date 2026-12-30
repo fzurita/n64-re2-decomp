@@ -1,5 +1,6 @@
 /* enemies/super_tyrant/em_super_tyrant_core.c (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "common.h"
 #include "re2_constants.h"
 #include "re2_enums.h"
@@ -112,10 +113,6 @@
 #define STYR_INIT_SIGHT_RANGE        800
 
 typedef struct {
-    u8 pad00[0x18270];
-    s32 gib_timer_flag;
-} SuperTyrantGibGameState;
-typedef struct {
     s16 vx, vy, vz, pad;
 } SVECTOR;
 typedef struct {
@@ -181,29 +178,15 @@ typedef struct {
     s32 vx, vy, vz, pad;
 } VECTOR;
 typedef struct {
-    u32 flags;
-    u8 pad04[0x48];
-    s32 world_x;
-    s32 world_y;
-    s32 world_z;
-    u8 pad58[0x120];
-} SuperTyrantPlacePart;
-typedef struct {
     u8 pad00[0x1A2];
     u8 col_floor_idx;
     u8 pad1A3[0x91];
-    F5_PTR_CELL(SuperTyrantPlacePart) parts;
+    F5_PTR_CELL(Re2PartsWork) parts;
 } SuperTyrantPlaceWork;
 typedef struct {
     u16 id;
     u8 pad[18];
 } SuperTyrantGibIdEntry;
-typedef struct {
-    u8 pad[0x19AAA];
-    u16 pl_pos_x_lo;
-    u8 pad19AAC[6];
-    u16 pl_pos_z_lo;
-} SuperTyrantClawGameState;
 typedef union {
     s32 l;
     struct {
@@ -248,17 +231,8 @@ typedef struct {
     s32 t[3];
 } MATRIX;
 typedef struct {
-    u8 pad0[0xC];
-    s16 morph_weight;
-} SuperTyrantHeartMorph;
-typedef struct {
-    u8 pad0[0x120];
-    F5_PTR_CELL(SuperTyrantHeartMorph) morph_data;
-    u8 pad124[0x54];
-} SuperTyrantHeartPart;
-typedef struct {
     u8 pad0[0x234];
-    F5_PTR_CELL(SuperTyrantHeartPart) parts;
+    F5_PTR_CELL(Re2PartsWork) parts;
     u8 pad238[0x82];
     s8 heart_phase;
 } SuperTyrantHeartWork;
@@ -293,16 +267,6 @@ typedef struct {
     s16 yaw_ofs;
     s32 part_idx;
 } SuperTyrantHitBloodEntry;
-typedef struct {
-    u8 pad[0x18264];
-    u32 status_flags;
-} SuperTyrantBleedGameState;
-typedef struct {
-    u8 pad[4];
-    s32 routine_word;
-    u8 pad2[0x248];
-    F5_PTR_CELL(void) attacker_ptr;
-} SuperTyrantStaggerPlayer;
 typedef struct { u8 pad[8]; u16 part_idx; u16 flags; } SuperTyrantSparkFxEntry;
 typedef struct {
     u8 pad[6];
@@ -345,29 +309,6 @@ typedef struct {
     u8 pad34[0x1AC];
     u8 vel_x;
 } SuperTyrantKnockbackWork;
-typedef struct {
-    u8 pad0[0x1827C];
-    F5_PTR_CELL(u8) room_lights_ptr;
-    u8 pad1[0x18538 - 0x18280];
-    u8 frame_toggle;
-    u8 pad2[0x215FC - 0x18539];
-    s16 light_slot_idx;
-} SuperTyrantAuraGameState;
-typedef struct {
-    u8 pad0[0x18264];
-    u32 status_flags;
-    u8 pad18268[0x17F4];
-    u32 event_flags;
-    u32 scenario_flags;
-    u8 pad19A64[0x46];
-    s16 pl_pos_x_lo;
-    u8 pad19AAC[0x6];
-    s16 pl_pos_z_lo;
-    u8 pad19AB4[0x32];
-    u16 pl_rot_y;
-    u8 pad19AE8[0x142];
-    u16 pl_weapon_id;
-} SuperTyrantUpdateGameState;
 struct SuperTyrantUpdateWork;
 typedef void (*SuperTyrantUpdateFxFn)(struct SuperTyrantUpdateWork *);
 typedef struct SuperTyrantUpdateWork {
@@ -410,12 +351,6 @@ typedef struct SuperTyrantUpdateWork {
     u16 dash_timer;
     u8 aura_light_active;
 } SuperTyrantUpdateWork;
-typedef struct {
-    u8 pad0[0x18304];
-    F5_PTR_CELL(void) pl_grab_cb;
-    u8 pad18308[0x1734];
-    u32 game_flags;
-} SuperTyrantInitGameState;
 typedef struct {
     u32 be_flg;
     s32 routine_word;
@@ -483,27 +418,11 @@ typedef struct {
     u16 dash_timer;
 } SuperTyrantChaseWork;
 typedef struct {
-    u8 pad0[0x19C72];
-    s16 pl_hp;
-} SuperTyrantChaseGameState;
-typedef struct {
     s16 vx, vy, vz, pad;
 } SuperTyrantSwipeOfsVec;
 typedef struct {
     s32 vx, vy, vz;
 } SuperTyrantSwipeTargetPos;
-typedef struct {
-    u8 pad0[0x19A60];
-    u32 scenario_flags;
-    u8 pad19A64[0x44];
-    s32 pl_pos_x;
-    s32 pl_pos_y;
-    s32 pl_pos_z;
-    u8 pad19AB4[0x102];
-    u16 pl_hit_radius;
-    u8 pad19BB8[0xBA];
-    s16 pl_hp;
-} SuperTyrantSwipeGameState;
 typedef struct {
     u8 pad0[0x4];
     union {
@@ -636,7 +555,7 @@ void super_tyrant_init_gibs(SuperTyrantGibWork *work) {
     SuperTyrantGibPart *part;
     SVECTOR sv;
 
-    ((SuperTyrantGibGameState *)g_game_state)->gib_timer_flag = STYR_GIB_TIMER_INIT;
+    ((Re2GameState *)g_game_state)->gib_timer_flag = STYR_GIB_TIMER_INIT;
     for (i = 0; i < STYR_GIB_PART_COUNT; i++) {
         p = &((SuperTyrantGibInitState *)g_super_tyrant_gib_states)[i];
         part = &F5_PTR_GET(work->parts, SuperTyrantGibPart)[p->part_id];
@@ -743,17 +662,17 @@ void super_tyrant_place_gibs(SuperTyrantPlaceWork *work, s16 base_x, s16 base_z)
     s32 pad[2];
     VECTOR v;
     u32 i;
-    SuperTyrantPlacePart *p;
+    Re2PartsWork *p;
 
     for (i = 0; i < STYR_GIB_PART_COUNT; i++) {
         s32 x = base_x + STYR_GIB_ARENA_ORIGIN_X;
         s32 z = base_z + STYR_GIB_ARENA_ORIGIN_Z;
-        p = &F5_PTR_GET(work->parts, SuperTyrantPlacePart)[((SuperTyrantGibIdEntry *)g_super_tyrant_gib_states)[i].id];
-        p->world_x = x + p->world_x;
-        p->world_z = z + p->world_z;
-        v.vx = p->world_x;
+        p = &F5_PTR_GET(work->parts, Re2PartsWork)[((SuperTyrantGibIdEntry *)g_super_tyrant_gib_states)[i].id];
+        p->world_x.w = x + p->world_x.w;
+        p->world_z.w = z + p->world_z.w;
+        v.vx = p->world_x.w;
         v.vy = 0;
-        v.vz = p->world_z;
+        v.vz = p->world_z.w;
         if (sca_check_actor_collision(&v, 0, 1 << work->col_floor_idx, STYR_GIB_COL_MASK) != 0) {
             p->flags = 0;
         }
@@ -802,9 +721,9 @@ s32 super_tyrant_check_claw_hit(SuperTyrantClawWork *work, s32 part_idx, u16 fra
         a1 += arc_margin * 2;
         pa = (actor_atan2_xz(work->pos_x.h.lo, work->pos_z.h.lo, pl->pos_x.h.lo, pl->pos_z.h.lo) - a0) & ANGLE_MASK;
         if (pa > 0 && pa < a1) {
-            vec.x = ((SuperTyrantClawGameState *)g_game_state)->pl_pos_x_lo;
+            vec.x = ((Re2GameState *)g_game_state)->player_pos_x.u.lo;
             vec.y = part->world_y.h.lo;
-            vec.z = ((SuperTyrantClawGameState *)g_game_state)->pl_pos_z_lo;
+            vec.z = ((Re2GameState *)g_game_state)->player_pos_z.u.lo;
             esp_spawn_basic(STYR_ESP_CLAW_HIT, work->rot_y, &k_gte_identity_mtx, &vec);
             work->hit_confirmed = 1;
             return 1;
@@ -886,14 +805,14 @@ enum SuperTyrantClawSwipeStep {
 };
 
 void super_tyrant_update_heart_pulse(SuperTyrantHeartWork *work) {
-    SuperTyrantHeartPart *part = &F5_PTR_GET(work->parts, SuperTyrantHeartPart)[5];
+    Re2PartsWork *part = &F5_PTR_GET(work->parts, Re2PartsWork)[5];
 
     switch (work->heart_phase) {
     case STYR_HEART_INIT:
         g_super_tyrant_heart_pulse_step = 0;
         work->heart_phase++;
     case STYR_HEART_EXPAND_IN:
-        F5_PTR_GET(part->morph_data, SuperTyrantHeartMorph)->morph_weight = (g_super_tyrant_heart_pulse_step * (g_super_tyrant_heart_pulse_step << 11)) / STYR_HEART_PULSE_DENOM_U;
+        F5_PTR_GET(part->morph_weights, Re2MorphWork)->weight_a = (g_super_tyrant_heart_pulse_step * (g_super_tyrant_heart_pulse_step << 11)) / STYR_HEART_PULSE_DENOM_U;
         morph_anim_eval_part_and_bones(work, part);
         if (++g_super_tyrant_heart_pulse_step == STYR_HEART_PULSE_MAX_STEP) {
             work->heart_phase++;
@@ -903,11 +822,11 @@ void super_tyrant_update_heart_pulse(SuperTyrantHeartWork *work) {
         if (--g_super_tyrant_heart_pulse_step == 0) {
             work->heart_phase++;
         }
-        F5_PTR_GET(part->morph_data, SuperTyrantHeartMorph)->morph_weight = FX_ONE - (g_super_tyrant_heart_pulse_step * (g_super_tyrant_heart_pulse_step << 11)) / STYR_HEART_PULSE_DENOM_U;
+        F5_PTR_GET(part->morph_weights, Re2MorphWork)->weight_a = FX_ONE - (g_super_tyrant_heart_pulse_step * (g_super_tyrant_heart_pulse_step << 11)) / STYR_HEART_PULSE_DENOM_U;
         morph_anim_eval_part_and_bones(work, part);
         break;
     case STYR_HEART_SHRINK_IN:
-        F5_PTR_GET(part->morph_data, SuperTyrantHeartMorph)->morph_weight = FX_ONE - (g_super_tyrant_heart_pulse_step * (g_super_tyrant_heart_pulse_step << 11)) / STYR_HEART_PULSE_DENOM_U;
+        F5_PTR_GET(part->morph_weights, Re2MorphWork)->weight_a = FX_ONE - (g_super_tyrant_heart_pulse_step * (g_super_tyrant_heart_pulse_step << 11)) / STYR_HEART_PULSE_DENOM_U;
         morph_anim_eval_part_and_bones(work, part);
         if (++g_super_tyrant_heart_pulse_step == STYR_HEART_PULSE_MAX_STEP) {
             work->heart_phase++;
@@ -917,7 +836,7 @@ void super_tyrant_update_heart_pulse(SuperTyrantHeartWork *work) {
         if (--g_super_tyrant_heart_pulse_step == 0) {
             work->heart_phase = 1;
         }
-        F5_PTR_GET(part->morph_data, SuperTyrantHeartMorph)->morph_weight = (g_super_tyrant_heart_pulse_step * (g_super_tyrant_heart_pulse_step << 11)) / STYR_HEART_PULSE_DENOM_U;
+        F5_PTR_GET(part->morph_weights, Re2MorphWork)->weight_a = (g_super_tyrant_heart_pulse_step * (g_super_tyrant_heart_pulse_step << 11)) / STYR_HEART_PULSE_DENOM_U;
         morph_anim_eval_part_and_bones(work, part);
         break;
     }
@@ -1000,7 +919,7 @@ void super_tyrant_tick_bleed_fx(SuperTyrantCoreWork *work) {
     case STYR_BLEED_TICK_FINAL:
         g_super_tyrant_bleed_saved_zone.word = (s32) work->hit_zone;
         work->hit_zone = g_super_tyrant_bleed_hit_zone;
-        if (((SuperTyrantBleedGameState *)g_game_state)->status_flags & STYR_STATUS_FLAG_HIT_WINDOW) {
+        if (((Re2GameState *)g_game_state)->key_held & STYR_STATUS_FLAG_HIT_WINDOW) {
             super_tyrant_spawn_hit_blood((SuperTyrantBloodWork *)work, 1, 0, 6, STYR_BLEED_SCALE_TICK, 3);
         }
         work->hit_zone = g_super_tyrant_bleed_saved_zone.bytes.low;
@@ -1014,9 +933,9 @@ void super_tyrant_tick_bleed_fx(SuperTyrantCoreWork *work) {
 }
 
 void super_tyrant_stagger_player(void *attacker_ptr) {
-    SuperTyrantStaggerPlayer *p = (SuperTyrantStaggerPlayer *)g_player_actor;
-    F5_PTR_SET(p->attacker_ptr, void, attacker_ptr);
-    p->routine_word = RE2_RTN_DAMAGE_0;
+    Re2Actor *p = (Re2Actor *)g_player_actor;
+    F5_PTR_SET(p->target_actor, void, attacker_ptr);
+    p->routine.s_word = RE2_RTN_DAMAGE_0;
     ((u8 *)p)[5] += actor_same_facing_hemi(attacker_ptr, p);
 }
 
@@ -1208,8 +1127,8 @@ typedef struct {
 void super_tyrant_update_aura_light(SuperTyrantPlayerRef *work) {
     SuperTyrantAuraLight *light;
 
-    light = F5_PTR_GET(((SuperTyrantRoomLights *)F5_PTR_GET(((SuperTyrantAuraGameState *)g_game_state)->room_lights_ptr, u8))->lights, SuperTyrantAuraLight) + ((SuperTyrantAuraGameState *)g_game_state)->light_slot_idx;
-    if (((SuperTyrantAuraGameState *)g_game_state)->frame_toggle != 0) {
+    light = F5_PTR_GET(((SuperTyrantRoomLights *)F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, u8))->lights, SuperTyrantAuraLight) + ((Re2GameState *)g_game_state)->cam_id;
+    if (((Re2GameState *)g_game_state)->frame_toggle != 0) {
         light->color_r = STYR_AURA_HI_R;
         light->color_g = STYR_AURA_HI_G;
         light->color_b = 0;
@@ -1228,32 +1147,32 @@ void super_tyrant_update_aura_light(SuperTyrantPlayerRef *work) {
 
 void super_tyrant_update(SuperTyrantUpdateWork *work) {
     blk_path_update_enemy_route(work, &g_player_pos, 0, 0);
-    if (((SuperTyrantUpdateGameState *)g_game_state)->scenario_flags & STYR_SCEN_FLAG_FREEZE) {
+    if (((Re2GameState *)g_game_state)->scenario_flags & STYR_SCEN_FLAG_FREEZE) {
         return;
     }
     if (work->hit_cooldown & BIT_MASK_7) {
         work->hit_cooldown--;
     }
-    if (((SuperTyrantUpdateGameState *)g_game_state)->pl_weapon_id == WPN_ROCKET_LAUNCHER) {
+    if (((Re2GameState *)g_game_state)->player_weapon_id == WPN_ROCKET_LAUNCHER) {
         work->hit_cooldown |= S8_SIGN_BIT;
     } else {
         work->hit_cooldown &= ~S8_SIGN_BIT;
     }
-    if ((work->ai_flags & 2) && (((SuperTyrantUpdateGameState *)g_game_state)->event_flags & STYR_EVENT_FLAG_ROCKET_FIRED) && statmenu_has_weapon_ammo(((SuperTyrantUpdateGameState *)g_game_state)->pl_weapon_id & ANGLE_MASK) != 0) {
-        ((SuperTyrantUpdateGameState *)g_game_state)->event_flags &= ~STYR_EVENT_FLAG_ROCKET_FIRED;
+    if ((work->ai_flags & 2) && (((Re2GameState *)g_game_state)->status_flg & STYR_EVENT_FLAG_ROCKET_FIRED) && statmenu_has_weapon_ammo(((Re2GameState *)g_game_state)->player_weapon_id & ANGLE_MASK) != 0) {
+        ((Re2GameState *)g_game_state)->status_flg &= ~STYR_EVENT_FLAG_ROCKET_FIRED;
         if (!(work->status_flags & STYR_STATUS_INVULN_ROCKET)) {
-            s16 ang = (actor_atan2_xz(((SuperTyrantUpdateGameState *)g_game_state)->pl_pos_x_lo, ((SuperTyrantUpdateGameState *)g_game_state)->pl_pos_z_lo, work->x.s.lo, work->z.s.lo) - ((SuperTyrantUpdateGameState *)g_game_state)->pl_rot_y) & ANGLE_MASK;
+            s16 ang = (actor_atan2_xz(((Re2GameState *)g_game_state)->player_pos_x.s.lo, ((Re2GameState *)g_game_state)->player_pos_z.s.lo, work->x.s.lo, work->z.s.lo) - ((Re2GameState *)g_game_state)->pl_rot_y) & ANGLE_MASK;
             if (ang > ANGLE_180) {
                 ang |= STYR_ANGLE_SIGN_EXT;
             }
-            if (((SuperTyrantUpdateGameState *)g_game_state)->status_flags & STYR_STATUS_FLAG_HIT_WINDOW) {
+            if (((Re2GameState *)g_game_state)->key_held & STYR_STATUS_FLAG_HIT_WINDOW) {
                 s32 d = ang;
                 if (d < 0) {
                     d = -d;
                 }
                 if (d < STYR_AIM_CONE_HALF) {
                     work->state.w = RE2_RTN_DEAD_0;
-                    ((SuperTyrantUpdateGameState *)g_game_state)->status_flags &= ~STYR_STATUS_FLAG_HIT_WINDOW;
+                    ((Re2GameState *)g_game_state)->key_held &= ~STYR_STATUS_FLAG_HIT_WINDOW;
                 }
             }
         }
@@ -1288,7 +1207,7 @@ void super_tyrant_update(SuperTyrantUpdateWork *work) {
 }
 
 void super_tyrant_init(SuperTyrantInitWork *work, s32 anim_bank_a, s32 anim_bank_b) {
-    F5_PTR_SET(((SuperTyrantInitGameState *)g_game_state)->pl_grab_cb, void, (void *)super_tyrant_player_grab_update);
+    F5_PTR_SET(((Re2GameState *)g_game_state)->pl_grab_cb_18304, void, (void *)super_tyrant_player_grab_update);
     work->routine_word = STYR_RTN_INTRO;
     work->anim_state = 0;
     skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), FX_ONE);
@@ -1297,7 +1216,7 @@ void super_tyrant_init(SuperTyrantInitWork *work, s32 anim_bank_a, s32 anim_bank
     work->ai_var_1 = 0;
     work->ai_var_0 = 0;
     work->be_flg |= STYR_BE_FLAGS_INIT;
-    if (((SuperTyrantInitGameState *)g_game_state)->game_flags & STYR_GAME_FLAG_EASY) {
+    if (((Re2GameState *)g_game_state)->sys_flags & STYR_GAME_FLAG_EASY) {
         work->hp = k_super_tyrant_easy_hp_bonus + STYR_INIT_BASE_HP;
     } else {
         work->hp = k_super_tyrant_normal_hp_bonus + STYR_INIT_BASE_HP;
@@ -1363,23 +1282,23 @@ void super_tyrant_chase_exec(SuperTyrantChaseWork *work) {
     if (work->player_dist >= STYR_DIST_FAR_CHASE) {
         work->far_chase_flag = 1;
     }
-    if (((SuperTyrantChaseGameState *)g_game_state)->pl_hp < 0) {
+    if (((Re2GameState *)g_game_state)->pl_hp < 0) {
         work->routine.w = STYR_RTN_VICTORY;
         return;
     }
     if (work->dash_timer >= STYR_DASH_COOLDOWN && iabs(ang) < STYR_AIM_CONE_HALF && work->player_dist >= STYR_DIST_DASH_MIN) {
         work->routine.w = STYR_RTN_DASH_CHARGE;
         work->dash_timer = 0;
-    } else if (((SuperTyrantChaseGameState *)g_game_state)->pl_hp >= 0 && work->attack_cooldown == 0) {
+    } else if (((Re2GameState *)g_game_state)->pl_hp >= 0 && work->attack_cooldown == 0) {
         u32 dist = STYR_DIST_SWIPE_NORM;
         if ((actor_rand_u8() & BIT_MASK_6) == 1) {
             dist = STYR_DIST_SWIPE_WIDE;
         }
-        if (((SuperTyrantChaseGameState *)g_game_state)->pl_hp < STYR_PL_HP_CAUTION) {
+        if (((Re2GameState *)g_game_state)->pl_hp < STYR_PL_HP_CAUTION) {
             dist = STYR_DIST_SWIPE_CLOSE;
         }
         if (work->player_dist < dist) {
-            if (((SuperTyrantChaseGameState *)g_game_state)->pl_hp >= STYR_PL_HP_DANGER) {
+            if (((Re2GameState *)g_game_state)->pl_hp >= STYR_PL_HP_DANGER) {
                 if (iabs(ang) < STYR_SWIPE_CONE_MAX) {
                     if (work->prev_player_ang < ang && (u32)(actor_rand_u8() & 3) < 3U) {
                         work->routine.w = STYR_RTN_DOUBLE_SLASH;
@@ -1430,7 +1349,7 @@ void super_tyrant_claw_swipe_exec(SuperTyrantSwipeWork *work) {
         work->anim_frame = 0;
         work->state.b.b2++;
     case STYR_SWIPE_ACTIVE:
-        if (super_tyrant_check_claw_hit((SuperTyrantClawWork *)work, STYR_CLAW_PART_IDX, STYR_SWIPE_HIT_FRM_START, STYR_SWIPE_HIT_FRM_END, STYR_SWIPE_ARC_MARGIN, ((SuperTyrantSwipeGameState *)g_game_state)->pl_hit_radius) != 0) {
+        if (super_tyrant_check_claw_hit((SuperTyrantClawWork *)work, STYR_CLAW_PART_IDX, STYR_SWIPE_HIT_FRM_START, STYR_SWIPE_HIT_FRM_END, STYR_SWIPE_ARC_MARGIN, ((Re2GameState *)g_game_state)->player_radius) != 0) {
             pad_rumble_add_small(8, 0);
             pad_rumble_add_ramp(STYR_RUMBLE_RAMP_DUR, STYR_RUMBLE_RAMP_START, STYR_RUMBLE_RAMP_END, 2);
             super_tyrant_stagger_player(work);
@@ -1442,9 +1361,9 @@ void super_tyrant_claw_swipe_exec(SuperTyrantSwipeWork *work) {
             }
         }
         work->state.b.b2 += em_util_step_anim_move_xz(work, 2, STYR_SWIPE_ANIM_BLEND, 0);
-        actor_turn_toward_xz(work, ((SuperTyrantSwipeGameState *)g_game_state)->pl_pos_x, ((SuperTyrantSwipeGameState *)g_game_state)->pl_pos_z, STYR_SWIPE_TURN_RATE);
+        actor_turn_toward_xz(work, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, STYR_SWIPE_TURN_RATE);
         if (work->ai_flags & 8) {
-            ((SuperTyrantSwipeGameState *)g_game_state)->scenario_flags |= STYR_SCEN_FLAG_GRAB_LOCK;
+            ((Re2GameState *)g_game_state)->scenario_flags |= STYR_SCEN_FLAG_GRAB_LOCK;
             if (work->hit_confirmed != 0 && (u16)(ang + STYR_GRAB_ANG_BIAS) < STYR_GRAB_ANG_SPAN && work->player_dist < STYR_GRAB_DIST_MAX) {
                 actor_turn_toward_xz(g_player_actor, work->pos_x, work->pos_z, STYR_GRAB_PULL_TURN);
                 camutil_rotate_vec_y(work->rot_y, &sv, &sv);
@@ -1454,7 +1373,7 @@ void super_tyrant_claw_swipe_exec(SuperTyrantSwipeWork *work) {
             }
         }
         if (work->anim_frame == STYR_GRAB_CHECK_FRM) {
-            if (work->hit_confirmed != 0 && ((SuperTyrantSwipeGameState *)g_game_state)->pl_hp >= 0 && (u16)(ang + STYR_GRAB_ANG_BIAS) < STYR_GRAB_ANG_SPAN && work->player_dist < STYR_GRAB_DIST_MAX) {
+            if (work->hit_confirmed != 0 && ((Re2GameState *)g_game_state)->pl_hp >= 0 && (u16)(ang + STYR_GRAB_ANG_BIAS) < STYR_GRAB_ANG_SPAN && work->player_dist < STYR_GRAB_DIST_MAX) {
                 work->state.w = STYR_RTN_GRAB_FOLLOWUP;
             }
             if (work->anim_frame == STYR_GRAB_CHECK_FRM && (work->ai_flags & 8)) {

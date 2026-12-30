@@ -1,5 +1,6 @@
 /* game/weapons/wpn_heavy_fx.c (17 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 #include "re2_enums.h"
 
@@ -123,10 +124,6 @@ typedef struct {
     s16 pad;
 } SVECTOR;
 typedef struct {
-    u8 pad0[0x19C70];
-    u16 pl_status_flags;
-} WpnFxStatusGameView;
-typedef struct {
     u8 pad0[8];
     s8 esp_delay;
     u8 pad09[3];
@@ -217,62 +214,18 @@ typedef struct {
     s16 vz;
 } WpnColtVec3s;
 typedef struct {
-    u8 pad0[0x66];
-    u16 rot_y;
-    u8 pad68[0x181];
-    u8 anim_seq_frame;
-    u8 pad1EA[0x4A];
-    F5_PTR_CELL(WpnSmgPartsBuf) parts_ptr;
-} WpnColtActor;
-typedef struct {
     s16 vx, vy, vz, pad;
 } WpnSmgVec3s;
-typedef struct {
-    u8 pad0[0x19A88];
-    u8 character_id;
-    u8 pad19A89[0x5D];
-    u16 player_rot_y;
-} WpnSmgGameView;
-typedef struct {
-    u8 pad0[0x1E9];
-    u8 anim_seq_frame;
-    u8 pad1EA[0x4A];
-    F5_PTR_CELL(WpnSmgPartsBuf) parts_ptr;
-} WpnSmgActor;
 typedef struct {
     u8 pad0[0x19AE6];
     s16 player_rot_y;
 } WpnFlameGameView;
 typedef struct {
-    u8 pad0[0x1E9];
-    u8 anim_seq_frame;
-    u8 pad1EA[0x4A];
-    F5_PTR_CELL(WpnSmgPartsBuf) parts_ptr;
-} WpnFlamethrowerActor;
-typedef struct {
     s16 x, y, z;
 } SVec3;
 typedef struct {
-    u8 pad0[0x66];
-    s16 rot_y;
-    u8 pad68[0x181];
-    u8 anim_seq_frame;
-    u8 pad1EA[0x4A];
-    F5_PTR_CELL(WpnSmgPartsBuf) parts_ptr;
-} WpnRocketActor;
-typedef struct {
     s16 x, y, z, pad;
 } SVEC;
-typedef struct {
-    u8 pad00[0x1E9];
-    u8 anim_seq_frame;
-    u8 pad1EA[0x4A];
-    F5_PTR_CELL(WpnSmgPartsBuf) parts_ptr;
-} WpnGatlingActor;
-typedef struct {
-    u8 pad00[0x19AE6];
-    u16 player_rot_y;
-} WpnGatlingGameView;
 typedef struct {
     s16 vx;
     s16 vy;
@@ -308,12 +261,6 @@ typedef struct {
     u8 pad238[0x25C - 0x238];
     u8 action_flags;
 } WpnLowerAimActor;
-typedef struct {
-    u8 pad0[0x18210];
-    s8 stick_x;
-    u8 pad18211[0x19A5C - 0x18211];
-    u32 game_flags;
-} WpnLowerAimGameView;
 typedef struct {
     u8 pad0[6];
     union {
@@ -430,12 +377,6 @@ typedef struct {
     WpnBowgunBoltSlot arr[6];
 } WpnBowgunSpawnPartsBuf;
 typedef struct {
-    u8 pad0[0x66];
-    u16 rot_y;
-    u8 pad68[0x1CC];
-    F5_PTR_CELL(WpnBowgunSpawnPartsBuf) parts_ptr;
-} WpnBowgunActor;
-typedef struct {
     u32 be_flag;
     u8 pad4[4];
     s16 m[3][3];
@@ -459,12 +400,6 @@ typedef struct {
     u8 pad1146[0xC1A];
     WpnBowgunResetBoltSlot arr[6];
 } WpnBowgunPartsBuf;
-typedef struct {
-    u8 pad0[0x66];
-    u16 rot_y;
-    u8 pad68[0x1CC];
-    F5_PTR_CELL(WpnBowgunPartsBuf) parts_ptr;
-} WpnBowgunResetActor;
 typedef struct {
     s32 x;
     s32 y;
@@ -533,7 +468,7 @@ void wpn_fx_grenade_explosive(WpnGrenadeExplosiveActor *actor) {
     if (actor->anim_seq_frame == 1) {
         part = F5_PTR_GET(actor->parts_ptr, WpnSmgPartsBuf)->sub.world_mtx;
         sv.vx = WPN_GRENADE_MUZZLE_X;
-        mode = ((WpnFxStatusGameView *)g_game_state)->pl_status_flags >> 15;
+        mode = ((Re2GameState *)g_game_state)->player_aim_flg >> 15;
         sv.vy = WPN_GRENADE_MUZZLE_Y;
         sv.vz = 0;
         esp_spawn_basic(WPN_ESP_MUZZLE_FLASH_LG, 0, part, &sv);
@@ -688,20 +623,20 @@ void wpn_fx_bowgun(WpnBowgunFxActor *actor) {
     }
 }
 
-void wpn_fx_colt_saa(WpnColtActor *actor) {
+void wpn_fx_colt_saa(Re2Actor *actor) {
     WpnColtVec3s sv1;
     WpnColtVec3s sv2;
     u8 *p;
 
-    if (actor->anim_seq_frame == 2) {
-        p = F5_PTR_GET(actor->parts_ptr, WpnSmgPartsBuf)->sub.world_mtx;
+    if (actor->anim_state.bytes.routine_1 == 2) {
+        p = F5_PTR_GET(actor->parts, WpnSmgPartsBuf)->sub.world_mtx;
         sv1.vx = WPN_COLT_MUZZLE_X;
         sv1.vy = WPN_COLT_MUZZLE_Y1;
         sv1.vz = 0;
         esp_spawn_basic(WPN_ESP_MUZZLE_FLASH_MD, 0, p, &sv1);
         sv1.vy = WPN_COLT_MUZZLE_Y2;
         esp_spawn_basic(WPN_ESP_COLT_FLASH_B, 0, p, &sv1);
-        esp_spawn_basic(WPN_ESP_COLT_FLASH_C, (s16)(actor->rot_y + ANGLE_180), p, &sv1);
+        esp_spawn_basic(WPN_ESP_COLT_FLASH_C, (s16)(actor->rot_y.u + ANGLE_180), p, &sv1);
         esp_spawn_basic(WPN_ESP_COLT_SMOKE_A, 0, p, &sv1);
         sv1.vy = WPN_COLT_MUZZLE_Y3;
         esp_spawn_basic(WPN_ESP_COLT_SMOKE_B, 0, p, &sv1);
@@ -717,15 +652,15 @@ void wpn_fx_sparkshot_noop(void) {
 
 }
 
-void wpn_fx_smg(WpnSmgActor *actor) {
+void wpn_fx_smg(Re2Actor *actor) {
     WpnSmgVec3s sv;
     WpnMuzzlePart *p;
 
-    if ((u8)(actor->anim_seq_frame % 3) == 1) {
-        p = &F5_PTR_GET(actor->parts_ptr, WpnSmgPartsBuf)->sub;
+    if ((u8)(actor->anim_state.bytes.routine_1 % 3) == 1) {
+        p = &F5_PTR_GET(actor->parts, WpnSmgPartsBuf)->sub;
         sv.vx = WPN_SMG_MUZZLE_X;
         sv.vy = WPN_SMG_MUZZLE_Y;
-        if (((WpnSmgGameView *)g_game_state)->character_id >= PL_CHAR_HUNK) {
+        if (((Re2GameState *)g_game_state)->player_char_id >= PL_CHAR_HUNK) {
             sv.vz = -WPN_SMG_MUZZLE_Z_HUNK;
         } else {
             sv.vz = -WPN_SMG_MUZZLE_Z_STD;
@@ -734,21 +669,21 @@ void wpn_fx_smg(WpnSmgActor *actor) {
         esp_spawn_basic(WPN_ESP_COLT_SMOKE_B, 0, &p->world_mtx, &sv);
         wpn_trigger_fire_rumble(actor);
     }
-    if ((u8)(actor->anim_seq_frame % 6) == 1) {
-        WpnSmgPartsBuf *q = F5_PTR_GET(actor->parts_ptr, WpnSmgPartsBuf);
+    if ((u8)(actor->anim_state.bytes.routine_1 % 6) == 1) {
+        WpnSmgPartsBuf *q = F5_PTR_GET(actor->parts, WpnSmgPartsBuf);
         sv.vx = WPN_SMG_SHELL_X;
         sv.vy = WPN_SMG_SHELL_Y;
         sv.vz = WPN_SMG_SHELL_Z;
-        esp_spawn_basic(WPN_ESP_SMG_SHELL, (s16)(((WpnSmgGameView *)g_game_state)->player_rot_y + WPN_SMG_SHELL_ANGLE_OFS), &q->sub.world_mtx, &sv);
+        esp_spawn_basic(WPN_ESP_SMG_SHELL, (s16)(((Re2GameState *)g_game_state)->pl_rot_y + WPN_SMG_SHELL_ANGLE_OFS), &q->sub.world_mtx, &sv);
     }
 }
 
-void wpn_fx_flamethrower(WpnFlamethrowerActor *actor) {
+void wpn_fx_flamethrower(Re2Actor *actor) {
     SVec3 muzzle_ofs;
     s32 a1;
 
-    if ((u8)(actor->anim_seq_frame % 3U) == 1) {
-        u8 *a2 = F5_PTR_GET(actor->parts_ptr, WpnSmgPartsBuf)->sub.world_mtx;
+    if ((u8)(actor->anim_state.bytes.routine_1 % 3U) == 1) {
+        u8 *a2 = F5_PTR_GET(actor->parts, WpnSmgPartsBuf)->sub.world_mtx;
         a1 = ((WpnFlameGameView *)g_game_state)->player_rot_y;
         muzzle_ofs.x = WPN_FLAME_MUZZLE_X;
         muzzle_ofs.y = WPN_GRENADE_MUZZLE_Y;
@@ -756,26 +691,26 @@ void wpn_fx_flamethrower(WpnFlamethrowerActor *actor) {
         esp_spawn_basic(WPN_ESP_FLAME_JET, a1, a2, &muzzle_ofs);
         g_gameloop_muzzle_flash_flag = 1;
     }
-    if (actor->anim_seq_frame == 1) {
-        a1 = (s32)F5_PTR_ADDR(F5_PTR_GET(actor->parts_ptr, WpnSmgPartsBuf));
+    if (actor->anim_state.bytes.routine_1 == 1) {
+        a1 = (s32)F5_PTR_ADDR(F5_PTR_GET(actor->parts, WpnSmgPartsBuf));
         sndmgr_queue_sfx_3d(WPN_SFX_BASE_ID, F5_PTR(WpnSmgPartsBuf, a1)->sub.sfx_pos);
         wpn_trigger_fire_rumble(actor);
     }
-    if (actor->anim_seq_frame == WPN_FLAME_LOOP_FRAME) {
-        sndmgr_queue_sfx_3d(WPN_SFX_FLAME_LOOP, F5_PTR_GET(actor->parts_ptr, WpnSmgPartsBuf)->sub.sfx_pos);
+    if (actor->anim_state.bytes.routine_1 == WPN_FLAME_LOOP_FRAME) {
+        sndmgr_queue_sfx_3d(WPN_SFX_FLAME_LOOP, F5_PTR_GET(actor->parts, WpnSmgPartsBuf)->sub.sfx_pos);
     }
 }
 
-void wpn_fx_rocket_launcher(WpnRocketActor *actor) {
+void wpn_fx_rocket_launcher(Re2Actor *actor) {
     s16 vec[3];
 
-    if (actor->anim_seq_frame == 1) {
-        u8 *base = F5_PTR_GET(actor->parts_ptr, WpnSmgPartsBuf)->sub.world_mtx;
+    if (actor->anim_state.bytes.routine_1 == 1) {
+        u8 *base = F5_PTR_GET(actor->parts, WpnSmgPartsBuf)->sub.world_mtx;
         vec[0] = 0;
         vec[1] = WPN_ROCKET_MUZZLE_Y;
         vec[2] = 0;
         esp_spawn_basic(WPN_ESP_MUZZLE_FLASH_LG, 0, base, vec);
-        esp_spawn_basic(WPN_ESP_ROCKET_EXHAUST, actor->rot_y, base, vec);
+        esp_spawn_basic(WPN_ESP_ROCKET_EXHAUST, actor->rot_y.s, base, vec);
         esp_spawn_basic(WPN_ESP_ROCKET_SMOKE_A, 0, base, vec);
         vec[0] = WPN_ROCKET_BACKBLAST_X;
         vec[1] = -WPN_ROCKET_BACKBLAST_Y;
@@ -783,14 +718,14 @@ void wpn_fx_rocket_launcher(WpnRocketActor *actor) {
     }
 }
 
-void wpn_fx_gatling(WpnGatlingActor *actor) {
+void wpn_fx_gatling(Re2Actor *actor) {
     SVEC muzzle_ofs;
     SVEC muzzle_rot;
     u8 *p;
     u8 m;
 
-    if ((u8)(actor->anim_seq_frame % 3) == 1) {
-        p = F5_PTR_GET(actor->parts_ptr, WpnSmgPartsBuf)->sub.world_mtx;
+    if ((u8)(actor->anim_state.bytes.routine_1 % 3) == 1) {
+        p = F5_PTR_GET(actor->parts, WpnSmgPartsBuf)->sub.world_mtx;
         muzzle_ofs.x = -WPN_GATLING_MUZZLE_X;
         muzzle_ofs.y = WPN_GATLING_MUZZLE_Y;
         muzzle_ofs.z = 0;
@@ -804,22 +739,22 @@ void wpn_fx_gatling(WpnGatlingActor *actor) {
         esp_spawn_with_rot(WPN_ESP_GATLING_SPARK, 0, p, &muzzle_ofs, &muzzle_rot);
         wpn_trigger_fire_rumble(actor);
     }
-    m = actor->anim_seq_frame % 6;
+    m = actor->anim_state.bytes.routine_1 % 6;
     if (m == 1) {
-        WpnSmgPartsBuf *p2 = F5_PTR_GET(actor->parts_ptr, WpnSmgPartsBuf);
+        WpnSmgPartsBuf *p2 = F5_PTR_GET(actor->parts, WpnSmgPartsBuf);
         muzzle_ofs.x = -WPN_GATLING_MUZZLE_X;
         muzzle_ofs.y = WPN_GATLING_SMOKE_Y;
         muzzle_ofs.z = 0;
         esp_spawn_basic(WPN_ESP_GATLING_SMOKE_B, 0, p2->sub.world_mtx, &muzzle_ofs);
-        if ((u8)(actor->anim_seq_frame % 6) == m) {
+        if ((u8)(actor->anim_state.bytes.routine_1 % 6) == m) {
             WpnSmgPartsBuf *p3;
-            p3 = F5_PTR_GET(actor->parts_ptr, WpnSmgPartsBuf);
+            p3 = F5_PTR_GET(actor->parts, WpnSmgPartsBuf);
             muzzle_ofs.y = WPN_GATLING_SHELL_Y;
             muzzle_ofs.x = -WPN_GATLING_MUZZLE_X;
             muzzle_ofs.z = WPN_GATLING_SHELL_Z;
             {
                 u32 rnd = (u8)actor_rand_u8();
-                u16 v = ((WpnGatlingGameView *)g_game_state)->player_rot_y;
+                u16 v = ((Re2GameState *)g_game_state)->pl_rot_y;
                 u32 off = (u8)(rnd % WPN_GATLING_SHELL_ANGLE_MOD) * WPN_GATLING_SHELL_ANGLE_STEP + WPN_GATLING_SHELL_ANGLE_BASE;
                 esp_spawn_basic(WPN_ESP_GATLING_SHELL, (s16)(v + off), p3->sub.world_mtx, &muzzle_ofs);
             }
@@ -848,7 +783,7 @@ void wpn_action_lower_aim(WpnLowerAimActor *actor, s32 anim_bank_a, s32 anim_ban
         }
     }
     {
-        s32 x = ((WpnLowerAimGameView *)g_game_state)->stick_x;
+        s32 x = ((Re2GameState *)g_game_state)->stick_x;
         if ((input_mask & 8) || x < k_analog_stick_deadzone_neg_x) {
             actor->rot_y -= WPN_LOWER_AIM_TURN_STEP;
         }
@@ -859,7 +794,7 @@ void wpn_action_lower_aim(WpnLowerAimActor *actor, s32 anim_bank_a, s32 anim_ban
     if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), WPN_ANIM_RATE_LOWER_AIM) != 0) {
         actor->routine.word = RE2_RTN_MOVE_0;
         actor->action_flags &= ~WPN_ACT_FLG_AIM_CLEAR;
-        ((WpnLowerAimGameView *)g_game_state)->game_flags &= ~WPN_GAME_FLG_AIM_CLEAR;
+        ((Re2GameState *)g_game_state)->status_flg &= ~WPN_GAME_FLG_AIM_CLEAR;
     }
 }
 
@@ -1005,13 +940,13 @@ void wpn_select_next_target(WpnTargetActor *actor) {
     F5_PTR_SET(actor->lock_target, WpnTargetActor, F5_PTR_GET(((WpnTargetGameView *)g_game_state)->actor_ptrs[best], WpnTargetActor));
 }
 
-s32 wpn_bowgun_spawn_bolt(WpnBowgunActor *actor, s32 bolt_slot) {
+s32 wpn_bowgun_spawn_bolt(Re2Actor *actor, s32 bolt_slot) {
     WpnBowgunBoltSlot *p;
     WpnBowgunHeaderPart *sub;
     s32 cnt;
     u16 k;
 
-    { WpnBowgunSpawnPartsBuf *b0 = F5_PTR_GET(actor->parts_ptr, WpnBowgunSpawnPartsBuf); p = b0->arr; sub = &b0->weapon_part; }
+    { WpnBowgunSpawnPartsBuf *b0 = F5_PTR_GET(actor->parts, WpnBowgunSpawnPartsBuf); p = b0->arr; sub = &b0->weapon_part; }
     cnt = 6;
     k = 0;
     do {
@@ -1035,9 +970,9 @@ s32 wpn_bowgun_spawn_bolt(WpnBowgunActor *actor, s32 bolt_slot) {
                 } while (i != -1);
             }
             gte_comp_matrix_asm(F5_PTR_GET(p->parent_mtx, void), p->m, p->world_mtx);
-            p->bolt_yaw = actor->rot_y;
+            p->bolt_yaw = actor->rot_y.u;
             {
-                void *tmp = F5_PTR_GET(actor->parts_ptr, WpnBowgunSpawnPartsBuf);
+                void *tmp = F5_PTR_GET(actor->parts, WpnBowgunSpawnPartsBuf);
                 void *t2;
                 p->be_flag = 1;
                 t2 = &((WpnBowgunSpawnPartsBuf *)tmp)->weapon_part;
@@ -1063,16 +998,16 @@ s32 wpn_bowgun_spawn_bolt(WpnBowgunActor *actor, s32 bolt_slot) {
         WpnBowgunHeaderPart *t2;
         u8 *mtx;
         u16 *dm;
-        p = &F5_PTR_GET(actor->parts_ptr, WpnBowgunSpawnPartsBuf)->arr[sub->bolt_slot_idx];
+        p = &F5_PTR_GET(actor->parts, WpnBowgunSpawnPartsBuf)->arr[sub->bolt_slot_idx];
         if ((F5_PTR_ADDR(p) << 1) & 1U) { *(s32 *)WPN_BOWGUN_DEAD_PTR_200 = 0; }
         one = 1;
         p->bolt_state = 0;
         if ((F5_PTR_ADDR(actor) << 1) & 1U) { *(s32 *)WPN_BOWGUN_DEAD_PTR_204 = 0; }
         p->be_flag = one;
         p->bolt_active = one;
-        p->bolt_yaw = actor->rot_y;
+        p->bolt_yaw = actor->rot_y.u;
         dm = &p->m[0][0];
-        tmp = F5_PTR_GET(actor->parts_ptr, WpnBowgunSpawnPartsBuf);
+        tmp = F5_PTR_GET(actor->parts, WpnBowgunSpawnPartsBuf);
         one = p->be_flag;
         one |= WPN_BOWGUN_REUSE_FLAG;
         p->be_flag = one;
@@ -1100,8 +1035,8 @@ s32 wpn_bowgun_spawn_bolt(WpnBowgunActor *actor, s32 bolt_slot) {
     return 0;
 }
 
-s32 wpn_bowgun_reset_bolts(WpnBowgunResetActor *actor) {
-    WpnBowgunResetBoltSlot *p = F5_PTR_GET(actor->parts_ptr, WpnBowgunPartsBuf)->arr;
+s32 wpn_bowgun_reset_bolts(Re2Actor *actor) {
+    WpnBowgunResetBoltSlot *p = F5_PTR_GET(actor->parts, WpnBowgunPartsBuf)->arr;
     s32 k = 6;
     void *tmp;
 
@@ -1129,15 +1064,15 @@ s32 wpn_bowgun_reset_bolts(WpnBowgunResetActor *actor) {
             i--;
         } while (i != -1);
         gte_comp_matrix_asm(F5_PTR_GET(p->parent_mtx, void), p->m, p->world_mtx);
-        p->bolt_yaw = actor->rot_y;
-        tmp = F5_PTR_GET(actor->parts_ptr, WpnBowgunPartsBuf);
+        p->bolt_yaw = actor->rot_y.u;
+        tmp = F5_PTR_GET(actor->parts, WpnBowgunPartsBuf);
         F5_PTR_SET(p->parent_mtx, void, ((WpnBowgunPartsBuf *)tmp)->muzzle_mtx);
         tmp = ((WpnBowgunPartsBuf *)tmp)->weapon_part_hdr;
         F5_PTR_SET(p->owner_part_ptr, void, tmp);
         p++;
         k--;
     } while (k != 0);
-    tmp = F5_PTR_GET(actor->parts_ptr, WpnBowgunPartsBuf);
+    tmp = F5_PTR_GET(actor->parts, WpnBowgunPartsBuf);
     ((WpnBowgunPartsBuf *)tmp)->bolt_slot_idx = 0;
     return 0;
 }

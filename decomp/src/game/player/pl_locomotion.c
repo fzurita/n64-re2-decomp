@@ -1,5 +1,6 @@
 /* game/player/pl_locomotion.c (9 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 #include "re2_enums.h"
 
@@ -133,15 +134,6 @@ typedef enum PlAnimSubStep {
 } PlAnimSubStep;
 
 typedef struct {
-    s32 be_flg;
-    u8 pad04[0xB0];
-    s32 mesh_b4;
-    s32 mesh_b8;
-    s32 mesh_bc;
-    s32 mesh_c0;
-    u8 padC4[0xB4];
-} PlInitPart;
-typedef struct {
     u8 pad0[8];
     u8 actor_id;
     u8 actor_type;
@@ -181,7 +173,7 @@ typedef struct {
     s32 wpn_anim_a;
     s32 wpn_anim_b;
     u8 pad224[0x10];
-    F5_PTR_CELL(PlInitPart) parts;
+    F5_PTR_CELL(Re2PartsWork) parts;
     u8 pad238[0x42];
     s16 scale;
     u8 pad27C[8];
@@ -191,36 +183,9 @@ typedef struct {
     F5_PTR_CELL(void) post_draw_cb;
 } PlInitWork;
 typedef struct {
-    u8 pad0[0x18270];
-    u32 pl_arena_magic;
-    s32 pl_parts_end;
-    s32 pl_skel_end;
-    u8 pad1827C[0x19AC];
-    s16 pl_poison_cnt;
-    u8 pad19C2A[0x79DE];
-    s16 cur_pl_id;
-} PlInitGameState;
-typedef struct {
-    u8 pad0[8];
-    u8 equip_slot;
-    u8 pad09;
-    u8 equip_wpn_id;
-} PlStatWork;
-typedef struct {
-    u8 pad0[0xB4];
-    s32 mesh_b4;
-    s32 mesh_b8;
-    s32 mesh_bc;
-    s32 mesh_c0;
-} PlHandPartData;
-typedef struct {
     u8 pad0[8];
     u8 actor_id;
 } PlHairSkirtActor;
-typedef struct {
-    u8 pad0[0x19A60];
-    s32 event_flg;
-} PlHairSkirtGameState;
 typedef struct {
     u8 pad0[0x19A5C];
     u32 status_flg;
@@ -231,36 +196,6 @@ typedef struct {
     u16 poison_flg;
     u8 poison_timer;
 } PlMainGameState;
-typedef struct {
-    u8 pad0[0x60];
-    s32 tint_rgb;
-    u8 pad64[0x68];
-    u32 spec_rgba;
-} PlTofuParts;
-typedef struct {
-    u8 pad0[4];
-    u8 routine_0;
-    u8 pad5[3];
-    u8 actor_id;
-    u8 pad9[0x5D];
-    s16 cdir_y;
-    u8 pad68[0x13C];
-    s32 anim_chunk_ptr;
-    u8 pad1A8[2];
-    u16 wpn_id;
-    u8 pad1AC[0x3D];
-    u8 anim_frame;
-    u8 pad1EA[8];
-    s16 hp;
-    u8 pad1F4[0xA];
-    s16 max_hp;
-    u8 pad200[0x18];
-    s32 anim_delta_ptr;
-    u8 pad21C[0x18];
-    F5_PTR_CELL(PlTofuParts) parts;
-    u8 pad238[0x37];
-    u8 invuln_timer;
-} PlMainWork;
 typedef struct {
     s32 be_flg;
     u8 pad04[0x18];
@@ -324,23 +259,6 @@ typedef struct {
     s8 invuln_timer;
 } PlSetupWork;
 typedef struct {
-    u8 pad0[0x18572];
-    u8 room_shadow_flg;
-} PlSetupGameState;
-typedef struct {
-    u8 pad0[0x18264];
-    s32 key_held;
-    s32 key_trg;
-} PlDispatchGameState;
-typedef struct {
-    u8 pad0[5];
-    u8 routine_1;
-    u8 pad1[0x19E];
-    s32 anim_chunk_ptr;
-    u8 pad2[0x70];
-    s32 anim_delta_ptr;
-} PlDispatchWork;
-typedef struct {
     u8 pad0[4];
     u32 routine_word;
     u8 actor_id;
@@ -352,27 +270,6 @@ typedef struct {
     u8 pad1EE[4];
     s16 hp;
 } PlIdleWork;
-typedef struct {
-    u8 pad0[6];
-    u8 routine_2;
-    u8 pad07[0x1E2];
-    u8 anim_frame;
-} PlIdleSubWork;
-typedef struct {
-    u8 pad0[0x18210];
-    s8 stick_x;
-    s8 stick_y;
-    u8 pad18212[0x184A];
-    u32 status_flg;
-    u8 pad19A60[0x2D4];
-    u16 poison_flg;
-    u8 pad19D36[0x7758];
-    u8 analog_mode;
-} PlInputGameState;
-typedef struct {
-    u8 pad[0x19A5C];
-    s32 status_flg;
-} PlAnimIdleGameState;
 typedef struct {
     u8 pad0[6];
     u8 routine_2;
@@ -417,17 +314,6 @@ typedef struct {
     s16 hp;
 } PlWalkInputWork;
 typedef struct {
-    u8 pad0[0x18210];
-    s8 stick_x;
-    s8 stick_y;
-    u8 pad18212[0x184A];
-    s32 status_flg;
-    u8 pad19A60[0x2D4];
-    u16 poison_flg;
-    u8 pad19D36[0x7758];
-    u8 analog_mode;
-} PlWalkGameState;
-typedef struct {
     u8 v[3];
 } PlTurnRateTable;
 typedef struct {
@@ -436,12 +322,6 @@ typedef struct {
     s16 vz;
     s16 pad;
 } SVECTOR;
-typedef struct {
-    u8 pad0[0x19A5C];
-    u32 status_flg;
-    u8 pad19A60[0x1A];
-    u16 hud_flg;
-} PlWalkAnimGameState;
 typedef struct {
     u8 pad0[0x38];
     u8 world_mat[0x18];
@@ -506,12 +386,6 @@ typedef struct {
     s16 hp;
 } PlRunInputWork;
 typedef struct {
-    u8 pad0[0x19A5C];
-    u32 status_flg;
-    u8 pad19A60[0x1A];
-    u16 hud_flg;
-} PlRunAnimGameState;
-typedef struct {
     u8 pad0[0x38];
     u8 world_mat[0x1028];
     u8 rhand_world[0x18];
@@ -557,24 +431,6 @@ typedef struct {
     u8 a[3];
 } PlBackTurnRateTable;
 typedef struct {
-    u8 pad0[4];
-    u32 routine_word;
-    u8 pad08[0x5E];
-    u16 cdir_y;
-    u8 pad68[0x142];
-    u16 wpn_id;
-    u8 pad1AC[0x41];
-    s8 health_tier;
-    u8 pad1EE[4];
-    s16 hp;
-} PlWalkBackInputWork;
-typedef struct {
-    u8 pad0[6];
-    u8 routine_2;
-    u8 pad07[0x1E2];
-    u8 anim_frame;
-} PlWalkBackSubWork;
-typedef struct {
     s16 x, y, z;
 } PlVec3s;
 typedef struct {
@@ -617,70 +473,15 @@ typedef struct {
     s16 ground_y;
 } PlWalkBackAnimWork;
 typedef struct {
-    u8 pad0[0x19A5C];
-    s32 status_flg;
-    u8 pad19A60[0x1A];
-    u16 hud_flg;
-} PlWalkBackGameState;
-typedef struct {
     u8 pad0[0x4C];
     u8 world_pos[0x12C];
 } PlConePart;
-typedef struct {
-    u32 be_flg;
-    u8 pad4[0x24];
-    s32 x;
-    s32 y;
-    s32 z;
-    u8 pad34[0x176];
-    u16 wpn_id;
-    u8 pad1AC[0x46];
-    s16 hp;
-    u8 pad1F4[0x40];
-    F5_PTR_CELL(PlConePart) parts;
-    u8 pad238[0x18];
-    F5_PTR_CELL(void) aim_target;
-    u8 pad254[9];
-    u8 head_part_idx;
-} PlConeActor;
-typedef F5_PTR_CELL(PlConeActor) PlConeActorPtrCell;
-typedef struct {
-    u8 pad0[0x1828C];
-    F5_PTR_CELL(PlConeActorPtrCell) end;
-    u8 pad18290[0x17E6];
-    u8 enemy_count;
-} PlConeGameState;
+typedef F5_PTR_CELL(Re2Actor) PlConeActorPtrCell;
 typedef struct {
     u8 pad0[0x4C];
     u8 world_pos[0x178 - 0x4C];
 } PlLookPart;
-typedef struct {
-    u32 be_flg;
-    u8 pad04[0x24];
-    s32 x;
-    s32 y;
-    s32 z;
-    u8 pad34[0x1AA - 0x34];
-    u16 wpn_id;
-    u8 pad1AC[0x234 - 0x1AC];
-    F5_PTR_CELL(PlLookPart) parts;
-    u8 pad238[0x254 - 0x238];
-    F5_PTR_CELL(void) look_target;
-    u8 pad258[4];
-    u8 ik_flg;
-    u8 head_part_idx;
-    u8 pad25E[0x28C - 0x25E];
-    u32 dist_to_pl;
-} PlLookActor;
-typedef F5_PTR_CELL(PlLookActor) PlLookActorPtrCell;
-typedef struct {
-    u8 pad0[0x1828C];
-    F5_PTR_CELL(PlLookActorPtrCell) enemy_list_end;
-    u8 pad18290[0x19A5C - 0x18290];
-    u32 status_flg;
-    u8 pad19A60[0x19A76 - 0x19A60];
-    u8 enemy_count;
-} PlLookGameState;
+typedef F5_PTR_CELL(Re2Actor) PlLookActorPtrCell;
 
 extern s32 k_tag_pl;
 extern s32 k_tag_pl_tm3;
@@ -695,8 +496,8 @@ extern s32 g_pl_hand_part_saved_b4;
 extern s32 g_pl_hand_part_saved_bc;
 extern s32 g_pl_hand_part_saved_b8;
 extern s32 g_pl_hand_part_saved_c0;
-extern PlStatWork g_stat_work;
-typedef void (*k_pl_main_state_table_PcFn)(PlMainWork *, s32, s32);
+extern Re2StatusWork g_stat_work;
+typedef void (*k_pl_main_state_table_PcFn)(Re2Actor *, s32, s32);
 extern F5_FPTR_CELL(k_pl_main_state_table_PcFn) k_pl_main_state_table[];
 extern s32 g_pl_cheat_invincible_flag;
 extern s32 g_scenario_flags;
@@ -717,8 +518,8 @@ extern s16 k_pl_walk_anim_ids[];
 extern u8 k_pl_run_anim_ids[];
 extern PlBackTurnRateTable k_pl_walk_back_turn_rates;
 extern u8 k_pl_walk_back_anim_ids[];
-extern F5_PTR_CELL(PlConeActor) g_enemy_ptr_list[];
-extern F5_PTR_CELL(PlLookActor) g_npc_enemy_ptr_list[];
+extern F5_PTR_CELL(Re2Actor) g_enemy_ptr_list[];
+extern F5_PTR_CELL(Re2Actor) g_npc_enemy_ptr_list[];
 extern u8 g_pl_head_look_timer;
 extern u8 g_game_state[];
 
@@ -741,18 +542,18 @@ extern s32 statmenu_has_weapon_ammo(s32);
 extern void ik_update_hair_chain_all(PlHairSkirtActor *);
 extern void ik_update_coat_tail_part(PlHairSkirtActor *);
 extern void skin_update_and_draw_torso(PlHairSkirtActor *);
-extern void ik_update_head_look_at(PlMainWork *, s32);
+extern void ik_update_head_look_at(Re2Actor *, s32);
 extern void pl_heal_hp(s32);
-extern void wpn_update_ejected_part(PlMainWork *);
-extern void wpn_update_grenade_break_anim(PlMainWork *);
-extern void wpn_update_gatling_spin(PlMainWork *);
-extern void wpn_bowgun_update_bolts(PlMainWork *);
+extern void wpn_update_ejected_part(Re2Actor *);
+extern void wpn_update_grenade_break_anim(Re2Actor *);
+extern void wpn_update_gatling_spin(Re2Actor *);
+extern void wpn_bowgun_update_bolts(Re2Actor *);
 extern void shadow_alloc_slot(void *, s32, s32, s32, void *);
 extern s32 wpn_bowgun_reset_bolts(PlSetupWork *);
 extern f32 fmath_rsqrtf(f32);
 extern s32 col_pl_check_climb_drop(s32);
 extern void analog_cam_update_yaw(void);
-extern u8 actor_same_facing_hemi(PlConeActor *, PlConeActor *);
+extern u8 actor_same_facing_hemi(Re2Actor *, Re2Actor *);
 extern u32 gte_sqrt_u32(s32);
 extern s32 sca_raycast_los(void *, void *, s32, s32);
 extern s32 skelanim_step_euler_keyframe(void *, void *, void *, s32);
@@ -766,15 +567,15 @@ extern void sndmgr_play_footstep_sfx(s32, s32, void *);
 extern s32 actor_calc_turn_step_xz(void *, s32, s32, s32);
 void pl_update_hair_and_skirt(PlHairSkirtActor *player);
 void pl_post_draw_noop(void);
-s32 pl_find_nearest_enemy_in_cone(PlConeActor *player, u32 max_dist, s16 half_angle);
-void pl_update_head_look_target(PlLookActor *player, u32 max_dist, s16 half_angle);
+s32 pl_find_nearest_enemy_in_cone(Re2Actor *player, u32 max_dist, s16 half_angle);
+void pl_update_head_look_target(Re2Actor *player, u32 max_dist, s16 half_angle);
 
 void pl_init_model_and_state(PlInitWork *player) {
     s32 buf;
     s32 saved_buf;
     u16 id_val;
     s32 sz;
-    PlInitPart *p;
+    Re2PartsWork *p;
     s32 a, b, c, d;
 
     buf = g_arena_asset_work_buf + PL_ARENA_START_OFF;
@@ -802,18 +603,18 @@ void pl_init_model_and_state(PlInitWork *player) {
         buf += PL_ADA_SKIN_BUF_SIZE;
     }
     buf = F5_PTR_ADDR(skelanim_assign_part_buffer(player, F5_PTR(void, buf)));
-    ((PlInitGameState *)g_game_state)->pl_parts_end = buf;
+    ((Re2GameState *)g_game_state)->pl_parts_end = buf;
     buf = F5_PTR_ADDR(skelanim_init_skeleton_full(player, F5_PTR(void, buf), F5_PTR(void, player->anim_chunk_ptr), 1));
     if (player->actor_id == PL_ACTOR_ADA) {
         skin_init_torso_limb_joints(player, F5_PTR(void, saved_buf));
     }
-    ((PlInitGameState *)g_game_state)->pl_skel_end = buf;
-    ((PlInitGameState *)g_game_state)->pl_arena_magic = PL_ARENA_MAGIC;
-    p = &F5_PTR_GET(player->parts, PlInitPart)[11];
-    a = p->mesh_b4;
-    b = p->mesh_bc;
-    c = p->mesh_b8;
-    d = p->mesh_c0;
+    ((Re2GameState *)g_game_state)->pl_skel_end = buf;
+    ((Re2GameState *)g_game_state)->gib_timer_flag = PL_ARENA_MAGIC;
+    p = &F5_PTR_GET(player->parts, Re2PartsWork)[11];
+    a = p->tex_param_3;
+    b = p->mesh_prim_a;
+    c = p->mesh_vtx_b;
+    d = p->mesh_prim_b;
     player->max_hp = PL_MAX_HP_STD;
     g_pl_hand_part_saved_b4 = a;
     g_pl_hand_part_saved_bc = b;
@@ -824,15 +625,15 @@ void pl_init_model_and_state(PlInitWork *player) {
     }
     player->scale = FX_ONE;
     player->pl_flg = 0;
-    if (g_stat_work.equip_slot != PL_EQUIP_SLOT_NONE) {
-        player->wpn_id.id = g_stat_work.equip_wpn_id;
+    if (g_stat_work.equip_slot_idx != PL_EQUIP_SLOT_NONE) {
+        player->wpn_id.id = g_stat_work.equip_item_id;
     } else {
         player->wpn_id.id = 0;
     }
     wpn_load_model_and_anim(player);
     player->actor_type = PL_TYPE_PLAYER;
-    ((PlInitGameState *)g_game_state)->cur_pl_id = player->actor_id;
-    ((PlInitGameState *)g_game_state)->pl_poison_cnt = 0;
+    ((Re2GameState *)g_game_state)->cur_pl_id = player->actor_id;
+    ((Re2GameState *)g_game_state)->pl_poison_cnt = 0;
     bgm_ctrl_load_weapon_se_bank(player->wpn_id.b.lo);
     player->shadow_enabled = 1;
     player->col_y_min = -PL_COL_HEIGHT_STD;
@@ -846,11 +647,11 @@ void pl_init_model_and_state(PlInitWork *player) {
     player->col_center_x = 0;
     player->col_center_z = 0;
     if (player->actor_id == PL_ACTOR_ADA) {
-        F5_PTR_GET(player->parts, PlInitPart)->be_flg |= PL_PART_BE_SKIN_OVERLAY;
+        F5_PTR_GET(player->parts, Re2PartsWork)->flags |= PL_PART_BE_SKIN_OVERLAY;
     }
     g_pl_poison_tint_level = 0;
     if ((player->actor_id == 0 || player->actor_id == 2) && bitflag_test(&g_common_flags, PL_COMMON_FLAG_BANDAGE) != 0) {
-        t64rq_bind_secondary_tex_variant(player, F5_PTR_GET(player->parts, PlInitPart), 1);
+        t64rq_bind_secondary_tex_variant(player, F5_PTR_GET(player->parts, Re2PartsWork), 1);
     }
     if (statmenu_has_weapon_ammo(player->wpn_id.id & PL_WPN_ID_MASK) != 0) {
         player->pl_flg |= 1;
@@ -858,7 +659,7 @@ void pl_init_model_and_state(PlInitWork *player) {
 }
 
 void pl_update_hair_and_skirt(PlHairSkirtActor *player) {
-    if (((PlHairSkirtGameState *)g_game_state)->event_flg >= 0) {
+    if (((Re2GameState *)g_game_state)->scenario_flags >= 0) {
         u8 v = player->actor_id;
         if (v < PL_ACTOR_HAIR_ID_MAX && (v & 1)) {
             ik_update_hair_chain_all(player);
@@ -879,7 +680,7 @@ void pl_post_draw_noop(void) {
 
 }
 
-void pl_main_update(PlMainWork *player) {
+void pl_main_update(Re2Actor *player) {
     s32 pad[2];
     (void)&pad;
     if (g_pl_cheat_invincible_flag != 0) {
@@ -891,27 +692,27 @@ void pl_main_update(PlMainWork *player) {
         if (player->invuln_timer & BIT_MASK_7) {
             player->invuln_timer--;
         }
-        if (player->actor_id == PL_ACTOR_TOFU) {
-            PlTofuParts *p = F5_PTR_GET(player->parts, PlTofuParts);
+        if (player->id == PL_ACTOR_TOFU) {
+            Re2PartsWork *p = F5_PTR_GET(player->parts, Re2PartsWork);
             u32 v = (u32)((player->hp << 15) / player->max_hp) >> 8;
             u32 rgb = (v << 16) | (v << 8);
-            p->tint_rgb = rgb + PL_TOFU_BASE_BLUE;
-            p->spec_rgba = rgb | PL_TOFU_SPEC_MASK;
+            p->tint_color = rgb + PL_TOFU_BASE_BLUE;
+            p->prim_ptr = rgb | PL_TOFU_SPEC_MASK;
             if (player->hp < 0) {
-                p->tint_rgb = PL_TOFU_BASE_BLUE;
-                p->spec_rgba = PL_TOFU_SPEC_MASK;
+                p->tint_color = PL_TOFU_BASE_BLUE;
+                p->prim_ptr = PL_TOFU_SPEC_MASK;
             }
             if (((PlMainGameState *)g_game_state)->poison_flg != 0) {
-                if (!(player->anim_frame & 1)) {
+                if (!(player->anim_state.bytes.routine_1 & 1)) {
                     g_pl_poison_tint_level++;
                 }
                 if (g_pl_poison_tint_level >= PL_TOFU_POISON_TINT_CAP) {
                     g_pl_poison_tint_level = PL_TOFU_POISON_TINT_MAX;
                 }
-            } else if (g_pl_poison_tint_level != 0 && !(player->anim_frame & 1)) {
+            } else if (g_pl_poison_tint_level != 0 && !(player->anim_state.bytes.routine_1 & 1)) {
                 g_pl_poison_tint_level--;
             }
-            p->tint_rgb += g_pl_poison_tint_level << 16;
+            p->tint_color += g_pl_poison_tint_level << 16;
         }
         if (((PlMainGameState *)g_game_state)->poison_flg != 0) {
             if (--((PlMainGameState *)g_game_state)->poison_timer == INVALID_IDX_U8) {
@@ -921,10 +722,10 @@ void pl_main_update(PlMainWork *player) {
                 }
             }
         }
-        F5_FPTR_GET(k_pl_main_state_table[player->routine_0], k_pl_main_state_table_PcFn)(player, player->anim_chunk_ptr, player->anim_delta_ptr);
-        pl_update_head_look_target((PlLookActor *)player, PL_HEAD_LOOK_DIST, PL_HEAD_LOOK_HALF_ANG);
-        ik_update_head_look_at(player, player->cdir_y);
-        if ((player->wpn_id & PL_WPN_ID_MASK) == WPN_BOWGUN) {
+        F5_FPTR_GET(k_pl_main_state_table[player->routine.bytes.routine_0], k_pl_main_state_table_PcFn)(player, player->anim_chunk_ptr, player->anim_delta_ptr);
+        pl_update_head_look_target((Re2Actor *)player, PL_HEAD_LOOK_DIST, PL_HEAD_LOOK_HALF_ANG);
+        ik_update_head_look_at(player, player->rot_y.s);
+        if ((player->status_flags & PL_WPN_ID_MASK) == WPN_BOWGUN) {
             wpn_bowgun_update_bolts(player);
         }
         wpn_update_grenade_break_anim(player);
@@ -1057,7 +858,7 @@ void pl_state_init_setup(PlSetupWork *player) {
         b[2].be_flg |= PL_PART_BE_HAIR_CHAIN;
         b[3].be_flg |= PL_PART_BE_HAIR_CHAIN;
     }
-    if (!(((PlSetupGameState *)g_game_state)->room_shadow_flg & 1)) {
+    if (!(((Re2GameState *)g_game_state)->room_shadow_flg & 1)) {
         shadow_alloc_slot(player->shadow_work, 0, shadow_w | (shadow_h << 16), 0, F5_PTR_GET(player->parts, PlPartWork)->world_pos);
     }
     if ((player->wpn_id & PL_WPN_ID_MASK) == WPN_BOWGUN) {
@@ -1065,41 +866,41 @@ void pl_state_init_setup(PlSetupWork *player) {
     }
 }
 
-void pl_state_normal_dispatch(PlDispatchWork *player) {
-    F5_FPTR_GET(k_pl_normal_input_table[player->routine_1], k_pl_normal_input_table_PcFn)(player, ((PlDispatchGameState *)g_game_state)->key_held, ((PlDispatchGameState *)g_game_state)->key_trg);
-    F5_FPTR_GET(k_pl_normal_anim_table[player->routine_1], k_pl_normal_anim_table_PcFn)(player, player->anim_chunk_ptr, player->anim_delta_ptr);
+void pl_state_normal_dispatch(Re2Actor *player) {
+    F5_FPTR_GET(k_pl_normal_input_table[player->routine.bytes.routine_1], k_pl_normal_input_table_PcFn)(player, ((Re2GameState *)g_game_state)->key_held, ((Re2GameState *)g_game_state)->pad_trig_18268);
+    F5_FPTR_GET(k_pl_normal_anim_table[player->routine.bytes.routine_1], k_pl_normal_anim_table_PcFn)(player, player->anim_chunk_ptr, player->anim_delta_ptr);
 }
 
 void pl_input_idle(PlIdleWork *player, u32 key_held, u32 key_trg) {
     s32 stick_y;
 
-    if (((PlIdleSubWork *)player)->routine_2 == 0 || ((PlIdleSubWork *)player)->anim_frame == 0) {
+    if (((Re2Actor *)player)->routine.bytes.routine_2 == 0 || ((Re2Actor *)player)->anim_state.bytes.routine_1 == 0) {
         s32 hp = player->hp;
         s32 prev = player->health_tier;
         player->health_tier = 0;
         if (hp < PL_HP_CAUTION_THRESH) {
             player->health_tier = 1;
         }
-        if (((PlInputGameState *)g_game_state)->poison_flg != 0) {
+        if (((Re2GameState *)g_game_state)->poison_flg != 0) {
             player->health_tier = 1;
         }
         if (hp < PL_HP_DANGER_THRESH) {
             player->health_tier = 2;
         }
         if (prev != player->health_tier) {
-            ((PlIdleSubWork *)player)->routine_2 = 0;
+            ((Re2Actor *)player)->routine.bytes.routine_2 = 0;
         }
     }
-    { s32 sx = ((PlInputGameState *)g_game_state)->stick_x; if ((key_held & PL_KEY_TURN_LR) || sx < k_analog_stick_deadzone_neg_x || k_analog_stick_deadzone_pos_x < sx) {
+    { s32 sx = ((Re2GameState *)g_game_state)->stick_x; if ((key_held & PL_KEY_TURN_LR) || sx < k_analog_stick_deadzone_neg_x || k_analog_stick_deadzone_pos_x < sx) {
         player->routine_word = PL_RTN_TURN;
     } }
-    if (((PlInputGameState *)g_game_state)->analog_mode < 2) {
-        stick_y = ((PlInputGameState *)g_game_state)->stick_y;
+    if (((Re2GameState *)g_game_state)->control_mode < 2) {
+        stick_y = ((Re2GameState *)g_game_state)->stick_y;
     } else {
-        s32 x = ((PlInputGameState *)g_game_state)->stick_x;
+        s32 x = ((Re2GameState *)g_game_state)->stick_x;
         s32 xx = x * x;
         f32 f;
-        stick_y = ((PlInputGameState *)g_game_state)->stick_y;
+        stick_y = ((Re2GameState *)g_game_state)->stick_y;
         f = (f32)(xx + stick_y * stick_y);
         g_analog_stick_mag = (s32)(f * fmath_rsqrtf(f));
         stick_y = g_analog_stick_mag;
@@ -1110,7 +911,7 @@ void pl_input_idle(PlIdleWork *player, u32 key_held, u32 key_trg) {
     if ((key_held & PL_KEY_FWD) || k_analog_stick_deadzone_pos_y < stick_y) {
         player->routine_word = PL_RTN_WALK;
         if ((key_held & PL_KEY_RUN) || k_analog_stick_run_thresh_y < stick_y) {
-            if (!(((PlInputGameState *)g_game_state)->status_flg & PL_STATUS_SLOW_ZONE)) {
+            if (!(((Re2GameState *)g_game_state)->status_flg & PL_STATUS_SLOW_ZONE)) {
                 player->routine_word = PL_RTN_RUN;
             }
         }
@@ -1124,7 +925,7 @@ void pl_input_idle(PlIdleWork *player, u32 key_held, u32 key_trg) {
             return;
         }
         if (key_trg & PL_KEY_ACTION) {
-            ((PlInputGameState *)g_game_state)->status_flg |= PL_STATUS_ACTION_REQ;
+            ((Re2GameState *)g_game_state)->status_flg |= PL_STATUS_ACTION_REQ;
         }
     }
     if ((key_held & PL_KEY_AIM) && (player->wpn_id & PL_WPN_ID_MASK)) {
@@ -1141,8 +942,8 @@ void pl_anim_idle(PlAnimIdleWork *player) {
         player->routine_2 = 1;
         player->anim_state.w = (v << 24) + PL_ANIM_STATE_FLAGS_STD;
         player->anim_state.b.hokan_flg = 7;
-        ((PlAnimIdleGameState *)g_game_state)->status_flg &= ~PL_STATUS_RECOIL_BIT;
-        ((PlAnimIdleGameState *)g_game_state)->status_flg &= ~PL_STATUS_AIM_BIT;
+        ((Re2GameState *)g_game_state)->status_flg &= ~PL_STATUS_RECOIL_BIT;
+        ((Re2GameState *)g_game_state)->status_flg &= ~PL_STATUS_AIM_BIT;
     case PL_ANIM_STEP_LOOP:
         skelanim_step_euler_keyframe(player, F5_PTR(void, player->wpn_anim_a), F5_PTR(void, player->wpn_anim_b), PL_ANIM_STEP_NORMAL);
         break;
@@ -1160,7 +961,7 @@ void pl_input_walk(PlWalkInputWork *player, u32 key_held, u32 key_trg) {
         if (hp <= PL_HP_CAUTION_MAX) {
             player->health_tier = 1;
         }
-        if (((PlWalkGameState *)g_game_state)->poison_flg != 0) {
+        if (((Re2GameState *)g_game_state)->poison_flg != 0) {
             player->health_tier = 1;
         }
         if (hp <= PL_HP_DANGER_MAX) {
@@ -1170,13 +971,13 @@ void pl_input_walk(PlWalkInputWork *player, u32 key_held, u32 key_trg) {
             player->routine.b.r2 = 0;
         }
     }
-    if (((PlWalkGameState *)g_game_state)->analog_mode < 2) {
-        joy_y = ((PlWalkGameState *)g_game_state)->stick_y;
+    if (((Re2GameState *)g_game_state)->control_mode < 2) {
+        joy_y = ((Re2GameState *)g_game_state)->stick_y;
     } else {
-        s32 x = ((PlWalkGameState *)g_game_state)->stick_x;
+        s32 x = ((Re2GameState *)g_game_state)->stick_x;
         s32 xx = x * x;
         f32 f;
-        joy_y = ((PlWalkGameState *)g_game_state)->stick_y;
+        joy_y = ((Re2GameState *)g_game_state)->stick_y;
         f = (f32)(xx + joy_y * joy_y);
         g_analog_stick_mag = (s32)(f * fmath_rsqrtf(f));
         joy_y = g_analog_stick_mag;
@@ -1185,7 +986,7 @@ void pl_input_walk(PlWalkInputWork *player, u32 key_held, u32 key_trg) {
         s32 joy_x;
         analog_cam_update_yaw();
         player->routine.word = PL_RTN_IDLE;
-        joy_x = ((PlWalkGameState *)g_game_state)->stick_x;
+        joy_x = ((Re2GameState *)g_game_state)->stick_x;
         if ((key_held & PL_KEY_TURN_LR) || (joy_x < k_analog_stick_deadzone_neg_x) || (k_analog_stick_deadzone_pos_x < joy_x)) {
             player->routine.word = PL_RTN_TURN;
         }
@@ -1201,11 +1002,11 @@ void pl_input_walk(PlWalkInputWork *player, u32 key_held, u32 key_trg) {
             analog_pl_steer_heading(player, tbl.v[player->health_tier]);
         }
         if ((key_held & PL_KEY_RUN) || (k_analog_stick_run_thresh_y < joy_y)) {
-            if (!(((PlWalkGameState *)g_game_state)->status_flg & PL_STATUS_SLOW_ZONE)) {
+            if (!(((Re2GameState *)g_game_state)->status_flg & PL_STATUS_SLOW_ZONE)) {
                 player->routine.word = PL_RTN_RUN;
             }
         }
-        if (((PlWalkGameState *)g_game_state)->status_flg & PL_STATUS_SLOW_ZONE) {
+        if (((Re2GameState *)g_game_state)->status_flg & PL_STATUS_SLOW_ZONE) {
             player->routine.word = PL_RTN_WALK_SLOW;
         }
         if ((key_held & PL_KEY_ACTION) || (key_trg & PL_KEY_ACTION)) {
@@ -1217,7 +1018,7 @@ void pl_input_walk(PlWalkInputWork *player, u32 key_held, u32 key_trg) {
                 return;
             }
             if (key_trg & PL_KEY_ACTION) {
-                ((PlWalkGameState *)g_game_state)->status_flg |= PL_STATUS_ACTION_REQ;
+                ((Re2GameState *)g_game_state)->status_flg |= PL_STATUS_ACTION_REQ;
             }
         }
         if (key_held & PL_KEY_AIM) {
@@ -1238,16 +1039,16 @@ void pl_anim_walk(PlWalkAnimWork *player) {
         player->anim_state.w = (k_pl_walk_anim_ids[player->health_tier] << 24) + PL_ANIM_STATE_FLAGS_STD;
         player->routine_2 = 1;
         player->anim_state.b.b2 = 7;
-        ((PlWalkAnimGameState *)g_game_state)->status_flg &= ~PL_STATUS_RECOIL_BIT;
-        ((PlWalkAnimGameState *)g_game_state)->status_flg &= ~PL_STATUS_AIM_BIT;
-        ((PlWalkAnimGameState *)g_game_state)->hud_flg |= 2;
+        ((Re2GameState *)g_game_state)->status_flg &= ~PL_STATUS_RECOIL_BIT;
+        ((Re2GameState *)g_game_state)->status_flg &= ~PL_STATUS_AIM_BIT;
+        ((Re2GameState *)g_game_state)->hud_flg |= 2;
     case PL_ANIM_STEP_LOOP:
         actor_extract_anim_root_delta(player, F5_PTR(void, player->wpn_anim_a), F5_PTR(void, player->wpn_anim_b), 0);
         skelanim_step_euler_keyframe(player, F5_PTR(void, player->wpn_anim_a), F5_PTR(void, player->wpn_anim_b), PL_ANIM_STEP_NORMAL);
         flags = *F5_PTR_GET(player->anim_snd_flags, u32);
         if (flags & PL_ANIM_SND_FOOTSTEP_BIT) {
             sndmgr_play_footstep_sfx(0, (((flags & PL_ANIM_SND_FOOT_SIDE_BIT) >> 13) * 3) + 4, player);
-            ((PlWalkAnimGameState *)g_game_state)->hud_flg |= 2;
+            ((Re2GameState *)g_game_state)->hud_flg |= 2;
         }
         if (player->water_y != 0 && (player->anim_state.b.b1 & 1)) {
             p = F5_PTR_GET(player->parts, PlWalkPart);
@@ -1281,7 +1082,7 @@ void pl_input_run(PlRunInputWork *player, u32 key_held, u32 key_trg) {
         if (hp < PL_HP_CAUTION_THRESH) {
             player->health_tier = 1;
         }
-        if (((PlInputGameState *)g_game_state)->poison_flg != 0) {
+        if (((Re2GameState *)g_game_state)->poison_flg != 0) {
             player->health_tier = 1;
         }
         if (hp < PL_HP_DANGER_THRESH) {
@@ -1292,12 +1093,12 @@ void pl_input_run(PlRunInputWork *player, u32 key_held, u32 key_trg) {
         }
     }
 
-    if (((PlInputGameState *)g_game_state)->analog_mode < 2) {
-        mag = ((PlInputGameState *)g_game_state)->stick_y;
+    if (((Re2GameState *)g_game_state)->control_mode < 2) {
+        mag = ((Re2GameState *)g_game_state)->stick_y;
     } else {
-        s32 x = ((PlInputGameState *)g_game_state)->stick_x;
+        s32 x = ((Re2GameState *)g_game_state)->stick_x;
         f32 sq;
-        mag = ((PlInputGameState *)g_game_state)->stick_y;
+        mag = ((Re2GameState *)g_game_state)->stick_y;
         sq = (f32)(x * x + mag * mag);
         g_analog_stick_mag = (s32)(sq * fmath_rsqrtf(sq));
         mag = g_analog_stick_mag;
@@ -1307,7 +1108,7 @@ void pl_input_run(PlRunInputWork *player, u32 key_held, u32 key_trg) {
         s32 sx;
         analog_cam_update_yaw();
         player->routine.word = PL_RTN_IDLE;
-        sx = ((PlInputGameState *)g_game_state)->stick_x;
+        sx = ((Re2GameState *)g_game_state)->stick_x;
         if ((key_held & PL_KEY_TURN_LR) || sx < k_analog_stick_deadzone_neg_x || k_analog_stick_deadzone_pos_x < sx) {
             player->routine.word = PL_RTN_TURN;
         }
@@ -1317,7 +1118,7 @@ void pl_input_run(PlRunInputWork *player, u32 key_held, u32 key_trg) {
         if ((key_held & PL_KEY_FWD) || k_analog_stick_deadzone_pos_y < mag) {
             player->routine.word = PL_RTN_WALK;
         }
-    } else if (((PlInputGameState *)g_game_state)->status_flg & PL_STATUS_SLOW_ZONE) {
+    } else if (((Re2GameState *)g_game_state)->status_flg & PL_STATUS_SLOW_ZONE) {
         player->routine.word = PL_RTN_WALK_SLOW;
     } else {
         if (player->move_spd >= PL_RUN_TURN_MIN_SPD) {
@@ -1338,7 +1139,7 @@ void pl_input_run(PlRunInputWork *player, u32 key_held, u32 key_trg) {
                 return;
             }
             if (key_trg & PL_KEY_ACTION) {
-                ((PlInputGameState *)g_game_state)->status_flg |= PL_STATUS_ACTION_REQ;
+                ((Re2GameState *)g_game_state)->status_flg |= PL_STATUS_ACTION_REQ;
             }
         }
         if ((key_held & PL_KEY_AIM) && (player->wpn_id & PL_WPN_ID_MASK)) {
@@ -1360,16 +1161,16 @@ void pl_anim_run(PlRunAnimWork *player) {
                 player->anim_state.w = (b << 24) + PL_ANIM_STATE_FLAGS_STD;
             }
             player->anim_state.b.hokan_flg = 7;
-            ((PlRunAnimGameState *)g_game_state)->status_flg &= ~PL_STATUS_RECOIL_BIT;
-            ((PlRunAnimGameState *)g_game_state)->status_flg &= ~PL_STATUS_AIM_BIT;
-            ((PlRunAnimGameState *)g_game_state)->hud_flg |= 4;
+            ((Re2GameState *)g_game_state)->status_flg &= ~PL_STATUS_RECOIL_BIT;
+            ((Re2GameState *)g_game_state)->status_flg &= ~PL_STATUS_AIM_BIT;
+            ((Re2GameState *)g_game_state)->hud_flg |= 4;
         case PL_ANIM_STEP_LOOP:
             actor_extract_anim_root_delta(player, F5_PTR(void, player->wpn_anim_a), F5_PTR(void, player->wpn_anim_b), 0);
             skelanim_step_euler_keyframe(player, F5_PTR(void, player->wpn_anim_a), F5_PTR(void, player->wpn_anim_b), PL_ANIM_STEP_NORMAL);
             tmp = *F5_PTR_GET(player->anim_snd_flags, u32);
             if (tmp & PL_ANIM_SND_FOOTSTEP_BIT) {
                 sndmgr_play_footstep_sfx(1, (((tmp & PL_ANIM_SND_FOOT_SIDE_BIT) >> 13) * 3) + 4, player);
-                ((PlRunAnimGameState *)g_game_state)->hud_flg |= 4;
+                ((Re2GameState *)g_game_state)->hud_flg |= 4;
             }
             if (player->water_y != 0 && (player->anim_state.b.anim_frame & 1)) {
                 PlRunParts *sub = F5_PTR_GET(player->parts, PlRunParts);
@@ -1412,64 +1213,64 @@ void pl_anim_run(PlRunAnimWork *player) {
     actor_apply_local_vel_xz(player, 0);
 }
 
-void pl_input_walk_back(PlWalkBackInputWork *player, u32 key_held, u32 key_trg) {
+void pl_input_walk_back(Re2Actor *player, u32 key_held, u32 key_trg) {
     PlBackTurnRateTable tbl;
     s32 stick_y;
 
     tbl = k_pl_walk_back_turn_rates;
-    if (((PlWalkBackSubWork *)player)->routine_2 == 0 || ((PlWalkBackSubWork *)player)->anim_frame == 0) {
+    if (((Re2Actor *)player)->routine.bytes.routine_2 == 0 || ((Re2Actor *)player)->anim_state.bytes.routine_1 == 0) {
         s32 hp = player->hp;
-        s32 prev = player->health_tier;
-        player->health_tier = 0;
+        s32 prev = player->anim_slot;
+        player->anim_slot = 0;
         if (hp < PL_HP_CAUTION_THRESH) {
-            player->health_tier = 1;
+            player->anim_slot = 1;
         }
-        if (((PlInputGameState *)g_game_state)->poison_flg != 0) {
-            player->health_tier = 1;
+        if (((Re2GameState *)g_game_state)->poison_flg != 0) {
+            player->anim_slot = 1;
         }
         if (hp < PL_HP_DANGER_THRESH) {
-            player->health_tier = 2;
+            player->anim_slot = 2;
         }
-        if (prev != player->health_tier) {
-            ((PlWalkBackSubWork *)player)->routine_2 = 0;
+        if (prev != player->anim_slot) {
+            ((Re2Actor *)player)->routine.bytes.routine_2 = 0;
         }
     }
-    if (((PlInputGameState *)g_game_state)->analog_mode < 2) {
-        stick_y = ((PlInputGameState *)g_game_state)->stick_y;
+    if (((Re2GameState *)g_game_state)->control_mode < 2) {
+        stick_y = ((Re2GameState *)g_game_state)->stick_y;
     } else {
-        s32 x = ((PlInputGameState *)g_game_state)->stick_x;
+        s32 x = ((Re2GameState *)g_game_state)->stick_x;
         s32 xx = x * x;
         f32 f;
-        stick_y = ((PlInputGameState *)g_game_state)->stick_y;
+        stick_y = ((Re2GameState *)g_game_state)->stick_y;
         f = (f32)(xx + stick_y * stick_y);
         g_analog_stick_mag = (s32)(f * fmath_rsqrtf(f));
         stick_y = g_analog_stick_mag;
     }
     if (!(key_held & PL_KEY_BACK) && !(stick_y < k_analog_stick_deadzone_neg_y)) {
         analog_cam_update_yaw();
-        player->routine_word = PL_RTN_IDLE;
+        player->routine.word = PL_RTN_IDLE;
         {
-            s32 sx = ((PlInputGameState *)g_game_state)->stick_x;
+            s32 sx = ((Re2GameState *)g_game_state)->stick_x;
             if ((key_held & PL_KEY_TURN_LR) || sx < k_analog_stick_deadzone_neg_x || k_analog_stick_deadzone_pos_x < sx) {
-                player->routine_word = PL_RTN_TURN;
+                player->routine.word = PL_RTN_TURN;
             }
         }
         if ((key_held & PL_KEY_FWD) || k_analog_stick_deadzone_pos_y < stick_y) {
-            player->routine_word = PL_RTN_WALK;
+            player->routine.word = PL_RTN_WALK;
         }
     } else {
         if (key_held & PL_KEY_RIGHT) {
-            player->cdir_y += tbl.a[player->health_tier];
+            player->rot_y.u += tbl.a[player->anim_slot];
         } else if (key_held & PL_KEY_LEFT) {
-            player->cdir_y -= tbl.a[player->health_tier];
+            player->rot_y.u -= tbl.a[player->anim_slot];
         } else {
-            analog_pl_steer_heading(player, tbl.a[player->health_tier]);
+            analog_pl_steer_heading(player, tbl.a[player->anim_slot]);
         }
         if (key_trg & PL_KEY_ACTION) {
-            ((PlInputGameState *)g_game_state)->status_flg |= PL_STATUS_ACTION_REQ;
+            ((Re2GameState *)g_game_state)->status_flg |= PL_STATUS_ACTION_REQ;
         }
-        if ((key_held & PL_KEY_AIM) && (player->wpn_id & PL_WPN_ID_MASK)) {
-            player->routine_word = PL_RTN_AIM;
+        if ((key_held & PL_KEY_AIM) && (player->status_flags & PL_WPN_ID_MASK)) {
+            player->routine.word = PL_RTN_AIM;
         }
     }
 }
@@ -1482,15 +1283,15 @@ void pl_anim_walk_back(PlWalkBackAnimWork *player, s32 anim_chunk, s32 anim_delt
     case PL_ANIM_STEP_ENTER:
         player->u1E8.word = (k_pl_walk_back_anim_ids[player->health_tier] << 24) + PL_ANIM_STATE_FLAGS_STD;
         player->routine_2 = 1;
-        ((PlWalkBackGameState *)g_game_state)->status_flg &= ~PL_STATUS_RECOIL_BIT;
-        ((PlWalkBackGameState *)g_game_state)->status_flg &= ~PL_STATUS_AIM_BIT;
+        ((Re2GameState *)g_game_state)->status_flg &= ~PL_STATUS_RECOIL_BIT;
+        ((Re2GameState *)g_game_state)->status_flg &= ~PL_STATUS_AIM_BIT;
         player->enemy_near_flg = 0;
         player->scan_cooldown = 0;
-        ((PlWalkBackGameState *)g_game_state)->hud_flg |= 2;
+        ((Re2GameState *)g_game_state)->hud_flg |= 2;
     case PL_ANIM_STEP_LOOP:
         if (player->scan_cooldown == 0) {
             if (player->health_tier == 0) {
-                if (pl_find_nearest_enemy_in_cone((PlConeActor *)player, PL_BACK_SCAN_DIST, PL_BACK_SCAN_HALF_ANG) != 0) {
+                if (pl_find_nearest_enemy_in_cone((Re2Actor *)player, PL_BACK_SCAN_DIST, PL_BACK_SCAN_HALF_ANG) != 0) {
                     if (player->enemy_near_flg == 0) {
                         s0 = player->u1E8.b.anim_frame;
                         player->u1E8.b.anim_id = 1;
@@ -1521,7 +1322,7 @@ void pl_anim_walk_back(PlWalkBackAnimWork *player, s32 anim_chunk, s32 anim_delt
         v1 = *F5_PTR_GET(player->anim_snd_flags, s32);
         if (v1 & PL_ANIM_SND_FOOTSTEP_BIT) {
             sndmgr_play_footstep_sfx(0, (((u32)(v1 & PL_ANIM_SND_FOOT_SIDE_BIT) >> 13) * 3) + 4, player);
-            ((PlWalkBackGameState *)g_game_state)->hud_flg |= 2;
+            ((Re2GameState *)g_game_state)->hud_flg |= 2;
         }
         if ((player->water_y != 0) && (player->u1E8.b.anim_frame & 1)) {
             PlVec3s sv;
@@ -1546,22 +1347,22 @@ void pl_anim_walk_back(PlWalkBackAnimWork *player, s32 anim_chunk, s32 anim_delt
     actor_apply_local_vel_xz(player, 0);
 }
 
-s32 pl_find_nearest_enemy_in_cone(PlConeActor *player, u32 max_dist, s16 half_angle) {
-    PlConeActor *best = NULL;
+s32 pl_find_nearest_enemy_in_cone(Re2Actor *player, u32 max_dist, s16 half_angle) {
+    Re2Actor *best = NULL;
 
-    if (((PlConeGameState *)g_game_state)->enemy_count != 0) {
+    if (((Re2GameState *)g_game_state)->enemy_count != 0) {
         u32 min_dist = max_dist;
         PlConeActorPtrCell *pp = g_enemy_ptr_list;
         do {
-            PlConeActor *ent = F5_PTR_GET(*pp, PlConeActor);
-            if ((ent->be_flg & 1) && !(ent->wpn_id & PL_ENEMY_UNTARGETABLE_MASK)) {
-                s32 dx = player->x - ent->x;
-                s32 dz = player->z - ent->z;
+            Re2Actor *ent = F5_PTR_GET(*pp, Re2Actor);
+            if ((ent->be_flg & 1) && !(ent->status_flags & PL_ENEMY_UNTARGETABLE_MASK)) {
+                s32 dx = player->pos_x.w - ent->pos_x.w;
+                s32 dz = player->pos_z.w - ent->pos_z.w;
                 u32 dist = gte_sqrt_u32(dx * dx + dz * dz);
                 s32 ok = 0;
                 if (ent->hp >= 0) {
                     if (sca_raycast_los(F5_PTR_GET(player->parts, PlConePart)[player->head_part_idx].world_pos, F5_PTR_GET(ent->parts, PlConePart)[ent->head_part_idx].world_pos, PL_LOS_SCA_MASK, 1) == 0 &&
-                        actor_calc_turn_step_xz(player, ent->x, ent->z, half_angle) == 0) {
+                        actor_calc_turn_step_xz(player, ent->pos_x.w, ent->pos_z.w, half_angle) == 0) {
                         ok = (actor_same_facing_hemi(player, ent) == 0);
                     }
                 }
@@ -1571,24 +1372,24 @@ s32 pl_find_nearest_enemy_in_cone(PlConeActor *player, u32 max_dist, s16 half_an
                 }
             }
             pp++;
-            if (((u32)F5_PTR_ADDR(pp) << 1) & 1U) { F5_PTR_SET(*pp, PlConeActor, ent); }
-        } while (pp != F5_PTR_GET(((PlConeGameState *)g_game_state)->end, PlConeActorPtrCell));
+            if (((u32)F5_PTR_ADDR(pp) << 1) & 1U) { F5_PTR_SET(*pp, Re2Actor, ent); }
+        } while (pp != F5_PTR_GET(((Re2GameState *)g_game_state)->enemy_list_end, PlConeActorPtrCell));
         if (best != NULL) {
             goto L_found;
         }
     }
-    F5_PTR_SET(player->aim_target, void, player);
+    F5_PTR_SET(player->target_actor, void, player);
     return 0;
 L_found:
-    F5_PTR_SET(player->aim_target, void, best);
+    F5_PTR_SET(player->target_actor, void, best);
     return 1;
 }
 
-void pl_update_head_look_target(PlLookActor *player, u32 max_dist, s16 half_angle) {
-    PlLookGameState *g = (PlLookGameState *)g_game_state;
-    PlLookActor *best1 = NULL;
+void pl_update_head_look_target(Re2Actor *player, u32 max_dist, s16 half_angle) {
+    Re2GameState *g = (Re2GameState *)g_game_state;
+    Re2Actor *best1 = NULL;
     u32 best2_dist = S32_MAX_VAL;
-    PlLookActor *best2 = NULL;
+    Re2Actor *best2 = NULL;
     PlLookActorPtrCell *ep;
     u32 best1_dist;
 
@@ -1600,25 +1401,25 @@ void pl_update_head_look_target(PlLookActor *player, u32 max_dist, s16 half_angl
     }
     g_pl_head_look_timer = PL_HEAD_LOOK_PERIOD;
     if (g->enemy_count == 0 && !(g->status_flg & PL_STATUS_NPC_PRESENT)) {
-        F5_PTR_SET(player->look_target, void, player);
+        F5_PTR_SET(player->hit_col_ptr, void, player);
         return;
     }
     best1_dist = max_dist;
     ep = g_npc_enemy_ptr_list;
     do {
-        PlLookActor *e = F5_PTR_GET(*ep, PlLookActor);
+        Re2Actor *e = F5_PTR_GET(*ep, Re2Actor);
         if (!(e->be_flg & 1)) {
             ep++;
             continue;
         }
-        if (!(e->wpn_id & PL_LOOK_IGNORE_MASK)) {
+        if (!(e->status_flags & PL_LOOK_IGNORE_MASK)) {
             s32 ok = 0;
-            u32 d = e->dist_to_pl;
+            u32 d = e->dist_to_player;
             if (sca_raycast_los(F5_PTR_GET(player->parts, PlLookPart)[player->head_part_idx].world_pos, F5_PTR_GET(e->parts, PlLookPart)[e->head_part_idx].world_pos, PL_LOS_SCA_MASK, 1) == 0) {
-                ok = (actor_calc_turn_step_xz(player, e->x, e->z, half_angle) == 0);
+                ok = (actor_calc_turn_step_xz(player, e->pos_x.w, e->pos_z.w, half_angle) == 0);
             }
             if (ok != 0) {
-                if (!(e->wpn_id & PL_LOOK_LOW_PRIO_BIT)) {
+                if (!(e->status_flags & PL_LOOK_LOW_PRIO_BIT)) {
                     if (d < best1_dist) {
                         best1_dist = d;
                         best1 = e;
@@ -1635,12 +1436,12 @@ void pl_update_head_look_target(PlLookActor *player, u32 max_dist, s16 half_angl
     } while (ep != F5_PTR_GET(g->enemy_list_end, PlLookActorPtrCell));
 
     if (best1 != NULL) {
-        F5_PTR_SET(player->look_target, void, best1);
+        F5_PTR_SET(player->hit_col_ptr, void, best1);
         return;
     }
     if (best2 != NULL) {
-        F5_PTR_SET(player->look_target, void, best2);
+        F5_PTR_SET(player->hit_col_ptr, void, best2);
         return;
     }
-    F5_PTR_SET(player->look_target, void, player);
+    F5_PTR_SET(player->hit_col_ptr, void, player);
 }

@@ -1,5 +1,6 @@
 /* engine/gfx_task.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 
 /* N64 F3DEX2 / S2DEX GBI display-list opcodes and render state words */
@@ -84,16 +85,6 @@ typedef struct {
     u32 w1;
 } Gfx;
 typedef struct {
-    u8 pad0[0x21270];
-    s16 bg_scroll_y;
-} BgScrollGameState;
-typedef struct {
-    u8 pad0[0x10];
-    s16 bg_ch0_level;
-    u8 pad12[0x82];
-    s16 bg_ch3_level;
-} ScreenFadeChannels;
-typedef struct {
     u8 pad0[0x16];
     u8 img_fmt;
 } BgSpriteFormat;
@@ -101,45 +92,16 @@ typedef struct {
     u16 v;
 } WrapU16;
 typedef struct {
-    u8 pad0[4];
-    s32 flags;
-    u8 pad08[8];
-    F5_PTR_CELL(void) ucode;
-    u8 pad14[4];
-    F5_PTR_CELL(void) ucode_data;
-    u8 pad1c[0x14];
-    F5_PTR_CELL(Gfx) data_ptr;
-    s32 data_size;
-} Main3dOsTask;
-typedef struct {
     u8 pad0[0x10];
     Gfx dl[0x2FFE];
     u8 pad18000[0x200];
     F5_PTR_CELL(Gfx) dl_head;
 } Main3dGameState;
 typedef struct {
-    u8 pad0[4];
-    s32 flags;
-    u8 pad08[8];
-    F5_PTR_CELL(void) ucode;
-    u8 pad14[4];
-    F5_PTR_CELL(void) ucode_data;
-    u8 pad1C[0x14];
-    F5_PTR_CELL(Gfx) data_ptr;
-    s32 data_size;
-} Overlay2dOsTask;
-typedef struct {
     u8 pad0[0x18204];
     F5_PTR_CELL(Gfx) dl_ovl_a_head;
     F5_PTR_CELL(Gfx) dl_ovl_b_head;
 } Overlay2dGameState;
-typedef struct {
-    u8 pad0[4];
-    s32 flags;
-    u8 pad08[0x28];
-    F5_PTR_CELL(Gfx) data_ptr;
-    s32 data_size;
-} BgZbufOsTask;
 typedef struct {
     u32 type;
     u32 flags;
@@ -177,13 +139,6 @@ typedef struct {
     s32 yield_data_size;
 } Overlay2dTaskInit;
 typedef struct {
-    u8 pad0[4];
-    s32 flags;
-    u8 pad08[0x28];
-    F5_PTR_CELL(Gfx) data_ptr;
-    s32 data_size;
-} BgColorOsTask;
-typedef struct {
     s32 type;
     s32 flags;
     F5_PTR_CELL(void) ucode_boot;
@@ -213,10 +168,6 @@ typedef struct {
     s32 image_ptr;
 } BgSpriteObj;
 typedef struct {
-    u8 pad[0x21270];
-    s16 bg_scroll_y;
-} BgSpriteGameState;
-typedef struct {
     s32 v[10];
 } VideoModeRow;
 typedef struct VideoModeParams {
@@ -243,11 +194,6 @@ typedef struct {
     s32 vstart_top;
     s32 vstart_bottom;
 } VideoModeCustomParams;
-typedef struct {
-    u8 pad[0x28];
-    F5_PTR_CELL(u64) output_buff;
-    F5_PTR_CELL(u64) output_buff_size;
-} GfxTaskFifoView;
 typedef struct {
     s32 port_idx;
     s32 buf_ptr;
@@ -283,11 +229,6 @@ typedef struct {
     s32 img_addr;
     s32 tlut_addr;
 } BgFadeTexDesc;
-typedef struct { u8 pad[0x16]; s8 image_fmt; s8 image_siz; } BgSpriteResetView;
-typedef struct {
-    u8 pad[0x21270];
-    s16 bg_scroll_y;
-} BgActiveGameState;
 
 extern u32 g_n64_sched_vi_height;
 extern u8 g_bg_clear_mode;
@@ -296,7 +237,7 @@ extern s32 g_gfx_bg_color_img_ptr;
 extern s32 g_gfx_bg_color_tlut_cmd;
 extern s32 g_gfx_bg_alt_tlut_cmd;
 extern s32 g_gfx_active_bg_img_addr;
-extern ScreenFadeChannels g_screen_fade_ctrl;
+extern Re2ScreenFadeCtrl g_screen_fade_ctrl;
 extern WrapU16 g_bg_clear_color_rgba5551;
 extern s32 k_rsp_ucode_overlay2d_text_phys;
 extern s32 k_rsp_ucode_overlay2d_data_phys;
@@ -575,7 +516,7 @@ Gfx *gfx_draw_bg_zbuffer(Gfx *gdl) {
 
 #define GBI(pkt, a, b) { Gfx *_g = (pkt); _g->w0 = (a); _g->w1 = (b); }
 Gfx *gfx_draw_bg_color(Gfx *gdl, u32 fb_addr) {
-    g_gfx_bg_color_img_ptr = g_gfx_active_bg_img_addr - (((BgScrollGameState *)g_game_state)->bg_scroll_y * (s32)(g_n64_sched_vi_width << 1));
+    g_gfx_bg_color_img_ptr = g_gfx_active_bg_img_addr - (((Re2GameState *)g_game_state)->bg_scroll_y * (s32)(g_n64_sched_vi_width << 1));
     switch (g_bg_clear_mode) {
     case GFX_BG_MODE_SOLID_FILL:
     case GFX_BG_MODE_CLEAR_ZBUF_FILL:
@@ -607,11 +548,11 @@ Gfx *gfx_draw_bg_color(Gfx *gdl, u32 fb_addr) {
         GBI(gdl++, GBI_CMD_SETOTHERMODE_L_RM, GBI_RM_XLU_SURF_W1);
         GBI(gdl++, GBI_CMD_SETCOMBINE_XFADE_W0, GBI_COMBINE_XFADE_W1);
         GBI(gdl++, GBI_CMD_SETOTHERMODE_H_CYCLETYPE, 0);
-        if (g_screen_fade_ctrl.bg_ch0_level != GFX_FADE_MIN_LEVEL && g_screen_fade_ctrl.bg_ch0_level != GFX_FADE_MAX_LEVEL) {
-            if (g_screen_fade_ctrl.bg_ch0_level == GFX_FADE_FULL_OPAQUE_LEVEL) {
+        if (g_screen_fade_ctrl.level != GFX_FADE_MIN_LEVEL && g_screen_fade_ctrl.level != GFX_FADE_MAX_LEVEL) {
+            if (g_screen_fade_ctrl.level == GFX_FADE_FULL_OPAQUE_LEVEL) {
                 GBI(gdl++, GBI_CMD_SETPRIMCOLOR_W0, GFX_FADE_MAX_ALPHA);
             } else {
-                GBI(gdl++, GBI_CMD_SETPRIMCOLOR_W0, (GFX_FADE_MAX_ALPHA - (g_screen_fade_ctrl.bg_ch0_level >> 7)) & BYTE_MASK);
+                GBI(gdl++, GBI_CMD_SETPRIMCOLOR_W0, (GFX_FADE_MAX_ALPHA - (g_screen_fade_ctrl.level >> 7)) & BYTE_MASK);
             }
             if (((BgSpriteFormat *)&g_gfx_bg_color_sprite)->img_fmt == GFX_IMG_FMT_CI) {
                 GBI(gdl++, GBI_CMD_SETOTHERMODE_H_TEXTLUT, GBI_TEXTLUT_RGBA16_W1);
@@ -1057,7 +998,7 @@ void gfx_init_bg_sprites(void) {
     g_gfx_bg_zbuf_sprite.image_w = S2DEX_BG_STRIP_WIDTH_Q10_2;
     g_gfx_bg_zbuf_sprite.frame_w = S2DEX_BG_STRIP_WIDTH_Q10_2;
     g_gfx_bg_zbuf_sprite.image_ptr = g_gfx_bg_zbuf_scratch_addr;
-    g_gfx_bg_color_sprite.image_ptr = g_gfx_active_bg_img_addr - (((BgSpriteGameState *)g_game_state)->bg_scroll_y * (s32)(g_n64_sched_vi_width << 1));
+    g_gfx_bg_color_sprite.image_ptr = g_gfx_active_bg_img_addr - (((Re2GameState *)g_game_state)->bg_scroll_y * (s32)(g_n64_sched_vi_width << 1));
     v = g_gfx_bg_strip_rows_u16 << 2;
     g_gfx_bg_color_sprite.image_h = v;
     g_gfx_bg_color_sprite.frame_h = v;
@@ -1222,6 +1163,6 @@ void gfx_reset_bg_sprite_format(void) {
 
 void gfx_set_active_bg_image(s32 img_addr) {
     g_gfx_active_bg_img_addr = img_addr;
-    g_gfx_bg_color_img_ptr = img_addr - ((BgActiveGameState *)g_game_state)->bg_scroll_y * (s32)(g_n64_sched_vi_width << 1);
+    g_gfx_bg_color_img_ptr = img_addr - ((Re2GameState *)g_game_state)->bg_scroll_y * (s32)(g_n64_sched_vi_width << 1);
     g_gfx_bg_zbuf_img_ptr[0] = g_gfx_bg_zbuf_scratch_addr;
 }

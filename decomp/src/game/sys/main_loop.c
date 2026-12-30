@@ -1,5 +1,6 @@
 /* game/sys/main_loop.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 
 #define MAIN_SYS_FLAG_INITIALIZED       0x40
@@ -49,10 +50,6 @@
 #define MAIN_SCREEN_CENTER_Y            120
 
 typedef struct {
-    u8 pad[0x1825C];
-    s16 reset_flag;
-} MainResetGameState;
-typedef struct {
     u32 w0;
     u32 w1;
 } Gfx;
@@ -85,22 +82,6 @@ typedef struct {
     u16 pause_pad_trg;
 } MainTickFadeCtrl;
 typedef struct {
-    u8 pad0[0x18538];
-    s8 fb_toggle;
-    s8 sound_mode;
-    u8 pad1[0x1502];
-    u32 sys_flags;
-    u8 pad2[0x7F22];
-    s8 game_config_flags;
-} MainInitGameState;
-typedef struct {
-    u8 pad0[0xC0];
-    s32 viewport_xy;
-    s32 viewport_wh;
-    u8 padC8[2];
-    s8 default_ctrl_mode;
-} MainInitFadeCtrl;
-typedef struct {
     u8 pad0[8];
     s16 x;
     s16 y;
@@ -117,10 +98,6 @@ typedef struct {
     u8 padC0[0xD];
     u8 intro_done_flag;
 } MainBootFadeCtrl;
-typedef struct {
-    u8 pad0[0x19A3C];
-    u32 sys_flags;
-} MainBootGameState;
 typedef struct MainVideoModeEntry {
     s32 width;
     s32 height;
@@ -134,40 +111,10 @@ typedef struct MainVideoModeEntry {
     s32 vi_v1;
 } MainVideoModeEntry;
 typedef struct {
-    u8 pad00[0x215F8];
-    s16 stage;
-    s16 room;
-    s16 cut;
-} MainBgQueueGameState;
-typedef struct {
-    u8 pad00[0xC8];
-    u8 bg_clear_mode;
-} MainBgQueueFadeCtrl;
-typedef struct {
-    u8 pad0[0x18290];
-    s32 zone_list_ptr;
-    u8 pad1[0x19A5C - 0x18294];
-    s32 status_flags;
-    u8 pad2[0x215FC - 0x19A60];
-    s16 cut;
-    u8 pad3[2];
-    s16 prev_cut;
-} MainCamCutGameState;
-typedef struct {
-    u8 pad0[0x18538];
-    u8 fb_toggle;
-    u8 pad18539[0x19A3C - 0x18539];
-    u32 sys_flags;
-} MainSubmitGameState;
-typedef struct {
     u8 pad0[0xE];
     u8 retrace_interval;
     u8 vi_hold_flag;
 } MainSubmitFadeCtrl;
-typedef struct {
-    u8 pad0[0x19A3C];
-    s32 sys_flags;
-} FadeStartGameState;
 typedef struct {
     s16 level;
     s16 step;
@@ -178,7 +125,6 @@ typedef struct {
     u8 priority;
     u8 pad9[0x23];
 } FadeChannelWork;
-typedef struct { u8 pad0[0x18538]; u8 fb_toggle; } FadeRectGameState;
 typedef struct {
     u32 tag;
     union {
@@ -225,14 +171,6 @@ typedef struct {
     u8 bg_clear_mode;
     u8 letterbox_alpha;
 } FadeUpdateCtrl;
-typedef struct {
-    u8 pad0[0x18208];
-    F5_PTR_CELL(Gfx) dl_ovl1_cur;
-    u8 pad1820C[0x1830];
-    s32 sys_flags;
-    u8 pad19A40[0x1C];
-    s32 status_flags;
-} FadeUpdateGameState;
 typedef struct {
     u8 pad0[0x208];
     F5_PTR_CELL(Gfx) dl_ovl1_cur;
@@ -396,7 +334,7 @@ void fade_update_and_draw_all(void);
 void main_reset_global_game_state(void);
 
 void main_reset_to_title(void) {
-    ((MainResetGameState *)g_game_state)->reset_flag = 0;
+    ((Re2GameState *)g_game_state)->pad_repeat = 0;
     n64_sched_wait_gfx_task1(0);
     n64_sched_wait_retrace(0);
     fade_set_bg_clear_mode(2, 1);
@@ -523,18 +461,18 @@ void main_frame_tick(void) {
 }
 
 void main_system_init(void) {
-    MainInitFadeCtrl *e = (MainInitFadeCtrl *)g_screen_fade_ctrl;
-    MainInitGameState *g = (MainInitGameState *)g_game_state;
+    Re2ScreenFadeCtrl *e = (Re2ScreenFadeCtrl *)g_screen_fade_ctrl;
+    Re2GameState *g = (Re2GameState *)g_game_state;
     u32 tmp_flags;
 
     gfx_cam_init();
     task_sched_init();
     rom_voice_reset();
     tmp_flags = g->sys_flags | MAIN_SYS_FLAG_INITIALIZED;
-    g->game_config_flags = 0;
+    g->opt_flags = 0;
     g->sys_flags = tmp_flags;
     main_reset_global_game_state();
-    g->fb_toggle = 0;
+    g->frame_toggle = 0;
     g_snd_se_master_vol = MAIN_DEFAULT_MASTER_VOL;
     g_snd_bgm_master_vol = MAIN_DEFAULT_MASTER_VOL;
     g->sound_mode = 0;
@@ -583,7 +521,7 @@ void main_boot_sequence_task(void) {
     while (((MainBootFadeCtrl *)g_screen_fade_ctrl)->intro_done_flag == 0) {
         task_sleep(1);
     }
-    ((MainBootGameState *)g_game_state)->sys_flags |= 2;
+    ((Re2GameState *)g_game_state)->sys_flags |= 2;
     mode_ovl_load_and_chain(1);
 }
 
@@ -678,12 +616,12 @@ typedef enum MainSpecialBgRomId {
 
 void main_process_bg_and_mode_queue(void) {
 
-    if (((MainBgQueueFadeCtrl *)g_screen_fade_ctrl)->bg_clear_mode == 0 || ((MainBgQueueFadeCtrl *)g_screen_fade_ctrl)->bg_clear_mode == 3) {
-        u16 val = F5_PTR_GET(F5_PTR_GET(k_camutil_room_bg_rom_id_ptrs[((MainBgQueueGameState *)g_game_state)->stage], F5_PTR_CELL(u16))[((MainBgQueueGameState *)g_game_state)->room], u16)[((MainBgQueueGameState *)g_game_state)->cut];
+    if (((Re2ScreenFadeCtrl *)g_screen_fade_ctrl)->bg_clear_mode == 0 || ((Re2ScreenFadeCtrl *)g_screen_fade_ctrl)->bg_clear_mode == 3) {
+        u16 val = F5_PTR_GET(F5_PTR_GET(k_camutil_room_bg_rom_id_ptrs[((Re2GameState *)g_game_state)->stage_no], F5_PTR_CELL(u16))[((Re2GameState *)g_game_state)->room_no], u16)[((Re2GameState *)g_game_state)->cam_id];
         if (val == MAIN_BG_ROM_DUAL_LAYER_A || val == MAIN_BG_ROM_DUAL_LAYER_B) {
-            ((MainBgQueueFadeCtrl *)g_screen_fade_ctrl)->bg_clear_mode = 3;
+            ((Re2ScreenFadeCtrl *)g_screen_fade_ctrl)->bg_clear_mode = 3;
         } else {
-            ((MainBgQueueFadeCtrl *)g_screen_fade_ctrl)->bg_clear_mode = 0;
+            ((Re2ScreenFadeCtrl *)g_screen_fade_ctrl)->bg_clear_mode = 0;
         }
         if (g_cam_cut_pending_flag != 0) {
             u8 saved[2];
@@ -825,19 +763,19 @@ void main_kick_primary_rsp_task(void) {
 }
 
 void main_set_room_camera_cut(s32 cut_idx) {
-    ((MainCamCutGameState *)g_game_state)->prev_cut = ((MainCamCutGameState *)g_game_state)->cut;
-    if (((MainCamCutGameState *)g_game_state)->cut != cut_idx) {
-        ((MainCamCutGameState *)g_game_state)->cut = cut_idx;
+    ((Re2GameState *)g_game_state)->prev_cut = ((Re2GameState *)g_game_state)->cam_id;
+    if (((Re2GameState *)g_game_state)->cam_id != cut_idx) {
+        ((Re2GameState *)g_game_state)->cam_id = cut_idx;
         g_cam_cut_pending_flag = 1;
-        ((MainCamCutGameState *)g_game_state)->status_flags |= MAIN_STATUS_CAM_CUT_CHANGED;
+        ((Re2GameState *)g_game_state)->status_flg |= MAIN_STATUS_CAM_CUT_CHANGED;
     }
-    ((MainCamCutGameState *)g_game_state)->zone_list_ptr = F5_PTR_ADDR(camutil_find_zone_list_for_cam(((MainCamCutGameState *)g_game_state)->cut));
+    ((Re2GameState *)g_game_state)->room_light_ptr = F5_PTR_ADDR(camutil_find_zone_list_for_cam(((Re2GameState *)g_game_state)->cam_id));
 }
 
 void main_submit_frame_and_swap(void) {
 
     MainSubmitFadeCtrl *p1 = (MainSubmitFadeCtrl *)g_screen_fade_ctrl;
-    MainSubmitGameState *g = (MainSubmitGameState *)g_game_state;
+    Re2GameState *g = (Re2GameState *)g_game_state;
     s32 mask;
 
     if (g_n64_sched_task_states[0] == 1) {
@@ -906,18 +844,12 @@ void main_submit_frame_and_swap(void) {
     g_n64_sched_task_states[g_main_rsp_stage_cur] = 1;
     g_n64_sched_task_states[1] = 1;
     os_enable_interrupts(mask);
-    g->fb_toggle ^= 1;
+    g->frame_toggle ^= 1;
 }
 
-typedef struct {
-    u8 pad00[0xC8];
-    s8 bg_clear_mode;
-    u8 padC9[0x0D];
-    s16 bg_clear_param;
-} ScreenFadeBgCtrl;
 
 void fade_set_bg_clear_mode(s8 mode, s16 param) {
-    ScreenFadeBgCtrl *ctrl = (ScreenFadeBgCtrl *)g_screen_fade_ctrl;
+    Re2ScreenFadeCtrl *ctrl = (Re2ScreenFadeCtrl *)g_screen_fade_ctrl;
     ctrl->bg_clear_param = param;
     ctrl->bg_clear_mode = mode;
 }
@@ -926,7 +858,7 @@ void fade_start_channel(s32 ch_and_mode, s32 step_speed, s32 color_mask, s32 pri
     FadeChannelWork *slot;
     u16 speed;
 
-    speed = step_speed; if (((FadeStartGameState *)g_game_state)->sys_flags & MAIN_SYS_FLAG_FAST_FADE) speed = step_speed * 2;
+    speed = step_speed; if (((Re2GameState *)g_game_state)->sys_flags & MAIN_SYS_FLAG_FAST_FADE) speed = step_speed * 2;
     slot = &((FadeChannelWork *)g_fade_channels)[ch_and_mode & BYTE_MASK];
     slot->blend_mode = (u32)ch_and_mode >> 8;
     slot->step = speed;
@@ -960,7 +892,7 @@ void fade_set_channel_rect(s32 ch_idx, s16 level, s32 color, u16 *rect) {
     p = &((FadeRectSlot *)g_fade_channels)[ch_idx];
     val = ((unsigned int)(color | (p->tiles[0].c.b.prim_code << 24)) | (((unsigned int)(color | (p->tiles[0].c.b.prim_code << 24)) << 1) & 1U));
     p->level = level;
-    idx = ((FadeRectGameState *)g_game_state)->fb_toggle;
+    idx = ((Re2GameState *)g_game_state)->frame_toggle;
     do { idx[p->tiles].c.color_code = val; } while (0);
     if (rect != NULL) {
         p->tiles[0].rect.h[0] = rect[0];
@@ -1010,7 +942,7 @@ void fade_update_and_draw_all(void) {
         { s32 da = i, db = (s32)F5_PTR_ADDR(p); da ^= db; db ^= da; da ^= db; db ^= da; }
         p++;
     } while (--i > 0);
-    if (((FadeUpdateGameState *)g_game_state)->status_flags & MAIN_STATUS_LETTERBOX_ACTIVE) {
+    if (((Re2GameState *)g_game_state)->status_flg & MAIN_STATUS_LETTERBOX_ACTIVE) {
         if (((FadeUpdateCtrl *)g_screen_fade_ctrl)->letterbox_alpha < MAIN_LETTERBOX_ALPHA_MAX) {
             ((FadeUpdateCtrl *)g_screen_fade_ctrl)->letterbox_alpha += MAIN_LETTERBOX_ALPHA_STEP;
         }
@@ -1021,9 +953,9 @@ void fade_update_and_draw_all(void) {
     }
     g_fade_letterbox_tiles[1].alpha = ((FadeUpdateCtrl *)g_screen_fade_ctrl)->letterbox_alpha;
     g_fade_letterbox_tiles[0].alpha = ((FadeUpdateCtrl *)g_screen_fade_ctrl)->letterbox_alpha;
-    if (!(((FadeUpdateGameState *)g_game_state)->sys_flags & MAIN_SYS_FLAG_HIDE_LETTERBOX) && ((FadeUpdateCtrl *)g_screen_fade_ctrl)->letterbox_alpha != 0) {
-        F5_PTR_SET(((FadeUpdateGameState *)g_game_state)->dl_ovl1_cur, Gfx, prim_draw_tile(F5_PTR_GET(((FadeUpdateGameState *)g_game_state)->dl_ovl1_cur, Gfx), &g_fade_letterbox_tiles[0]));
-        F5_PTR_SET(((FadeUpdateGameState *)g_game_state)->dl_ovl1_cur, Gfx, prim_draw_tile(F5_PTR_GET(((FadeUpdateGameState *)g_game_state)->dl_ovl1_cur, Gfx), &g_fade_letterbox_tiles[1]));
+    if (!(((Re2GameState *)g_game_state)->sys_flags & MAIN_SYS_FLAG_HIDE_LETTERBOX) && ((FadeUpdateCtrl *)g_screen_fade_ctrl)->letterbox_alpha != 0) {
+        F5_PTR_SET(((Re2GameState *)g_game_state)->dl_ovl_b_head, Gfx, prim_draw_tile(F5_PTR_GET(((Re2GameState *)g_game_state)->dl_ovl_b_head, Gfx), &g_fade_letterbox_tiles[0]));
+        F5_PTR_SET(((Re2GameState *)g_game_state)->dl_ovl_b_head, Gfx, prim_draw_tile(F5_PTR_GET(((Re2GameState *)g_game_state)->dl_ovl_b_head, Gfx), &g_fade_letterbox_tiles[1]));
     }
 }
 

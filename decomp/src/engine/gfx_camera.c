@@ -1,5 +1,6 @@
 /* engine/gfx_camera.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 
 #define GFX_CAM_Z_NEAR_D          512.0
@@ -40,40 +41,9 @@ typedef struct {
     f32 fov_y; f32 near_plane; f32 far_plane; f32 aspect_ratio; u8 persp_norm[0x10];
 } GfxCamProjState;
 typedef struct {
-    u8 pad0[0xF0];
-    s32 view_mtx;
-    u8 padf4[0xD0];
-    s32 eye_x;
-    s32 eye_y;
-    s32 eye_z;
-    f32 up_x;
-    s32 up_y;
-    s32 up_z;
-    f32 target_z;
-    s32 zbuffer_enabled;
-    s32 extra_flags;
-    u8 pad1e8[0x40];
-    s32 cam_state_word;
-} GfxCamInitState;
-typedef struct {
-    u8 pad[0xA0];
-    s16 vp_scale_x;
-    s16 vp_scale_y;
-    s16 vp_scale_z;
-    s16 vp_scale_pad;
-    s16 vp_trans_x;
-    s16 vp_trans_y;
-    s16 vp_trans_z;
-    s16 vp_trans_pad;
-} GfxCamViewportState;
-typedef struct {
     u32 w0;
     u32 w1;
 } Gfx;
-typedef struct {
-    u8 pad0[0x18200];
-    F5_PTR_CELL(Gfx) gfx_dl_ptr;
-} GfxCamGameState;
 typedef struct {
     u8 pad0[0x40];
     u8 model_mtx[0x60];
@@ -98,7 +68,7 @@ extern f32 g_gfx_cam_z_proj_a;
 extern f32 g_gfx_cam_z_proj_b;
 extern u16 g_gfx_cam_vi_width_lo;
 extern u16 g_gfx_cam_vi_height_lo;
-extern GfxCamGameState g_game_state;
+extern Re2GameState g_game_state;
 extern u8 g_gfx_camera_state[];
 
 extern f32 fmath_atan2f(f32, f32);
@@ -126,28 +96,28 @@ void gfx_cam_set_projection(s32 proj_height) {
     guPerspective(s->persp_mtx, s->persp_norm, s->fov_y, s->aspect_ratio, s->near_plane, s->far_plane, k_gfx_cam_persp_scale);
 }
 
-static __inline__ s32 *get_view_mtx(GfxCamInitState *p) {
+static __inline__ s32 *get_view_mtx(Re2GfxCameraState *p) {
     return &p->view_mtx;
 }
 
 void gfx_cam_init(void) {
-    GfxCamInitState *p = (GfxCamInitState *)g_gfx_camera_state;
+    Re2GfxCameraState *p = (Re2GfxCameraState *)g_gfx_camera_state;
     gfx_cam_update_viewport();
     guMtxIdent(get_view_mtx(p));
-    p->eye_x = 0;
-    p->eye_y = 0;
-    p->eye_z = 0;
+    p->eye_x_1c4 = 0;
+    p->eye_y_1c8 = 0;
+    p->eye_z_1cc = 0;
     p->up_y = 0;
     p->up_z = 0;
     p->cam_state_word = 0;
-    p->extra_flags = 0;
+    p->morph_refresh_step = 0;
     p->zbuffer_enabled = 1;
     p->up_x = 1.0f;
-    p->target_z = GFX_CAM_INIT_TARGET_Z;
+    p->target_z_1dc = GFX_CAM_INIT_TARGET_Z;
 }
 
 void gfx_cam_update_viewport(void) {
-    GfxCamViewportState *p = (GfxCamViewportState *)g_gfx_camera_state;
+    Re2GfxCameraState *p = (Re2GfxCameraState *)g_gfx_camera_state;
     s16 vp_half_w;
     s16 vp_half_h;
 

@@ -1,5 +1,6 @@
 /* game/weapons/wpn_burst_fire.c (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 
 #define WPN_ID_MASK                 0xFFF
@@ -61,12 +62,6 @@ typedef struct {
     s16 foot_y;
 } PlayerWork;
 typedef struct {
-    u8 pad0[0x18210];
-    s8 analog_stick_x;
-    u8 pad18211[0x1869];
-    u16 weapon_status_flags;
-} GameState;
-typedef struct {
     u8 pad[8];
 } WpnHitConeParam;
 typedef struct {
@@ -75,7 +70,7 @@ typedef struct {
     u8 c;
 } WpnAimFrameParam;
 
-extern GameState g_game_state;
+extern Re2GameState g_game_state;
 extern s32 g_common_flags;
 extern s8 k_analog_stick_deadzone_pos_x;
 extern s8 k_analog_stick_deadzone_neg_x;
@@ -109,7 +104,7 @@ void wpn_action_fire_burst(PlayerWork *player, s32 anim_hdr, s32 skel_data, s32 
     if (player->state.sub.routine_3 == 0) {
         player->state.sub.routine_3 = 1;
         player->anim_seq_state.word = (aim_anim_ids[player->aim_pose_flags >> 13] << 24) + WPN_BURST_ANIM_CMD_BASE;
-        g_game_state.weapon_status_flags |= 1;
+        g_game_state.hud_flg |= 1;
         F5_FPTR_GET(k_wpn_fire_fx_handler_table[(player->weapon_id_flags & WPN_ID_MASK) - 1], k_wpn_fire_fx_handler_table_PcFn)(player, aim_anim_ids);
         player->fire_timer = 0;
         player->fire_sub_timer = 0;
@@ -142,7 +137,7 @@ do_fire:
         s32 w = player->weapon_id_flags & WPN_ID_MASK;
         wpn_check_hit_enemies(player, ((w - 1) << 16) | (aim_pitch & BYTE_MASK), &k_wpn_hit_cone_params[w][k_wpn_aim_pitch_to_cone_idx[aim_pitch & BYTE_MASK]]);
     }
-    stick_x = g_game_state.analog_stick_x;
+    stick_x = g_game_state.stick_x;
     if ((btn_held & WPN_BURST_BTN_TURN_LEFT) || stick_x < k_analog_stick_deadzone_neg_x) {
         player->rot_y -= WPN_BURST_TURN_SPEED;
     }

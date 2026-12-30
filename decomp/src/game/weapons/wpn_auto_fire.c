@@ -1,5 +1,6 @@
 /* game/weapons/wpn_auto_fire.c (5 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 #include "re2_enums.h"
 
@@ -117,23 +118,6 @@ typedef struct {
     s16 ground_y;
 } WpnAutoPlayerWork;
 typedef struct {
-    u8 pad_0[0x18210];
-    s8 stick_x;
-    s8 stick_y;
-    u8 pad_18212[0x56];
-    s32 pad_trigger;
-    u8 pad_1826C[0x19A7A - 0x1826C];
-    u16 combat_flags;
-} WpnAutoGameState;
-typedef struct {
-    u8 pad0[0x18210];
-    s8 stick_x;
-    u8 pad18211[0x184B];
-    s32 event_flags;
-    u8 pad19A60[0x1A];
-    u16 combat_flags;
-} WpnSparkGameState;
-typedef struct {
     u8 pad0[6];
     s16 routine_pair;
     u8 pad08[0x5E];
@@ -250,7 +234,7 @@ void wpn_action_fire_auto(WpnAutoPlayerWork *pl, s32 anim_data, s32 skel_data, s
         {
             s32 w;
             s32 sy;
-            ((WpnAutoGameState *)g_game_state)->combat_flags |= 1;
+            ((Re2GameState *)g_game_state)->hud_flg |= 1;
             w = pl->equip_wpn_id & WPN_ID_MASK;
             wpn_check_hit_enemies(pl, ((w - 1) << 16) | (u8)s3, k_wpn_hit_cone_params + w * WPN_HIT_CONE_ROW_STRIDE + k_wpn_aim_pitch_to_cone_idx[(u8)s3] * 8);
             skelanim_step_euler_keyframe(pl, F5_PTR(void, anim_data), F5_PTR(void, skel_data), WPN_ANIM_STEP_FLAG);
@@ -259,7 +243,7 @@ void wpn_action_fire_auto(WpnAutoPlayerWork *pl, s32 anim_data, s32 skel_data, s
                 pl->u6.routine_pair = WPN_STATE_AIM_RELEASE;
                 return;
             }
-            sy = ((WpnAutoGameState *)g_game_state)->stick_y;
+            sy = ((Re2GameState *)g_game_state)->stick_y;
             if ((input_mask & WPN_BTN_AIM_UP) || (k_analog_stick_deadzone_pos_y < sy)) {
                 if (!(pl->aim_pitch_flags & WPN_PITCH_FLAG_UP)) {
                     pl->u6.b.routine_3 = WPN_AUTO_FIRE_RESET_CONE;
@@ -312,7 +296,7 @@ void wpn_action_fire_auto(WpnAutoPlayerWork *pl, s32 anim_data, s32 skel_data, s
                 pl->u6.routine_pair = WPN_STATE_RESUME_FIRE;
                 return;
             }
-            if (((WpnAutoGameState *)g_game_state)->pad_trigger & WPN_BTN_FIRE) {
+            if (((Re2GameState *)g_game_state)->pad_trig_18268 & WPN_BTN_FIRE) {
                 if (statmenu_can_reload_equipped() != 0) {
                     pl->u6.routine_pair = WPN_STATE_RELOAD;
                 } else {
@@ -327,7 +311,7 @@ void wpn_action_fire_auto(WpnAutoPlayerWork *pl, s32 anim_data, s32 skel_data, s
     }
 
     {
-        s32 sx = ((WpnAutoGameState *)g_game_state)->stick_x;
+        s32 sx = ((Re2GameState *)g_game_state)->stick_x;
         if ((input_mask & WPN_BTN_TURN_LEFT) || (sx < k_analog_stick_deadzone_neg_x)) {
             pl->rot_y -= WPN_AUTO_TURN_SPEED;
         }
@@ -377,7 +361,7 @@ void wpn_action_fire_sparkshot(WpnSparkPlayerWork *p, s32 anim_data, s32 skel_da
             u8 i;
             ((u8 *)p)[7] = WPN_SPARK_FIRE_CHARGE;
             p->anim_ctrl.w = WPN_ANIM_CMD_SPARK_CHARGE;
-            ((WpnSparkGameState *)g_game_state)->combat_flags |= 1;
+            ((Re2GameState *)g_game_state)->hud_flg |= 1;
             F5_FPTR_GET(k_wpn_fire_fx_handler_table[(p->equip_wpn_id & WPN_ID_MASK) - 1], k_wpn_fire_fx_handler_table_PcFn)(p);
             i = 2;
             do {
@@ -444,10 +428,10 @@ void wpn_action_fire_sparkshot(WpnSparkPlayerWork *p, s32 anim_data, s32 skel_da
             muzzle_ofs[2] = 0;
             esp_spawn_basic(WPN_SPARK_ESP_HIT_ARC, p->rot_y, F5_PTR(void, m + WPN_SPARK_MUZZLE_PART_OFS), muzzle_ofs);
         }
-        ((WpnSparkGameState *)g_game_state)->event_flags &= ~WPN_EVENT_FLAG_SPARK_LOCK;
+        ((Re2GameState *)g_game_state)->status_flg &= ~WPN_EVENT_FLAG_SPARK_LOCK;
         break;
     }
-    stick = ((WpnSparkGameState *)g_game_state)->stick_x;
+    stick = ((Re2GameState *)g_game_state)->stick_x;
     if ((input_mask & WPN_BTN_TURN_LEFT) || (stick < k_analog_stick_deadzone_neg_x)) {
         p->rot_y -= WPN_SPARK_TURN_SPEED;
     }

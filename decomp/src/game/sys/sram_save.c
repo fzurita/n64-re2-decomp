@@ -1,5 +1,6 @@
 /* game/sys/sram_save.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 
 #define SRAM_SIZE                0x8000
@@ -23,12 +24,6 @@ typedef struct {
     s32 header_word;
 } SramHeader;
 typedef struct {
-    u8 pad0[0x18498];
-    s32 sram_slot_flags;
-    u8 pad1[0x199B4 - 0x1849C];
-    s32 sram_status_flags;
-} SramGameState;
-typedef struct {
     u16 type;
     u8 pri;
     u8 status;
@@ -51,7 +46,7 @@ typedef struct SramPiHandle {
     u8 transfer_info[0x60];
 } SramPiHandle;
 
-extern SramGameState g_game_state;
+extern Re2GameState g_game_state;
 extern s32 g_sram_dma_mesg_queue;
 extern s32 g_sram_dma_mesg_buf;
 extern s32 g_sram_pi_handle;

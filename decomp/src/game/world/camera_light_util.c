@@ -1,5 +1,6 @@
 /* game/world/camera_light_util.c (7 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 #include "re2_enums.h"
 
@@ -99,10 +100,6 @@ typedef struct {
     s32 x, y, z;
 } VECTOR;
 typedef struct {
-    u8 pad[0x19A41];
-    u8 mirror_axis_mode;
-} GameStateMirror;
-typedef struct {
     u8 flags;
     u8 type[3];       /* 0x01..0x03 */
     u8 col[3][3];     /* 0x04..0x0C */
@@ -114,12 +111,6 @@ typedef struct {
     u8 pad[0x2C];
     F5_PTR_CELL(LightRoom) lights;
 } RdtLightHeader;
-typedef struct {
-    u8 pad[0x1827C];
-    F5_PTR_CELL(RdtLightHeader) rdt_hdr;
-    u8 pad2[0x215FC - 0x18280];
-    s16 cam_id;
-} GameStateLights;
 typedef struct {
     u8 col1[4];       /* 0x00 */
     u8 col2[4];       /* 0x04 */
@@ -160,20 +151,6 @@ typedef struct {
     s16 z;
 } Vec3s;
 typedef struct {
-    u8 pad0[0x2A];
-    u16 pos_x_lo;
-    u8 pad1[0x32 - 0x2C];
-    u16 pos_z_lo;
-    u8 pad2[0x66 - 0x34];
-    s16 yaw;
-    u8 pad3[0x12C - 0x68];
-    u16 probe_radius;
-    u8 pad4[0x1F8 - 0x12E];
-    s16 probe_x;
-    u8 pad5[2];
-    s16 probe_z;
-} ActorProbeWork;
-typedef struct {
     u8 active_flag;
     u8 floor_id;
     u8 from_cam_id;
@@ -181,28 +158,14 @@ typedef struct {
     u8 pad4[0x10];
 } CamEntry;
 typedef struct {
-    u8 pad0[0x18294];
-    F5_PTR_CELL(CamEntry) cam_zone_ptr;
-    u8 pad18298[0x1810];
-    s32 player_pos_x;
-    u8 pad19AAC[0x176];
-    u8 player_floor;
-    u8 pad19C23[0x79D9];
-    s16 cam_id;
-} GameStateCamZones;
-typedef struct {
     u16 flags;
     u16 fov_raw;
     u8 eye_pos[0xC];
     u8 target_pos[0x10];
 } RdtCamCutParam;
 typedef struct {
-    u8 pad0[0x24];
-    F5_PTR_CELL(RdtCamCutParam) cam_cuts;
-} RdtCamCutHeader;
-typedef struct {
     u8 pad0[0x1827C];
-    F5_PTR_CELL(RdtCamCutHeader) rdt_hdr;
+    F5_PTR_CELL(Re2RdtHeader) rdt_hdr;
     u8 pad1[0x14];
     s32 cam_zone_ptr;
     u8 pad2[0x9364];
@@ -212,10 +175,6 @@ typedef struct {
     u8 pad[0x28];
     F5_PTR_CELL(void) cam_zones;
 } RdtCamZoneHeader;
-typedef struct {
-    u8 pad[0x1827C];
-    F5_PTR_CELL(RdtCamZoneHeader) rdt_hdr;
-} GameStateZoneLookup;
 typedef struct {
     s32 x;
     s32 y;
@@ -243,10 +202,6 @@ typedef struct {
     Pt2S pts[4];
 } QuadArea;
 typedef struct {
-    u8 pad0[0x290];
-    F5_PTR_CELL(QuadArea) cur_cam_quad;
-} GameStateHiZone;
-typedef struct {
     u32 flags;
     u8 pad04[4];
     u8 enemy_id;
@@ -266,26 +221,9 @@ typedef struct {
     s16 cam_id;
 } GameStateLodBudget;
 typedef struct {
-    u8 pad0[0x80];
-    s32 eye_x;
-    s32 eye_y;
-    s32 eye_z;
-    s32 target_x;
-    s32 target_y;
-    s32 target_z;
-} GfxCameraCoords;
-typedef struct {
     f32 alt_weight;
     f32 base_weight;
 } WeightPair;
-typedef struct {
-    u8 pad0[0x19A3C];
-    u32 sys_flags;
-    u8 pad1[0x7BB8];
-    s16 stage_id;
-    s16 room_id;
-    s16 cam_id;
-} GameStateBgLoad;
 
 extern u32 g_gfx_fb_width;
 extern u32 g_gfx_fb_height;
@@ -296,7 +234,7 @@ extern MATRIX g_cam_view_mtx;
 extern s32 g_camutil_lookat_dist;
 extern MATRIX g_cam_mirror_view_mtx;
 extern s32 g_gfx_mirror_view_mtx;
-extern GameStateHiZone g_game_state_hi;
+extern Re2GameStateHi g_game_state_hi;
 extern F5_PTR_CELL(F5_PTR_CELL(s8)) k_camutil_room_lod_bias_ptrs[];
 extern WeightPair k_camutil_em_lod_weight_table[];
 extern u8 k_camutil_wpn_lod_penalty_table[];
@@ -647,7 +585,7 @@ void camutil_set_mirror_matrix(VECTOR *eye, VECTOR *target) {
     v.z = -eye->z;
     gte_apply_matrix_lv_asm(&g_cam_mirror_view_mtx, &v, g_cam_mirror_view_mtx.t);
 
-    if (((GameStateMirror *)g_game_state)->mirror_axis_mode != 2) {
+    if (((Re2GameState *)g_game_state)->mirror_axis != 2) {
         g_cam_mirror_view_mtx.m[0][0] *= -1;
         g_cam_mirror_view_mtx.m[0][1] *= -1;
         g_cam_mirror_view_mtx.m[0][2] *= -1;
@@ -681,7 +619,7 @@ void camutil_calc_actor_lights(LightOut *out_lights, VECTOR *actor_pos) {
     s32 i, j, k;
     s32 cnt;
 
-    lr = &F5_PTR_GET(F5_PTR_GET(((GameStateLights *)g_game_state)->rdt_hdr, RdtLightHeader)->lights, LightRoom)[((GameStateLights *)g_game_state)->cam_id];
+    lr = &F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, RdtLightHeader)->lights, LightRoom)[((Re2GameState *)g_game_state)->cam_id];
     cnt = 0;
 
     i = 0;
@@ -844,14 +782,14 @@ void camutil_extract_euler_angles(Vec3i *origin, SVECTOR *out_euler, MATRIX *wor
     out_euler->vz = gte_ratan2(v.vy, v.vx);
 }
 
-void camutil_calc_actor_probe_pos(ActorProbeWork *actor) {
+void camutil_calc_actor_probe_pos(Re2Actor *actor) {
     Vec3s v;
 
-    v.x = (s32)(actor->probe_radius * CAM_PROBE_RADIUS_SCALE) >> 7;
+    v.x = (s32)(actor->col_half_x * CAM_PROBE_RADIUS_SCALE) >> 7;
     v.z = 0;
-    camutil_rotate_vec_y(actor->yaw, &v, &v);
-    actor->probe_x = actor->pos_x_lo + v.x;
-    actor->probe_z = actor->pos_z_lo + v.z;
+    camutil_rotate_vec_y(actor->rot_y.s, &v, &v);
+    actor->probe_x = actor->pos_x.u.lo + v.x;
+    actor->probe_z = actor->pos_z.u.lo + v.z;
 }
 
 void camutil_prof_noop_a(void) {
@@ -883,13 +821,13 @@ void camutil_prof_noop_g(void) {
 }
 
 s32 camutil_check_camera_zones(s32 force_switch) {
-    GameStateCamZones *g = (GameStateCamZones *)g_game_state;
-    CamEntry *p = F5_PTR_GET(g->cam_zone_ptr, CamEntry) + 1;
+    Re2GameState *g = (Re2GameState *)g_game_state;
+    CamEntry *p = F5_PTR_GET(g->cur_cut_info, CamEntry) + 1;
 
     while (p->from_cam_id == g->cam_id) {
         if (p->active_flag != 0) {
-            if (p->floor_id == INVALID_IDX_U8 || p->floor_id == g->player_floor) {
-                if (geom2d_point_in_quad((Vec32 *)&g->player_pos_x, (Quad16 *)p) != 0) {
+            if (p->floor_id == INVALID_IDX_U8 || p->floor_id == g->player_floor_idx) {
+                if (geom2d_point_in_quad((Vec32 *)&g->player_pos_x.w, (Quad16 *)p) != 0) {
                     camutil_switch_camera_cut(p->to_cam_id);
                     return 1;
                 }
@@ -909,10 +847,10 @@ void camutil_switch_camera_cut(s32 cam_id) {
 
     main_set_room_camera_cut(cam_id);
     g->cam_zone_ptr = (s32)F5_PTR_ADDR(camutil_find_zone_list_for_cam(cam_id));
-    if (F5_PTR_GET(g->rdt_hdr, RdtCamCutHeader) != NULL) {
-        camutil_set_lookat_matrix((VEC *)F5_PTR_GET(F5_PTR_GET(g->rdt_hdr, RdtCamCutHeader)->cam_cuts, RdtCamCutParam)[g->cam_id].eye_pos, (VEC *)F5_PTR_GET(F5_PTR_GET(g->rdt_hdr, RdtCamCutHeader)->cam_cuts, RdtCamCutParam)[g->cam_id].target_pos);
-        se_bank_update_3d_listener(F5_PTR_GET(F5_PTR_GET(g->rdt_hdr, RdtCamCutHeader)->cam_cuts, RdtCamCutParam)[g->cam_id].eye_pos, F5_PTR_GET(F5_PTR_GET(g->rdt_hdr, RdtCamCutHeader)->cam_cuts, RdtCamCutParam)[g->cam_id].target_pos);
-        gfx_cam_set_projection(F5_PTR_GET(F5_PTR_GET(g->rdt_hdr, RdtCamCutHeader)->cam_cuts, RdtCamCutParam)[g->cam_id].fov_raw >> 7);
+    if (F5_PTR_GET(g->rdt_hdr, Re2RdtHeader) != NULL) {
+        camutil_set_lookat_matrix((VEC *)F5_PTR_GET(F5_PTR_GET(g->rdt_hdr, Re2RdtHeader)->cam_list, RdtCamCutParam)[g->cam_id].eye_pos, (VEC *)F5_PTR_GET(F5_PTR_GET(g->rdt_hdr, Re2RdtHeader)->cam_list, RdtCamCutParam)[g->cam_id].target_pos);
+        se_bank_update_3d_listener(F5_PTR_GET(F5_PTR_GET(g->rdt_hdr, Re2RdtHeader)->cam_list, RdtCamCutParam)[g->cam_id].eye_pos, F5_PTR_GET(F5_PTR_GET(g->rdt_hdr, Re2RdtHeader)->cam_list, RdtCamCutParam)[g->cam_id].target_pos);
+        gfx_cam_set_projection(F5_PTR_GET(F5_PTR_GET(g->rdt_hdr, Re2RdtHeader)->cam_list, RdtCamCutParam)[g->cam_id].fov_raw >> 7);
     }
     main_queue_video_mode(camutil_calc_lod_budget());
     bg_mask_rasterize_zbuf(0);
@@ -921,7 +859,7 @@ void camutil_switch_camera_cut(s32 cam_id) {
 void *camutil_find_zone_list_for_cam(s32 cam_id) {
     u8 *zone_ptr;
 
-    zone_ptr = (u8 *)F5_PTR_GET(F5_PTR_GET(((GameStateZoneLookup *)g_game_state)->rdt_hdr, RdtCamZoneHeader)->cam_zones, void);
+    zone_ptr = (u8 *)F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, RdtCamZoneHeader)->cam_zones, void);
     while (zone_ptr[2] != cam_id) {
         zone_ptr += CAM_ZONE_ENTRY_SIZE;
     }
@@ -1018,7 +956,7 @@ s32 camutil_calc_lod_budget(void) {
         d = geom2d_point_to_seg_dist_sq(
             (f32)q->pts[i].x, (f32)q->pts[i].z,
             (f32)q->pts[next].x, (f32)q->pts[next].z,
-            (f32)((GfxCameraCoords *)g_gfx_camera_state)->eye_x, (f32)((GfxCameraCoords *)g_gfx_camera_state)->eye_z);
+            (f32)((Re2GfxCameraState *)g_gfx_camera_state)->eye_x, (f32)((Re2GfxCameraState *)g_gfx_camera_state)->eye_z);
         if (min_d == -1.0f || d < min_d) {
             min_d = d;
         }
@@ -1056,11 +994,11 @@ s32 camutil_calc_lod_budget(void) {
 
     {
         u32 dy, dx, dz;
-        dy = ((GfxCameraCoords *)g_gfx_camera_state)->target_y - ((GfxCameraCoords *)g_gfx_camera_state)->eye_y;
+        dy = ((Re2GfxCameraState *)g_gfx_camera_state)->target_y - ((Re2GfxCameraState *)g_gfx_camera_state)->eye_y;
         dy *= dy;
-        dx = ((GfxCameraCoords *)g_gfx_camera_state)->target_x - ((GfxCameraCoords *)g_gfx_camera_state)->eye_x;
+        dx = ((Re2GfxCameraState *)g_gfx_camera_state)->target_x - ((Re2GfxCameraState *)g_gfx_camera_state)->eye_x;
         dx *= dx;
-        dz = ((GfxCameraCoords *)g_gfx_camera_state)->target_z - ((GfxCameraCoords *)g_gfx_camera_state)->eye_z;
+        dz = ((Re2GfxCameraState *)g_gfx_camera_state)->target_z - ((Re2GfxCameraState *)g_gfx_camera_state)->eye_z;
         dz *= dz;
         ratio = ((f32)dy / ((f32)dx + (f32)dz)) * 1000.0f;
     }
@@ -1075,7 +1013,7 @@ s32 camutil_calc_lod_budget(void) {
         factor = 0.45f;
     }
 
-    if (((GfxCameraCoords *)g_gfx_camera_state)->target_y < ((GfxCameraCoords *)g_gfx_camera_state)->eye_y) {
+    if (((Re2GfxCameraState *)g_gfx_camera_state)->target_y < ((Re2GfxCameraState *)g_gfx_camera_state)->eye_y) {
         factor *= 1.25f;
     }
 
@@ -1125,14 +1063,14 @@ s32 camutil_calc_lod_budget(void) {
 }
 
 void camutil_load_room_bg_image(void) {
-    GameStateBgLoad *g = (GameStateBgLoad *)g_game_state;
+    Re2GameState *g = (Re2GameState *)g_game_state;
 
     if (g_cam_cut_pending_flag != 2) {
         if (g->sys_flags & SYS_FLG_SKIP_BG_LOAD) {
             g->sys_flags &= ~SYS_FLG_SKIP_BG_LOAD;
             return;
         }
-        main_queue_bg_image(F5_PTR_GET(F5_PTR_GET(k_camutil_room_bg_rom_id_ptrs[g->stage_id], F5_PTR_CELL(u16))[g->room_id], u16)[g->cam_id]);
+        main_queue_bg_image(F5_PTR_GET(F5_PTR_GET(k_camutil_room_bg_rom_id_ptrs[g->stage_no], F5_PTR_CELL(u16))[g->room_no], u16)[g->cam_id]);
         main_request_bg_zbuf_clear();
     }
 }

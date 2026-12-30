@@ -1,5 +1,6 @@
 /* game/sys/fmv_rsp_video.c (2 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 
 #define FMVRSP_PHYS_ADDR_MASK        0x0FFFFFFF
@@ -86,12 +87,6 @@ typedef struct {
     s32 w[16];
 } RspTaskBlockSigned;
 typedef struct {
-    u8 pad0[0x215F8];
-    s16 stage_no;
-    s16 room_no;
-    s16 cut_no;
-} GameState;
-typedef struct {
     u32 src_addr;
     u32 dst_addr;
     u32 dst_width;
@@ -123,7 +118,7 @@ extern RspTaskBlock k_fmvrsp_yuv2rgb_16_task_tpl;
 extern RspTaskBlock k_fmvrsp_yuv2rgb_32_task_tpl;
 extern RspTaskBlockSigned k_fmvrsp_fb_blend_16_task_tpl;
 extern RspTaskBlockSigned k_fmvrsp_fb_blend_32_task_tpl;
-extern GameState g_game_state;
+extern Re2GameState g_game_state;
 extern s32 k_fmvrsp_scale_blit_task_tpl;
 extern s32 k_fmvrsp_scale_blit_lut;
 extern FmvRspScaleBlitParams g_fmvrsp_scale_blit_params;
@@ -283,7 +278,7 @@ void fmvrsp_dispatch_scale_blit(u32 src_addr, u32 dst_addr, u32 src_width, u32 s
     g_fmvrsp_scale_blit_params.lut_addr = F5_PTR_ADDR(&k_fmvrsp_scale_blit_lut) & FMVRSP_PHYS_ADDR_MASK;
     g_fmvrsp_scale_blit_params.x_step_8 = x_step * 8;
     g_fmvrsp_scale_blit_params.y_step_copy = y_step;
-    g_fmvrsp_scale_blit_params.asset_key = asset_tag_lookup_key(((g_game_state.stage_no + 1) << 12) + (g_game_state.room_no * FMVRSP_CUT_SLOTS_PER_ROOM) + g_game_state.cut_no) | FMVRSP_ASSET_KEY_FLAG;
+    g_fmvrsp_scale_blit_params.asset_key = asset_tag_lookup_key(((g_game_state.stage_no + 1) << 12) + (g_game_state.room_no * FMVRSP_CUT_SLOTS_PER_ROOM) + g_game_state.cam_id) | FMVRSP_ASSET_KEY_FLAG;
     osWritebackDCacheAll();
 
     slice_step = (u32)((((f32)dst_height * FMVRSP_FIXED16_SCALE_D) / FMVRSP_SCALE_SLICE_COUNT_D) + 1.0);

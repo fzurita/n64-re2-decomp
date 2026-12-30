@@ -1,5 +1,6 @@
 /* enemies/licker/em_licker_leap.c (2 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "common.h"
 #include "re2_constants.h"
 
@@ -124,12 +125,6 @@ struct LickerWork {
     s16 base_y;
 };
 typedef struct {
-    u8 pad0[0x19A3C];
-    u32 sys_flags;
-    u8 pad19A40[0x234];
-    s16 damage_dir;
-} GameState;
-typedef struct {
     u32 routine_word;
 } PlayerStateWord;
 typedef struct {
@@ -142,7 +137,7 @@ typedef struct { s16 vx, vy, vz, pad; } BloodSVec;
 typedef struct { BloodSVec v[4]; } BloodSVecSet;
 typedef struct { u8 pad0[0x2CF]; u8 blood_step; u8 pad1[8]; s32 blood_cb; } LickerBloodWork;
 
-extern GameState g_game_state;
+extern Re2GameState g_game_state;
 extern s32 g_player_actor;
 extern PlayerStateWord g_player_state_word;
 extern SVECTOR k_licker_leap_slash_vec;
@@ -296,7 +291,7 @@ void licker_update_leap_slash_blood(LickerBloodWork *work) {
     if (!(work->blood_step & 1)) {
         s32 ang;
         if ((F5_PTR_ADDR(work) << 1) & 1U) { work->blood_step = 0; }
-        ang = (s16)(g_game_state.damage_dir * ANGLE_180);
+        ang = (s16)(g_game_state.pl_hp_prev * ANGLE_180);
         camutil_rotate_vec_y(ang, &blood_vecs.v[work->blood_step >> 1], &blood_vecs.v[work->blood_step >> 1]);
         licker_spawn_esp_part(&g_player_actor, 0, 2, LICKER_BLOOD_ESP_PARAM, 0, 0, &blood_vecs.v[work->blood_step >> 1]);
     }

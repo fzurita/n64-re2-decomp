@@ -1,5 +1,6 @@
 /* enemies/em_g_adult.c (4 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "common.h"
 #include "re2_constants.h"
 #include "re2_enums.h"
@@ -273,18 +274,6 @@ typedef struct {
     s32 event_flg;
 } GAdultUpdateGameState;
 typedef struct {
-    u8 pad0[8];
-    u8 part_mat[0x44];
-    s32 world_x;
-    s32 world_y;
-    s32 world_z;
-    u8 rot_x_bytes[2];
-    s16 rot_y;
-    u8 pad5C[0xC4];
-    F5_PTR_CELL(u8) morph_weights;
-    u8 pad124[0x54];
-} GAdultEyePart;
-typedef struct {
     u8 pad0[0x18000];
     struct {
         u8 pad0[0x284];
@@ -296,30 +285,6 @@ typedef struct {
         u32 sys_flags;
     } s18000;
 } GAdultInitGameState;
-typedef struct {
-    u32 be_flg;
-    u8 pad04[0x5C];
-    s32 tint_color;
-    u8 pad64[0x120 - 0x64];
-    F5_PTR_CELL(u8) morph_weights;
-    s16 scale_x;
-    s16 scale_y;
-    s16 scale_z;
-    u8 pad12A[6];
-    s16 stain_a0;
-    s16 stain_a1;
-    s16 stain_a2;
-    s16 stain_a3;
-    s16 stain_a4;
-    s16 stain_a5;
-    u8 pad13C[0x178 - 0x13C];
-} GAdultInitPart;
-typedef struct {
-    u8 pad[0x19AA8];
-    s32 pl_pos_x;
-    s32 pl_pos_y;
-    s32 pl_pos_z;
-} GAdultIdleGameState;
 typedef struct {
     s16 vx;
     s16 vy;
@@ -353,28 +318,6 @@ typedef struct {
     u8 spit_cooldown;
     u8 swipe_cooldown;
 } GAdultMoveActor;
-typedef struct {
-    u8 pad0[0x19A76];
-    u8 enemy_count;
-    u8 pad19A77[0x31];
-    s32 pl_pos_x;
-    s32 pad19AAC;
-    s32 pl_pos_z;
-    u8 pad19AB4[0x23B];
-    u8 pl_invuln_timer;
-} GAdultMoveGameState;
-typedef struct {
-    u8 pad[0x18290];
-    s32 room_work_ptr;
-} GAdultWalkGameState;
-typedef struct {
-    u8 pad00[4];
-    s32 routine_word;
-    u8 pad08[0x20];
-    s32 pos_x;
-    s32 pos_y;
-    s32 pos_z;
-} GAdultPlayerWork;
 typedef struct {
     u8 pad00[0x18000];
     struct {
@@ -504,14 +447,6 @@ typedef struct {
     s8 damage_stage;
 } GAdultSpitActor;
 typedef struct {
-    u8 pad0[0x19A76];
-    u8 enemy_count;
-    u8 pad1[0x19CEF - 0x19A77];
-    u8 pl_invuln_timer;
-    u8 pad2[0x19D44 - 0x19CF0];
-    F5_PTR_CELL(u32) actor_ptrs_3;
-} GAdultSpitGameState;
-typedef struct {
     s16 vx;
     s16 vy;
     s16 vz;
@@ -529,20 +464,6 @@ typedef struct {
     u8 pad2B8[1];
     u8 swipe_cooldown;
 } GAdultChaseActor;
-typedef struct {
-    u8 pad0[0x19AA8];
-    s32 pl_pos_x;
-    u8 pad19AAC[4];
-    s32 pl_pos_z;
-    u8 pad19AB4[0x23B];
-    u8 pl_invuln_timer;
-} GAdultChaseGameState;
-typedef struct {
-    u8 pad[0x19AA8];
-    s32 pl_pos_x;
-    s32 pad2;
-    s32 pl_pos_z;
-} GAdultTurnGameState;
 typedef struct {
     s16 x, y, z;
 } GAdultVec3s;
@@ -562,27 +483,17 @@ typedef struct {
     s32 m[8];
 } GAdultDeathMatrix;
 typedef struct {
-    u8 pad00[0x50];
-    s32 world_y;
-} GAdultDeathPart;
-typedef struct {
     u8 pad00[0x28];
     s32 pos_x;
     s32 pos_y;
     s32 pos_z;
     u8 pad34[0x200];
-    F5_PTR_CELL(GAdultDeathPart) parts;
+    F5_PTR_CELL(Re2PartsWork) parts;
     u8 pad238[0x87];
     u8 acid_timer;
     s8 death_phase;
     s16 death_timer;
 } GAdultDeathActor;
-typedef struct {
-    u8 pad0[0x19AA8];
-    s32 pl_pos_x;
-    s32 pad1;
-    s32 pl_pos_z;
-} GAdultDeathGameState;
 typedef struct {
     s16 vx, vy, vz, pad;
 } GAdultDmgVec;
@@ -687,12 +598,6 @@ typedef struct {
     u16 arm_flags;
 } GAdultArmActor;
 typedef struct {
-    u32 be_flg;
-    u8 pad4[0x56];
-    u16 rot_y;
-    u8 pad5C[0x11C];
-} GAdultFlinchPart;
-typedef struct {
     u8 pad0[4];
     union {
         s32 w;
@@ -715,7 +620,7 @@ typedef struct {
     u8 pad1EC[8];
     s16 ai_timer;
     u8 pad1F6[0x3E];
-    F5_PTR_CELL(GAdultFlinchPart) parts;
+    F5_PTR_CELL(Re2PartsWork) parts;
     u8 pad238[0x24];
     u8 ik_flg;
     u8 pad25D[0x5D];
@@ -729,17 +634,6 @@ typedef struct {
     s16 vz;
     s16 pad;
 } GAdultKillVec;
-typedef struct {
-    u8 pad0[0x18000];
-    struct {
-        u8 pad0[0x1A76];
-        u8 enemy_count;
-    } s18000;
-} GAdultKillGameState;
-typedef struct {
-    u8 pad[0x19A5C];
-    s32 status_flg;
-} GAdultStunGameState;
 typedef struct {
     u8 pad0[4];
     union {
@@ -762,10 +656,6 @@ typedef struct {
     u8 pad25D[0x12];
     u8 invuln_timer;
 } GAdultStunActor;
-typedef struct {
-    u8 pad0[0x19A5C];
-    u32 status_flg;
-} GAdultEndGameState;
 
 extern u8 g_player_actor[];
 extern F5_PTR_CELL(u8) g_actor_ptr_list[];
@@ -1478,8 +1368,8 @@ void g_adult_move_alt(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
 }
 
 void g_adult_idle_think(GAdultWork *work) {
-    actor_calc_turn_step_xz(work, ((GAdultIdleGameState *)g_game_state)->pl_pos_x, ((GAdultIdleGameState *)g_game_state)->pl_pos_z, ANGLE_90);
-    actor_calc_turn_step_xz(work, ((GAdultIdleGameState *)g_game_state)->pl_pos_x, ((GAdultIdleGameState *)g_game_state)->pl_pos_z, G_ADULT_IDLE_TURN_CONE);
+    actor_calc_turn_step_xz(work, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, ANGLE_90);
+    actor_calc_turn_step_xz(work, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, G_ADULT_IDLE_TURN_CONE);
     work->state.word = RE2_RTN_MOVE_1;
 }
 
@@ -1581,10 +1471,10 @@ void g_adult_walk_think(GAdultMoveActor *work) {
     VECTOR probe_pos;
     MATRIX rot_mtx;
     u32 dist = work->target_dist;
-    s16 d1 = actor_calc_turn_step_xz(work, ((GAdultMoveGameState *)g_game_state)->pl_pos_x, ((GAdultMoveGameState *)g_game_state)->pl_pos_z, G_ADULT_WALK_BACK_CONE);
-    s16 d2 = actor_calc_turn_step_xz(work, ((GAdultMoveGameState *)g_game_state)->pl_pos_x, ((GAdultMoveGameState *)g_game_state)->pl_pos_z, G_ADULT_SWIPE_CONE);
+    s16 d1 = actor_calc_turn_step_xz(work, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, G_ADULT_WALK_BACK_CONE);
+    s16 d2 = actor_calc_turn_step_xz(work, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, G_ADULT_SWIPE_CONE);
 
-    if ((s16)actor_calc_turn_step_xz(work, ((GAdultMoveGameState *)g_game_state)->pl_pos_x, ((GAdultMoveGameState *)g_game_state)->pl_pos_z, ANGLE_90) != 0) {
+    if ((s16)actor_calc_turn_step_xz(work, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, ANGLE_90) != 0) {
         work->attack_timer++;
     }
     if (work->spit_cooldown != 0) {
@@ -1600,10 +1490,10 @@ void g_adult_walk_think(GAdultMoveActor *work) {
     gte_apply_matrix_asm(&rot_mtx, &fwd_ofs, &probe_pos);
     probe_pos.vx += work->pos_x;
     probe_pos.vz += work->pos_z;
-    if (((GAdultMoveGameState *)g_game_state)->enemy_count < 5U && work->boss_flags == 0 && sca_check_actor_collision(&probe_pos, G_ADULT_SPIT_PROBE_RAD, 1 << (s16)(work->ground_y / G_ADULT_FLOOR_HEIGHT_NEG), G_ADULT_BG_COL_MASK) == 0) {
+    if (((Re2GameState *)g_game_state)->enemy_count < 5U && work->boss_flags == 0 && sca_check_actor_collision(&probe_pos, G_ADULT_SPIT_PROBE_RAD, 1 << (s16)(work->ground_y / G_ADULT_FLOOR_HEIGHT_NEG), G_ADULT_BG_COL_MASK) == 0) {
         work->routine_word = G_ADULT_RTN_SPIT;
     }
-    if (d2 == 0 && dist < G_ADULT_SWIPE_DIST_U && ((GAdultMoveGameState *)g_game_state)->pl_invuln_timer == 0 && work->swipe_cooldown == 0) {
+    if (d2 == 0 && dist < G_ADULT_SWIPE_DIST_U && ((Re2GameState *)g_game_state)->player_invuln_flg == 0 && work->swipe_cooldown == 0) {
         work->routine_word = G_ADULT_RTN_SWIPE;
     }
     if (d2 == 0 && dist < G_ADULT_BACKSTEP_DIST_U) {
@@ -1626,7 +1516,7 @@ void g_adult_walk_exec(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
         }
         actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
         skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G_ADULT_SKEL_STEP_SLOW);
-        if (geom2d_point_in_quad(&work->pos_x, F5_PTR(void, ((GAdultWalkGameState *)g_game_state)->room_work_ptr)) == 0) {
+        if (geom2d_point_in_quad(&work->pos_x, F5_PTR(void, ((Re2GameState *)g_game_state)->room_light_ptr)) == 0) {
             work->vel_x += G_ADULT_WALK_OUTSIDE_BOOST;
         }
         actor_apply_local_vel_xz(work, 0);
@@ -1657,7 +1547,7 @@ void g_adult_turn_around_exec(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b
         work->ai_flags = (u16) (work->ai_flags | G_ADULT_AI_FLAG_TURNING);
 
     case G_ADULT_ANIM_STEP:
-        actor_turn_toward_xz(work, ((GAdultIdleGameState *)g_game_state)->pl_pos_x, ((GAdultIdleGameState *)g_game_state)->pl_pos_z, -G_ADULT_TURN_AROUND_SPEED);
+        actor_turn_toward_xz(work, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, -G_ADULT_TURN_AROUND_SPEED);
         actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
         if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G_ADULT_SKEL_STEP_MED) != 0) {
             work->state.word = RE2_RTN_MOVE_1;
@@ -1832,9 +1722,9 @@ void g_adult_spit_embryo_exec(GAdultSpitActor *work, s32 anim_bank_a, s32 anim_b
         work->anim_state.w = G_ADULT_ANIM_SPIT;
         work->st.b.routine_2 = 1;
         if (!(work->arm_flags & G_ADULT_AI_FLAG_SPAWN_FREED)) {
-            *F5_PTR_GET(((GAdultSpitGameState *)g_game_state)->actor_ptrs_3, u32) = 0;
+            *F5_PTR_GET(((Re2GameState *)g_game_state)->tentacle_0, u32) = 0;
             work->arm_flags |= G_ADULT_AI_FLAG_SPAWN_FREED;
-            ((GAdultSpitGameState *)g_game_state)->enemy_count--;
+            ((Re2GameState *)g_game_state)->enemy_count--;
         }
         sp = em_mgr_spawn_enemy(EM_ID_G_EMBRYO);
         p = &F5_PTR_GET(work->parts, GAdultSpitPart)[4];
@@ -1846,7 +1736,7 @@ void g_adult_spit_embryo_exec(GAdultSpitActor *work, s32 anim_bank_a, s32 anim_b
         work->ai_timer = G_ADULT_SPIT_DURATION;
         work->ik_flg |= 2;
     case G_ADULT_SPIT_LOOP:
-        if (work->ai_timer == G_ADULT_SPIT_SECOND_TICK && ((GAdultSpitGameState *)g_game_state)->enemy_count < 5) {
+        if (work->ai_timer == G_ADULT_SPIT_SECOND_TICK && ((Re2GameState *)g_game_state)->enemy_count < 5) {
             sp = em_mgr_spawn_enemy(EM_ID_G_EMBRYO);
             p = &F5_PTR_GET(work->parts, GAdultSpitPart)[4];
             sp->pos_x = p->world_x;
@@ -1855,7 +1745,7 @@ void g_adult_spit_embryo_exec(GAdultSpitActor *work, s32 anim_bank_a, s32 anim_b
             sp->cdir_y = work->cdir_y - (actor_rand_u8() & BYTE_MASK) + G_ADULT_SPIT_YAW_OFS_B;
             sp->type_flags = 2;
         }
-        if (work->ai_timer == G_ADULT_SPIT_THIRD_TICK && ((GAdultSpitGameState *)g_game_state)->enemy_count < 5 && (actor_rand_u8() & 1)) {
+        if (work->ai_timer == G_ADULT_SPIT_THIRD_TICK && ((Re2GameState *)g_game_state)->enemy_count < 5 && (actor_rand_u8() & 1)) {
             sp = em_mgr_spawn_enemy(EM_ID_G_EMBRYO);
             p = &F5_PTR_GET(work->parts, GAdultSpitPart)[4];
             sp->pos_x = p->world_x;
@@ -1882,10 +1772,10 @@ void g_adult_spit_embryo_exec(GAdultSpitActor *work, s32 anim_bank_a, s32 anim_b
             work->damage_stage &= BIT_MASK_7;
             t = (actor_rand_u8() & BYTE_MASK) + G_ADULT_SPIT_CD_BASE;
             work->boss_flags = t;
-            if (((GAdultSpitGameState *)g_game_state)->enemy_count < 4) {
+            if (((Re2GameState *)g_game_state)->enemy_count < 4) {
                 work->boss_flags = t >> 1;
             }
-            if (work->target_dist < G_ADULT_POST_SPIT_SWIPE_DIST_U && ((GAdultSpitGameState *)g_game_state)->pl_invuln_timer == 0) {
+            if (work->target_dist < G_ADULT_POST_SPIT_SWIPE_DIST_U && ((Re2GameState *)g_game_state)->player_invuln_flg == 0) {
                 work->st.w = G_ADULT_RTN_SWIPE;
             }
         }
@@ -2276,15 +2166,15 @@ void g_adult_backstep_think(GAdultChaseActor *work) {
     s16 r1;
     s16 r2;
 
-    r1 = actor_calc_turn_step_xz(work, ((GAdultChaseGameState *)g_game_state)->pl_pos_x, ((GAdultChaseGameState *)g_game_state)->pl_pos_z, G_ADULT_BACKSTEP_BACK_CONE);
-    r2 = actor_calc_turn_step_xz(work, ((GAdultChaseGameState *)g_game_state)->pl_pos_x, ((GAdultChaseGameState *)g_game_state)->pl_pos_z, G_ADULT_SWIPE_CONE);
-    if ((s16)actor_calc_turn_step_xz(work, ((GAdultChaseGameState *)g_game_state)->pl_pos_x, ((GAdultChaseGameState *)g_game_state)->pl_pos_z, ANGLE_90) != 0) {
+    r1 = actor_calc_turn_step_xz(work, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, G_ADULT_BACKSTEP_BACK_CONE);
+    r2 = actor_calc_turn_step_xz(work, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, G_ADULT_SWIPE_CONE);
+    if ((s16)actor_calc_turn_step_xz(work, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, ANGLE_90) != 0) {
         work->attack_timer += 2;
     }
     if (r1 != 0 && dist < G_ADULT_BACKSTEP_TURN_DIST && work->attack_timer >= G_ADULT_BACKSTEP_TURN_TICKS) {
         work->routine_word = RE2_RTN_MOVE_2;
     }
-    if (r2 == 0 && dist < G_ADULT_SWIPE_DIST && ((GAdultChaseGameState *)g_game_state)->pl_invuln_timer == 0 && work->swipe_cooldown == 0 && work->ai_timer < G_ADULT_BACKSTEP_SWIPE_TIME) {
+    if (r2 == 0 && dist < G_ADULT_SWIPE_DIST && ((Re2GameState *)g_game_state)->player_invuln_flg == 0 && work->swipe_cooldown == 0 && work->ai_timer < G_ADULT_BACKSTEP_SWIPE_TIME) {
         work->routine_word = G_ADULT_RTN_SWIPE;
     }
     if (dist > G_ADULT_SWIPE_DIST) {
@@ -2307,10 +2197,10 @@ void g_adult_backstep_exec(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
         work->vel_z = 0;
     case G_ADULT_ANIM_STEP:
         if (work->vel_x >= G_ADULT_WALK_VEL_FAST) {
-            actor_turn_toward_xz(work, ((GAdultTurnGameState *)g_game_state)->pl_pos_x, ((GAdultTurnGameState *)g_game_state)->pl_pos_z, 4);
+            actor_turn_toward_xz(work, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, 4);
         }
         if (work->vel_x >= G_ADULT_WALK_VEL_MIN) {
-            actor_turn_toward_xz(work, ((GAdultTurnGameState *)g_game_state)->pl_pos_x, ((GAdultTurnGameState *)g_game_state)->pl_pos_z, 4);
+            actor_turn_toward_xz(work, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, 4);
         }
         skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G_ADULT_SKEL_STEP_REV_SLOW);
         actor_apply_local_vel_xz(work, ANGLE_180);
@@ -2490,7 +2380,7 @@ void g_adult_update_blood_spray(GAdultDeathActor *work) {
     case G_ADULT_BLOOD_INIT:
         work->acid_timer = 2;
         work->death_phase = 0;
-        work->death_timer = actor_atan2_xz((s16)work->pos_x, (s16)work->pos_z, (s16)((GAdultDeathGameState *)g_game_state)->pl_pos_x, (s16)((GAdultDeathGameState *)g_game_state)->pl_pos_z);
+        work->death_timer = actor_atan2_xz((s16)work->pos_x, (s16)work->pos_z, (s16)((Re2GameState *)g_game_state)->player_pos_x.w, (s16)((Re2GameState *)g_game_state)->player_pos_z.w);
     case G_ADULT_BLOOD_EMIT:
         v1.vx = 0;
         ang = work->death_timer;
@@ -2508,9 +2398,9 @@ void g_adult_update_blood_spray(GAdultDeathActor *work) {
         gte_apply_matrix_sv_asm(&mtx, &v1, &v3);
 
         {
-            GAdultDeathPart *p = F5_PTR_GET(work->parts, GAdultDeathPart);
+            Re2PartsWork *p = F5_PTR_GET(work->parts, Re2PartsWork);
             v1.vx = work->pos_x + v2.vx;
-            v1.vy = p->world_y;
+            v1.vy = p->world_y.w;
             v1.vz = work->pos_z + v2.vz;
         }
         {
@@ -2914,27 +2804,27 @@ void g_adult_update_severed_arm(GAdultArmActor *work, GAdultArmPart *arm_part) {
 void g_adult_damage_flinch(GAdultFlinchActor *work, s32 anim_bank_a, s32 anim_bank_b) {
 
     s32 pad[10];
-    GAdultFlinchPart *p;
+    Re2PartsWork *p;
 
     work->damage_stage |= G_ADULT_FLINCH_ARMOR_BITS;
     switch (work->routine_word.b.b2) {
     case G_ADULT_ANIM_INIT:
-        p = F5_PTR_GET(work->parts, GAdultFlinchPart);
+        p = F5_PTR_GET(work->parts, Re2PartsWork);
         work->anim_state.w = G_ADULT_ANIM_FLINCH;
         work->routine_word.b.b2 = 1;
         work->ai_timer = 0;
         work->ik_flg &= G_ADULT_COL_FLAG_CLEAR_LOCK;
-        work->cdir_y += p->rot_y;
-        p->rot_y = 0;
+        work->cdir_y += p->rot_y_5a;
+        p->rot_y_5a = 0;
         work->arm_flags |= G_ADULT_AI_FLAG_FLINCHING;
     case G_ADULT_ANIM_STEP:
         actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
         if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G_ADULT_SKEL_STEP_FAST) != 0) {
             work->routine_word.w = RE2_RTN_MOVE_1;
             work->damage_stage &= BIT_MASK_7;
-            p = &F5_PTR_GET(work->parts, GAdultFlinchPart)[2];
-            p[0].be_flg &= ~G_ADULT_PART_FLAG_SCALE_CHAIN;
-            p[1].be_flg &= ~G_ADULT_PART_FLAG_SCALE_CHAIN;
+            p = &F5_PTR_GET(work->parts, Re2PartsWork)[2];
+            p[0].flags &= ~G_ADULT_PART_FLAG_SCALE_CHAIN;
+            p[1].flags &= ~G_ADULT_PART_FLAG_SCALE_CHAIN;
             work->arm_flags &= G_ADULT_AI_FLAG_FLINCHING_CLEAR;
         }
         actor_apply_local_vel_xz(work, 0);
@@ -3201,7 +3091,7 @@ void g_adult_die_melt(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
             p++;
         } while (--cnt != 0);
         F5_PTR_GET(work->parts, GAdultPart)[1].flags.s = 1;
-        n = 4 - ((GAdultKillGameState *)g_game_state)->s18000.enemy_count;
+        n = 4 - ((Re2GameState *)g_game_state)->enemy_count;
         if (n < 0) {
             cnt16 = 0;
         } else {
@@ -3279,7 +3169,7 @@ void g_adult_player_hit_knockback(GAdultWork *pl, s32 anim_bank_a, s32 anim_bank
     case G_ADULT_ANIM_INIT:
         pl->state.bytes.step = 1U;
         pl->anim_cmd.word = (s32) ((pl->state.bytes.sub.u << G_ADULT_ANIM_ID_SHIFT) + G_ADULT_ANIM_FLAGS_BLEND_3);
-        ((GAdultStunGameState *)g_game_state)->status_flg |= G_ADULT_PL_STATUS_HIT_LOCK;
+        ((Re2GameState *)g_game_state)->status_flg |= G_ADULT_PL_STATUS_HIT_LOCK;
         pl->col_flags = 1;
         pl->invuln_timer.u |= S8_SIGN_BIT;
         if (pl->state.bytes.sub.u == 0) {
@@ -3294,7 +3184,7 @@ void g_adult_player_hit_knockback(GAdultWork *pl, s32 anim_bank_a, s32 anim_bank
             pl->state.word = RE2_RTN_MOVE_0;
             pl->col_flags = 0;
             pl->invuln_timer.u &= BIT_MASK_7;
-            ((GAdultStunGameState *)g_game_state)->status_flg &= ~G_ADULT_PL_STATUS_HIT_LOCK;
+            ((Re2GameState *)g_game_state)->status_flg &= ~G_ADULT_PL_STATUS_HIT_LOCK;
         }
         actor_apply_local_vel_xz(pl, 0);
         return;
@@ -3308,7 +3198,7 @@ void g_adult_player_slam_slide(GAdultStunActor *pl, s32 anim_bank_a, s32 anim_ba
         pl->routine.bytes.step = 1;
         pl->move_spd = G_ADULT_PL_SLAM_VEL_INIT;
         pl->vel_z = 0;
-        ((GAdultEndGameState *)g_game_state)->status_flg |= G_ADULT_PL_STATUS_HIT_LOCK;
+        ((Re2GameState *)g_game_state)->status_flg |= G_ADULT_PL_STATUS_HIT_LOCK;
         pl->ik_flg = 1;
         pl->invuln_timer |= S8_SIGN_BIT;
     case G_ADULT_PL_SLAM_SLIDE_FAST:
@@ -3332,7 +3222,7 @@ void g_adult_player_slam_slide(GAdultStunActor *pl, s32 anim_bank_a, s32 anim_ba
         pl->routine.word = RE2_RTN_MOVE_0;
         pl->ik_flg = 1;
         pl->invuln_timer &= BIT_MASK_7;
-        ((GAdultEndGameState *)g_game_state)->status_flg &= ~G_ADULT_PL_STATUS_HIT_LOCK;
+        ((Re2GameState *)g_game_state)->status_flg &= ~G_ADULT_PL_STATUS_HIT_LOCK;
         break;
     }
     actor_apply_local_vel_xz(pl, ANGLE_180);

@@ -1,5 +1,6 @@
 /* enemies/licker/em_licker_actions.c (12 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "common.h"
 #include "re2_constants.h"
 
@@ -190,14 +191,6 @@ typedef union {
         u8 b3;
     } b;
 } U32Parts;
-typedef struct SubWork {
-    u8 pad0[0x28];
-    s32 pos_x;
-    s32 pos_y;
-    s32 pos_z;
-    u8 pad34[0x1BE];
-    s16 hp;
-} SubWork;
 typedef struct {
     /* 0x000 */ u32 flags;
     /* 0x004 */ U32Parts state;
@@ -206,7 +199,7 @@ typedef struct {
     /* 0x1EC */ u8 pad1EC[0xA0];
     /* 0x28C */ u32 target_dist;
     /* 0x290 */ u8 pad290[0x34];
-    /* 0x2C4 */ F5_PTR_CELL(SubWork) target_actor;
+    /* 0x2C4 */ F5_PTR_CELL(Re2Actor) target_actor;
     /* 0x2C8 */ u16 ai_flags;
     /* 0x2CA */ u8 attack_cooldown;
     /* 0x2CB */ u8 pad2CB[0x3];
@@ -249,7 +242,7 @@ typedef struct {
     u8 pad290[0x25];
     s8 alert_mode;
     u8 pad2B6[0xE];
-    F5_PTR_CELL(SubWork) target_actor;
+    F5_PTR_CELL(Re2Actor) target_actor;
     u16 ai_flags;
     u8 attack_cooldown;
     u8 pad2CB;
@@ -452,7 +445,7 @@ void licker_state_patrol_crawl(Work *actor, s32 anim_seq, s32 skel_data) {
 }
 
 void licker_state_turn_to_target(LickerActionWork *actor, s32 anim_seq, s32 skel_data) {
-    SubWork *target;
+    Re2Actor *target;
 
     switch (actor->state.b.b2) {
     case LICKER_TURN_INIT:
@@ -461,8 +454,8 @@ void licker_state_turn_to_target(LickerActionWork *actor, s32 anim_seq, s32 skel
         actor->state.b.b2 = 1;
         actor->ai_flags &= ~2;
     case LICKER_TURN_ACTIVE:
-        target = F5_PTR_GET(actor->target_actor, SubWork);
-        actor_turn_toward_xz(actor, target->pos_x, target->pos_z, LICKER_TURN_STEP_TURN);
+        target = F5_PTR_GET(actor->target_actor, Re2Actor);
+        actor_turn_toward_xz(actor, target->pos_x.w, target->pos_z.w, LICKER_TURN_STEP_TURN);
         actor_extract_anim_root_delta(actor, F5_PTR(void, anim_seq), F5_PTR(void, skel_data), 0);
         actor->vel_x /= 4;
         actor->vel_z /= 4;
@@ -484,7 +477,7 @@ void licker_state_turn_to_target(LickerActionWork *actor, s32 anim_seq, s32 skel
 
 void licker_state_crouch_ready(LickerActionWork *actor, s32 anim_seq, s32 skel_data) {
     u8 step;
-    SubWork *target;
+    Re2Actor *target;
 
     step = actor->state.b.b2;
     switch (step) {
@@ -494,9 +487,9 @@ void licker_state_crouch_ready(LickerActionWork *actor, s32 anim_seq, s32 skel_d
         actor->ai_flags |= 2;
         actor->state.b.b2 += 1;
     case LICKER_CROUCH_PLAY:
-        target = F5_PTR_GET(actor->target_actor, SubWork);
+        target = F5_PTR_GET(actor->target_actor, Re2Actor);
         if (target != NULL) {
-            actor_turn_toward_xz(actor, target->pos_x, target->pos_z, LICKER_TURN_STEP_CROUCH);
+            actor_turn_toward_xz(actor, target->pos_x.w, target->pos_z.w, LICKER_TURN_STEP_CROUCH);
         }
         if (skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_seq), F5_PTR(void, skel_data), LICKER_ANIM_RATE_BLEND_NORM) != 0) {
             actor->posture_mode = 3;
@@ -531,15 +524,15 @@ void licker_state_rush_chase(LickerActionWork *actor, s32 anim_seq, s32 skel_dat
     s32 dz;
     s32 turn_step;
     u8 step;
-    SubWork *target_dist_ref;
-    SubWork *target_check;
-    SubWork *target_near;
-    SubWork *target_far;
+    Re2Actor *target_dist_ref;
+    Re2Actor *target_check;
+    Re2Actor *target_near;
+    Re2Actor *target_far;
 
     step = actor->state.b.b2;
     switch (step) {
     case LICKER_RUSH_INIT:
-        if (F5_PTR_GET(actor->target_actor, SubWork) != NULL) {
+        if (F5_PTR_GET(actor->target_actor, Re2Actor) != NULL) {
             actor->anim_state = LICKER_ANIM_TURN;
             actor->posture_mode = 3;
             actor->state.b.b2 = 2U;
@@ -551,10 +544,10 @@ void licker_state_rush_chase(LickerActionWork *actor, s32 anim_seq, s32 skel_dat
         actor->state.b.b2 = 1U;
         actor->ai_flags &= LICKER_AI_FLG_ACTIVE_CLR;
 search_target:
-        F5_PTR_SET(actor->target_actor, SubWork, (SubWork *)licker_sense_target_floor(actor));
+        F5_PTR_SET(actor->target_actor, Re2Actor, (Re2Actor *)licker_sense_target_floor(actor));
         actor->state.b.b3 += 1;
         skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_seq), F5_PTR(void, skel_data), LICKER_ANIM_RATE_NORMAL);
-        if (F5_PTR_GET(actor->target_actor, SubWork) == NULL) {
+        if (F5_PTR_GET(actor->target_actor, Re2Actor) == NULL) {
             if (actor->state.b.b3 >= LICKER_RUSH_SEARCH_LIMIT_U) {
                 actor->state.w = LICKER_RTN_RELAX;
                 actor->anim_state = LICKER_ANIM_TURN;
@@ -564,18 +557,18 @@ search_target:
             actor->anim_state = LICKER_ANIM_TURN;
             actor->state.b.b2 = 2U;
 chase_active:
-            target_check = F5_PTR_GET(actor->target_actor, SubWork);
-            if (actor_calc_turn_step_xz(actor, target_check->pos_x, target_check->pos_z, ANGLE_45) == 0) {
-                target_dist_ref = F5_PTR_GET(actor->target_actor, SubWork);
-                dx = target_dist_ref->pos_x - actor->pos_x;
+            target_check = F5_PTR_GET(actor->target_actor, Re2Actor);
+            if (actor_calc_turn_step_xz(actor, target_check->pos_x.w, target_check->pos_z.w, ANGLE_45) == 0) {
+                target_dist_ref = F5_PTR_GET(actor->target_actor, Re2Actor);
+                dx = target_dist_ref->pos_x.w - actor->pos_x;
                 dx_sq = dx * dx;
-                dz = target_dist_ref->pos_z - actor->pos_z;
+                dz = target_dist_ref->pos_z.w - actor->pos_z;
                 if (gte_sqrt_u32(dx_sq + (dz * dz)) < LICKER_DIST_RUSH_MID) {
-                    target_near = F5_PTR_GET(actor->target_actor, SubWork);
-                    turn_step = actor_calc_turn_step_xz(actor, target_near->pos_x, target_near->pos_z, LICKER_TURN_STEP_STRAFE);
+                    target_near = F5_PTR_GET(actor->target_actor, Re2Actor);
+                    turn_step = actor_calc_turn_step_xz(actor, target_near->pos_x.w, target_near->pos_z.w, LICKER_TURN_STEP_STRAFE);
                 } else {
-                    target_far = F5_PTR_GET(actor->target_actor, SubWork);
-                    turn_step = actor_calc_turn_step_xz(actor, target_far->pos_x, target_far->pos_z, LICKER_TURN_STEP_SLOW);
+                    target_far = F5_PTR_GET(actor->target_actor, Re2Actor);
+                    turn_step = actor_calc_turn_step_xz(actor, target_far->pos_x.w, target_far->pos_z.w, LICKER_TURN_STEP_SLOW);
                     actor->state.b.b3 += 1;
                 }
                 actor->vel_x = -LICKER_RUSH_VEL_X;
@@ -611,7 +604,7 @@ void licker_state_stalk_approach(LickerStalkWork *actor, s32 anim_seq, s32 skel_
         actor->state.b.b2++;
     case LICKER_STALK_MOVE:
         if (actor->attack_cooldown == 0 && actor->target_dist < LICKER_DIST_MELEE_U) {
-            if (actor_calc_turn_step_xz(actor, F5_PTR_GET(actor->target_actor, SubWork)->pos_x, F5_PTR_GET(actor->target_actor, SubWork)->pos_z, LICKER_ANGLE_CONE_STALK) == 0) {
+            if (actor_calc_turn_step_xz(actor, F5_PTR_GET(actor->target_actor, Re2Actor)->pos_x.w, F5_PTR_GET(actor->target_actor, Re2Actor)->pos_z.w, LICKER_ANGLE_CONE_STALK) == 0) {
                 actor->state.w = LICKER_RTN_MELEE;
             } else {
                 actor->state.w = RE2_RTN_MOVE_2;
@@ -619,7 +612,7 @@ void licker_state_stalk_approach(LickerStalkWork *actor, s32 anim_seq, s32 skel_
             break;
         }
         if (actor->target_dist >= LICKER_DIST_STALK_FAR_U) {
-            if (F5_PTR_GET(actor->target_actor, SubWork)->hp >= LICKER_STALK_PL_LOW_HP) {
+            if (F5_PTR_GET(actor->target_actor, Re2Actor)->hp >= LICKER_STALK_PL_LOW_HP) {
                 if ((u32)(actor_rand_u8() & 7) < 3U) {
                     actor->state.w = LICKER_RTN_JUMP_ATK;
                 } else if (actor_rand_u8() & 2) {
@@ -628,7 +621,7 @@ void licker_state_stalk_approach(LickerStalkWork *actor, s32 anim_seq, s32 skel_
                     actor->state.w = LICKER_RTN_LEAP;
                 }
             }
-            if (F5_PTR_GET(actor->target_actor, SubWork)->hp < LICKER_STALK_PL_LOW_HP) {
+            if (F5_PTR_GET(actor->target_actor, Re2Actor)->hp < LICKER_STALK_PL_LOW_HP) {
                 if ((u32)(actor_rand_u8() & 7) < 2U) {
                     actor->state.w = LICKER_RTN_JUMP_ATK;
                 } else {
@@ -778,7 +771,7 @@ void licker_state_claw_slash(LickerClawWork *actor, s32 anim_seq, s32 skel_data)
 }
 
 void licker_state_circle_strafe(LickerActionWork *actor, s32 anim_seq, s32 skel_data) {
-    SubWork *v0;
+    Re2Actor *v0;
     u32 dist;
 
     switch (actor->state.b.b2) {
@@ -792,15 +785,15 @@ void licker_state_circle_strafe(LickerActionWork *actor, s32 anim_seq, s32 skel_
             actor->anim_state = 0;
             actor->state.h.h2 = LICKER_SUBSTEP_2;
         }
-        v0 = F5_PTR_GET(actor->target_actor, SubWork);
-        actor_turn_toward_xz(actor, v0->pos_x, v0->pos_z, LICKER_TURN_STEP_STRAFE);
+        v0 = F5_PTR_GET(actor->target_actor, Re2Actor);
+        actor_turn_toward_xz(actor, v0->pos_x.w, v0->pos_z.w, LICKER_TURN_STEP_STRAFE);
         break;
     case LICKER_STRAFE_CIRCLE:
         if (actor->target_dist < LICKER_DIST_STRAFE_CLOSE_U) {
             actor->state.w = LICKER_RTN_DECIDE_COMBAT;
         }
-        v0 = F5_PTR_GET(actor->target_actor, SubWork);
-        actor_turn_toward_xz(actor, v0->pos_x, v0->pos_z, LICKER_TURN_STEP_STRAFE);
+        v0 = F5_PTR_GET(actor->target_actor, Re2Actor);
+        actor_turn_toward_xz(actor, v0->pos_x.w, v0->pos_z.w, LICKER_TURN_STEP_STRAFE);
         actor_extract_anim_root_delta(actor, F5_PTR(void, anim_seq), F5_PTR(void, skel_data), 0);
         if (skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_seq), F5_PTR(void, skel_data), FX_ONE) != 0) {
             dist = actor->target_dist;
@@ -833,7 +826,7 @@ void licker_state_circle_strafe(LickerActionWork *actor, s32 anim_seq, s32 skel_
 }
 
 void licker_state_listen_alert(LickerActionWork *actor, s32 anim_seq, s32 skel_data) {
-    SubWork *sensed_target;
+    Re2Actor *sensed_target;
     u8 wait_frames;
     u8 step;
 
@@ -860,8 +853,8 @@ void licker_state_listen_alert(LickerActionWork *actor, s32 anim_seq, s32 skel_d
     wait_frames = actor->state.b.b3 + 1;
     actor->state.b.b3 = wait_frames;
     if ((u32)wait_frames >= LICKER_LISTEN_SENSE_DELAY_U) {
-        sensed_target = (SubWork *)licker_sense_target_alert(actor);
-        F5_PTR_SET(actor->target_actor, SubWork, sensed_target);
+        sensed_target = (Re2Actor *)licker_sense_target_alert(actor);
+        F5_PTR_SET(actor->target_actor, Re2Actor, sensed_target);
         if (sensed_target != NULL) {
             actor->state.w = LICKER_RTN_DECIDE_COMBAT;
         }
@@ -871,7 +864,7 @@ void licker_state_listen_alert(LickerActionWork *actor, s32 anim_seq, s32 skel_d
 void licker_state_reposition_crawl(LickerActionWork *actor, s32 anim_seq, s32 skel_data) {
     u32 dist;
     u8 step;
-    SubWork *target;
+    Re2Actor *target;
 
     step = actor->state.b.b2;
     switch (step) {
@@ -881,8 +874,8 @@ void licker_state_reposition_crawl(LickerActionWork *actor, s32 anim_seq, s32 sk
         actor->ai_flags |= 2;
         actor->state.b.b2 += 1;
     case LICKER_REPOS_CRAWL:
-        target = F5_PTR_GET(actor->target_actor, SubWork);
-        actor_turn_toward_xz(actor, target->pos_x, target->pos_z, LICKER_TURN_STEP_SLOW);
+        target = F5_PTR_GET(actor->target_actor, Re2Actor);
+        actor_turn_toward_xz(actor, target->pos_x.w, target->pos_z.w, LICKER_TURN_STEP_SLOW);
         actor_extract_anim_root_delta(actor, F5_PTR(void, anim_seq), F5_PTR(void, skel_data), 0);
         actor_apply_local_vel_xz(actor, 0);
         if (skelanim_step_mtx_keyframe(actor, F5_PTR(void, anim_seq), F5_PTR(void, skel_data), LICKER_ANIM_RATE_NORMAL) != 0) {
@@ -899,7 +892,7 @@ void licker_state_reposition_crawl(LickerActionWork *actor, s32 anim_seq, s32 sk
 }
 
 void licker_state_evade_retreat(LickerActionWork *actor, s32 anim_seq, s32 skel_data) {
-    SubWork *target;
+    Re2Actor *target;
 
     switch (actor->state.b.b2) {
     case LICKER_EVADE_INIT:
@@ -928,8 +921,8 @@ void licker_state_evade_retreat(LickerActionWork *actor, s32 anim_seq, s32 skel_
             }
         } else {
             if (actor_rand_u8() & 2) {
-                target = F5_PTR_GET(actor->target_actor, SubWork);
-                actor_turn_toward_xz(actor, target->pos_x, target->pos_z, LICKER_TURN_STEP_EVADE);
+                target = F5_PTR_GET(actor->target_actor, Re2Actor);
+                actor_turn_toward_xz(actor, target->pos_x.w, target->pos_z.w, LICKER_TURN_STEP_EVADE);
             } else {
                 actor_turn_toward_xz(actor, actor->home_x, actor->home_z, LICKER_TURN_STEP_EVADE);
             }

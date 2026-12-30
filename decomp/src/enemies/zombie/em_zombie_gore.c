@@ -1,5 +1,6 @@
 /* enemies/zombie/em_zombie_gore.c (6 TUs, profile=gcc281_o2_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "common.h"
 #include "re2_constants.h"
 
@@ -77,14 +78,6 @@ typedef struct {
     s16 pad;
 } SVECTOR;
 typedef struct {
-    s32 sys_word0;
-    u8 pad4[0x17FFC];
-    struct {
-        u8 pad0[0x1CEF];
-        u8 player_status_flags;
-    } s18000;
-} GameState;
-typedef struct {
     s16 v[2][3];
 } ZombieBiteOffsetTbl;
 typedef struct {
@@ -160,14 +153,6 @@ typedef struct {
 } ZombieCrawlAnimWork;
 typedef struct {
     u32 flags;
-    u8 pad04[0x48];
-    s32 pos_x;
-    s32 pos_y;
-    s32 pos_z;
-    u8 pad58[0x120];
-} ZombieCrawlPart;
-typedef struct {
-    u32 flags;
     u8 pad04[0x10];
     MATRIX local_mtx;
     u8 pad34[0x30];
@@ -182,7 +167,7 @@ typedef struct {
     u8 pad1D8[0x40];
     s32 anim_data;
     u8 pad21C[0x18];
-    F5_PTR_CELL(ZombieCrawlPart) parts;
+    F5_PTR_CELL(Re2PartsWork) parts;
     u8 pad238[0x26];
     s16 floor_y;
     u8 pad260[0x54];
@@ -220,16 +205,6 @@ typedef struct {
     u8 pad112[0x66];
 } ZombieHeadPart;
 typedef struct {
-    u8 pad0[0x66];
-    s16 yaw;
-    u8 pad68[0x1CC];
-    F5_PTR_CELL(ZombieHeadPart) parts;
-    u8 pad238[0x24];
-    s8 status_flags;
-    u8 pad25D[0x59];
-    u16 gore_flags;
-} ZombieHeadActor;
-typedef struct {
     s16 vx, vy, vz, pad;
 } ZombieSplashVec;
 typedef struct {
@@ -254,7 +229,7 @@ extern ZombieBiteOffsetTbl k_zombie_leg_bite_offsets;
 typedef void (*k_zombie_pl_death_state_tbl_PcFn)(void);
 extern F5_FPTR_CELL(k_zombie_pl_death_state_tbl_PcFn) k_zombie_pl_death_state_tbl[];
 extern SVECTOR k_zombie_severed_head_vel;
-extern GameState g_game_state;
+extern Re2GameState g_game_state;
 extern ZombieHeadMtx k_gte_identity_mtx;
 
 extern void actor_turn_toward_xz(void *, s32, s32, s32);
@@ -274,7 +249,7 @@ extern void gte_rot_matrix_y(s32, ZombieHeadMtx *);
 extern void gte_rot_matrix_z(s32, ZombieHeadMtx *);
 extern s32 sca_check_actor_collision(VECTOR *, s32, s32, s32);
 extern s16 sca_query_floor_ceil_y(VECTOR *, s32, s32, s32);
-extern void sndmgr_queue_actor_sfx(s32, ZombieHeadActor *);
+extern void sndmgr_queue_actor_sfx(s32, Re2Actor *);
 extern void actor_apply_grapple_offset(void *, void *, void *, s32);
 extern s32 esp_spawn_basic(s32, s32, void *, void *);
 extern void sndmgr_queue_sfx_3d(s32, void *);
@@ -432,7 +407,7 @@ void zombie_pl_bite_leg(ZombieLegBiteActor *actor, s32 anim_hdr, s32 anim_data) 
         break;
     case ZOMBIE_LEGBITE_FINISH:
         actor->state.word = RE2_RTN_MOVE_0;
-        g_game_state.s18000.player_status_flags &= ~ZOMBIE_PL_STATUS_BITTEN;
+        g_game_state.player_invuln_flg &= ~ZOMBIE_PL_STATUS_BITTEN;
         actor->status_flags &= ~ZOMBIE_STATUS_GRAPPLE_LOCK;
         actor->flags &= ~ZOMBIE_FLAG_GRAPPLE_MASK;
         target->flags &= ~ZOMBIE_FLAG_GRAPPLE_MASK;
@@ -551,13 +526,13 @@ void zombie_update_crawl_blood(ZombieCrawlActor *actor, s32 anim_hdr, s32 anim_d
     switch (actor->crawl_state) {
     case ZOMBIE_CRAWL_INIT:
         {
-            ZombieCrawlPart *p;
+            Re2PartsWork *p;
             actor->crawl_anim_frame = 0;
             actor->crawl_anim_flags = 7;
             actor->crawl_anim_id = actor->crawl_init_anim;
-            p = &F5_PTR_GET(actor->parts, ZombieCrawlPart)[1];
-            actor->blood_pos_x = p->pos_x;
-            actor->blood_pos_z = p->pos_z;
+            p = &F5_PTR_GET(actor->parts, Re2PartsWork)[1];
+            actor->blood_pos_x = p->world_x.w;
+            actor->blood_pos_z = p->world_z.w;
             actor->crawl_state = ZOMBIE_CRAWL_STAGGER;
             actor->crawl_yaw = actor->rot.vy;
             actor->crawl_timer = (actor_rand_u8() & BIT_MASK_5) + ZOMBIE_CRAWL_TIMER_MIN;
@@ -608,13 +583,13 @@ void zombie_update_crawl_blood(ZombieCrawlActor *actor, s32 anim_hdr, s32 anim_d
         actor->blood_pos_z += sv1.vz;
         break;
     case ZOMBIE_CRAWL_TWITCH_INIT:
-        F5_PTR_GET(actor->parts, ZombieCrawlPart)[1].flags |= ZOMBIE_PART_FLAG_DETACHED;
+        F5_PTR_GET(actor->parts, Re2PartsWork)[1].flags |= ZOMBIE_PART_FLAG_DETACHED;
         actor->crawl_state = ZOMBIE_CRAWL_TWITCH_STEP;
         actor->crawl_anim_id = ZOMBIE_ANIM_CRAWL_TWITCH;
         actor->crawl_anim_frame = 0;
         actor->crawl_anim_flags = 7;
         actor->crawl_timer = (actor_rand_u8() & BIT_MASK_5) + ZOMBIE_CRAWL_TIMER_MIN;
-        shadow_set_slot_color(F5_PTR(void, actor->shadow_slot), g_game_state.sys_word0);
+        shadow_set_slot_color(F5_PTR(void, actor->shadow_slot), g_game_state.blood_mode_hi);
         if (actor_rand_u8() & 1) {
             actor->crawl_state = ZOMBIE_CRAWL_STILL;
             return;
@@ -669,7 +644,7 @@ void zombie_update_crawl_blood(ZombieCrawlActor *actor, s32 anim_hdr, s32 anim_d
     shadow_update_slot_pos(F5_PTR(void, actor->shadow_slot), actor->floor_y, actor->crawl_yaw, (actor->flags & ZOMBIE_FLAG_SHADOW_HIGH) >> 9);
 }
 
-void zombie_update_severed_head(ZombieHeadActor *actor) {
+void zombie_update_severed_head(Re2Actor *actor) {
     ZombieHeadMtx mat;
     SVECTOR sv = k_zombie_severed_head_vel;
     VECTOR old_pos;
@@ -677,15 +652,15 @@ void zombie_update_severed_head(ZombieHeadActor *actor) {
     ZombieHeadPart *p;
     s16 floor_y;
 
-    if (actor->gore_flags & (ZOMBIE_GORE_FLAG_HEAD_START | ZOMBIE_GORE_FLAG_HEAD_FLYING)) {
+    if (actor->ai_flags & (ZOMBIE_GORE_FLAG_HEAD_START | ZOMBIE_GORE_FLAG_HEAD_FLYING)) {
         base = F5_PTR_GET(actor->parts, ZombieHeadPart);
         p = &base[8];
-        if (actor->gore_flags & ZOMBIE_GORE_FLAG_HEAD_START) {
-            actor->status_flags = 1;
+        if (actor->ai_flags & ZOMBIE_GORE_FLAG_HEAD_START) {
+            actor->ik_flg = 1;
             base[8].flags |= ZOMBIE_PART_FLAG_SEVERED_HEAD;
-            actor->gore_flags = (actor->gore_flags & ~ZOMBIE_GORE_FLAG_HEAD_START) | ZOMBIE_GORE_FLAG_HEAD_FLYING;
+            actor->ai_flags = (actor->ai_flags & ~ZOMBIE_GORE_FLAG_HEAD_START) | ZOMBIE_GORE_FLAG_HEAD_FLYING;
             mat = k_gte_identity_mtx;
-            gte_rot_matrix_y(actor->yaw + ANGLE_180, &mat);
+            gte_rot_matrix_y(actor->rot_y.s + ANGLE_180, &mat);
             gte_apply_matrix_sv_asm(&mat, &sv, &base[8].vel);
             p->bounce_count = 2;
         }
@@ -705,13 +680,13 @@ void zombie_update_severed_head(ZombieHeadActor *actor) {
             p->vel.vz *= -1;
             esp_spawn_basic(ZOMBIE_ESP_HEAD_BOUNCE_BLOOD, (actor_rand_u8() & BYTE_MASK) << 4, &base[8].world_mtx, NULL);
             if (--p->bounce_count == -1) {
-                actor->gore_flags &= ~ZOMBIE_GORE_FLAG_HEAD_FLYING;
+                actor->ai_flags &= ~ZOMBIE_GORE_FLAG_HEAD_FLYING;
                 base[8].flags = 0;
                 esp_kill_by_bank_id(5, 3, &base[8].world_mtx);
                 return;
             }
             if (sca_check_actor_collision(&base[8].pos, ZOMBIE_HEAD_COL_RADIUS, 1 << (p->pos.vy / -ZOMBIE_FLOOR_HEIGHT), ZOMBIE_HEAD_COL_MASK) != 0) {
-                actor->gore_flags &= ~ZOMBIE_GORE_FLAG_HEAD_FLYING;
+                actor->ai_flags &= ~ZOMBIE_GORE_FLAG_HEAD_FLYING;
                 base[8].flags = 0;
                 esp_kill_by_bank_id(5, 3, &base[8].world_mtx);
                 return;
@@ -729,7 +704,7 @@ void zombie_update_severed_head(ZombieHeadActor *actor) {
             esp_spawn_basic(ZOMBIE_ESP_HEAD_BOUNCE_BLOOD, (actor_rand_u8() & BYTE_MASK) << 4, &p->world_mtx, NULL);
             sndmgr_queue_actor_sfx(7, actor);
             if (--p->bounce_count == -1) {
-                actor->gore_flags &= ~ZOMBIE_GORE_FLAG_HEAD_FLYING;
+                actor->ai_flags &= ~ZOMBIE_GORE_FLAG_HEAD_FLYING;
                 p->flags = 0;
                 esp_kill_by_bank_id(5, 3, &p->world_mtx);
             }

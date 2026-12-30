@@ -1,6 +1,6 @@
 --- a/game/ui/font_render.c
 +++ b/game/ui/font_render.c
-@@ -19,7 +19,7 @@
+@@ -20,7 +20,7 @@
  #define FONT_KERN_TABLE_COUNT       87
  #define FONT_ASCII_KERN_BASE        36
  #define FONT_SPRT_TAG_14            0x64808080
@@ -9,7 +9,7 @@
  #define FONT_SPRT_TAG_8             0x74808080
  #define FONT_SPRT_WH_14X14          0x000E000E
  #define FONT_ASCII8_ROW_MASK        0xE0
-@@ -276,7 +276,7 @@
+@@ -261,7 +261,7 @@
                      adv = k_font_glyph_kern_width_table[c + 1] + x;
                  }
              }
@@ -18,7 +18,7 @@
              s4->tag = FONT_SPRT_TAG_14;
              s4->u = (*p % FONT_ATLAS_COLS_14) * FONT_GLYPH_14_SIZE;
              s4->clut = clut;
-@@ -361,7 +361,7 @@
+@@ -346,7 +346,7 @@
              break;
          }
          p->tag.w = FONT_SPRT_TAG_14;
@@ -27,7 +27,7 @@
          p->wh = FONT_SPRT_WH_14X14;
          p->u = (*str % FONT_ATLAS_COLS_14) * FONT_GLYPH_14_SIZE;
          p->tag.b.b3 = 0;
-@@ -436,7 +436,7 @@
+@@ -421,7 +421,7 @@
                      u8 u;
                      p->tag.word = FONT_SPRT_TAG_14;
                      p->wh = FONT_SPRT_WH_14X14;
@@ -36,7 +36,7 @@
                      u = (u8)(*str % FONT_ATLAS_COLS_14_U) * FONT_GLYPH_14_SIZE;
                      p->tag.bytes.code = 0;
                      p->clut = clut;
-@@ -506,7 +506,7 @@
+@@ -491,7 +491,7 @@
              s32 ch;
              p->tag.word = FONT_SPRT_TAG_ASCII;
              p->tag.bytes.code = 0;
@@ -45,7 +45,7 @@
              ch = *s - ' ';
              p->uv.half = camutil_bswap16(((ch & BIT_MASK_5) * FONT_ASCII8_CHAR_W) | ((ch & FONT_ASCII8_ROW_MASK) << 6));
              if (p->uv.bytes.v == FONT_ASCII8_TALL_V) {
-@@ -569,7 +569,7 @@
+@@ -554,7 +554,7 @@
              }
              p->tag.word = FONT_SPRT_TAG_ASCII;
              p->tag.bytes.code = 0;
@@ -56,7 +56,7 @@
              p->clut = clut;
 --- a/menus/gameover/gameover_main.c
 +++ b/menus/gameover/gameover_main.c
-@@ -807,6 +807,7 @@
+@@ -678,6 +678,7 @@
  extern s32 gte_rcos(s32);
  extern s32 gte_rsin(s32);
  extern void prim_set_uv4_gt4(GameOverBloodQuad *, u16, u16, u16, u16, u16, u16, u16, u16);
@@ -64,7 +64,7 @@
  extern void gte_read_sxy_packed(void *);
  extern void gte_read_sxy3_packed(void *, void *, void *);
  extern void prim_reset_rdp_cache(void);
-@@ -1469,8 +1470,10 @@
+@@ -1340,8 +1341,10 @@
                  gte_rot_trans_pers3(&v0, &v1, &v2);
                  t = F5_PTR_GET(g_gameover_blood_mesh_ptr, GameOverAppearBuf)->frame_cnt - F5_PTR_GET(g_gameover_blood_mesh_ptr, GameOverAppearBuf)->appear_delay;
                  gte_read_sxy3_packed(p->xy0, p->xy1, p->xy2);
@@ -75,7 +75,7 @@
                  v0.vz += (t * i) >> 1;
                  v1.vz += (t * i) >> 1;
                  v2.vz += (t * (i + 1)) >> 1;
-@@ -1525,8 +1528,10 @@
+@@ -1396,8 +1399,10 @@
              v3 = (&F5_PTR_GET(g_gameover_blood_mesh_ptr, GameOverDripBuf)->grid[j][18])[i];
              gte_rot_trans_pers3(&v0, &v1, &v2);
              gte_read_sxy3_packed(poly->xy0, poly->xy1, poly->xy2);
@@ -86,7 +86,7 @@
              F5_PTR_SET(g_gameover_gfx_cursor, Gfx, prim_draw_poly_gt4_quad(F5_PTR_GET(g_gameover_gfx_cursor, Gfx), poly++));
          }
      }
-@@ -1572,8 +1577,10 @@
+@@ -1443,8 +1448,10 @@
              v3 = (&F5_PTR_GET(g_gameover_blood_mesh_ptr, GameOverRippleBuf)->verts[y][18])[x];
              gte_rot_trans_pers3(&v0, &v1, &v2);
              gte_read_sxy3_packed(p->xy0, p->xy1, p->xy2);
@@ -97,7 +97,7 @@
              c = p->alpha;
              v = c - ((BYTE_MASK - F5_PTR_GET(g_gameover_blood_mesh_ptr, GameOverRippleBuf)->heights[y][x]) >> 5);
              if (v < GAMEOVER_RIPPLE_ALPHA_MIN) { out_c = GAMEOVER_RIPPLE_ALPHA_MIN; } else { out_c = v; }
-@@ -1749,6 +1756,7 @@
+@@ -1620,6 +1627,7 @@
                          }
                          gte_rot_trans_pers3(&v0, &v1, &v2);
                          gte_read_sxy3_packed(p->xy0, p->xy1, p->xy2);
@@ -105,7 +105,7 @@
                          gte_rot_trans_pers(&v3);
                          if (rem < GAMEOVER_SPLATTER_FADE_START_REM) {
                              p->alpha = rem * 6;
-@@ -1759,6 +1767,7 @@
+@@ -1630,6 +1638,7 @@
                              }
                          }
                          gte_read_sxy_packed(p->xy3);
@@ -115,7 +115,7 @@
                      p++;
 --- a/game/world/actor_kinematics.c
 +++ b/game/world/actor_kinematics.c
-@@ -2208,12 +2208,14 @@
+@@ -2090,12 +2090,14 @@
      s16 ang2;
      s32 tmp;
  
@@ -132,7 +132,7 @@
      sv.z = 0;
      gte_apply_matrix_asm(&m1, &sv, &v1);
      d = len_b - len_a;
-@@ -2269,7 +2271,8 @@
+@@ -2151,7 +2153,8 @@
          bone->ik_rot_y -= ANGLE_360;
      }
      bone->rot.z = ang1;

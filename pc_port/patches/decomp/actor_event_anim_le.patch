@@ -1,6 +1,6 @@
 --- a/game/world/actor_kinematics.c
 +++ b/game/world/actor_kinematics.c
-@@ -2341,7 +2341,7 @@
+@@ -2223,7 +2223,7 @@
  
      if (base != NULL) {
          Pair8 *tbl = (Pair8 *)(base + *(s32 *)base);
