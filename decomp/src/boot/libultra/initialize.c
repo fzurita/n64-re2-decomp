@@ -4,10 +4,7 @@
 #define _FINALROM
 #define __USE_ISOC99
 #define __MIPSEB__
-#include "PR/os_internal.h"
-#include "PR/rcp.h"
-#include "PR/os_version.h"
-#include "PRinternal/piint.h"
+#include "libultra_os.h"
 
 typedef struct {
     /* 0x0 */ unsigned int inst1;

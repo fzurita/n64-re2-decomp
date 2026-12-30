@@ -4,8 +4,7 @@
 #define _FINALROM
 #define __USE_ISOC99
 #define __MIPSEB__
-#include "mbi.h"
-#include "gu.h"
+#include "libultra_os.h"
 
 typedef union
 {
@@ -34,7 +33,6 @@ typedef	float	Matrix[4][4];
 #define	ABS(d)		((d) > 0) ? (d) : -(d)
 
 extern float	__libm_qnan_f;
-
 
 void guMtxL2F(float mf[4][4], Mtx *m)
 {

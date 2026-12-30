@@ -3,8 +3,7 @@
 #define _FINALROM 1
 #define NDEBUG 1
 #define BUILD_VERSION 6
-#include "PR/ultratypes.h"
-#include "string.h"
+#include "libultra_os.h"
 
 // TODO: this comes from a header
 

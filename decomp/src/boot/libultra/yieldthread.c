@@ -5,8 +5,7 @@
 #define __USE_ISOC99
 #define __MIPSEB__
 #line 1 "yieldthread.c"
-#include "PR/os_internal.h"
-#include "PRinternal/osint.h"
+#include "libultra_os.h"
 
 void osYieldThread(void) {
     register u32 saveMask = __osDisableInt();

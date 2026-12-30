@@ -5,9 +5,9 @@
 #define __USE_ISOC99
 #define __MIPSEB__
 #line 1 "epirawread.c"
-#include "PRinternal/piint.h"
-#include "PR/ultraerror.h"
-#include "assert.h"
+#include "libultra_os.h"
+
+
 
 
 
@@ -34,6 +34,7 @@
 #endif
 
 // TODO: this comes from a header
+
 
 s32 __osEPiRawReadIo(OSPiHandle* pihandle, u32 devAddr, u32* data) {
     register u32 stat;

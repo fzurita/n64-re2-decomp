@@ -4,9 +4,7 @@
 #define _FINALROM
 #define __USE_ISOC99
 #define __MIPSEB__
-#include "PR/os_internal.h"
-#include "PR/ultraerror.h"
-#include "PRinternal/osint.h"
+#include "libultra_os.h"
 
 s32 osJamMesg(OSMesgQueue* mq, OSMesg msg, s32 flag) {
     u32 saveMask;

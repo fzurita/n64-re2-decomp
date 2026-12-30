@@ -1,9 +1,7 @@
 #define _LANGUAGE_C
 #define _MIPS_SZLONG 32
 #define _FINALROM
-#include "PR/os_internal.h"
-#include "PRinternal/viint.h"
-#include "PRinternal/osint.h"
+#include "libultra_os.h"
 
 void __osTimerServicesInit(void) {
     __osCurrentTime = 0;

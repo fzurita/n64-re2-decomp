@@ -4,8 +4,7 @@
 #define _FINALROM
 #define __USE_ISOC99
 #define __MIPSEB__
-#include "mbi.h"
-#include "gu.h"
+#include "libultra_os.h"
 
 typedef union
 {
@@ -35,7 +34,6 @@ typedef	float	Matrix[4][4];
 
 extern float	__libm_qnan_f;
 
-
 #pragma weak fcos = __cosf
 #pragma weak cosf = __cosf
 #define	fcos __cosf
@@ -62,8 +60,6 @@ static const du	pilo =
 
 static const fu	zero = {0x00000000};
 
-
-
 /* ====================================================================
  *
  * FunctionName		fcos
@@ -83,13 +79,11 @@ int	n;
 double	result;
 int	ix, xpt;
 
-
 	ix = *(int *)&x;
 	xpt = (ix >> 22);
 	xpt &= 0x1ff;
 
 	/* xpt is exponent(x) + 1 bit of mantissa */
-
 
 	if ( xpt < 0x136 )
 	{

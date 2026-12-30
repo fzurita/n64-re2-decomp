@@ -1,8 +1,7 @@
 #define _LANGUAGE_C
 #define _MIPS_SZLONG 32
 #define _FINALROM
-#include "PR/os_internal.h"
-#include "PRinternal/controller.h"
+#include "libultra_os.h"
 
 void osContGetReadData(OSContPad *data) {
     u8 *ptr = (u8 *)__osContPifRam.ramarray;

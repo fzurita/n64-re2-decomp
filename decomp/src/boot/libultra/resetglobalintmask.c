@@ -5,7 +5,7 @@
 #define __USE_ISOC99
 #define __MIPSEB__
 #line 1 "resetglobalintmask.c"
-#include "PR/os_internal.h"
+#include "libultra_os.h"
 
 void __osResetGlobalIntMask(OSHWIntr mask) {
     register u32 saveMask = __osDisableInt();

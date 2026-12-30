@@ -5,9 +5,7 @@
 #define __USE_ISOC99
 #define __MIPSEB__
 #line 1 "pfsreadwritefile.c"
-#include "PRinternal/macros.h"
-#include "PR/os_internal.h"
-#include "PRinternal/controller.h"
+#include "libultra_os.h"
 
 #define CHECK_IPAGE(p)                                                                                        \
     (((p).ipage >= pfs->inode_start_page) && ((p).inode_t.bank < pfs->banks) && ((p).inode_t.page >= 0x01) && \

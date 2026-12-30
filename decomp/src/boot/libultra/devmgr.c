@@ -5,9 +5,7 @@
 #define __USE_ISOC99
 #define __MIPSEB__
 #line 1 "devmgr.c"
-#include "PR/os_internal.h"
-#include "PR/rcp.h"
-#include "PRinternal/piint.h"
+#include "libultra_os.h"
 
 void __osDevMgrMain(void* args) {
     OSIoMesg* mb;

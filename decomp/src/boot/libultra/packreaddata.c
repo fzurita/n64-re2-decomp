@@ -4,10 +4,7 @@
 #define _FINALROM
 #define __USE_ISOC99
 #define __MIPSEB__
-#include "PRinternal/macros.h"
-#include "PR/os_internal.h"
-#include "PRinternal/controller.h"
-#include "PRinternal/siint.h"
+#include "libultra_os.h"
 
 void __osPackReadData(void) {
     u8* ptr = (u8*)__osContPifRam.ramarray;

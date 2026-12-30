@@ -4,11 +4,7 @@
 #define _FINALROM
 #define __USE_ISOC99
 #define __MIPSEB__
-#include "PRinternal/macros.h"
-#include "PR/os_internal.h"
-#include "PR/os_version.h"
-#include "PRinternal/controller.h"
-#include "PRinternal/siint.h"
+#include "libultra_os.h"
 
 #if BUILD_VERSION >= VERSION_J
 static OSPifRam __MotorDataBuf[MAXCONTROLLERS];

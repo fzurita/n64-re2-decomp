@@ -757,7 +757,7 @@ int main(int argc, char **argv) {
     }
 
     SDL_Window *window = SDL_CreateWindow(
-        "Resident Evil 2 — PC Port Launcher",
+        "RE2-N64 — Unofficial PC Port Launcher",
         int(kBaseWinW), int(kBaseWinH),
         SDL_WINDOW_HIDDEN | SDL_WINDOW_HIGH_PIXEL_DENSITY);
     if (!window) {
@@ -941,10 +941,10 @@ int main(int argc, char **argv) {
         // Header
         ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.95f, 0.77f, 0.34f, 1.00f));
         ImGui::PushFont(nullptr, style.FontSizeBase * 1.45f);
-        ImGui::TextUnformatted("RESIDENT EVIL 2");
+        ImGui::TextUnformatted("RE2-N64");
         ImGui::PopFont();
         ImGui::PopStyleColor();
-        ImGui::TextDisabled("Unofficial native PC port launcher — select your compatible N64 .z64 ROM.");
+        ImGui::TextDisabled("Unofficial native PC port engine — select your legally obtained N64 .z64 ROM.");
         ImGui::Spacing();
         ImGui::Separator();
         ImGui::Spacing();

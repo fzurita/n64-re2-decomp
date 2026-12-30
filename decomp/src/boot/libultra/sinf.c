@@ -4,8 +4,7 @@
 #define _FINALROM
 #define __USE_ISOC99
 #define __MIPSEB__
-#include "mbi.h"
-#include "gu.h"
+#include "libultra_os.h"
 
 typedef union
 {
@@ -35,7 +34,6 @@ typedef	float	Matrix[4][4];
 
 extern float	__libm_qnan_f;
 
-
 #pragma weak fsin = __sinf
 #pragma weak sinf = __sinf
 #define	fsin __sinf
@@ -62,8 +60,6 @@ static const du	pilo =
 
 static const fu	zero = {0x00000000};
 
-
-
 /* ====================================================================
  *
  * FunctionName		fsin
@@ -81,7 +77,6 @@ double	dn;
 int	n;
 double	result;
 int	ix, xpt;
-
 
 	ix = *(int *)&x;
 	xpt = (ix >> 22);
@@ -137,7 +132,6 @@ int	ix, xpt;
 		poly = ((P[4].d*xsq + P[3].d)*xsq + P[2].d)*xsq + P[1].d;
 
 		result = dx + (dx*xsq)*poly;
-
 
 		if ( (n & 1) == 0 )
 			return ( (float)result );

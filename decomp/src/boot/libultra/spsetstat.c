@@ -5,8 +5,7 @@
 #define __USE_ISOC99
 #define __MIPSEB__
 #line 1 "spsetstat.c"
-#include "PR/os_internal.h"
-#include "PR/rcp.h"
+#include "libultra_os.h"
 
 // TODO: this comes from a header
 

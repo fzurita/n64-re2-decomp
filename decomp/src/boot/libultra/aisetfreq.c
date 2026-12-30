@@ -4,9 +4,7 @@
 #define _FINALROM
 #define __USE_ISOC99
 #define __MIPSEB__
-#include "PR/rcp.h"
-#include "PR/ultraerror.h"
-#include "PRinternal/osint.h"
+#include "libultra_os.h"
 // TODO: not sure if this should be here
 extern s32 osViClock;
 

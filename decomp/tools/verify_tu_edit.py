@@ -27,11 +27,6 @@ LD_LIB = str(TC_DIR / "binutils/usr/lib/x86_64-linux-gnu")
 
 INC_FLAGS = [
     "-I", "include",
-    "-I", "include/ultralib",
-    "-I", "include/ultralib/compiler/gcc",
-    "-I", "include/ultralib/PR",
-    "-I", "include/ultralib/PRinternal",
-    "-I", "include/ultralib/internal",
     "-I", ".",
 ]
 

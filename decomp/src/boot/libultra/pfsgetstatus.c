@@ -5,9 +5,7 @@
 #define __USE_ISOC99
 #define __MIPSEB__
 #line 1 "pfsgetstatus.c"
-#include "PR/os_internal.h"
-#include "PRinternal/controller.h"
-#include "PRinternal/siint.h"
+#include "libultra_os.h"
 
 #if BUILD_VERSION >= VERSION_J
 void __osPfsRequestOneChannel(int channel, u8 cmd);

@@ -5,10 +5,10 @@
 #define __USE_ISOC99
 #define __MIPSEB__
 #line 1 "visetmode.c"
-#include "PR/os_internal.h"
-#include "PR/ultraerror.h"
-#include "assert.h"
-#include "PRinternal/viint.h"
+#include "libultra_os.h"
+
+
+
 
 
 
@@ -51,6 +51,7 @@
 
 
 // TODO: this comes from a header
+
 
 void osViSetMode(OSViMode* modep) {
     register u32 saveMask;

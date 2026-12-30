@@ -4,12 +4,7 @@
 #define _FINALROM
 #define __USE_ISOC99
 #define __MIPSEB__
-#include "PRinternal/macros.h"
-#include "string.h"
-#include "stdarg.h"
-#include "xstdio.h"
-
-// TODO: these come from headers
+#include "libultra_os.h"
 
 #define isdigit(x) ((x >= '0' && x <= '9'))
 #define LDSIGN(x) (((unsigned short *)&(x))[0] & 0x8000)
@@ -86,7 +81,6 @@ int _Printf(void* pfn(void*,const char*,size_t), void *arg, const char *fmt, va_
         } else 
             ATOI(x.width, s);
 
-
         if (*s != '.') {
             x.prec = -1;
         } else if (*++s == '*') {
@@ -97,7 +91,6 @@ int _Printf(void* pfn(void*,const char*,size_t), void *arg, const char *fmt, va_
                 if (x.prec < 999) 
                     x.prec = x.prec * 10 + *s - '0'; 
             }
-
 
         x.qual = strchr("hlL", *s) ? *s++ : '\0';
         

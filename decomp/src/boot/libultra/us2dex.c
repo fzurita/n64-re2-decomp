@@ -1,8 +1,7 @@
 #define _LANGUAGE_C
 #define _MIPS_SZLONG 32
 #define _FINALROM
-#include <ultra64.h>
-#include <PR/gs2dex.h>
+#include "libultra_os.h"
 
 void guS2DInitBg(uObjBg *bg) {
     u16 tmemUse;

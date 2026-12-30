@@ -355,7 +355,7 @@ int pc_gfx_init(void)
     }
     std::fprintf(stderr, "[pc_gfx] RT64 backend initialised (S2DEX2 + F3DEX2.Rej)\n");
     if (g_app->appWindow && g_app->appWindow->sdlWindow) {
-        SDL_SetWindowTitle(g_app->appWindow->sdlWindow, "Resident Evil 2 N64 — PC Port");
+        SDL_SetWindowTitle(g_app->appWindow->sdlWindow, "RE2-N64 — Unofficial PC Port");
     }
 #ifdef PC_PORT_RT64_OFFLINE
     g_app->userConfig.idleWorkActive = false;

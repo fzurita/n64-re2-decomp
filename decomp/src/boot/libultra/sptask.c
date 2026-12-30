@@ -4,11 +4,7 @@
 #define _FINALROM 1
 #define NDEBUG 1
 #define BUILD_VERSION 6
-#include "PR/os_internal.h"
-#include "PR/ultraerror.h"
-#include "PR/sptask.h"
-#include "PR/rcp.h"
-#include "PRinternal/osint.h"
+#include "libultra_os.h"
 
 #if BUILD_VERSION < VERSION_J
 #endif

@@ -5,9 +5,7 @@
 #define __USE_ISOC99
 #define __MIPSEB__
 #line 1 "pfssearchfile.c"
-#include "PRinternal/macros.h"
-#include "PR/os_internal.h"
-#include "PRinternal/controller.h"
+#include "libultra_os.h"
 
 s32 osPfsFindFile(OSPfs* pfs, u16 company_code, u32 game_code, u8* game_name, u8* ext_name, s32* file_no) {
     s32 j;

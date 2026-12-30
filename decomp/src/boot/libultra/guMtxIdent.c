@@ -3,8 +3,7 @@
 #define _FINALROM 1
 #define NDEBUG 1
 #define BUILD_VERSION 6
-#include "mbi.h"
-#include "gu.h"
+#include "libultra_os.h"
 
 typedef union
 {
@@ -34,7 +33,6 @@ typedef	float	Matrix[4][4];
 
 extern float	__libm_qnan_f;
 
-
 static inline void guMtxIdentF(float mf[4][4])
 {
 	int	i, j;
@@ -45,13 +43,11 @@ static inline void guMtxIdentF(float mf[4][4])
 		else mf[i][j] = 0.0;
 }
 
-
 static inline void guMtxF2L(float mf[4][4], Mtx *m)
 {
 	int	i, j;
 	int	e1,e2;
 	int	*ai,*af;
-
 
 	ai=(int *) &m->m[0][0];
 	af=(int *) &m->m[2][0];
@@ -64,7 +60,6 @@ static inline void guMtxF2L(float mf[4][4], Mtx *m)
 		*(af++) = ((e1 << 16) & 0xffff0000) | (e2 & 0xffff);
 	}
 }
-
 
 void guMtxIdent(Mtx *m)
 {

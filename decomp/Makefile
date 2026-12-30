@@ -14,7 +14,7 @@ LD := LD_LIBRARY_PATH=$(BINUTILS_LD) $(BINUTILS_DIR)/mips-linux-gnu-ld
 OBJCOPY := LD_LIBRARY_PATH=$(BINUTILS_LD) $(BINUTILS_DIR)/mips-linux-gnu-objcopy
 endif
 ASFLAGS := -EB -mips3 -mabi=32 -G0 -no-pad-sections
-INC_FLAGS := -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I .
+INC_FLAGS := -I include -I .
 ZLIB_SRC := tools/zlib104
 Z104 := build/z104_compress
 

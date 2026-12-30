@@ -5,10 +5,7 @@
 #define __USE_ISOC99
 #define __MIPSEB__
 #line 1 "settimer.c"
-#include "PR/os_internal.h"
-#include "PR/ultraerror.h"
-#include "PRinternal/osint.h"
-#include "PRinternal/viint.h"
+#include "libultra_os.h"
 
 int osSetTimer(OSTimer* t, OSTime countdown, OSTime interval, OSMesgQueue* mq, OSMesg msg) {
     OSTime time;

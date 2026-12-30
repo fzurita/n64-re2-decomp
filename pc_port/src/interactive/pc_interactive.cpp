@@ -402,16 +402,18 @@ void draw_controls_window() {
 
 void draw_about_window() {
     if (!g_show_about) return;
-    ImGui::SetNextWindowSize(ImVec2(460.0f, 220.0f), ImGuiCond_FirstUseEver);
-    if (!ImGui::Begin("About Resident Evil 2 N64 PC Port", &g_show_about, ImGuiWindowFlags_NoCollapse)) {
+    ImGui::SetNextWindowSize(ImVec2(460.0f, 240.0f), ImGuiCond_FirstUseEver);
+    if (!ImGui::Begin("About RE2-N64", &g_show_about, ImGuiWindowFlags_NoCollapse)) {
         ImGui::End();
         return;
     }
-    ImGui::TextUnformatted("Resident Evil 2 (USA, Rev A) — Native N64 PC Port");
+    ImGui::TextUnformatted("RE2-N64 — Unofficial Native PC Port");
     ImGui::Separator();
     ImGui::TextWrapped(
-        "Built from the 100%-matching N64 decompilation using RT64 (S2DEX2 + F3DEX2.Rej), "
-        "MusyX v1.1 + GSM 06.10 HLE audio, SDL3 gamepad + rumble, and automatic 32 KiB SRAM saves.");
+        "Unofficial open-source PC port engine built from the 100%-matching N64 decompilation "
+        "using RT64 (S2DEX2 + F3DEX2.Rej), MusyX v1.1 + GSM 06.10 HLE audio, SDL3 gamepad + "
+        "rumble, and automatic 32 KiB SRAM saves. Not affiliated with or endorsed by Capcom Co., "
+        "Ltd. or Nintendo Co., Ltd.");
     ImGui::Spacing();
     ImGui::TextDisabled("Hotkeys: F5 Quick Save | F9 Quick Load | F11 Fullscreen");
     ImGui::Spacing();

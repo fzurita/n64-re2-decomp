@@ -5,9 +5,7 @@
 #define __USE_ISOC99
 #define __MIPSEB__
 #line 1 "setthreadpri.c"
-#include "PR/os_internal.h"
-#include "PR/ultraerror.h"
-#include "PRinternal/osint.h"
+#include "libultra_os.h"
 
 void osSetThreadPri(OSThread* t, OSPri pri) {
     register u32 saveMask;

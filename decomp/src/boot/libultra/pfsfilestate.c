@@ -5,9 +5,7 @@
 #define __USE_ISOC99
 #define __MIPSEB__
 #line 1 "pfsfilestate.c"
-#include "PRinternal/macros.h"
-#include "PR/os_internal.h"
-#include "PRinternal/controller.h"
+#include "libultra_os.h"
 
 s32 osPfsFileState(OSPfs* pfs, s32 file_no, OSPfsState* state) {
     s32 ret;

@@ -4,11 +4,7 @@
 #define _FINALROM
 #define __USE_ISOC99
 #define __MIPSEB__
-#include "PRinternal/macros.h"
-#include "PR/os_internal.h"
-#include "PR/ultraerror.h"
-#include "PRinternal/piint.h"
-#include "PR/rdb.h"
+#include "libultra_os.h"
 
 extern OSThread piThread;
 extern STACK(piThreadStack, OS_PIM_STACKSIZE);

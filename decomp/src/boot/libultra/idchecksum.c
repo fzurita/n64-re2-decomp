@@ -1,8 +1,7 @@
 #define _LANGUAGE_C
 #define _MIPS_SZLONG 32
 #define _FINALROM
-#include "PR/os_internal.h"
-#include "PRinternal/controller.h"
+#include "libultra_os.h"
 
 s32 __osIdCheckSum(u16 *ptr, u16 *csum, u16 *icsum) {
     u16 data = 0;

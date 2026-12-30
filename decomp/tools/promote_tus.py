@@ -145,11 +145,6 @@ def main():
             sys.executable, os.path.join(DECOMP_DIR, "tools", "sn64_cc_wrap.py"),
             f"--profile={args.profile}",
             "-I", os.path.join(DECOMP_DIR, "include"),
-            "-I", os.path.join(DECOMP_DIR, "include", "ultralib"),
-            "-I", os.path.join(DECOMP_DIR, "include", "ultralib", "compiler", "gcc"),
-            "-I", os.path.join(DECOMP_DIR, "include", "ultralib", "PR"),
-            "-I", os.path.join(DECOMP_DIR, "include", "ultralib", "PRinternal"),
-            "-I", os.path.join(DECOMP_DIR, "include", "ultralib", "internal"),
             "-I", DECOMP_DIR,
             f"--section={args.section}",
         ]

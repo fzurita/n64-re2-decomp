@@ -4,10 +4,7 @@
 #define _FINALROM
 #define __USE_ISOC99
 #define __MIPSEB__
-#include "os_version.h"
-#include "stdlib.h"
-
-// TODO: these come from headers
+#include "libultra_os.h"
 
 lldiv_t lldiv(long long num, long long denom) {
     lldiv_t ret;

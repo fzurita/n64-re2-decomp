@@ -5,8 +5,7 @@
 #define __USE_ISOC99
 #define __MIPSEB__
 
-#include "mbi.h"
-#include "gu.h"
+#include "libultra_os.h"
 
 typedef union
 {
@@ -35,8 +34,6 @@ typedef	float	Matrix[4][4];
 #define	ABS(d)		((d) > 0) ? (d) : -(d)
 
 extern float	__libm_qnan_f;
-
-#include <ultratypes.h>
 
 void guPerspectiveF(float mf[4][4], u16 *perspNorm, float fovy, float aspect, float near, float far, float scale)
 {
@@ -78,5 +75,4 @@ void guPerspective(Mtx *m, u16 *perspNorm, float fovy, float aspect, float near,
 
 	guMtxF2L(mf, m);
 }
-
 

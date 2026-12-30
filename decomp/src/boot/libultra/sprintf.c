@@ -4,9 +4,7 @@
 #define _FINALROM
 #define __USE_ISOC99
 #define __MIPSEB__
-#include "xstdio.h"
-#include "string.h"
-#include "os.h"
+#include "libultra_os.h"
 
 // TODO: this comes from a header
 

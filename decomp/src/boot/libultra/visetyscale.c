@@ -5,10 +5,7 @@
 #define __USE_ISOC99
 #define __MIPSEB__
 #line 1 "visetyscale.c"
-#include "PR/os_internal.h"
-#include "PR/ultraerror.h"
-#include "PR/ultralog.h"
-#include "PRinternal/viint.h"
+#include "libultra_os.h"
 
 // TODO: this comes from a header
 

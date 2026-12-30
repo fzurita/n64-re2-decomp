@@ -5,9 +5,7 @@
 #define __USE_ISOC99
 #define __MIPSEB__
 #line 1 "pfsfreeblocks.c"
-#include "PRinternal/macros.h"
-#include "PR/os_internal.h"
-#include "PRinternal/controller.h"
+#include "libultra_os.h"
 
 s32 osPfsFreeBlocks(OSPfs* pfs, s32* bytes_not_used) {
     int j;

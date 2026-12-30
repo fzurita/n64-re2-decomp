@@ -5,9 +5,7 @@
 #define __USE_ISOC99
 #define __MIPSEB__
 #line 1 "virtualtophysical.c"
-#include "PR/os_internal.h"
-#include "PR/R4300.h"
-#include "PRinternal/osint.h"
+#include "libultra_os.h"
 
 u32 osVirtualToPhysical(void* addr) {
     if (IS_KSEG0(addr)) {

@@ -5,10 +5,7 @@
 #define __USE_ISOC99
 #define __MIPSEB__
 // This file was removed in 2.0J
-#include "PR/os_internal.h"
-#include "PR/os_libc.h"
-#include "PR/rcp.h"
-#include "PRinternal/macros.h"
+#include "libultra_os.h"
 
 extern OSPiHandle LeoDiskHandle;
 extern OSPiHandle *__osDiskHandle;

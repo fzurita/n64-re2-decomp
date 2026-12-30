@@ -5,10 +5,10 @@
 #define __USE_ISOC99
 #define __MIPSEB__
 #line 1 "sprawdma.c"
-#include "PR/os_internal.h"
-#include "PR/rcp.h"
-#include "PRinternal/osint.h"
-#include "assert.h"
+#include "libultra_os.h"
+
+
+
 
 
 
@@ -60,6 +60,7 @@
 #endif
 
 // TODO: this comes from a header
+
 
 s32 __osSpRawStartDma(s32 direction, u32 devAddr, void* dramAddr, u32 size) {
     assert(((u32)devAddr & 0x7) == 0);

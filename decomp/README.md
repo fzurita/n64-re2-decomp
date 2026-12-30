@@ -39,7 +39,7 @@ python3 tools/audit_wave4_abi.py  # Audit cross-TU ABI, global/struct pointer ce
 | `src/menus/` | 11 menu overlay TUs: `title/` (`ovl03`), `save/` (`ovl04`), `options/` (`ovl05`), `ending/` (`ovl07`), `gameover/` (`ovl10`) |
 | `src/game/` | 68 core gameplay TUs: `sys/` (17), `world/` (17), `ui/` (10), `esp/` (7), `weapons/` (7), `player/` (5), `partners/` (3), `scd/` (2) |
 | `src/enemies/` | 46 enemy AI overlay TUs (`ovl11`–`ovl38`: `zombie/`, `licker/`, `licker_lab/`, `alligator/`, `spider/`, `g_embryo/`, `super_tyrant/`, `birkin_g4/`, `g5_tentacle/`, plus 19 single-file enemy modules) |
-| `include/` | Shared C89 headers (`types.h` with LP64 `RE2_PTR_CELL` macros, `re2_types.h`, `re2_constants.h`, `re2_enums.h`, `musyx_types.h`, `ultralib/`, `re2_fpu_intrinsics.h`, `re2_debug.h`) |
+| `include/` | Shared C89 headers (`types.h` with LP64 `RE2_PTR_CELL` macros, `re2_types.h`, `re2_constants.h`, `re2_enums.h`, `musyx_types.h`, `libultra_os.h`, `re2_fpu_intrinsics.h`, `re2_debug.h`) |
 | `linker/` | Per-segment linker scripts (`seg_*.ld`) and `symbol_addrs.ld` (`PROVIDE(...)`) |
 | `config/` | Pure-metadata build manifests (`segments.json`, `functions.json`, `tu_map.json`, `hard_functions.json`, `rom_extract_manifest.json`, `naming_progress.json`) |
 | `tools/` | `extract_assets.py`, `pack_rom.py`, `z104_compress.c`, vendored `zlib104/`, `gen_build.py`, `sn64_cc_wrap.py`, `asm_hygiene_check.py`, `check_all_dw.py`, `naming_status.py`, `audit_wave4_abi.py`, `verify_tu_edit.py`, `progress_report.py`, `matching_kit/` |

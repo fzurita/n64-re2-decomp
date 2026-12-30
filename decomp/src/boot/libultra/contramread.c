@@ -5,11 +5,7 @@
 #define __USE_ISOC99
 #define __MIPSEB__
 #line 1 "contramread.c"
-#include "PRinternal/macros.h"
-#include "PR/os_internal.h"
-#include "PR/rcp.h"
-#include "PRinternal/controller.h"
-#include "PRinternal/siint.h"
+#include "libultra_os.h"
 
 #define READFORMAT(ptr) ((__OSContRamReadFormat*)(ptr))
 
@@ -52,7 +48,6 @@ s32 __osContRamRead(OSMesgQueue* mq, int channel, u16 address, u8* buffer) {
 #else
         READFORMAT(ptr)->address = (address << 0x5) | __osContAddressCrc(address);
 #endif
-
 
         ret = __osSiRawStartDma(OS_WRITE, &__osPfsPifRam);
         osRecvMesg(mq, NULL, OS_MESG_BLOCK);

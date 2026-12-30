@@ -4,11 +4,7 @@
 #define _FINALROM
 #define __USE_ISOC99
 #define __MIPSEB__
-#include "stdlib.h"
-#include "string.h"
-#include "xstdio.h"
-
-// TODO: these come from headers
+#include "libultra_os.h"
 
 #define BUFF_LEN 0x18
 

@@ -4,11 +4,7 @@
 #define _FINALROM
 #define __USE_ISOC99
 #define __MIPSEB__
-#include "PR/os_internal.h"
-#include "PR/rcp.h"
-#include "PRinternal/osint.h"
-#include "PRinternal/piint.h"
-#include "PRinternal/macros.h"
+#include "libultra_os.h"
 
 extern OSPiHandle *__osDiskHandle;
 

@@ -5,9 +5,7 @@
 #define __USE_ISOC99
 #define __MIPSEB__
 #line 1 "sptaskyielded.c"
-#include "PR/os_internal.h"
-#include "PR/sptask.h"
-#include "PR/rcp.h"
+#include "libultra_os.h"
 
 OSYieldResult osSpTaskYielded(OSTask* tp) {
     u32 status;

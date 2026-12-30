@@ -229,7 +229,7 @@ def main():
     mk.append("OBJCOPY := LD_LIBRARY_PATH=$(BINUTILS_LD) $(BINUTILS_DIR)/mips-linux-gnu-objcopy")
     mk.append("endif")
     mk.append("ASFLAGS := -EB -mips3 -mabi=32 -G0 -no-pad-sections")
-    mk.append("INC_FLAGS := -I include -I include/ultralib -I include/ultralib/compiler/gcc -I include/ultralib/PR -I include/ultralib/PRinternal -I include/ultralib/internal -I .")
+    mk.append("INC_FLAGS := -I include -I .")
     mk.append("ZLIB_SRC := tools/zlib104")
     mk.append("Z104 := build/z104_compress")
     mk.append("")

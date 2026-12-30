@@ -4,8 +4,7 @@
 #define _FINALROM
 #define __USE_ISOC99
 #define __MIPSEB__
-#include "PRinternal/macros.h"
-#include "PR/os_internal.h"
+#include "libultra_os.h"
 
 #define PI_Q_BUF_LEN 1
 extern u32 __osPiAccessQueueEnabled;

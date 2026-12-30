@@ -128,15 +128,16 @@ def audit_staging_tree(stage_root: Path) -> None:
 
 
 def render_quick_start_readme(version: str) -> str:
-    return f"""RE2 ({version}) — Native PC Port
-================================
+    return f"""RE2-N64 ({version}) — Unofficial Native PC Port
+===============================================
 
-LEGAL & COPYRIGHT NOTICE
-------------------------
-This is an unofficial, non-commercial, open-source software preservation
+LEGAL, COPYRIGHT & TRADEMARK NOTICE
+-----------------------------------
+RE2-N64 is an unofficial, non-commercial, open-source software preservation
 project and PC port engine. It is NOT affiliated with, endorsed by, or
-sponsored by any original game publisher, developer, licensor, or hardware
-manufacturer. All rights belong to their respective owners.
+sponsored by Capcom Co., Ltd., Nintendo Co., Ltd., or any other original game
+publisher, developer, licensor, or hardware manufacturer. All trademarks and
+copyrights belong to their respective owners.
 
 This package contains NO copyrighted game assets, textures, audio, or ROM data.
 You must supply your own legally obtained big-endian USA Rev A N64 ROM (game ID
@@ -148,7 +149,7 @@ NREE):
 Quick Start
 -----------
 1. Extract this entire folder anywhere on your PC.
-2. Run `RE2.exe`.
+2. Run `RE2-N64.exe`.
 3. Click "Browse..." (or drag & drop your .z64 ROM onto the launcher window).
 4. Once the ROM shows as verified, click "Play".
 
@@ -194,24 +195,24 @@ Repository: https://github.com/fzurita/n64-re2-decomp
 
 
 def render_release_notes(version: str, archive_name: str, archive_size_mb: float, checksums: str) -> str:
-    return f"""## Resident Evil 2 N64 PC Port {version}
+    return f"""## RE2-N64 {version}
 
-> **Legal & Copyright Notice:** This is an unofficial, non-commercial, open-source software preservation project and is not affiliated with, endorsed by, or sponsored by any original game publisher, developer, licensor, or hardware manufacturer. All rights belong to their respective owners. This release contains **zero** copyrighted ROM bytes or game assets.
+> **Legal, Copyright & Trademark Notice:** RE2-N64 is an unofficial, non-commercial, open-source software preservation project and is **not** affiliated with, endorsed by, or sponsored by Capcom Co., Ltd., Nintendo Co., Ltd., or any other original game publisher, developer, licensor, or hardware manufacturer. *Resident Evil* and *Capcom* are registered trademarks of Capcom Co., Ltd.; *Nintendo 64* is a registered trademark of Nintendo Co., Ltd. This release contains **zero** copyrighted ROM bytes, game assets, or proprietary SDK files.
 
 Bring your own legally obtained big-endian **USA Rev A `.z64` ROM** (`NREE`, 64 MiB, MD5 `1add2c0217662b307cdfd876b35fbf7a`). All game data, rooms, models, audio, and FMVs are loaded directly from your ROM at runtime.
 
 ### Highlights (`{archive_name}`, {archive_size_mb:.1f} MiB)
 - **Initial Public Release ({version})**
-  - **100% Byte-Exact Pure-C Decompilation Foundation:** Compiled directly from all **4,004 / 4,004** matched C functions reconstructed into **313 unified retail translation units** (`0` differing bytes vs retail `NREE` ROM, `0` asm-hygiene violations), with endianness and LP64 portability built cleanly into `RE2_*` macros.
+  - **100% Byte-Exact Pure-C Decompilation Foundation:** Compiled directly from all **4,004 / 4,004** matched C functions reconstructed into **313 unified retail translation units** (`0` differing bytes vs retail `NREE` ROM, `0` asm-hygiene violations), using clean-room headers and zero-cost `RE2_*` endianness/LP64 macros.
   - **RT64 Hardware Renderer (Direct3D 12 & Vulkan):** Full N64 F3DEX2.Rej + S2DEX2 hardware rendering with pre-rendered room backgrounds, depth-tested 2D Z-buffer foreground masks, dynamic lighting, shadows, ESP particle effects, and software MPEG-2 FMV playback.
   - **Hi-Res 640x480, Crisp 2D UI & Smart Widescreen:** 8 MiB Expansion Pak Hi-Res mode enabled by default with optional Lock Hi-Res 640x480, HD crisp 2D UI, and Smart Widescreen aspect ratio support.
   - **60 / 120 FPS Motion Interpolation:** Smooth RT64 skeletal & camera interpolation up to 60/120 FPS on top of retail 30 Hz gameplay logic.
   - **Native MusyX & Streamed Audio:** Live host stereo PCM synthesis for MusyX music/SFX plus voice/speech playback via SDL3.
-  - **GUI Launcher (`RE2.exe`) & In-Game Menu:** DPI-aware launcher with ROM picker, drag-and-drop, and MD5 verification; Dear ImGui in-game menu bar with customizable keyboard & SDL3 gamepad bindings, rumble support, persistent SRAM saves, save states (`F5`/`F9`), and fullscreen (`F11`).
+  - **GUI Launcher (`RE2-N64.exe`) & In-Game Menu:** DPI-aware launcher with ROM picker, drag-and-drop, and MD5 verification; Dear ImGui in-game menu bar with customizable keyboard & SDL3 gamepad bindings, rumble support, persistent SRAM saves, save states (`F5`/`F9`), and fullscreen (`F11`).
 
 ### Quick Start
 1. Download and extract `{archive_name}`.
-2. Run `RE2.exe`.
+2. Run `RE2-N64.exe`.
 3. Select your legally obtained USA Rev A `.z64` ROM (`NREE`, MD5 `1add2c0217662b307cdfd876b35fbf7a`) and click **Play**.
 
 ### SHA-256 Checksums
@@ -266,7 +267,7 @@ def build_win64(args: argparse.Namespace) -> tuple[Path, Path, Path, Path]:
 def package_win64(args: argparse.Namespace, out_dir: Path) -> Path:
     pc_exe, launcher_exe, dxc_dll, dxil_dll = build_win64(args)
 
-    pkg_stem = f"RE2-{args.version}-win64"
+    pkg_stem = f"RE2-N64-{args.version}-win64"
     zip_path = out_dir / f"{pkg_stem}.zip"
     retail_rom = None
     for cand in (
@@ -284,10 +285,10 @@ def package_win64(args: argparse.Namespace, out_dir: Path) -> Path:
         pc_dir = stage_root / "pc_port"
         pc_dir.mkdir(parents=True)
 
-        # Strip launcher executable (packaged as RE2.exe); keep
+        # Strip launcher executable (packaged as RE2-N64.exe); keep
         # pc_port_boot.exe unstripped because pc_loader.c resolves guest VAs
         # against its PE-COFF symbol table.
-        staged_launcher = stage_root / "RE2.exe"
+        staged_launcher = stage_root / "RE2-N64.exe"
         staged_pc = pc_dir / "pc_port_boot.exe"
 
         run(["x86_64-w64-mingw32-strip", "-s", "-o", str(staged_launcher), str(launcher_exe)])

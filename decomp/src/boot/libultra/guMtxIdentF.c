@@ -3,8 +3,7 @@
 #define _FINALROM 1
 #define NDEBUG 1
 #define BUILD_VERSION 6
-#include "mbi.h"
-#include "gu.h"
+#include "libultra_os.h"
 
 typedef union
 {
@@ -33,7 +32,6 @@ typedef	float	Matrix[4][4];
 #define	ABS(d)		((d) > 0) ? (d) : -(d)
 
 extern float	__libm_qnan_f;
-
 
 void guMtxIdentF(float mf[4][4])
 {

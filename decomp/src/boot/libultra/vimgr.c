@@ -4,12 +4,7 @@
 #define _FINALROM
 #define __USE_ISOC99
 #define __MIPSEB__
-#include "PRinternal/macros.h"
-#include "PR/os_internal.h"
-#include "PR/ultraerror.h"
-#include "PR/rcp.h"
-#include "PRinternal/viint.h"
-#include "PRinternal/osint.h"
+#include "libultra_os.h"
 
 extern OSDevMgr __osViDevMgr;
 #if BUILD_VERSION >= VERSION_J

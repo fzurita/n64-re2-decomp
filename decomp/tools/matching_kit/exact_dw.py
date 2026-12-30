@@ -119,11 +119,6 @@ def eval_candidate(
         profile=profile,
         include_dirs=[
             str(DECOMP / "include"),
-            str(DECOMP / "include" / "ultralib"),
-            str(DECOMP / "include" / "ultralib" / "compiler" / "gcc"),
-            str(DECOMP / "include" / "ultralib" / "PR"),
-            str(DECOMP / "include" / "ultralib" / "PRinternal"),
-            str(DECOMP / "include" / "ultralib" / "internal"),
             str(DECOMP),
         ],
     )

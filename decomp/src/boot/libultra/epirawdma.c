@@ -5,8 +5,7 @@
 #define __USE_ISOC99
 #define __MIPSEB__
 #line 1 "epirawdma.c"
-#include "PRinternal/piint.h"
-#include "PR/ultraerror.h"
+#include "libultra_os.h"
 
 // TODO: this comes from a header
 

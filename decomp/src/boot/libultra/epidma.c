@@ -1,8 +1,7 @@
 #define _LANGUAGE_C
 #define _MIPS_SZLONG 32
 #define _FINALROM
-#include "PRinternal/piint.h"
-#include "PR/ultraerror.h"
+#include "libultra_os.h"
 
 s32 osEPiStartDma(OSPiHandle *pihandle, OSIoMesg *mb, s32 direction) {
     register s32 ret;

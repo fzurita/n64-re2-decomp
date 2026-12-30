@@ -1,7 +1,7 @@
 #define _LANGUAGE_C
 #define _MIPS_SZLONG 32
 #define _FINALROM
-#include "PR/os_internal.h"
+#include "libultra_os.h"
 
 u8 __osContAddressCrc(u16 addr) {
     u8 temp = 0;

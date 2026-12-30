@@ -1,9 +1,9 @@
 #define _LANGUAGE_C
 #define _MIPS_SZLONG 32
 #define _FINALROM
-#include "PR/os_internal.h"
-#include "assert.h"
-#include "PRinternal/siint.h"
+#include "libultra_os.h"
+
+
 
 #define PIF_RAM_SIZE (PIF_RAM_END + 1 - PIF_RAM_START)
 

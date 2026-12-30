@@ -39,6 +39,18 @@ jobs:
             echo "ERROR: Host-specific path or private network reference leaked!" >&2
             exit 1
           fi
+          # No proprietary Nintendo/SGI/Monegi SDK headers, SGI CVS tags, or binary blobs
+          if git grep -inE '(UNPUBLISHED PROPRIETARY|Silicon Graphics|trade secret of NINTENDO|exdisk2|cvsmdev|N64OS|Copyright[^a-zA-Z0-9]{0,12}(\(C\) )?(19|20)[0-9]{2}[, 0-9-]*Nintendo|\$(Source|Revision|Author|Header):)' -- ':!.github/workflows/ci.yml'; then
+            echo "ERROR: Proprietary SDK header or notice detected!" >&2
+            exit 1
+          fi
+          python3 -c '
+import subprocess, sys
+bad = [f for f in subprocess.check_output(["git", "ls-files"], text=True).splitlines() if b"\x00" in open(f, "rb").read()]
+if bad:
+    print("ERROR: Binary tracked files detected:", bad, file=sys.stderr)
+    sys.exit(1)
+'
           # Verify metadata JSONs parse cleanly
           python3 -c 'import json; [json.load(open(p)) for p in ("decomp/config/segments.json", "decomp/config/tu_map.json", "decomp/config/functions.json", "decomp/config/hard_functions.json")]'
           # Verify progress report runs cleanly

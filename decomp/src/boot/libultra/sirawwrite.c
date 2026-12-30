@@ -5,9 +5,9 @@
 #define __USE_ISOC99
 #define __MIPSEB__
 #line 1 "sirawwrite.c"
-#include "PR/os_internal.h"
-#include "PRinternal/siint.h"
-#include "assert.h"
+#include "libultra_os.h"
+
+
 
 
 
@@ -54,6 +54,7 @@
 #endif
 
 // TODO: this comes from a header
+
 
 s32 __osSiRawWriteIo(u32 devAddr, u32 data) {
     assert((devAddr & 0x3) == 0);

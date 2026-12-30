@@ -302,10 +302,6 @@ if(PC_PORT_MATCHED_SOURCES)
     PC_PORT=1 RE2_HOST_PC=1 RE2_HOST_PORT=1 RE2_HOST_LP64=1 _LANGUAGE_C MAX_WBITS=14)
   target_include_directories(matched_game PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/../decomp/include
-    ${CMAKE_CURRENT_SOURCE_DIR}/../decomp/include/ultralib
-    ${CMAKE_CURRENT_SOURCE_DIR}/../decomp/include/ultralib/PR
-    ${CMAKE_CURRENT_SOURCE_DIR}/../decomp/include/ultralib/PRinternal
-    ${CMAKE_CURRENT_SOURCE_DIR}/../decomp/include/ultralib/internal
     ${CMAKE_CURRENT_SOURCE_DIR}/../decomp/tools/zlib104
     ${CMAKE_CURRENT_SOURCE_DIR}/../decomp
     ${CMAKE_CURRENT_SOURCE_DIR}/include)
