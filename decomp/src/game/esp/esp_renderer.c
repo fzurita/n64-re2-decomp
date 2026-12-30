@@ -46,7 +46,7 @@ typedef struct {
     u16 cam_proj_h;
     s32 view_p[3];
     s32 view_r[3];
-    F5_PTR_CELL(u8) pri_ptr;
+    RE2_PTR_CELL(u8) pri_ptr;
 } EspCamCutEntry;
 typedef struct {
     u8 uv_start_idx;
@@ -69,11 +69,11 @@ typedef struct {
     u32 uv2;
     u32 xy3;
     u32 uv3;
-    F5_PTR_CELL(void) tex_desc;
+    RE2_PTR_CELL(void) tex_desc;
 } EspQuadPoly;
 typedef struct {
     EspQuadPoly slots[ESP_QUAD_POOL_SLOT_COUNT];
-    F5_PTR_CELL(void) ptr;
+    RE2_PTR_CELL(void) ptr;
 } EspQuadPoolBuf;
 typedef struct {
     u16 tpage;
@@ -85,8 +85,8 @@ typedef struct {
     s32 height;
     s32 clut_w;
     s32 clut_h;
-    F5_PTR_CELL(u8) pixel_ptr;
-    F5_PTR_CELL(u8) clut_ptr;
+    RE2_PTR_CELL(u8) pixel_ptr;
+    RE2_PTR_CELL(u8) clut_ptr;
 } EspTexDescriptor;
 typedef struct {
     u32 tag;
@@ -98,7 +98,7 @@ typedef struct {
     u32 uv2;
     u32 xy3;
     u32 uv3;
-    F5_PTR_CELL(void) tex;
+    RE2_PTR_CELL(void) tex;
 } QuadPkt;
 typedef struct {
     u8 u;
@@ -145,7 +145,7 @@ void esprnd_render_if_enabled(void) {
 }
 
 void esprnd_reset_quad_cursor(void) {
-    F5_PTR_SET(((EspQuadPoolBuf *)g_esprnd_quad_pool_buf)->ptr, void, g_esprnd_quad_pool_buf);
+    RE2_PTR_SET(((EspQuadPoolBuf *)g_esprnd_quad_pool_buf)->ptr, void, g_esprnd_quad_pool_buf);
 }
 
 s32 esprnd_build_all_effects(void) {
@@ -169,7 +169,7 @@ s32 esprnd_build_all_effects(void) {
     g = (Re2GameState *)g_game_state;
     dst = g_esprnd_quad_pool_buf;
     {
-        u8 *cam = F5_PTR_GET(g->rdt_hdr, u8);
+        u8 *cam = RE2_PTR_GET(g->rdt_hdr, u8);
         cam_proj_scale = ((EspCamCutEntry *)(cam + (((Re2GameState *)g_game_state)->cam_id << 5) + 0x68))->cam_proj_h >> 7;
     }
     p = g_esprnd_work_slots_base;
@@ -192,9 +192,9 @@ loop:
         if (((u32)a2 << 1) & 1U) { a2 += 1; }
         flags = p->be_flg;
         if (flags != 0) {
-            EspSpriteFrameInfo *info = &F5_PTR_GET(p->keyframe_tbl, EspSpriteFrameInfo)[p->anim_frame];
+            EspSpriteFrameInfo *info = &RE2_PTR_GET(p->keyframe_tbl, EspSpriteFrameInfo)[p->anim_frame];
             s32 cnt = info->quad_count;
-            if ((flags & ESP_SLOT_FLAG_DRAW_READY) == ESP_SLOT_FLAG_DRAW_READY && geom2d_point_in_quad(&m2.t, F5_PTR(void, cull_quad_ptr)) != 0) {
+            if ((flags & ESP_SLOT_FLAG_DRAW_READY) == ESP_SLOT_FLAG_DRAW_READY && geom2d_point_in_quad(&m2.t, RE2_PTR(void, cull_quad_ptr)) != 0) {
                 if (cnt != 0) {
                     mode = ESP_PRIM_MODE_OPAQUE;
                     if (flags & ESP_SLOT_FLAG_SEMITRANS) {
@@ -212,12 +212,12 @@ loop:
                         gte_set_rot_matrix(&m1);
                         gte_set_trans_matrix(&m1);
                         if (((Re2GameState *)g_game_state)->status_flg & ESP_EVENT_FLAG_MIRROR) {
-                            if ((u32)(cnt * ESP_QUAD_MIRROR_STRIDE) + F5_PTR_ADDR(dst) < F5_PTR_ADDR(end_buf)) {
+                            if ((u32)(cnt * ESP_QUAD_MIRROR_STRIDE) + RE2_PTR_ADDR(dst) < RE2_PTR_ADDR(end_buf)) {
                                 esprnd_emit_oriented_quads(p, a2, cnt, cam_proj_scale, unused_param, mode, a6);
                                 pos2.x = p->pos_x;
                                 pos2.y = p->pos_y;
                                 pos2.z = p->pos_z;
-                                if (mirror_is_point_visible(F5_PTR_GET(F5_PTR_GET(g->rdt_hdr, Re2RdtHeader)->cam_list, u8) + (((Re2GameState *)g_game_state)->cam_id << 5), g->mirror_axis, &pos2) != 0) {
+                                if (mirror_is_point_visible(RE2_PTR_GET(RE2_PTR_GET(g->rdt_hdr, Re2RdtHeader)->cam_list, u8) + (((Re2GameState *)g_game_state)->cam_id << 5), g->mirror_axis, &pos2) != 0) {
                                     gte_comp_matrix_asm(mat1, &m3, &m1);
                                     gte_set_rot_matrix(&m1);
                                     gte_set_trans_matrix(&m1);
@@ -250,7 +250,7 @@ loop:
                                 pos2.x = p->pos_x;
                                 pos2.y = p->pos_y;
                                 pos2.z = p->pos_z;
-                                if (mirror_is_point_visible(F5_PTR_GET(F5_PTR_GET(g->rdt_hdr, Re2RdtHeader)->cam_list, u8) + (((Re2GameState *)g_game_state)->cam_id << 5), g->mirror_axis, &pos2) != 0) {
+                                if (mirror_is_point_visible(RE2_PTR_GET(RE2_PTR_GET(g->rdt_hdr, Re2RdtHeader)->cam_list, u8) + (((Re2GameState *)g_game_state)->cam_id << 5), g->mirror_axis, &pos2) != 0) {
                                     gte_set_rot_matrix(mat1);
                                     gte_set_trans_matrix(mat1);
                                     if (esprnd_emit_billboard_quads((EspQuadPoly *)dst, p, a2, cnt, cam_proj_scale, unused_param, mode, a6) != 0) {
@@ -277,7 +277,7 @@ loop:
     if (p != g_esp_slot_pool) {
         goto loop;
     }
-    F5_PTR_SET(((EspQuadPoolBuf *)g_esprnd_quad_pool_buf)->ptr, void, dst);
+    RE2_PTR_SET(((EspQuadPoolBuf *)g_esprnd_quad_pool_buf)->ptr, void, dst);
     ((Re2GameState *)g_game_state)->ot_cur = prim_draw_ft4_batch_sorted(((Re2GameState *)g_game_state)->ot_cur, g_esprnd_quad_pool_buf, dst);
     return ((Re2GameState *)g_game_state)->ot_cur;
 }
@@ -308,7 +308,7 @@ u16 esprnd_emit_billboard_quads(EspQuadPoly *poly, Re2EspWork *work, u32 tile_si
     t_scale = (s32)(tile_size * tmp2) * cam_proj_scale;
     tile_v_step = tile_size << 8;
     sp.b = quad_count;
-    p = F5_PTR_GET(work->uv_table, u8) + (uv_start_idx * 4);
+    p = RE2_PTR_GET(work->uv_table, u8) + (uv_start_idx * 4);
     flags = work->blend_mode >> 1;
     flags -= ESP_BLEND_TPAGE_OFFSET;
     flags &= ESP_BLEND_TPAGE_MASK;
@@ -378,7 +378,7 @@ loop:
         m_hi = ESP_FIXED_HI16_MASK_U;
         t_scale &= m_hi;
         sub &= m_hi;
-        *F5_PTR(s32, F5_PTR_ADDR(&sp.b) | ((F5_PTR_ADDR(poly) << 1) & 1U)) = sub;
+        *RE2_PTR(s32, RE2_PTR_ADDR(&sp.b) | ((RE2_PTR_ADDR(poly) << 1) & 1U)) = sub;
         ya = y0 + dy_g;
         tmp2 = ya + h_scaled;
         tmp2 >>= ESP_PACKED_HALFWORD_SHIFT;
@@ -386,7 +386,7 @@ loop:
         ya >>= ESP_PACKED_HALFWORD_SHIFT;
         {
             u32 c4 = sub | ya;
-            do { *F5_PTR(s32, F5_PTR_ADDR(&sp.a) | ((F5_PTR_ADDR(poly) << 1) & 1U)) = ya; } while (0);
+            do { *RE2_PTR(s32, RE2_PTR_ADDR(&sp.a) | ((RE2_PTR_ADDR(poly) << 1) & 1U)) = ya; } while (0);
             poly->xy1 = (u32)t_scale | ya;
             sub |= tmp2;
             poly->xy3 = (u32)t_scale | tmp2;
@@ -399,7 +399,7 @@ loop:
         sp.b = u0;
         v0 = p[1];
         p += 4;
-        F5_PTR_SET(poly->tex_desc, void, &g_esprnd_tex_descriptors[id]);
+        RE2_PTR_SET(poly->tex_desc, void, &g_esprnd_tex_descriptors[id]);
         { u32 s8 = tile_v_step << 8; v0 <<= ESP_PACKED_HALFWORD_SHIFT; do { tmp2 = v0 + s8; } while (0); }
         {
             u32 c8 = u0 | v0 | flags;
@@ -420,8 +420,8 @@ loop:
         }
     }
 
-    if ((F5_PTR_ADDR(poly) << 1) & 1U) {
-        s32 dm = (s32)tile_size * (s32)F5_PTR_ADDR(poly);
+    if ((RE2_PTR_ADDR(poly) << 1) & 1U) {
+        s32 dm = (s32)tile_size * (s32)RE2_PTR_ADDR(poly);
         if (poly->uv1) {
             poly->xy1 = x0 + (u32)dm;
         }
@@ -446,7 +446,7 @@ void esprnd_emit_oriented_quads(Re2EspWork *work, s32 tile_size, s32 quad_count,
     {
         s32 tx, ty;
         c = work->base_scale * (cam_proj_scale >> 4);
-        p = (EspSpriteUvEntry *)F5_PTR_GET(work->uv_table, u8) + uv_start_idx;
+        p = (EspSpriteUvEntry *)RE2_PTR_GET(work->uv_table, u8) + uv_start_idx;
         tx = ((s32)c * work->scale_x) >> 12;
         tpage = work->blend_mode >> 1;
         tpage -= ESP_BLEND_TPAGE_OFFSET;
@@ -483,7 +483,7 @@ loop:
     d = c + (tile_size << 16);
 
     gte_rot_trans_pers(&v[0]);
-    if ((F5_PTR_ADDR(p) << 1) & 1U) { pp->uv2 = d; }
+    if ((RE2_PTR_ADDR(p) << 1) & 1U) { pp->uv2 = d; }
     gte_read_sxy_packed(&pp->xy0);
     {
         s32 z = gte_read_screen_z();
@@ -504,10 +504,10 @@ loop:
         pp->tag = prim_mode | ~BYTE_MASK;
         ((s16 *)&pp->uv2)[1] = z;
         gte_read_sxy3_packed(&pp->xy1, &pp->xy2, &pp->xy3);
-        F5_PTR_SET(pp->tex, void, &g_esprnd_tex_descriptors[work->bank_id]);
+        RE2_PTR_SET(pp->tex, void, &g_esprnd_tex_descriptors[work->bank_id]);
         ((s16 *)&pp->uv3)[1] = 1;
         ((u8 *)&pp->tag)[3] = clut.b[1];
-        ((Re2GameState *)g_game_state)->ot_cur = (s32)F5_PTR_ADDR(prim_draw_poly_ft4_quad(F5_PTR(void, ((Re2GameState *)g_game_state)->ot_cur), pp, 0));
+        ((Re2GameState *)g_game_state)->ot_cur = (s32)RE2_PTR_ADDR(prim_draw_poly_ft4_quad(RE2_PTR(void, ((Re2GameState *)g_game_state)->ot_cur), pp, 0));
         p++;
         if (--quad_count != 0) {
             goto loop;

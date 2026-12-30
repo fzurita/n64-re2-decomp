@@ -4,8 +4,8 @@
 #include "types.h"
 
 typedef struct BfnSndEmitter {
-    /* 0x00 */ F5_PTR_CELL(struct BfnSndEmitter) next;
-    /* 0x04 */ F5_PTR_CELL(struct BfnSndEmitter) prev;
+    /* 0x00 */ RE2_PTR_CELL(struct BfnSndEmitter) next;
+    /* 0x04 */ RE2_PTR_CELL(struct BfnSndEmitter) prev;
     /* 0x08 */ u32 flags;
     /* 0x0C */ SND_FVECTOR pos;
     /* 0x18 */ SND_FVECTOR dir;
@@ -20,8 +20,8 @@ typedef struct BfnSndEmitter {
     /* 0x40 */ f32 fade_gain;
 } BfnSndEmitter;
 typedef struct BfnSndListener {
-    /* 0x00 */ F5_PTR_CELL(struct BfnSndListener) next;
-    /* 0x04 */ F5_PTR_CELL(struct BfnSndListener) prev;
+    /* 0x00 */ RE2_PTR_CELL(struct BfnSndListener) next;
+    /* 0x04 */ RE2_PTR_CELL(struct BfnSndListener) prev;
     /* 0x08 */ u32 flags;
     /* 0x0C */ SND_FVECTOR pos;
     /* 0x18 */ SND_FVECTOR dir;
@@ -35,30 +35,30 @@ typedef struct BfnSndListener {
     /* 0x84 */ f32 vol;
 } BfnSndListener;
 typedef struct BfnStartList {
-    /* 0x00 */ F5_PTR_CELL(struct BfnStartList) next;
+    /* 0x00 */ RE2_PTR_CELL(struct BfnStartList) next;
     /* 0x04 */ f32 vol;
     /* 0x08 */ f32 xPan;
     /* 0x0C */ f32 yPan;
     /* 0x10 */ f32 zPan;
     /* 0x14 */ f32 pitch;
-    /* 0x18 */ F5_PTR_CELL(BfnSndEmitter) em;
+    /* 0x18 */ RE2_PTR_CELL(BfnSndEmitter) em;
 } BfnStartList;
 typedef struct BfnRunList {
-    /* 0x00 */ F5_PTR_CELL(struct BfnRunList) next;
+    /* 0x00 */ RE2_PTR_CELL(struct BfnRunList) next;
     /* 0x04 */ f32 vol;
-    /* 0x08 */ F5_PTR_CELL(BfnSndEmitter) em;
+    /* 0x08 */ RE2_PTR_CELL(BfnSndEmitter) em;
 } BfnRunList;
 typedef struct BfnStartGroup {
     /* 0x00 */ u32 id;
-    /* 0x04 */ F5_PTR_CELL(BfnStartList) list;
-    /* 0x08 */ F5_PTR_CELL(BfnRunList) running;
+    /* 0x04 */ RE2_PTR_CELL(BfnStartList) list;
+    /* 0x08 */ RE2_PTR_CELL(BfnRunList) running;
 } BfnStartGroup;
 typedef struct S3dStackVec {
     SND_FVECTOR v;
     u8 pad[0x34];
 } S3dStackVec;
 
-extern F5_PTR_CELL(BfnSndListener) s3dListenerRoot;
+extern RE2_PTR_CELL(BfnSndListener) s3dListenerRoot;
 extern u8 sndActive;
 extern BfnSndEmitter tmp_em;
 extern BfnStartGroup startGroup[32];
@@ -67,7 +67,7 @@ extern BfnStartList startListNum[32];
 extern u8 startListNumnum;
 extern BfnRunList runList[32];
 extern u8 runListNum;
-extern F5_PTR_CELL(BfnSndEmitter) s3dEmitterRoot;
+extern RE2_PTR_CELL(BfnSndEmitter) s3dEmitterRoot;
 extern u8 g_musyx_snd_active;
 extern s32 s3dListenerRoot_raw;
 extern s32 s3dEmitterRoot_raw;
@@ -118,7 +118,7 @@ void CalcEmitter(BfnSndEmitter *em, f32 *vol, f32 *doppler, f32 *xPan, f32 *yPan
     *doppler = 1.f;
     pan.x = pan.y = pan.z = 0.f;
 
-    for (n = 0, li = F5_PTR_GET(s3dListenerRoot, BfnSndListener); li != NULL; li = F5_PTR_GET(li->next, BfnSndListener), n++) {
+    for (n = 0, li = RE2_PTR_GET(s3dListenerRoot, BfnSndListener); li != NULL; li = RE2_PTR_GET(li->next, BfnSndListener), n++) {
         d.x = em->pos.x - li->pos.x;
         d.y = em->pos.y - li->pos.y;
         d.z = em->pos.z - li->pos.z;
@@ -219,14 +219,14 @@ void AddRunningEmitter(BfnSndEmitter *em, f32 vol) {
     }
 
     if (i == startGroupNum) {
-        F5_PTR_SET(startGroup[i].list, BfnStartList, NULL);
-        F5_PTR_SET(startGroup[i].running, BfnRunList, NULL);
+        RE2_PTR_SET(startGroup[i].list, BfnStartList, NULL);
+        RE2_PTR_SET(startGroup[i].running, BfnRunList, NULL);
         startGroup[i].id = em->group;
         ++startGroupNum;
     }
 
     lrl = NULL;
-    for (rl = F5_PTR_GET(startGroup[i].running, BfnRunList); rl != NULL; rl = F5_PTR_GET(rl->next, BfnRunList)) {
+    for (rl = RE2_PTR_GET(startGroup[i].running, BfnRunList); rl != NULL; rl = RE2_PTR_GET(rl->next, BfnRunList)) {
         if (rl->vol > vol) {
             break;
         }
@@ -234,13 +234,13 @@ void AddRunningEmitter(BfnSndEmitter *em, f32 vol) {
     }
 
     if (lrl == NULL) {
-        F5_PTR_SET(startGroup[i].running, BfnRunList, &runList[runListNum]);
+        RE2_PTR_SET(startGroup[i].running, BfnRunList, &runList[runListNum]);
     } else {
-        F5_PTR_SET(lrl->next, BfnRunList, &runList[runListNum]);
+        RE2_PTR_SET(lrl->next, BfnRunList, &runList[runListNum]);
     }
 
-    F5_PTR_SET(runList[runListNum].next, BfnRunList, rl);
-    F5_PTR_SET(runList[runListNum].em, BfnSndEmitter, em);
+    RE2_PTR_SET(runList[runListNum].next, BfnRunList, rl);
+    RE2_PTR_SET(runList[runListNum].em, BfnSndEmitter, em);
     runList[runListNum++].vol = vol;
 }
 
@@ -259,8 +259,8 @@ u8 AddStartingEmitter(BfnSndEmitter *em, f32 vol, f32 xPan, f32 yPan, f32 zPan, 
             return 0;
         }
 
-        F5_PTR_SET(startGroup[i].list, BfnStartList, NULL);
-        F5_PTR_SET(startGroup[i].running, BfnRunList, NULL);
+        RE2_PTR_SET(startGroup[i].list, BfnStartList, NULL);
+        RE2_PTR_SET(startGroup[i].running, BfnRunList, NULL);
         startGroup[i].id = em->group;
         ++startGroupNum;
     }
@@ -269,20 +269,20 @@ u8 AddStartingEmitter(BfnSndEmitter *em, f32 vol, f32 xPan, f32 yPan, f32 zPan, 
         return 0;
     }
 
-    if ((sl = F5_PTR_GET(startGroup[i].list, BfnStartList)) != NULL) {
-        for (; F5_PTR_GET(sl->next, BfnStartList) != NULL; sl = F5_PTR_GET(sl->next, BfnStartList)) {
+    if ((sl = RE2_PTR_GET(startGroup[i].list, BfnStartList)) != NULL) {
+        for (; RE2_PTR_GET(sl->next, BfnStartList) != NULL; sl = RE2_PTR_GET(sl->next, BfnStartList)) {
             if (sl->vol < vol) {
                 break;
             }
         }
-        F5_PTR_SET(startListNum[startListNumnum].next, BfnStartList, F5_PTR_GET(sl->next, BfnStartList));
-        F5_PTR_SET(sl->next, BfnStartList, &startListNum[startListNumnum]);
+        RE2_PTR_SET(startListNum[startListNumnum].next, BfnStartList, RE2_PTR_GET(sl->next, BfnStartList));
+        RE2_PTR_SET(sl->next, BfnStartList, &startListNum[startListNumnum]);
     } else {
-        F5_PTR_SET(startListNum[startListNumnum].next, BfnStartList, F5_PTR_GET(startGroup[i].list, BfnStartList));
-        F5_PTR_SET(startGroup[i].list, BfnStartList, &startListNum[startListNumnum]);
+        RE2_PTR_SET(startListNum[startListNumnum].next, BfnStartList, RE2_PTR_GET(startGroup[i].list, BfnStartList));
+        RE2_PTR_SET(startGroup[i].list, BfnStartList, &startListNum[startListNumnum]);
     }
 
-    F5_PTR_SET(startListNum[startListNumnum].em, BfnSndEmitter, em);
+    RE2_PTR_SET(startListNum[startListNumnum].em, BfnSndEmitter, em);
     startListNum[startListNumnum].pitch = pitch;
     startListNum[startListNumnum].xPan = xPan;
     startListNum[startListNumnum].yPan = yPan;
@@ -300,20 +300,20 @@ void StartContinousEmitters(void) {
     f32 dv;
 
     for (i = 0; i < startGroupNum; ++i) {
-        for (sl = F5_PTR_GET(startGroup[i].list, BfnStartList); sl != NULL; sl = F5_PTR_GET(sl->next, BfnStartList)) {
-            if (F5_PTR_GET(startGroup[i].running, BfnRunList) != NULL) {
-                dv = sl->vol - F5_PTR_GET(startGroup[i].running, BfnRunList)->vol;
+        for (sl = RE2_PTR_GET(startGroup[i].list, BfnStartList); sl != NULL; sl = RE2_PTR_GET(sl->next, BfnStartList)) {
+            if (RE2_PTR_GET(startGroup[i].running, BfnRunList) != NULL) {
+                dv = sl->vol - RE2_PTR_GET(startGroup[i].running, BfnRunList)->vol;
                 if (dv <= 0.08f) {
                     continue;
                 } else if (dv <= 0.15f) {
-                    if (++F5_PTR_GET(sl->em, BfnSndEmitter)->VolLevelCnt < 20) {
+                    if (++RE2_PTR_GET(sl->em, BfnSndEmitter)->VolLevelCnt < 20) {
                         continue;
                     }
                 } else {
-                    F5_PTR_GET(sl->em, BfnSndEmitter)->VolLevelCnt = 0;
+                    RE2_PTR_GET(sl->em, BfnSndEmitter)->VolLevelCnt = 0;
                 }
             }
-            em = F5_PTR_GET(sl->em, BfnSndEmitter);
+            em = RE2_PTR_GET(sl->em, BfnSndEmitter);
 
             if ((em->vid = synthFXStart(em->fxid, 127, 64)) == -1) {
                 if (!(em->flags & 0x2)) {
@@ -325,8 +325,8 @@ void StartContinousEmitters(void) {
                 em->flags |= 0x100000;
                 SetFXParameters(em, sl->vol, sl->xPan, sl->yPan, sl->zPan, sl->pitch);
                 em->flags &= ~0x20000;
-                if (F5_PTR_GET(startGroup[i].running, BfnRunList) != NULL) {
-                    F5_PTR_SET(startGroup[i].running, BfnRunList, F5_PTR_GET(F5_PTR_GET(startGroup[i].running, BfnRunList)->next, BfnRunList));
+                if (RE2_PTR_GET(startGroup[i].running, BfnRunList) != NULL) {
+                    RE2_PTR_SET(startGroup[i].running, BfnRunList, RE2_PTR_GET(RE2_PTR_GET(startGroup[i].running, BfnRunList)->next, BfnRunList));
                 }
             }
         }
@@ -334,14 +334,14 @@ void StartContinousEmitters(void) {
 }
 
 static __inline__ void EmitterShutdown_u5(BfnSndEmitter *em) {
-    if (F5_PTR_GET(em->next, BfnSndEmitter) != NULL) {
-        F5_PTR_SET(F5_PTR_GET(em->next, BfnSndEmitter)->prev, BfnSndEmitter, F5_PTR_GET(em->prev, BfnSndEmitter));
+    if (RE2_PTR_GET(em->next, BfnSndEmitter) != NULL) {
+        RE2_PTR_SET(RE2_PTR_GET(em->next, BfnSndEmitter)->prev, BfnSndEmitter, RE2_PTR_GET(em->prev, BfnSndEmitter));
     }
 
-    if (F5_PTR_GET(em->prev, BfnSndEmitter) != NULL) {
-        F5_PTR_SET(F5_PTR_GET(em->prev, BfnSndEmitter)->next, BfnSndEmitter, F5_PTR_GET(em->next, BfnSndEmitter));
+    if (RE2_PTR_GET(em->prev, BfnSndEmitter) != NULL) {
+        RE2_PTR_SET(RE2_PTR_GET(em->prev, BfnSndEmitter)->next, BfnSndEmitter, RE2_PTR_GET(em->next, BfnSndEmitter));
     } else {
-        F5_PTR_SET(s3dEmitterRoot, BfnSndEmitter, F5_PTR_GET(em->next, BfnSndEmitter));
+        RE2_PTR_SET(s3dEmitterRoot, BfnSndEmitter, RE2_PTR_GET(em->next, BfnSndEmitter));
     }
 
     em->flags &= 0xFFFF;
@@ -363,9 +363,9 @@ void s3dHandle(void) {
     startGroupNum = 0;
     startListNumnum = 0;
     runListNum = 0;
-    em = F5_PTR_GET(s3dEmitterRoot, BfnSndEmitter);
+    em = RE2_PTR_GET(s3dEmitterRoot, BfnSndEmitter);
     for (; em != NULL; em = nem) {
-        nem = F5_PTR_GET(em->next, BfnSndEmitter);
+        nem = RE2_PTR_GET(em->next, BfnSndEmitter);
         if ((em->flags & 0x40000) != 0) {
             EmitterShutdown_u5(em);
             continue;
@@ -450,14 +450,14 @@ static __inline__ u16 clip3FFF_u6(u32 v) {
 }
 
 static __inline__ void EmitterShutdown_u6(BfnSndEmitter *em) {
-    if (F5_PTR_GET(em->next, BfnSndEmitter) != NULL) {
-        F5_PTR_SET(F5_PTR_GET(em->next, BfnSndEmitter)->prev, BfnSndEmitter, F5_PTR_GET(em->prev, BfnSndEmitter));
+    if (RE2_PTR_GET(em->next, BfnSndEmitter) != NULL) {
+        RE2_PTR_SET(RE2_PTR_GET(em->next, BfnSndEmitter)->prev, BfnSndEmitter, RE2_PTR_GET(em->prev, BfnSndEmitter));
     }
 
-    if (F5_PTR_GET(em->prev, BfnSndEmitter) != NULL) {
-        F5_PTR_SET(F5_PTR_GET(em->prev, BfnSndEmitter)->next, BfnSndEmitter, F5_PTR_GET(em->next, BfnSndEmitter));
+    if (RE2_PTR_GET(em->prev, BfnSndEmitter) != NULL) {
+        RE2_PTR_SET(RE2_PTR_GET(em->prev, BfnSndEmitter)->next, BfnSndEmitter, RE2_PTR_GET(em->next, BfnSndEmitter));
     } else {
-        F5_PTR_SET(s3dEmitterRoot, BfnSndEmitter, F5_PTR_GET(em->next, BfnSndEmitter));
+        RE2_PTR_SET(s3dEmitterRoot, BfnSndEmitter, RE2_PTR_GET(em->next, BfnSndEmitter));
     }
 
     em->flags &= 0xFFFF;
@@ -523,12 +523,12 @@ static __inline__ SND_VOICEID AddEmitter_u6(BfnSndEmitter *em_buffer, SND_FVECTO
             return em->vid;
         }
     } else {
-        if (F5_PTR_SET(em->next, BfnSndEmitter, F5_PTR_GET(s3dEmitterRoot, BfnSndEmitter)) != NULL) {
-            F5_PTR_SET(F5_PTR_GET(s3dEmitterRoot, BfnSndEmitter)->prev, BfnSndEmitter, em);
+        if (RE2_PTR_SET(em->next, BfnSndEmitter, RE2_PTR_GET(s3dEmitterRoot, BfnSndEmitter)) != NULL) {
+            RE2_PTR_SET(RE2_PTR_GET(s3dEmitterRoot, BfnSndEmitter)->prev, BfnSndEmitter, em);
         }
 
-        F5_PTR_SET(em->prev, BfnSndEmitter, NULL);
-        F5_PTR_SET(s3dEmitterRoot, BfnSndEmitter, em);
+        RE2_PTR_SET(em->prev, BfnSndEmitter, NULL);
+        RE2_PTR_SET(s3dEmitterRoot, BfnSndEmitter, em);
         em->vid = -1;
         em->VolLevelCnt = 0;
         em->flags |= 0x30000;
@@ -552,12 +552,12 @@ bool sndAddListener(BfnSndListener *li, SND_FVECTOR *pos, SND_FVECTOR *dir, SND_
                     SND_FVECTOR *up, f32 front_sur, f32 back_sur, f32 soundSpeed, u32 flags, u8 vol) {
     if (sndActive) {
         hwDisableIrq();
-        if (F5_PTR_SET(li->next, BfnSndListener, F5_PTR_GET(s3dListenerRoot, BfnSndListener)) != NULL) {
-            F5_PTR_SET(F5_PTR_GET(s3dListenerRoot, BfnSndListener)->prev, BfnSndListener, li);
+        if (RE2_PTR_SET(li->next, BfnSndListener, RE2_PTR_GET(s3dListenerRoot, BfnSndListener)) != NULL) {
+            RE2_PTR_SET(RE2_PTR_GET(s3dListenerRoot, BfnSndListener)->prev, BfnSndListener, li);
         }
 
-        F5_PTR_SET(li->prev, BfnSndListener, NULL);
-        F5_PTR_SET(s3dListenerRoot, BfnSndListener, li);
+        RE2_PTR_SET(li->prev, BfnSndListener, NULL);
+        RE2_PTR_SET(s3dListenerRoot, BfnSndListener, li);
         li->pos = *pos;
         li->dir = *dir;
         li->heading = *heading;
@@ -592,14 +592,14 @@ static __inline__ u16 clip3FFF_u7(u32 v) {
 }
 
 static __inline__ void EmitterShutdown_u7(BfnSndEmitter *em) {
-    if (F5_PTR_GET(em->next, BfnSndEmitter) != NULL) {
-        F5_PTR_SET(F5_PTR_GET(em->next, BfnSndEmitter)->prev, BfnSndEmitter, F5_PTR_GET(em->prev, BfnSndEmitter));
+    if (RE2_PTR_GET(em->next, BfnSndEmitter) != NULL) {
+        RE2_PTR_SET(RE2_PTR_GET(em->next, BfnSndEmitter)->prev, BfnSndEmitter, RE2_PTR_GET(em->prev, BfnSndEmitter));
     }
 
-    if (F5_PTR_GET(em->prev, BfnSndEmitter) != NULL) {
-        F5_PTR_SET(F5_PTR_GET(em->prev, BfnSndEmitter)->next, BfnSndEmitter, F5_PTR_GET(em->next, BfnSndEmitter));
+    if (RE2_PTR_GET(em->prev, BfnSndEmitter) != NULL) {
+        RE2_PTR_SET(RE2_PTR_GET(em->prev, BfnSndEmitter)->next, BfnSndEmitter, RE2_PTR_GET(em->next, BfnSndEmitter));
     } else {
-        F5_PTR_SET(s3dEmitterRoot, BfnSndEmitter, F5_PTR_GET(em->next, BfnSndEmitter));
+        RE2_PTR_SET(s3dEmitterRoot, BfnSndEmitter, RE2_PTR_GET(em->next, BfnSndEmitter));
     }
 
     em->flags &= 0xFFFF;
@@ -665,12 +665,12 @@ static __inline__ SND_VOICEID AddEmitter_u7(BfnSndEmitter *em_buffer, SND_FVECTO
             return em->vid;
         }
     } else {
-        if (F5_PTR_SET(em->next, BfnSndEmitter, F5_PTR_GET(s3dEmitterRoot, BfnSndEmitter)) != NULL) {
-            F5_PTR_SET(F5_PTR_GET(s3dEmitterRoot, BfnSndEmitter)->prev, BfnSndEmitter, em);
+        if (RE2_PTR_SET(em->next, BfnSndEmitter, RE2_PTR_GET(s3dEmitterRoot, BfnSndEmitter)) != NULL) {
+            RE2_PTR_SET(RE2_PTR_GET(s3dEmitterRoot, BfnSndEmitter)->prev, BfnSndEmitter, em);
         }
 
-        F5_PTR_SET(em->prev, BfnSndEmitter, NULL);
-        F5_PTR_SET(s3dEmitterRoot, BfnSndEmitter, em);
+        RE2_PTR_SET(em->prev, BfnSndEmitter, NULL);
+        RE2_PTR_SET(s3dEmitterRoot, BfnSndEmitter, em);
         em->vid = -1;
         em->VolLevelCnt = 0;
         em->flags |= 0x30000;
@@ -715,15 +715,15 @@ s32 sndRemoveEmitter(BfnSndListener *li) {
 
     if (g_musyx_snd_active != 0) {
         hwDisableIrq();
-        next = F5_PTR_GET(li->next, BfnSndListener);
+        next = RE2_PTR_GET(li->next, BfnSndListener);
         if (next != NULL) {
-            F5_PTR_SET(next->prev, BfnSndListener, F5_PTR_GET(li->prev, BfnSndListener));
+            RE2_PTR_SET(next->prev, BfnSndListener, RE2_PTR_GET(li->prev, BfnSndListener));
         }
-        prev = F5_PTR_GET(li->prev, BfnSndListener);
+        prev = RE2_PTR_GET(li->prev, BfnSndListener);
         if (prev != NULL) {
-            F5_PTR_SET(prev->next, BfnSndListener, F5_PTR_GET(li->next, BfnSndListener));
+            RE2_PTR_SET(prev->next, BfnSndListener, RE2_PTR_GET(li->next, BfnSndListener));
         } else {
-            s3dListenerRoot_raw = (s32)F5_PTR_ADDR(F5_PTR_GET(li->next, BfnSndListener));
+            s3dListenerRoot_raw = (s32)RE2_PTR_ADDR(RE2_PTR_GET(li->next, BfnSndListener));
         }
         hwEnableIrq();
         return 1;
@@ -791,12 +791,12 @@ static __inline__ SND_VOICEID AddEmitter_u11(BfnSndEmitter *em_buffer, SND_FVECT
             return em->vid;
         }
     } else {
-        if (F5_PTR_SET(em->next, BfnSndEmitter, F5_PTR_GET(s3dEmitterRoot, BfnSndEmitter)) != NULL) {
-            F5_PTR_SET(F5_PTR_GET(s3dEmitterRoot, BfnSndEmitter)->prev, BfnSndEmitter, em);
+        if (RE2_PTR_SET(em->next, BfnSndEmitter, RE2_PTR_GET(s3dEmitterRoot, BfnSndEmitter)) != NULL) {
+            RE2_PTR_SET(RE2_PTR_GET(s3dEmitterRoot, BfnSndEmitter)->prev, BfnSndEmitter, em);
         }
 
-        F5_PTR_SET(em->prev, BfnSndEmitter, NULL);
-        F5_PTR_SET(s3dEmitterRoot, BfnSndEmitter, em);
+        RE2_PTR_SET(em->prev, BfnSndEmitter, NULL);
+        RE2_PTR_SET(s3dEmitterRoot, BfnSndEmitter, em);
         em->vid = -1;
         em->VolLevelCnt = 0;
         em->flags |= 0x30000;
@@ -853,12 +853,12 @@ static __inline__ SND_VOICEID AddEmitter_u12(BfnSndEmitter *em_buffer, SND_FVECT
             return em->vid;
         }
     } else {
-        if (F5_PTR_SET(em->next, BfnSndEmitter, F5_PTR_GET(s3dEmitterRoot, BfnSndEmitter)) != NULL) {
-            F5_PTR_SET(F5_PTR_GET(s3dEmitterRoot, BfnSndEmitter)->prev, BfnSndEmitter, em);
+        if (RE2_PTR_SET(em->next, BfnSndEmitter, RE2_PTR_GET(s3dEmitterRoot, BfnSndEmitter)) != NULL) {
+            RE2_PTR_SET(RE2_PTR_GET(s3dEmitterRoot, BfnSndEmitter)->prev, BfnSndEmitter, em);
         }
 
-        F5_PTR_SET(em->prev, BfnSndEmitter, NULL);
-        F5_PTR_SET(s3dEmitterRoot, BfnSndEmitter, em);
+        RE2_PTR_SET(em->prev, BfnSndEmitter, NULL);
+        RE2_PTR_SET(s3dEmitterRoot, BfnSndEmitter, em);
         em->vid = -1;
         em->VolLevelCnt = 0;
         em->flags |= 0x30000;
@@ -883,15 +883,15 @@ s32 _sndRemoveEmitter(BfnSndEmitter *em) {
 
     if (g_musyx_snd_active != 0) {
         hwDisableIrq();
-        next = F5_PTR_GET(em->next, BfnSndEmitter);
+        next = RE2_PTR_GET(em->next, BfnSndEmitter);
         if (next != NULL) {
-            F5_PTR_SET(next->prev, BfnSndEmitter, F5_PTR_GET(em->prev, BfnSndEmitter));
+            RE2_PTR_SET(next->prev, BfnSndEmitter, RE2_PTR_GET(em->prev, BfnSndEmitter));
         }
-        prev = F5_PTR_GET(em->prev, BfnSndEmitter);
+        prev = RE2_PTR_GET(em->prev, BfnSndEmitter);
         if (prev != NULL) {
-            F5_PTR_SET(prev->next, BfnSndEmitter, F5_PTR_GET(em->next, BfnSndEmitter));
+            RE2_PTR_SET(prev->next, BfnSndEmitter, RE2_PTR_GET(em->next, BfnSndEmitter));
         } else {
-            s3dEmitterRoot_raw = (s32)F5_PTR_ADDR(F5_PTR_GET(em->next, BfnSndEmitter));
+            s3dEmitterRoot_raw = (s32)RE2_PTR_ADDR(RE2_PTR_GET(em->next, BfnSndEmitter));
         }
         vid = em->vid;
         em->flags &= 0xFFFF;
@@ -934,14 +934,14 @@ static __inline__ u16 clip3FFF_u15(u32 v) {
 }
 
 static __inline__ void EmitterShutdown_u15(BfnSndEmitter *em) {
-    if (F5_PTR_GET(em->next, BfnSndEmitter) != NULL) {
-        F5_PTR_SET(F5_PTR_GET(em->next, BfnSndEmitter)->prev, BfnSndEmitter, F5_PTR_GET(em->prev, BfnSndEmitter));
+    if (RE2_PTR_GET(em->next, BfnSndEmitter) != NULL) {
+        RE2_PTR_SET(RE2_PTR_GET(em->next, BfnSndEmitter)->prev, BfnSndEmitter, RE2_PTR_GET(em->prev, BfnSndEmitter));
     }
 
-    if (F5_PTR_GET(em->prev, BfnSndEmitter) != NULL) {
-        F5_PTR_SET(F5_PTR_GET(em->prev, BfnSndEmitter)->next, BfnSndEmitter, F5_PTR_GET(em->next, BfnSndEmitter));
+    if (RE2_PTR_GET(em->prev, BfnSndEmitter) != NULL) {
+        RE2_PTR_SET(RE2_PTR_GET(em->prev, BfnSndEmitter)->next, BfnSndEmitter, RE2_PTR_GET(em->next, BfnSndEmitter));
     } else {
-        F5_PTR_SET(s3dEmitterRoot, BfnSndEmitter, F5_PTR_GET(em->next, BfnSndEmitter));
+        RE2_PTR_SET(s3dEmitterRoot, BfnSndEmitter, RE2_PTR_GET(em->next, BfnSndEmitter));
     }
 
     em->flags &= 0xFFFF;
@@ -1007,12 +1007,12 @@ static __inline__ SND_VOICEID AddEmitter_u15(BfnSndEmitter *em_buffer, SND_FVECT
             return em->vid;
         }
     } else {
-        if (F5_PTR_SET(em->next, BfnSndEmitter, F5_PTR_GET(s3dEmitterRoot, BfnSndEmitter)) != NULL) {
-            F5_PTR_SET(F5_PTR_GET(s3dEmitterRoot, BfnSndEmitter)->prev, BfnSndEmitter, em);
+        if (RE2_PTR_SET(em->next, BfnSndEmitter, RE2_PTR_GET(s3dEmitterRoot, BfnSndEmitter)) != NULL) {
+            RE2_PTR_SET(RE2_PTR_GET(s3dEmitterRoot, BfnSndEmitter)->prev, BfnSndEmitter, em);
         }
 
-        F5_PTR_SET(em->prev, BfnSndEmitter, NULL);
-        F5_PTR_SET(s3dEmitterRoot, BfnSndEmitter, em);
+        RE2_PTR_SET(em->prev, BfnSndEmitter, NULL);
+        RE2_PTR_SET(s3dEmitterRoot, BfnSndEmitter, em);
         em->vid = -1;
         em->VolLevelCnt = 0;
         em->flags |= 0x30000;
@@ -1036,9 +1036,9 @@ void streamKillAll(void) {
     BfnSndEmitter *em;
     BfnSndEmitter *nem;
 
-    em = F5_PTR_GET(s3dEmitterRoot, BfnSndEmitter);
+    em = RE2_PTR_GET(s3dEmitterRoot, BfnSndEmitter);
     while (em != NULL) {
-        nem = F5_PTR_GET(em->next, BfnSndEmitter);
+        nem = RE2_PTR_GET(em->next, BfnSndEmitter);
         _sndRemoveEmitter_u15(em);
         em = nem;
     }

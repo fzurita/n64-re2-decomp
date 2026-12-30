@@ -64,7 +64,7 @@ typedef struct {
     u8 dying_stage;
     u8 wall_flag;
     s16 surface_timer;
-    F5_PTR_CELL(void) cur_wall_hit;
+    RE2_PTR_CELL(void) cur_wall_hit;
     s32 target_y;
     u8 wall_dir;
     u8 wall_next_state;
@@ -138,7 +138,7 @@ typedef struct {
     u8 shadow_slot[0x10];
     s32 parts_ptr;
     u8 pad_21C[0x18];
-    F5_PTR_CELL(Re2PartsWork) leg_parts;
+    RE2_PTR_CELL(Re2PartsWork) leg_parts;
     u8 pad_238[0x24];
     s8 aim_flag_a;
     s8 aim_flag_b;
@@ -166,12 +166,12 @@ typedef s32 (*SpiderFloorStateFn)();
 
 extern u8 g_game_state[];
 typedef void (*k_spider_main_state_tbl_PcFn)(Re2Actor *, s32, s32);
-extern F5_FPTR_CELL(k_spider_main_state_tbl_PcFn) k_spider_main_state_tbl[];
+extern RE2_FPTR_CELL(k_spider_main_state_tbl_PcFn) k_spider_main_state_tbl[];
 extern u16 k_spider_hp_normal_tbl[];
 extern u16 k_spider_hp_easy_tbl[];
 extern Copy32 k_spider_surface_hitbox_tbl[];
 typedef void (*k_spider_surface_mode_tbl_PcFn)(void *, void *, void *);
-extern F5_FPTR_CELL(k_spider_surface_mode_tbl_PcFn) k_spider_surface_mode_tbl[];
+extern RE2_FPTR_CELL(k_spider_surface_mode_tbl_PcFn) k_spider_surface_mode_tbl[];
 extern s32 k_spider_floor_state_tbl;
 
 extern void col_resolve_actor_all(Re2Actor *);
@@ -196,7 +196,7 @@ void spider_update(Re2Actor *actor) {
         if (actor->knockback_flag != 0) {
             actor->knockback_flag--;
         }
-        F5_FPTR_GET(k_spider_main_state_tbl[actor->routine.bytes.routine_0], k_spider_main_state_tbl_PcFn)(actor, actor->anim_chunk_ptr, actor->anim_delta_ptr);
+        RE2_FPTR_GET(k_spider_main_state_tbl[actor->routine.bytes.routine_0], k_spider_main_state_tbl_PcFn)(actor, actor->anim_chunk_ptr, actor->anim_delta_ptr);
         actor->floor_no = -actor->pos_y.w / SPIDER_FLOOR_HEIGHT;
         col_resolve_actor_all(actor);
         col_check_actor_bg(actor, SPIDER_BG_COL_RADIUS);
@@ -243,10 +243,10 @@ void spider_init(SpiderActorWork *actor, s32 anim_data_ptr, s32 parts_ptr) {
         } while (i < SPIDER_AI_CLEAR_WORDS_U);
     }
     actor->anim_ctrl = SPIDER_ANIM_IDLE_CTRL;
-    skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_data_ptr), F5_PTR(void, parts_ptr), SPIDER_ANIM_STEP_INIT);
+    skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_data_ptr), RE2_PTR(void, parts_ptr), SPIDER_ANIM_STEP_INIT);
     actor->aim_flag_a = 0;
     actor->aim_flag_b = 8;
-    p = &F5_PTR_GET(actor->leg_parts, Re2PartsWork)[8];
+    p = &RE2_PTR_GET(actor->leg_parts, Re2PartsWork)[8];
     p->cur_rot_z = SPIDER_LEG_COL_SIZE_XY;
     p->ang_vel_x = SPIDER_LEG_COL_SIZE_XY;
     p->ik_limit_c = SPIDER_LEG_COL_SIZE_Z;
@@ -307,7 +307,7 @@ void spider_ai_dispatch(SpiderActorWork *actor, void *anim_data_ptr, void *parts
     SpiderAiState *p = &actor->ai.state;
 
     spider_select_target(actor);
-    F5_FPTR_GET(k_spider_surface_mode_tbl[actor->ai.state.surface_mode], k_spider_surface_mode_tbl_PcFn)(actor, anim_data_ptr, parts_ptr);
+    RE2_FPTR_GET(k_spider_surface_mode_tbl[actor->ai.state.surface_mode], k_spider_surface_mode_tbl_PcFn)(actor, anim_data_ptr, parts_ptr);
     spider_set_height_aim_flags(actor);
     if (actor->ai.state.timer != 0) {
         actor->ai.state.timer -= 1;
@@ -326,7 +326,7 @@ void spider_ai_dispatch(SpiderActorWork *actor, void *anim_data_ptr, void *parts
 }
 
 void spider_floor_dispatch(SpiderActorWork *actor) {
-    F5_FPTR_LOAD(&(&k_spider_floor_state_tbl)[actor->routine.bytes.routine_1], SpiderFloorStateFn)();
+    RE2_FPTR_LOAD(&(&k_spider_floor_state_tbl)[actor->routine.bytes.routine_1], SpiderFloorStateFn)();
 }
 
 void spider_idle_anim_step(SpiderActorWork *actor, s32 anim_data_ptr, s32 parts_ptr) {
@@ -341,7 +341,7 @@ void spider_idle_anim_step(SpiderActorWork *actor, s32 anim_data_ptr, s32 parts_
         actor->idle_timer = (u16)(((actor_rand_u8() & BYTE_MASK) + SPIDER_IDLE_TIMER_BIAS) & BIT_MASK_5);
         
     case SPIDER_IDLE_WAIT:
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_data_ptr), F5_PTR(void, parts_ptr), SPIDER_ANIM_STEP_IDLE);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_data_ptr), RE2_PTR(void, parts_ptr), SPIDER_ANIM_STEP_IDLE);
         next_timer = actor->idle_timer - 1;
         actor->idle_timer = next_timer;
         if ((s16) next_timer == -1) {

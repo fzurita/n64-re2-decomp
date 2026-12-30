@@ -1,5 +1,5 @@
 /*
- * f5_fpu_intrinsics.h -- the only inline asm allowed in Tier-1 matching C (AGENTS.md section K, exception K1-I).
+ * re2_fpu_intrinsics.h -- the only inline asm allowed in Tier-1 matching C (AGENTS.md section K, exception K1-I).
  *
  * Why this exists: with stock gcc 2.95.x and the game's flags, plain sqrtf() always emits
  *     sqrt.s; c.eq.s; bc1t; jal sqrtf      (errno fallback; -fno-math-errno has no effect in 2.95.1)
@@ -13,8 +13,8 @@
  * Rules: do not add volatile, clobbers, extra constraints, register pinning or any other instruction.
  * Anything beyond these two helpers is still banned by section K (K1-K4).
  */
-#ifndef F5_FPU_INTRINSICS_H
-#define F5_FPU_INTRINSICS_H
+#ifndef RE2_FPU_INTRINSICS_H
+#define RE2_FPU_INTRINSICS_H
 
 #if defined(__mips__) || defined(_MIPS_SZPTR)
 static __inline__ float sqrtf(float x) {
@@ -33,4 +33,4 @@ extern float sqrtf(float x);
 extern float fabsf(float x);
 #endif
 
-#endif /* F5_FPU_INTRINSICS_H */
+#endif /* RE2_FPU_INTRINSICS_H */

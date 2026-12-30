@@ -33,7 +33,7 @@ typedef enum MpegPictureCodingType {
 
 
 extern s32 g_mpeg_picture_coding_type;
-extern F5_PTR_CELL(struct layer_data) g_mpeg_cur_layer;
+extern RE2_PTR_CELL(struct layer_data) g_mpeg_cur_layer;
 extern s32 g_mpeg_fault_flag;
 extern VLCtab k_mpeg_vlc_pmb_tab0[];
 extern VLCtab k_mpeg_vlc_pmb_tab1[];
@@ -75,26 +75,26 @@ s32 Get_SNR_macroblock_type(void);
 s32 Get_macroblock_type(void) {
     s32 ret;
 
-    if (F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->scalable_mode == MPEG_SCALABLE_SNR) {
+    if (RE2_PTR_GET(g_mpeg_cur_layer, struct layer_data)->scalable_mode == MPEG_SCALABLE_SNR) {
         ret = Get_SNR_macroblock_type();
     } else {
         switch (g_mpeg_picture_coding_type) {
         case MPEG_PIC_TYPE_I:
-            if (F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->pict_scal != 0) {
+            if (RE2_PTR_GET(g_mpeg_cur_layer, struct layer_data)->pict_scal != 0) {
                 ret = Get_I_Spatial_macroblock_type();
             } else {
                 ret = Get_I_macroblock_type();
             }
             break;
         case MPEG_PIC_TYPE_P:
-            if (F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->pict_scal != 0) {
+            if (RE2_PTR_GET(g_mpeg_cur_layer, struct layer_data)->pict_scal != 0) {
                 ret = Get_P_Spatial_macroblock_type();
             } else {
                 ret = Get_P_macroblock_type();
             }
             break;
         case MPEG_PIC_TYPE_B:
-            if (F5_PTR_GET(g_mpeg_cur_layer, struct layer_data)->pict_scal != 0) {
+            if (RE2_PTR_GET(g_mpeg_cur_layer, struct layer_data)->pict_scal != 0) {
                 ret = Get_B_Spatial_macroblock_type();
             } else {
                 ret = Get_B_macroblock_type();
@@ -127,13 +127,13 @@ s32 Get_P_macroblock_type(void) {
     code = Show_Bits(6);
     if (code >= 8) {
         code = code >> 3;
-        tbl = (s32)F5_PTR_ADDR(k_mpeg_vlc_pmb_tab0);
+        tbl = (s32)RE2_PTR_ADDR(k_mpeg_vlc_pmb_tab0);
         goto decode_pmb_vlc;
     }
     if (code != 0) {
-        tbl = (s32)F5_PTR_ADDR(k_mpeg_vlc_pmb_tab1);
+        tbl = (s32)RE2_PTR_ADDR(k_mpeg_vlc_pmb_tab1);
 decode_pmb_vlc:
-        entry = F5_PTR(VLCtab, (code * 2) + tbl);
+        entry = RE2_PTR(VLCtab, (code * 2) + tbl);
         Flush_Buffer(entry->len);
         return entry->val;
     }
@@ -149,13 +149,13 @@ s32 Get_B_macroblock_type(void) {
     code = Show_Bits(6);
     if (code >= 8) {
         code = code >> 2;
-        tbl = (s32)F5_PTR_ADDR(k_mpeg_vlc_bmb_tab0);
+        tbl = (s32)RE2_PTR_ADDR(k_mpeg_vlc_bmb_tab0);
         goto decode_bmb_vlc;
     }
     if (code != 0) {
-        tbl = (s32)F5_PTR_ADDR(k_mpeg_vlc_bmb_tab1);
+        tbl = (s32)RE2_PTR_ADDR(k_mpeg_vlc_bmb_tab1);
 decode_bmb_vlc:
-        entry = F5_PTR(VLCtab, (code * 2) + tbl);
+        entry = RE2_PTR(VLCtab, (code * 2) + tbl);
         Flush_Buffer(entry->len);
         return entry->val;
     }
@@ -195,12 +195,12 @@ s32 Get_P_Spatial_macroblock_type(void) {
         return 0;
     }
     if (code < MPEG_VLC_SPPMB_TAB0_THRESH) {
-        tbl = (s32)F5_PTR_ADDR(k_mpeg_vlc_sppmb_tab1);
+        tbl = (s32)RE2_PTR_ADDR(k_mpeg_vlc_sppmb_tab1);
     } else {
         code = code >> 3;
-        tbl = (s32)F5_PTR_ADDR(k_mpeg_vlc_sppmb_tab0);
+        tbl = (s32)RE2_PTR_ADDR(k_mpeg_vlc_sppmb_tab0);
     }
-    entry = F5_PTR(VLCtab, (code * 2) + tbl);
+    entry = RE2_PTR(VLCtab, (code * 2) + tbl);
     Flush_Buffer(entry->len);
     return entry->val;
 }
@@ -245,10 +245,10 @@ s32 Get_motion_code(void) {
     v = Show_Bits(9);
     if (v >= MPEG_VLC_MV_TAB0_THRESH) {
         v >>= 6;
-        tbl = (s32)F5_PTR_ADDR(k_mpeg_vlc_mv_tab0);
+        tbl = (s32)RE2_PTR_ADDR(k_mpeg_vlc_mv_tab0);
     common:
         v <<= 1;
-        p = F5_PTR(VLCtab, v + tbl);
+        p = RE2_PTR(VLCtab, v + tbl);
         Flush_Buffer(p->len);
         if (Get_Bits1() != 0) {
             goto neg;
@@ -257,7 +257,7 @@ s32 Get_motion_code(void) {
     }
     if (v >= MPEG_VLC_MV_TAB1_THRESH) {
         v >>= 3;
-        tbl = (s32)F5_PTR_ADDR(k_mpeg_vlc_mv_tab1);
+        tbl = (s32)RE2_PTR_ADDR(k_mpeg_vlc_mv_tab1);
         goto common;
     }
     v -= MPEG_VLC_MV_TAB2_BASE;
@@ -265,9 +265,9 @@ s32 Get_motion_code(void) {
         g_mpeg_fault_flag = 1;
         return 0;
     }
-    tbl = (s32)F5_PTR_ADDR(k_mpeg_vlc_mv_tab2);
+    tbl = (s32)RE2_PTR_ADDR(k_mpeg_vlc_mv_tab2);
     v <<= 1;
-    p = F5_PTR(VLCtab, v + tbl);
+    p = RE2_PTR(VLCtab, v + tbl);
     Flush_Buffer(p->len);
     if (Get_Bits1() != 0) {
     neg:
@@ -300,7 +300,7 @@ s8 Get_coded_block_pattern(void) {
     } else {
         tbl = k_mpeg_vlc_cbp_tab2;
     }
-    p = F5_PTR(VLCtab, (u32)(v * 2) + F5_PTR_ADDR(tbl));
+    p = RE2_PTR(VLCtab, (u32)(v * 2) + RE2_PTR_ADDR(tbl));
     Flush_Buffer(p->len);
     return p->val;
 err:

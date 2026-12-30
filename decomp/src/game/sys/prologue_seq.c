@@ -321,7 +321,7 @@ typedef struct {
     s16 x3, y3;
     u8 u3, v3;
     u16 pad34;
-    F5_PTR_CELL(void) tex;
+    RE2_PTR_CELL(void) tex;
 } PrologueTextPoly;
 
 typedef void (*PrologueHandlerFn)(void);
@@ -329,10 +329,10 @@ typedef void (*PrologueHandlerFn)(void);
 extern u8 g_game_state[];
 extern u8 g_screen_fade_ctrl[];
 extern volatile s32 g_zlib_heap_base;
-extern F5_PTR_CELL(u8) g_arena_room_scratch_buf;
-extern F5_PTR_CELL(void) g_bgm_room_track_pair_ptr;
+extern RE2_PTR_CELL(u8) g_arena_room_scratch_buf;
+extern RE2_PTR_CELL(void) g_bgm_room_track_pair_ptr;
 extern u32 g_prologue_total_frames;
-extern F5_PTR_CELL(void) g_prologue_active_script_ptr;
+extern RE2_PTR_CELL(void) g_prologue_active_script_ptr;
 extern PrologueBlankTexDesc g_prologue_blank_bg_tex;
 extern PrologueTexDesc g_prologue_slide0_tex;
 extern PrologueTexDesc g_prologue_slide1_tex;
@@ -342,8 +342,8 @@ extern PrologueTexDesc g_prologue_slide4_tex;
 extern PrologueTexDesc g_prologue_text_sheet_b_tex;
 extern PrologueTexDesc g_prologue_active_text_tex;
 extern Re2GameStateHi g_game_state_hi;
-extern F5_FPTR_CELL(PrologueHandlerFn) k_prologue_fade_handlers[];
-extern F5_FPTR_CELL(PrologueHandlerFn) k_prologue_scenario_handlers[];
+extern RE2_FPTR_CELL(PrologueHandlerFn) k_prologue_fade_handlers[];
+extern RE2_FPTR_CELL(PrologueHandlerFn) k_prologue_scenario_handlers[];
 extern u8 g_prologue_fade_flags;
 extern u8 g_prologue_skip_allowed;
 extern u8 g_prologue_fade_state;
@@ -359,7 +359,7 @@ extern u8 g_snd_bgm_fade_state;
 extern s16 g_prologue_sprite_count;
 extern s32 g_prologue_sprite_vis_mask;
 extern Blk5 k_prologue_slide_counts;
-extern F5_PTR_CELL(u8) g_arena_asset_work_buf;
+extern RE2_PTR_CELL(u8) g_arena_asset_work_buf;
 extern s32 g_pad_rumble_stop_req;
 extern u8 g_screen_overlay_mode;
 extern s32 g_gfx_zbuf_addr;
@@ -368,8 +368,8 @@ extern s32 k_prologue_script_scenario_a;
 extern s32 k_prologue_script_leon_b;
 extern s32 k_prologue_script_claire_b;
 extern u16 k_prologue_bg_tex_ids[];
-extern F5_PTR_CELL(u8) g_prologue_bg_scratch_buf;
-extern F5_PTR_CELL(u8) g_prologue_pal_scratch_buf;
+extern RE2_PTR_CELL(u8) g_prologue_bg_scratch_buf;
+extern RE2_PTR_CELL(u8) g_prologue_pal_scratch_buf;
 extern PrologueTexDesc g_prologue_text_sheet_a_tex;
 extern u16 g_prologue_scroll_slow_timer;
 extern u16 g_prologue_scroll_fast_timer;
@@ -462,8 +462,8 @@ void prologue_main_entry(void) {
                 g_prologue_fade_state = 3;
             } }
         }
-        F5_FPTR_GET(k_prologue_fade_handlers[g_prologue_fade_state], PrologueHandlerFn)();
-        F5_FPTR_GET(k_prologue_scenario_handlers[g_prologue_scenario_mode], PrologueHandlerFn)();
+        RE2_FPTR_GET(k_prologue_fade_handlers[g_prologue_fade_state], PrologueHandlerFn)();
+        RE2_FPTR_GET(k_prologue_scenario_handlers[g_prologue_scenario_mode], PrologueHandlerFn)();
         prologue_render_text_sprites();
         g_prologue_total_frames++;
         if (g_prologue_total_frames == PROLOGUE_FRAME_MAX_U) {
@@ -477,7 +477,7 @@ void prologue_handle_skip_fade(void) {
     PrologueScriptItem *item;
     u32 idx;
 
-    item = F5_PTR_GET(g_prologue_active_script_ptr, PrologueScriptItem);
+    item = RE2_PTR_GET(g_prologue_active_script_ptr, PrologueScriptItem);
     idx = 0;
     do {
         if (item->layer_flags & PROLOGUE_SPR_LAYER_CLEAR_BIT) {
@@ -508,17 +508,17 @@ void prologue_init_sequence(void) {
 
     (void)pad10;
     g_zlib_heap_base = g_gfx_zbuf_addr;
-    p = F5_PTR_GET(g_arena_asset_work_buf, u8) + PROLOGUE_BG_SCRATCH_OFS;
+    p = RE2_PTR_GET(g_arena_asset_work_buf, u8) + PROLOGUE_BG_SCRATCH_OFS;
     task_sleep(1);
 
-    p = F5_PTR(u8, (F5_PTR_ADDR(p) + BIT_MASK_4) & ~BIT_MASK_4);
-    F5_PTR_SET(g_prologue_bg_scratch_buf, u8, p);
-    while (p < F5_PTR_GET(g_arena_asset_work_buf, u8) + PROLOGUE_BG_SCRATCH_END_OFS) {
+    p = RE2_PTR(u8, (RE2_PTR_ADDR(p) + BIT_MASK_4) & ~BIT_MASK_4);
+    RE2_PTR_SET(g_prologue_bg_scratch_buf, u8, p);
+    while (p < RE2_PTR_GET(g_arena_asset_work_buf, u8) + PROLOGUE_BG_SCRATCH_END_OFS) {
         *p++ = 0;
     }
-    p = F5_PTR(u8, (F5_PTR_ADDR(p) + BIT_MASK_4) & ~BIT_MASK_4);
-    F5_PTR_SET(g_prologue_pal_scratch_buf, u8, p);
-    while (p < F5_PTR_GET(g_arena_asset_work_buf, u8) + PROLOGUE_PAL_SCRATCH_END_OFS) {
+    p = RE2_PTR(u8, (RE2_PTR_ADDR(p) + BIT_MASK_4) & ~BIT_MASK_4);
+    RE2_PTR_SET(g_prologue_pal_scratch_buf, u8, p);
+    while (p < RE2_PTR_GET(g_arena_asset_work_buf, u8) + PROLOGUE_PAL_SCRATCH_END_OFS) {
         *p++ = 0;
     }
 
@@ -598,62 +598,62 @@ void prologue_init_sequence(void) {
     case PROLOGUE_SCEN_LEON_A:
     case PROLOGUE_SCEN_CLAIRE_A: {
         u16 *t14;
-        saved = F5_PTR(u8, ((Re2GameState *)g_game_state)->morph_pool_ptr);
+        saved = RE2_PTR(u8, ((Re2GameState *)g_game_state)->morph_pool_ptr);
         stage_bgm_pair = PROLOGUE_BGM_PAIR_SCEN_A;
-        F5_PTR_SET(g_bgm_room_track_pair_ptr, void, &stage_bgm_pair);
+        RE2_PTR_SET(g_bgm_room_track_pair_ptr, void, &stage_bgm_pair);
         g_snd_bgm_slot_states.slot_flags = 0;
         g_snd_bgm_slot_states.vol_target = PROLOGUE_BGM_INIT_VOL;
         g_snd_bgm_slot_states.vol_cur = PROLOGUE_BGM_INIT_VOL;
-        ((Re2GameState *)g_game_state)->morph_pool_ptr = (s32)F5_PTR_ADDR(F5_PTR_GET(g_arena_room_scratch_buf, u8) + PROLOGUE_BGM_SCRATCH_OFS);
+        ((Re2GameState *)g_game_state)->morph_pool_ptr = (s32)RE2_PTR_ADDR(RE2_PTR_GET(g_arena_room_scratch_buf, u8) + PROLOGUE_BGM_SCRATCH_OFS);
         sndmgr_load_main_bgm();
-        ((Re2GameState *)g_game_state)->morph_pool_ptr = (s32)F5_PTR_ADDR(saved);
+        ((Re2GameState *)g_game_state)->morph_pool_ptr = (s32)RE2_PTR_ADDR(saved);
         g_prologue_sprite_count = PROLOGUE_SPR_CNT_SCEN_A;
-        F5_PTR_SET(g_prologue_active_script_ptr, void, &k_prologue_script_scenario_a);
-        prim_load_rom_tex(F5_PTR_GET(g_arena_room_scratch_buf, u8), &g_prologue_slide0_tex, k_prologue_bg_tex_ids[0], 0);
-        prim_load_rom_tex(F5_PTR_GET(g_arena_room_scratch_buf, u8) + PROLOGUE_SLIDE1_BUF_OFS, &g_prologue_slide1_tex, k_prologue_bg_tex_ids[1], 0);
-        prim_load_rom_tex(F5_PTR_GET(g_arena_room_scratch_buf, u8) + PROLOGUE_SLIDE2_BUF_OFS, &g_prologue_slide2_tex, k_prologue_bg_tex_ids[2], 0);
-        prim_load_rom_tex(F5_PTR_GET(g_arena_room_scratch_buf, u8) + PROLOGUE_SLIDE3_BUF_OFS, &g_prologue_slide3_tex, k_prologue_bg_tex_ids[3], 0);
-        prim_load_rom_tex(F5_PTR_GET(g_arena_room_scratch_buf, u8) + PROLOGUE_SLIDE4_BUF_OFS, &g_prologue_slide4_tex, k_prologue_bg_tex_ids[4], 0);
+        RE2_PTR_SET(g_prologue_active_script_ptr, void, &k_prologue_script_scenario_a);
+        prim_load_rom_tex(RE2_PTR_GET(g_arena_room_scratch_buf, u8), &g_prologue_slide0_tex, k_prologue_bg_tex_ids[0], 0);
+        prim_load_rom_tex(RE2_PTR_GET(g_arena_room_scratch_buf, u8) + PROLOGUE_SLIDE1_BUF_OFS, &g_prologue_slide1_tex, k_prologue_bg_tex_ids[1], 0);
+        prim_load_rom_tex(RE2_PTR_GET(g_arena_room_scratch_buf, u8) + PROLOGUE_SLIDE2_BUF_OFS, &g_prologue_slide2_tex, k_prologue_bg_tex_ids[2], 0);
+        prim_load_rom_tex(RE2_PTR_GET(g_arena_room_scratch_buf, u8) + PROLOGUE_SLIDE3_BUF_OFS, &g_prologue_slide3_tex, k_prologue_bg_tex_ids[3], 0);
+        prim_load_rom_tex(RE2_PTR_GET(g_arena_room_scratch_buf, u8) + PROLOGUE_SLIDE4_BUF_OFS, &g_prologue_slide4_tex, k_prologue_bg_tex_ids[4], 0);
         break;
     }
     case PROLOGUE_SCEN_LEON_B: {
-        saved = F5_PTR(u8, ((Re2GameState *)g_game_state)->morph_pool_ptr);
+        saved = RE2_PTR(u8, ((Re2GameState *)g_game_state)->morph_pool_ptr);
         stage_bgm_pair = PROLOGUE_BGM_PAIR_SCEN_B;
-        F5_PTR_SET(g_bgm_room_track_pair_ptr, void, &stage_bgm_pair);
+        RE2_PTR_SET(g_bgm_room_track_pair_ptr, void, &stage_bgm_pair);
         g_snd_bgm_slot_states.slot_flags = 0;
         g_snd_bgm_slot_states.vol_target = PROLOGUE_BGM_INIT_VOL;
         g_snd_bgm_slot_states.vol_cur = PROLOGUE_BGM_INIT_VOL;
-        ((Re2GameState *)g_game_state)->morph_pool_ptr = (s32)F5_PTR_ADDR(F5_PTR_GET(g_arena_room_scratch_buf, u8));
+        ((Re2GameState *)g_game_state)->morph_pool_ptr = (s32)RE2_PTR_ADDR(RE2_PTR_GET(g_arena_room_scratch_buf, u8));
         sndmgr_load_main_bgm();
-        ((Re2GameState *)g_game_state)->morph_pool_ptr = (s32)F5_PTR_ADDR(saved);
+        ((Re2GameState *)g_game_state)->morph_pool_ptr = (s32)RE2_PTR_ADDR(saved);
         g_prologue_sprite_count = PROLOGUE_SPR_CNT_LEON_B;
-        F5_PTR_SET(g_prologue_active_script_ptr, void, &k_prologue_script_leon_b);
-        prim_load_rom_tex(F5_PTR_GET(g_arena_room_scratch_buf, u8), &g_prologue_slide0_tex, k_prologue_bg_tex_ids[8], 0);
-        prim_load_rom_tex(F5_PTR_GET(g_arena_room_scratch_buf, u8) + PROLOGUE_SLIDE1_BUF_OFS, &g_prologue_slide1_tex, k_prologue_bg_tex_ids[9], 0);
+        RE2_PTR_SET(g_prologue_active_script_ptr, void, &k_prologue_script_leon_b);
+        prim_load_rom_tex(RE2_PTR_GET(g_arena_room_scratch_buf, u8), &g_prologue_slide0_tex, k_prologue_bg_tex_ids[8], 0);
+        prim_load_rom_tex(RE2_PTR_GET(g_arena_room_scratch_buf, u8) + PROLOGUE_SLIDE1_BUF_OFS, &g_prologue_slide1_tex, k_prologue_bg_tex_ids[9], 0);
         break;
     }
     case PROLOGUE_SCEN_CLAIRE_B: {
         ((Re2GameState *)g_game_state)->bg_slide_dirty = -1;
         ((Re2GameState *)g_game_state)->bg_slide_idx = slide_counts.b[4];
         task_sleep(1);
-        saved = F5_PTR(u8, ((Re2GameState *)g_game_state)->morph_pool_ptr);
+        saved = RE2_PTR(u8, ((Re2GameState *)g_game_state)->morph_pool_ptr);
         stage_bgm_pair = PROLOGUE_BGM_PAIR_SCEN_B;
-        F5_PTR_SET(g_bgm_room_track_pair_ptr, void, &stage_bgm_pair);
+        RE2_PTR_SET(g_bgm_room_track_pair_ptr, void, &stage_bgm_pair);
         g_snd_bgm_slot_states.slot_flags = 0;
         g_snd_bgm_slot_states.vol_target = PROLOGUE_BGM_INIT_VOL;
         g_snd_bgm_slot_states.vol_cur = PROLOGUE_BGM_INIT_VOL;
-        ((Re2GameState *)g_game_state)->morph_pool_ptr = (s32)F5_PTR_ADDR(F5_PTR_GET(g_arena_room_scratch_buf, u8) + PROLOGUE_BGM_SCRATCH_OFS);
+        ((Re2GameState *)g_game_state)->morph_pool_ptr = (s32)RE2_PTR_ADDR(RE2_PTR_GET(g_arena_room_scratch_buf, u8) + PROLOGUE_BGM_SCRATCH_OFS);
         sndmgr_load_main_bgm();
-        ((Re2GameState *)g_game_state)->morph_pool_ptr = (s32)F5_PTR_ADDR(saved);
+        ((Re2GameState *)g_game_state)->morph_pool_ptr = (s32)RE2_PTR_ADDR(saved);
         g_prologue_sprite_count = PROLOGUE_SPR_CNT_CLAIRE_B;
-        F5_PTR_SET(g_prologue_active_script_ptr, void, &k_prologue_script_claire_b);
-        prim_load_rom_tex(F5_PTR_GET(g_arena_room_scratch_buf, u8), &g_prologue_slide0_tex, k_prologue_bg_tex_ids[7], 0);
-        prim_load_rom_tex(F5_PTR_GET(g_arena_room_scratch_buf, u8) + PROLOGUE_SLIDE1_BUF_OFS, &g_prologue_slide1_tex, k_prologue_bg_tex_ids[9], 0);
+        RE2_PTR_SET(g_prologue_active_script_ptr, void, &k_prologue_script_claire_b);
+        prim_load_rom_tex(RE2_PTR_GET(g_arena_room_scratch_buf, u8), &g_prologue_slide0_tex, k_prologue_bg_tex_ids[7], 0);
+        prim_load_rom_tex(RE2_PTR_GET(g_arena_room_scratch_buf, u8) + PROLOGUE_SLIDE1_BUF_OFS, &g_prologue_slide1_tex, k_prologue_bg_tex_ids[9], 0);
         break;
     }
     }
 
-    prim_load_rom_tex(F5_PTR(void, (F5_PTR_ADDR(prim_load_rom_tex(F5_PTR_GET(g_arena_asset_work_buf, u8) + PROLOGUE_BG_SCRATCH_OFS, &g_prologue_text_sheet_a_tex, PROLOGUE_TEX_ID_TEXT_A, 1)) + 7) & ~7), &g_prologue_text_sheet_b_tex, PROLOGUE_TEX_ID_TEXT_B, 1);
+    prim_load_rom_tex(RE2_PTR(void, (RE2_PTR_ADDR(prim_load_rom_tex(RE2_PTR_GET(g_arena_asset_work_buf, u8) + PROLOGUE_BG_SCRATCH_OFS, &g_prologue_text_sheet_a_tex, PROLOGUE_TEX_ID_TEXT_A, 1)) + 7) & ~7), &g_prologue_text_sheet_b_tex, PROLOGUE_TEX_ID_TEXT_B, 1);
     g_prologue_active_text_tex = g_prologue_text_sheet_a_tex;
     g_zlib_heap_base = 0;
     g_prologue_slide0_tex.pixel_data_addr -= PROLOGUE_SLIDE_PIXEL_Y_BIAS;
@@ -684,7 +684,7 @@ void prologue_cleanup_and_exit(void) {
         rom_voice_stop();
     }
     empty_bgm_pair = PROLOGUE_BGM_PAIR_NONE;
-    F5_PTR_SET(g_bgm_room_track_pair_ptr, void, &empty_bgm_pair);
+    RE2_PTR_SET(g_bgm_room_track_pair_ptr, void, &empty_bgm_pair);
     sndmgr_load_main_bgm();
     bgm_ctrl_stop_all_se();
     g_pad_rumble_stop_req = 1;
@@ -741,7 +741,7 @@ void prologue_step_fade_out(void) {
                 fade_set_bg_clear_mode(5, 0);
             }
         } else {
-            if ((F5_PTR_ADDR(e) << 1) & 1U) {
+            if ((RE2_PTR_ADDR(e) << 1) & 1U) {
                 g_prologue_fade_channel = 0;
             }
             fade_start_channel(g_prologue_fade_channel | PROLOGUE_FADE_CHAN_FLAG, PROLOGUE_FADE_ALPHA_STEP, 7, 1);
@@ -783,7 +783,7 @@ void prologue_run_scenario_a(void) {
             prologue_set_sprite_mask_state(PROLOGUE_SPR_STATE_FADE_OUT, 0);
         }
         if (g_prologue_step_timer == PROLOGUE_A_CUE_SLIDE0_END) {
-            g_prologue_slide0_tex.pixel_data_addr = (s32)F5_PTR_ADDR(F5_PTR_GET(g_arena_room_scratch_buf, u8) + PROLOGUE_SLIDE1_BUF_OFS);
+            g_prologue_slide0_tex.pixel_data_addr = (s32)RE2_PTR_ADDR(RE2_PTR_GET(g_arena_room_scratch_buf, u8) + PROLOGUE_SLIDE1_BUF_OFS);
             gfx_config_bg_fade_slot(0, 2, &g_prologue_slide0_tex);
             prologue_step_fade_out();
             g_prologue_fade_channel = 0;
@@ -1384,7 +1384,7 @@ void prologue_render_text_sprites(void) {
         g_prologue_scroll_fast_timer = 3;
         g_prologue_scroll_fast_delta = -1;
     }
-    item = F5_PTR_GET(g_prologue_active_script_ptr, PrologueScriptItem);
+    item = RE2_PTR_GET(g_prologue_active_script_ptr, PrologueScriptItem);
     cnt = g_prologue_sprite_count;
     poly = g_prologue_text_poly_bufs[((Re2GameState *)g_game_state)->frame_toggle];
     do {
@@ -1443,10 +1443,10 @@ void prologue_render_text_sprites(void) {
             poly->y3 = y2;
             poly->u3 = u2;
             poly->v3 = v2;
-            F5_PTR_SET(poly->tex, void, &g_prologue_active_text_tex);
+            RE2_PTR_SET(poly->tex, void, &g_prologue_active_text_tex);
             poly->u0.c.code = 4;
             poly++;
-            ((Re2GameState *)g_game_state)->ot_cur = F5_PTR_ADDR(prim_draw_poly_ft4_quad(F5_PTR(void, ((Re2GameState *)g_game_state)->ot_cur), cur, 0));
+            ((Re2GameState *)g_game_state)->ot_cur = RE2_PTR_ADDR(prim_draw_poly_ft4_quad(RE2_PTR(void, ((Re2GameState *)g_game_state)->ot_cur), cur, 0));
         }
         item++;
     } while (cnt != 0);
@@ -1456,7 +1456,7 @@ void prologue_set_sprite_mask_state(s8 state_flags, u8 clear_unmasked) {
     PrologueScriptItem *item;
     u32 idx;
 
-    item = F5_PTR_GET(g_prologue_active_script_ptr, PrologueScriptItem);
+    item = RE2_PTR_GET(g_prologue_active_script_ptr, PrologueScriptItem);
     idx = 0;
     do {
         if (((u32) g_prologue_sprite_vis_mask >> idx) & 1) {

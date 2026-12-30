@@ -95,7 +95,7 @@
 +        actor->anim_state.sw = RE2_BE4((tbl1.v[idx][0] << 24) + ZMB_ANIM_FLAGS_BLEND);
          actor->routine.b.r2 = 1;
          actor_turn_toward_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, ANGLE_180);
-         F5_PTR_SET(((Re2GameState *)g_game_state)->grabber_work, void, actor);
+         RE2_PTR_SET(((Re2GameState *)g_game_state)->grabber_work, void, actor);
          actor_sync_grapple_origin((Re2Actor *)g_player_actor, anim_hdr, anim_data, 0);
 -        g_player_state_word = (actor_same_facing_hemi(actor, (Re2Actor *)g_player_actor) << 16) | ZMB_PL_RTN_GRABBED;
 +        g_player_state_word = (actor_same_facing_hemi(actor, (Re2Actor *)g_player_actor) << 8) | ZMB_PL_RTN_GRABBED;
@@ -103,7 +103,7 @@
              ((Re2GameState *)g_game_state)->pl_r_no_1 += 2;
          }
 @@ -1136,7 +1136,7 @@
-         actor->routine.b.r2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), ZMB_ANIM_SPEED_NORMAL);
+         actor->routine.b.r2 += skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_hdr), RE2_PTR(void, anim_data), ZMB_ANIM_SPEED_NORMAL);
          break;
      case ZOMBIE_GRAB_BITE_INIT:
 -        actor->anim_state.sw = (tbl1.v[idx][0] + 1) << 24;

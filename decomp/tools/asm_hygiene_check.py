@@ -13,10 +13,10 @@ the source. Rule IDs:
                                        volatile typedefs/struct fields and pointers to fixed MMIO are allowed.
   W1  permuter residue (warning only)  new_var*, perm_*, M2C_* identifiers
   W2  local intrinsic helper (warn)    an allowed K1-I helper defined in the file instead of
-                                       #include "f5_fpu_intrinsics.h"
+                                       #include "re2_fpu_intrinsics.h"
 
 Exception K1-I (owner ruling 2026-12-09): the single-instruction FPU helpers in
-include/f5_fpu_intrinsics.h are allowed. That means a static inline `sqrtf`/`fabsf` taking one
+include/re2_fpu_intrinsics.h are allowed. That means a static inline `sqrtf`/`fabsf` taking one
 float whose whole asm is exactly
     __asm__("sqrt.s %0, %1" : "=f"(r) : "f"(x));     or     __asm__("abs.s %0, %1" : "=f"(r) : "f"(x));
 with no volatile, no clobbers and no other operands. Any other asm is still K1.
@@ -59,7 +59,7 @@ RE_REG_PIN = re.compile(r"\bregister\b[^;{}()]*?\b" + ASM_KW + r"\s*\(")
 RE_ASM_LABEL_PIN = re.compile(r"[A-Za-z_]\w*\s*\b" + ASM_KW + r"\s*\(\s*\"[^\"]*\"\s*\)\s*[;=,]")
 RE_VOLATILE = re.compile(r"\bvolatile\b")
 RE_RESIDUE = re.compile(r"\b(new_var\d*|perm_\w+|M2C_\w+)\b")
-# K1-I: the only allowed asm (see include/f5_fpu_intrinsics.h)
+# K1-I: the only allowed asm (see include/re2_fpu_intrinsics.h)
 RE_ALLOWED_INTRINSIC = re.compile(
     r"^" + ASM_KW + r"\s*\(\s*\"(sqrt|abs)\.s %0, ?%1\"\s*:\s*\"=f\"\s*\(\s*(\w+)\s*\)\s*:\s*\"f\"\s*\(\s*\w+\s*\)\s*\)\s*;$")
 RE_INTRINSIC_FN = re.compile(
@@ -180,7 +180,7 @@ def scan(path: str):
             fn = RE_INTRINSIC_FN.search(text[max(0, m.start() - 300):m.start()])
             if fn and fn.group(1) == INTRINSIC_FOR[am.group(1)]:
                 findings.append(("W2", lineno(text, m.start()),
-                                 f"local {fn.group(1)} helper (allowed K1-I); prefer #include \"f5_fpu_intrinsics.h\""))
+                                 f"local {fn.group(1)} helper (allowed K1-I); prefer #include \"re2_fpu_intrinsics.h\""))
                 continue
         tmpl = "".join(re.findall(r"\"((?:[^\"\\]|\\.)*)\"", m.group(1)))
         body = tmpl.replace("\\n", "\n").replace("\\t", " ").strip()

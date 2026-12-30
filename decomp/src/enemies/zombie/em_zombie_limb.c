@@ -41,7 +41,7 @@ extern Re2GameState g_game_state;
 void zombie_update_severed_arm(Re2Actor *actor) {
     Re2SVec sv;
     Re2Matrix mtx;
-    Re2PartsWork *p = &F5_PTR_GET(actor->parts, Re2PartsWork)[(actor->knockback_flag >> 1) * ZOMBIE_ARM_PARTS_PER_SIDE + ZOMBIE_ARM_BASE_PART_IDX];
+    Re2PartsWork *p = &RE2_PTR_GET(actor->parts, Re2PartsWork)[(actor->knockback_flag >> 1) * ZOMBIE_ARM_PARTS_PER_SIDE + ZOMBIE_ARM_BASE_PART_IDX];
 
     switch (actor->roar_cooldown) {
     case ZOMBIE_ARM_IDLE:
@@ -53,10 +53,10 @@ void zombie_update_severed_arm(Re2Actor *actor) {
         p[1].flags |= ZOMBIE_ARM_SUBPART_ATTACH_FLAGS;
         p[2].flags |= ZOMBIE_ARM_SUBPART_ATTACH_FLAGS;
         p[0].flags |= ZOMBIE_ARM_FLAG_ATTACHED;
-        F5_PTR_SET(p->parent_mtx, void, F5_PTR_GET(g_game_state.player_parts, u8) + ZOMBIE_PART_WORLD_MTX_OFS);
-        F5_PTR_SET(p->parent_part, void, F5_PTR_GET(g_game_state.player_parts, u8));
-        mirror_calc_rel_matrix(F5_PTR_GET(g_game_state.player_parts, u8) + ZOMBIE_PART_WORLD_MTX_OFS, p->world_mtx, p->local_mtx);
-        mirror_calc_rel_matrix(F5_PTR_GET(g_game_state.player_parts, u8) + ZOMBIE_PART_WORLD_MTX_OFS, p[2].world_mtx, &mtx);
+        RE2_PTR_SET(p->parent_mtx, void, RE2_PTR_GET(g_game_state.player_parts, u8) + ZOMBIE_PART_WORLD_MTX_OFS);
+        RE2_PTR_SET(p->parent_part, void, RE2_PTR_GET(g_game_state.player_parts, u8));
+        mirror_calc_rel_matrix(RE2_PTR_GET(g_game_state.player_parts, u8) + ZOMBIE_PART_WORLD_MTX_OFS, p->world_mtx, p->local_mtx);
+        mirror_calc_rel_matrix(RE2_PTR_GET(g_game_state.player_parts, u8) + ZOMBIE_PART_WORLD_MTX_OFS, p[2].world_mtx, &mtx);
         *(s16 *)&actor->tongue_step = mtx.t[0] >> 1;
         actor->anchor_dy = mtx.t[1] + ZOMBIE_ARM_ANCHOR_Y_OFS;
         actor->anchor_dz = mtx.t[2] >> 1;
@@ -71,7 +71,7 @@ void zombie_update_severed_arm(Re2Actor *actor) {
         if (--actor->leap_target_idx == INVALID_IDX_U8) {
             actor->roar_cooldown = ZOMBIE_ARM_DETACH_FLY;
         }
-        mirror_calc_rel_matrix(F5_PTR_GET(g_game_state.player_parts, u8) + ZOMBIE_PART_WORLD_MTX_OFS, p[2].world_mtx, &mtx);
+        mirror_calc_rel_matrix(RE2_PTR_GET(g_game_state.player_parts, u8) + ZOMBIE_PART_WORLD_MTX_OFS, p[2].world_mtx, &mtx);
         p->local_tx += *(s16 *)&actor->tongue_step - mtx.t[0];
         p->local_ty += actor->anchor_dy - mtx.t[1];
         p->local_tz += actor->anchor_dz - mtx.t[2];
@@ -85,7 +85,7 @@ void zombie_update_severed_arm(Re2Actor *actor) {
             sv.vx = 0;
             sv.vy = -ZOMBIE_ARM_BLOOD_Y_OFS;
             sv.vz = (actor->knockback_flag >> 1) * ZOMBIE_ARM_BLOOD_Y_OFS - ZOMBIE_ARM_BLOOD_Z_HALF;
-            p = F5_PTR_GET(actor->parts, Re2PartsWork);
+            p = RE2_PTR_GET(actor->parts, Re2PartsWork);
             esp_spawn_basic((actor_rand_u8() & 1) | ZOMBIE_ARM_BLOOD_ESP_ID, actor->rot_y.s, p->world_mtx, &sv);
         }
         break;

@@ -195,7 +195,7 @@ typedef struct {
     u8 u0;
     u8 v0;
     s16 clut;
-    F5_PTR_CELL(void) tex_info;
+    RE2_PTR_CELL(void) tex_info;
     u16 width;
     u16 height;
 } TitleSprtPrim;
@@ -248,7 +248,7 @@ extern u8 g_screen_overlay_mode;
 extern s32 g_title_extra_tex_info;
 extern s32 g_title_tex_heap_cursor;
 typedef s32 (*k_title_extra_substate_tbl_PcFn)(void);
-extern F5_FPTR_CELL(k_title_extra_substate_tbl_PcFn) k_title_extra_substate_tbl[];
+extern RE2_FPTR_CELL(k_title_extra_substate_tbl_PcFn) k_title_extra_substate_tbl[];
 extern TitleCurtainRect g_title_extra_curtain_rects[2];
 extern TitleSpriteDef k_title_sprite_defs[];
 extern s32 g_title_menu_tex_info;
@@ -287,7 +287,7 @@ extern void title_load_main_graphics(void);
 extern u8 g_game_state[];
 extern u8 g_game_state_hi[];
 extern u8 g_title_menu_sprites[];
-extern F5_PTR_CELL(void) g_title_sprite_def_ptr;
+extern RE2_PTR_CELL(void) g_title_sprite_def_ptr;
 extern u8 g_title_work[];
 void title_init_sprites(void);
 void title_draw_main_menu(s32 selected_idx, s32 slide_idx, s32 slide_dist, s32 is_closing);
@@ -728,10 +728,10 @@ void title_state_init_extra(void) {
     g_screen_overlay_mode = 0;
     if (((Re2GameState *)g_game_state)->sys_flags & 1) {
         bgm_ctrl_load_player_se_bank(TITLE_SE_BANK_EXTRA_A, 0);
-        prim_load_rom_tex(F5_PTR(void, g_title_tex_heap_cursor), &g_title_extra_tex_info, TITLE_ROM_EXTRA_TEX_A, 1);
+        prim_load_rom_tex(RE2_PTR(void, g_title_tex_heap_cursor), &g_title_extra_tex_info, TITLE_ROM_EXTRA_TEX_A, 1);
     } else {
         bgm_ctrl_load_player_se_bank(TITLE_SE_BANK_EXTRA_B, 0);
-        prim_load_rom_tex(F5_PTR(void, g_title_tex_heap_cursor), &g_title_extra_tex_info, TITLE_ROM_EXTRA_TEX_B, 1);
+        prim_load_rom_tex(RE2_PTR(void, g_title_tex_heap_cursor), &g_title_extra_tex_info, TITLE_ROM_EXTRA_TEX_B, 1);
     }
     g_pause_disable_flag = 1;
     fade_start_channel(TITLE_FADE_CH_EXTRA, 0, 7, 0);
@@ -762,7 +762,7 @@ void title_state_init_extra(void) {
 }
 
 s32 title_state_run_extra(void) {
-    return F5_FPTR_GET(k_title_extra_substate_tbl[g_title_substate], k_title_extra_substate_tbl_PcFn)();
+    return RE2_FPTR_GET(k_title_extra_substate_tbl[g_title_substate], k_title_extra_substate_tbl_PcFn)();
 }
 
 void title_extra_fade_in(void) {
@@ -989,7 +989,7 @@ void title_extra_mode_select(void) {
             g_title_extra_curtain_rects[1].rect_x = pos + TITLE_CURTAIN_RIGHT_BASE;
             g_title_extra_curtain_rects[1].rect_w = TITLE_CURTAIN_RIGHT_MAX - pos;
             for (i = 0; i < 2; i++) {
-                ((Re2GameStateHi *)g_game_state_hi)->ot_cur = (s32)F5_PTR_ADDR(prim_draw_tile(F5_PTR(void, ((Re2GameStateHi *)g_game_state_hi)->ot_cur), &g_title_extra_curtain_rects[i]));
+                ((Re2GameStateHi *)g_game_state_hi)->ot_cur = (s32)RE2_PTR_ADDR(prim_draw_tile(RE2_PTR(void, ((Re2GameStateHi *)g_game_state_hi)->ot_cur), &g_title_extra_curtain_rects[i]));
             }
             task_sleep(1);
     }
@@ -1000,30 +1000,30 @@ void title_init_sprites(void) {
     u32 i;
     u32 j;
 
-    F5_PTR_SET(g_title_sprite_def_ptr, void, k_title_sprite_defs);
+    RE2_PTR_SET(g_title_sprite_def_ptr, void, k_title_sprite_defs);
     for (i = 0; i < 2; i++) {
         for (j = 0; j < TITLE_SPRITE_COUNT; j++) {
             TitleSprtPrim *sp = &((TitleSprtPrim (*)[2])g_title_menu_sprites)[j][i];
             sp->rgba.w = TITLE_RGB_NEUTRAL_PACKED;
             sp->rgba.b.code = 0;
-            F5_PTR_SET(sp->tex_info, void, &g_title_menu_tex_info);
-            sp->pos_x = F5_PTR_GET(g_title_sprite_def_ptr, TitleSpriteDef)[j].pos_x;
-            sp->pos_y = F5_PTR_GET(g_title_sprite_def_ptr, TitleSpriteDef)[j].pos_y;
-            sp->width = F5_PTR_GET(g_title_sprite_def_ptr, TitleSpriteDef)[j].width;
-            sp->height = F5_PTR_GET(g_title_sprite_def_ptr, TitleSpriteDef)[j].height;
-            sp->u0 = F5_PTR_GET(g_title_sprite_def_ptr, TitleSpriteDef)[j].u0;
-            sp->v0 = F5_PTR_GET(g_title_sprite_def_ptr, TitleSpriteDef)[j].v0;
+            RE2_PTR_SET(sp->tex_info, void, &g_title_menu_tex_info);
+            sp->pos_x = RE2_PTR_GET(g_title_sprite_def_ptr, TitleSpriteDef)[j].pos_x;
+            sp->pos_y = RE2_PTR_GET(g_title_sprite_def_ptr, TitleSpriteDef)[j].pos_y;
+            sp->width = RE2_PTR_GET(g_title_sprite_def_ptr, TitleSpriteDef)[j].width;
+            sp->height = RE2_PTR_GET(g_title_sprite_def_ptr, TitleSpriteDef)[j].height;
+            sp->u0 = RE2_PTR_GET(g_title_sprite_def_ptr, TitleSpriteDef)[j].u0;
+            sp->v0 = RE2_PTR_GET(g_title_sprite_def_ptr, TitleSpriteDef)[j].v0;
             if (j < TITLE_SPRITE_CLUT_ALT_START) {
                 sp->clut = 0;
             } else if (j == TITLE_SPRITE_CLUT_SPEC_IDX) {
                 sp->clut = TITLE_CLUT_SPECIAL;
             } else if (j >= TITLE_SPRITE_EXTRA_START) {
-                F5_PTR_SET(sp->tex_info, void, &g_title_extra_tex_info);
+                RE2_PTR_SET(sp->tex_info, void, &g_title_extra_tex_info);
                 sp->clut = 0;
             } else {
                 sp->clut = TITLE_CLUT_DIM;
             }
-            prim_set_semi_trans_ft4(sp, F5_PTR_GET(g_title_sprite_def_ptr, TitleSpriteDef)[j].semi_trans);
+            prim_set_semi_trans_ft4(sp, RE2_PTR_GET(g_title_sprite_def_ptr, TitleSpriteDef)[j].semi_trans);
         }
     }
     if (((Re2GameState *)g_game_state)->sys_flags & 1) {
@@ -1048,7 +1048,7 @@ void title_draw_main_menu(s32 selected_idx, s32 slide_idx, s32 slide_dist, s32 i
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 1; j++) {
             TitleSprtPrim *sp = &((TitleMenuWork *)g_title_work)->sprites[(i + 1) * 2 + j][0];
-            TitleSpriteDef *mt = F5_PTR_GET(g_title_sprite_def_ptr, TitleSpriteDef); u32 val = (i * 2 + j)[mt + 2].pos_y;
+            TitleSpriteDef *mt = RE2_PTR_GET(g_title_sprite_def_ptr, TitleSpriteDef); u32 val = (i * 2 + j)[mt + 2].pos_y;
             {
                 u8 c80 = (u8)(TITLE_RGB_FULL | ((j << 1) & 1U));
                 sp->rgba.b.b = c80;
@@ -1061,7 +1061,7 @@ void title_draw_main_menu(s32 selected_idx, s32 slide_idx, s32 slide_dist, s32 i
                     if (is_closing != 0) {
                         { u32 vt = val | ((val << 1) & 1U); if ((vt << 1) & 1U) { sp->pos_y = 0; } sp->pos_y = vt - ((u32)(slide_dist * t * t * t * t) >> 12); }
                     } else {
-                        if ((F5_PTR_ADDR(sp) << 1) & 1U) { sp->pos_y = 0; }
+                        if ((RE2_PTR_ADDR(sp) << 1) & 1U) { sp->pos_y = 0; }
                         sp->pos_y -= slide_dist - ((u32)(slide_dist * t * t * t * t) >> 12);
                     }
                 } else {
@@ -1076,14 +1076,14 @@ void title_draw_main_menu(s32 selected_idx, s32 slide_idx, s32 slide_dist, s32 i
                     if (j == 0) {
                         ((TitleMenuWork *)g_title_work)->sprites[i * 2 + 2][((Re2GameStateHi *)g_game_state_hi)->buf_idx].clut = 0;
                     } else {
-                        { u32 k = j + 2; ((TitleMenuWork *)g_title_work)->sprites[((i * 2) | ((F5_PTR_ADDR(sp) << 1) & 1U)) + k][((Re2GameStateHi *)g_game_state_hi)->buf_idx].clut = 0; }
+                        { u32 k = j + 2; ((TitleMenuWork *)g_title_work)->sprites[((i * 2) | ((RE2_PTR_ADDR(sp) << 1) & 1U)) + k][((Re2GameStateHi *)g_game_state_hi)->buf_idx].clut = 0; }
                     }
                 } else {
                     u8 col;
                     if (j == 0) {
                         ((TitleMenuWork *)g_title_work)->sprites[i * 2 + 2][((Re2GameStateHi *)g_game_state_hi)->buf_idx].clut = 0;
                     } else {
-                        { u32 k = j + 2; ((TitleMenuWork *)g_title_work)->sprites[((i * 2) | ((F5_PTR_ADDR(sp) << 1) & 1U)) + k][((Re2GameStateHi *)g_game_state_hi)->buf_idx].clut = 0; }
+                        { u32 k = j + 2; ((TitleMenuWork *)g_title_work)->sprites[((i * 2) | ((RE2_PTR_ADDR(sp) << 1) & 1U)) + k][((Re2GameStateHi *)g_game_state_hi)->buf_idx].clut = 0; }
                     }
                     col = ((TitleMenuWork *)g_title_work)->pulse_val + TITLE_RGB_FULL;
                     sp->rgba.b.b = col;
@@ -1091,9 +1091,9 @@ void title_draw_main_menu(s32 selected_idx, s32 slide_idx, s32 slide_dist, s32 i
                     sp->rgba.b.r = col;
                 }
             } else {
-                { u32 k = j + 2; ((TitleMenuWork *)g_title_work)->sprites[((i * 2) | ((F5_PTR_ADDR(sp) << 1) & 1U)) + k][((Re2GameStateHi *)g_game_state_hi)->buf_idx].clut = TITLE_CLUT_DIM; }
+                { u32 k = j + 2; ((TitleMenuWork *)g_title_work)->sprites[((i * 2) | ((RE2_PTR_ADDR(sp) << 1) & 1U)) + k][((Re2GameStateHi *)g_game_state_hi)->buf_idx].clut = TITLE_CLUT_DIM; }
             }
-            ((Re2GameStateHi *)g_game_state_hi)->ot_cur = (s32)F5_PTR_ADDR(prim_draw_sprt(F5_PTR(void, ((Re2GameStateHi *)g_game_state_hi)->ot_cur), sp, 0, 0));
+            ((Re2GameStateHi *)g_game_state_hi)->ot_cur = (s32)RE2_PTR_ADDR(prim_draw_sprt(RE2_PTR(void, ((Re2GameStateHi *)g_game_state_hi)->ot_cur), sp, 0, 0));
         }
     }
 }
@@ -1164,7 +1164,7 @@ void title_draw_difficulty_menu(s32 cursor_idx) {
     loop3:
         for (j = 0; j < 1; ) {
             do {
-                g->ot_cur = (s32)F5_PTR_ADDR(prim_draw_sprt(F5_PTR(void, g->ot_cur), &((TitleSprtPrim (*)[2])g_title_menu_sprites)[k + j][0], 0, 0));
+                g->ot_cur = (s32)RE2_PTR_ADDR(prim_draw_sprt(RE2_PTR(void, g->ot_cur), &((TitleSprtPrim (*)[2])g_title_menu_sprites)[k + j][0], 0, 0));
                 j++;
             } while (0);
         }
@@ -1240,7 +1240,7 @@ void title_draw_character_menu(s32 cursor_idx) {
     loop3:
         for (j = 0; j < 1; ) {
             do {
-                g->ot_cur = (s32)F5_PTR_ADDR(prim_draw_sprt(F5_PTR(void, g->ot_cur), &((TitleMenuWork *)g_title_work)->sprites[k_title_char_menu_spr_offsets[i] + j][0], 0, 0));
+                g->ot_cur = (s32)RE2_PTR_ADDR(prim_draw_sprt(RE2_PTR(void, g->ot_cur), &((TitleMenuWork *)g_title_work)->sprites[k_title_char_menu_spr_offsets[i] + j][0], 0, 0));
                 j++;
             } while (0);
         }
@@ -1315,11 +1315,11 @@ void title_draw_randomizer_menu(s32 cursor_idx) {
         Re2GameStateHi *df = ((Re2GameStateHi *)g_game_state_hi);
     loop3:
         for (j = 0; j < 1; j++) {
-            df->ot_cur = (s32)F5_PTR_ADDR(prim_draw_sprt(F5_PTR(void, df->ot_cur), &((TitleMenuWork *)g_title_work)->sprites[k_title_rand_menu_spr_offsets[i] + j][0], 0, 0));
+            df->ot_cur = (s32)RE2_PTR_ADDR(prim_draw_sprt(RE2_PTR(void, df->ot_cur), &((TitleMenuWork *)g_title_work)->sprites[k_title_rand_menu_spr_offsets[i] + j][0], 0, 0));
         }
         i++;
         if (i < 3) goto loop3;
-        if ((F5_PTR_ADDR(df) << 1) & 1U)
+        if ((RE2_PTR_ADDR(df) << 1) & 1U)
             TITLE_REGALLOC_HINT_RAND_MENU(df, i)
     }
 }
@@ -1365,15 +1365,15 @@ void title_draw_violence_menu(s32 cursor_idx) {
     }
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 1; j++) {
-            void *ot = F5_PTR(void, ((Re2GameStateHi *)g_game_state_hi)->ot_cur);
-            u32 da = F5_PTR_ADDR(&g_game_state_save_hi) ^ F5_PTR_ADDR((TitleMenuWork *)g_title_work);
-            u32 db = da ^ F5_PTR_ADDR((Re2GameStateHi *)g_game_state_hi);
+            void *ot = RE2_PTR(void, ((Re2GameStateHi *)g_game_state_hi)->ot_cur);
+            u32 da = RE2_PTR_ADDR(&g_game_state_save_hi) ^ RE2_PTR_ADDR((TitleMenuWork *)g_title_work);
+            u32 db = da ^ RE2_PTR_ADDR((Re2GameStateHi *)g_game_state_hi);
             da ^= db;
-            ((Re2GameStateHi *)g_game_state_hi)->ot_cur = (s32)F5_PTR_ADDR(prim_draw_sprt(ot, &((TitleSprtPrim (*)[2])g_title_menu_sprites)[k_title_violence_spr_offsets[i] + j][0], 0, 0));
+            ((Re2GameStateHi *)g_game_state_hi)->ot_cur = (s32)RE2_PTR_ADDR(prim_draw_sprt(ot, &((TitleSprtPrim (*)[2])g_title_menu_sprites)[k_title_violence_spr_offsets[i] + j][0], 0, 0));
         }
     }
     for (j = 0; j < 1; j++) {
-        ((Re2GameStateHi *)g_game_state_hi)->ot_cur = (s32)F5_PTR_ADDR(prim_draw_sprt(F5_PTR(void, ((Re2GameStateHi *)g_game_state_hi)->ot_cur), &((TitleSprtPrim (*)[2])g_title_menu_sprites)[k_title_violence_spr_offsets[((g_game_state_save_hi.detach_fx_flg >> 2) & 3) + 2] + j][0], 0, 0));
+        ((Re2GameStateHi *)g_game_state_hi)->ot_cur = (s32)RE2_PTR_ADDR(prim_draw_sprt(RE2_PTR(void, ((Re2GameStateHi *)g_game_state_hi)->ot_cur), &((TitleSprtPrim (*)[2])g_title_menu_sprites)[k_title_violence_spr_offsets[((g_game_state_save_hi.detach_fx_flg >> 2) & 3) + 2] + j][0], 0, 0));
     }
 }
 
@@ -1428,14 +1428,14 @@ void title_draw_blood_color_menu(s32 cursor_idx) {
     }
 loop3:
     for (j = 0; j < 1; j++) {
-        ot->ot_cur = (s32)F5_PTR_ADDR(prim_draw_sprt(F5_PTR(void, ot->ot_cur), &((TitleMenuWork *)g_title_work)->sprites[k_title_blood_spr_offsets[i] + j][0], 0, 0));
+        ot->ot_cur = (s32)RE2_PTR_ADDR(prim_draw_sprt(RE2_PTR(void, ot->ot_cur), &((TitleMenuWork *)g_title_work)->sprites[k_title_blood_spr_offsets[i] + j][0], 0, 0));
     }
     i++;
     if (i < 2) {
         goto loop3;
     }
     sp.clut = (((Re2GameState *)g_game_state)->opt_flags & 3) << 5;
-    ((Re2GameState *)g_game_state)->ot_cur = (s32)F5_PTR_ADDR(prim_draw_sprt(F5_PTR(void, ((Re2GameState *)g_game_state)->ot_cur), &sp, 0, 0));
+    ((Re2GameState *)g_game_state)->ot_cur = (s32)RE2_PTR_ADDR(prim_draw_sprt(RE2_PTR(void, ((Re2GameState *)g_game_state)->ot_cur), &sp, 0, 0));
     if (((u32)i << 1) & 1U) { ot->ot_cur = 0; }
 }
 
@@ -1499,7 +1499,7 @@ void title_draw_option_toggle_menu(s32 cursor_idx) {
         p->rgba.b.r = c;
     loop3:
         for (j = 0; j < 1; j++) {
-            ot->ot_cur = (s32)F5_PTR_ADDR(prim_draw_sprt(F5_PTR(void, ot->ot_cur), &((TitleMenuWork *)g_title_work)->sprites[k + j][0], 0, 0));
+            ot->ot_cur = (s32)RE2_PTR_ADDR(prim_draw_sprt(RE2_PTR(void, ot->ot_cur), &((TitleMenuWork *)g_title_work)->sprites[k + j][0], 0, 0));
         }
         if (((u32)k << 1) & 1U) { k += 1; }
         i++;
@@ -1507,7 +1507,7 @@ void title_draw_option_toggle_menu(s32 cursor_idx) {
         if (i < 3) {
             goto loop3;
         }
-        if ((F5_PTR_ADDR(ot) << 1) & 1U)
+        if ((RE2_PTR_ADDR(ot) << 1) & 1U)
             TITLE_REGALLOC_HINT_OPT_TOGGLE(ot)
     }
 }
@@ -1542,7 +1542,7 @@ void title_draw_extra_menu(void) {
             } else {
                 ((TitleMenuWork *)g_title_work)->sprites[TITLE_SPR_EXTRA_MENU_BASE + i * 2 + j][((Re2GameStateHi *)g_game_state_hi)->buf_idx].clut = TITLE_CLUT_DIM;
             }
-            ((Re2GameStateHi *)g_game_state_hi)->ot_cur = (s32)F5_PTR_ADDR(prim_draw_sprt(F5_PTR(void, ((Re2GameStateHi *)g_game_state_hi)->ot_cur), &((TitleMenuWork *)g_title_work)->sprites[i * 2 + (TITLE_SPR_EXTRA_MENU_BASE + j)][0], 0, 0));
+            ((Re2GameStateHi *)g_game_state_hi)->ot_cur = (s32)RE2_PTR_ADDR(prim_draw_sprt(RE2_PTR(void, ((Re2GameStateHi *)g_game_state_hi)->ot_cur), &((TitleMenuWork *)g_title_work)->sprites[i * 2 + (TITLE_SPR_EXTRA_MENU_BASE + j)][0], 0, 0));
         }
     }
 }
@@ -1563,8 +1563,8 @@ void title_draw_extra_banner(s32 label_rgb, s32 bg_rgb, s32 opaque_flag) {
     s0 = (u8 *)&((TitleMenuWork *)g_title_work)->sprites[44][0];
     off = TITLE_BANNER_WORK_OFS;
     do {
-        TitleMenuWork *slot = F5_PTR(TitleMenuWork, (u32)off + F5_PTR_ADDR(base));
-        F5_PTR_SET(slot->sprites[0][0].tex_info, void, p1480);
+        TitleMenuWork *slot = RE2_PTR(TitleMenuWork, (u32)off + RE2_PTR_ADDR(base));
+        RE2_PTR_SET(slot->sprites[0][0].tex_info, void, p1480);
         slot->sprites[0][0].clut = 0;
         slot->sprites[0][0].rgba.b.b = label_rgb;
         slot->sprites[0][0].rgba.b.g = label_rgb;
@@ -1575,16 +1575,16 @@ void title_draw_extra_banner(s32 label_rgb, s32 bg_rgb, s32 opaque_flag) {
             prim_set_semi_trans_ft4(s0, 1);
         }
         off += TITLE_BANNER_ITEM_STRIDE;
-        df->ot_cur = (s32)F5_PTR_ADDR(prim_draw_sprt(F5_PTR(void, df->ot_cur), s0, 0, 0));
+        df->ot_cur = (s32)RE2_PTR_ADDR(prim_draw_sprt(RE2_PTR(void, df->ot_cur), s0, 0, 0));
         s0 += TITLE_BANNER_ITEM_STRIDE;
         i += 1;
     } while (i < 4U);
-    F5_PTR_SET(((TitleMenuWork *)g_title_work)->sprites[48][0].tex_info, void, &g_title_extra_tex_info);
+    RE2_PTR_SET(((TitleMenuWork *)g_title_work)->sprites[48][0].tex_info, void, &g_title_extra_tex_info);
     ((TitleMenuWork *)g_title_work)->sprites[48][0].clut = TITLE_BANNER_BG_DEPTH;
     ((TitleMenuWork *)g_title_work)->sprites[48][0].rgba.b.b = bg_rgb;
     ((TitleMenuWork *)g_title_work)->sprites[48][0].rgba.b.g = bg_rgb;
     ((TitleMenuWork *)g_title_work)->sprites[48][0].rgba.b.r = bg_rgb;
-    ((Re2GameState *)g_game_state)->ot_cur = (s32)F5_PTR_ADDR(prim_draw_sprt(F5_PTR(void, ((Re2GameState *)g_game_state)->ot_cur), &((TitleMenuWork *)g_title_work)->sprites[48][0], 0, 0));
+    ((Re2GameState *)g_game_state)->ot_cur = (s32)RE2_PTR_ADDR(prim_draw_sprt(RE2_PTR(void, ((Re2GameState *)g_game_state)->ot_cur), &((TitleMenuWork *)g_title_work)->sprites[48][0], 0, 0));
 }
 
 void title_draw_prompt_sprite(s32 rgb) {
@@ -1595,13 +1595,13 @@ void title_draw_prompt_sprite(s32 rgb) {
         ((TitleMenuWork *)g_title_work)->sprites[i][0].rgba.b.b = (u8)rgb;
         ((TitleMenuWork *)g_title_work)->sprites[i][0].rgba.b.g = (u8)rgb;
         ((TitleMenuWork *)g_title_work)->sprites[i][0].rgba.b.r = (u8)rgb;
-        ((Re2GameStateHi *)g_game_state_hi)->ot_cur = (s32)F5_PTR_ADDR(prim_draw_sprt(F5_PTR(void, ((Re2GameStateHi *)g_game_state_hi)->ot_cur), &((TitleMenuWork *)g_title_work)->sprites[i][0], 0, 0));
+        ((Re2GameStateHi *)g_game_state_hi)->ot_cur = (s32)RE2_PTR_ADDR(prim_draw_sprt(RE2_PTR(void, ((Re2GameStateHi *)g_game_state_hi)->ot_cur), &((TitleMenuWork *)g_title_work)->sprites[i][0], 0, 0));
     }
 }
 
 void title_draw_backdrop_ui(void) {
 
-    ((Re2GameState *)g_game_state)->ot_cur = (s32)F5_PTR_ADDR(prim_draw_sprt(F5_PTR(void, ((Re2GameState *)g_game_state)->ot_cur), &g_title_backdrop_ui_sprite, 0, 0));
+    ((Re2GameState *)g_game_state)->ot_cur = (s32)RE2_PTR_ADDR(prim_draw_sprt(RE2_PTR(void, ((Re2GameState *)g_game_state)->ot_cur), &g_title_backdrop_ui_sprite, 0, 0));
     title_draw_subtitle_sprite();
 }
 
@@ -1620,14 +1620,14 @@ void title_draw_logo(void) {
     ((TitleMenuWork *)g_title_work)->sprites[49][0].pos_y = y;
     ((TitleMenuWork *)g_title_work)->sprites[50][0].pos_y = y;
     ((TitleMenuWork *)g_title_work)->sprites[51][0].pos_y = y;
-    ((Re2GameState *)g_game_state)->ot_cur = (s32)F5_PTR_ADDR(prim_draw_sprt(F5_PTR(void, ((Re2GameState *)g_game_state)->ot_cur), &((TitleMenuWork *)g_title_work)->sprites[49][0], 0, 0));
-    ((Re2GameState *)g_game_state)->ot_cur = (s32)F5_PTR_ADDR(prim_draw_sprt(F5_PTR(void, ((Re2GameState *)g_game_state)->ot_cur), &((TitleMenuWork *)g_title_work)->sprites[50][0], 0, 0));
-    ((Re2GameState *)g_game_state)->ot_cur = (s32)F5_PTR_ADDR(prim_draw_sprt(F5_PTR(void, ((Re2GameState *)g_game_state)->ot_cur), &((TitleMenuWork *)g_title_work)->sprites[51][0], 0, 0));
+    ((Re2GameState *)g_game_state)->ot_cur = (s32)RE2_PTR_ADDR(prim_draw_sprt(RE2_PTR(void, ((Re2GameState *)g_game_state)->ot_cur), &((TitleMenuWork *)g_title_work)->sprites[49][0], 0, 0));
+    ((Re2GameState *)g_game_state)->ot_cur = (s32)RE2_PTR_ADDR(prim_draw_sprt(RE2_PTR(void, ((Re2GameState *)g_game_state)->ot_cur), &((TitleMenuWork *)g_title_work)->sprites[50][0], 0, 0));
+    ((Re2GameState *)g_game_state)->ot_cur = (s32)RE2_PTR_ADDR(prim_draw_sprt(RE2_PTR(void, ((Re2GameState *)g_game_state)->ot_cur), &((TitleMenuWork *)g_title_work)->sprites[51][0], 0, 0));
 }
 
 void title_draw_subtitle_sprite(void) {
 
-    ((Re2GameState *)g_game_state)->ot_cur = (s32)F5_PTR_ADDR(prim_draw_sprt(F5_PTR(void, ((Re2GameState *)g_game_state)->ot_cur), &g_title_subtitle_sprite, 0, 0));
+    ((Re2GameState *)g_game_state)->ot_cur = (s32)RE2_PTR_ADDR(prim_draw_sprt(RE2_PTR(void, ((Re2GameState *)g_game_state)->ot_cur), &g_title_subtitle_sprite, 0, 0));
 }
 
 void title_draw_flash_overlay(void) {
@@ -1640,8 +1640,8 @@ void title_draw_flash_overlay(void) {
     g_title_flash_overlay_poly[0].b = ((TitleMenuWork *)g_title_work)->flash_timer;
     do {
         if (((TitleMenuWork *)g_title_work)->flash_timer > 0) {
-            ((Re2GameState *)g_game_state)->ot_cur = (s32)F5_PTR_ADDR(prim_draw_tile(F5_PTR(void, ((Re2GameState *)g_game_state)->ot_cur), &g_title_flash_overlay_poly[0]));
-            ((Re2GameState *)g_game_state)->ot_cur = (s32)F5_PTR_ADDR(prim_draw_tile(F5_PTR(void, ((Re2GameState *)g_game_state)->ot_cur), &g_title_flash_overlay_poly[1]));
+            ((Re2GameState *)g_game_state)->ot_cur = (s32)RE2_PTR_ADDR(prim_draw_tile(RE2_PTR(void, ((Re2GameState *)g_game_state)->ot_cur), &g_title_flash_overlay_poly[0]));
+            ((Re2GameState *)g_game_state)->ot_cur = (s32)RE2_PTR_ADDR(prim_draw_tile(RE2_PTR(void, ((Re2GameState *)g_game_state)->ot_cur), &g_title_flash_overlay_poly[1]));
         }
     } while (0);
 }

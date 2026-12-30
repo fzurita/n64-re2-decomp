@@ -2,15 +2,15 @@
 +++ b/game/world/camera_light_util.c
 @@ -243,8 +243,10 @@
      MdlPrimGroup *sub;
-     F5_PTR_CELL(void) *pp;
+     RE2_PTR_CELL(void) *pp;
      s32 i, j;
 +    extern void pc_re2_swap_tm3_model(void *);
  
      if (hdr->flag == 0) {
 +        pc_re2_swap_tm3_model(hdr);
-         F5_PTR_SET(hdr->entries, MdlObjectEntry, (MdlObjectEntry *)((u8 *)hdr + F5_PTR_ADDR(F5_PTR_GET(hdr->entries, MdlObjectEntry))));
+         RE2_PTR_SET(hdr->entries, MdlObjectEntry, (MdlObjectEntry *)((u8 *)hdr + RE2_PTR_ADDR(RE2_PTR_GET(hdr->entries, MdlObjectEntry))));
          if (hdr->ver >= MDL_VER_EXT_TEX) {
-             F5_PTR_SET(hdr->extra_ptr, void, F5_PTR_GET(hdr->extra_ptr, void) ? ((u8 *)hdr + F5_PTR_ADDR(F5_PTR_GET(hdr->extra_ptr, void))) : NULL);
+             RE2_PTR_SET(hdr->extra_ptr, void, RE2_PTR_GET(hdr->extra_ptr, void) ? ((u8 *)hdr + RE2_PTR_ADDR(RE2_PTR_GET(hdr->extra_ptr, void))) : NULL);
 @@ -999,9 +1001,11 @@
  }
  

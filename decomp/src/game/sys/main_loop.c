@@ -136,7 +136,7 @@ extern u8 g_n64_sched_rumble_duty[2];
 extern u8 g_gameloop_ctrl;
 extern u8 g_snd_se_master_vol;
 extern u8 g_snd_bgm_master_vol;
-extern F5_PTR_CELL(u8) g_arena_asset_work_buf;
+extern RE2_PTR_CELL(u8) g_arena_asset_work_buf;
 extern s32 g_font_atlas_tex;
 extern u8 g_gfx_cur_fb_idx;
 extern s32 g_gfx_fb_addr_0;
@@ -166,7 +166,7 @@ extern u32 g_gfx_bg_zbuf_scratch_addr;
 extern u32 g_gfx_zbuf_addr;
 extern u32 g_n64_sched_vi_width;
 extern u32 g_n64_sched_vi_height;
-extern F5_PTR_CELL(F5_PTR_CELL(u16)) k_camutil_room_bg_rom_id_ptrs[];
+extern RE2_PTR_CELL(RE2_PTR_CELL(u16)) k_camutil_room_bg_rom_id_ptrs[];
 extern s32 g_main_last_vi_tick;
 extern s32 g_main_frame_vi_delta;
 extern s32 g_mpeg_last_fb_addr;
@@ -284,23 +284,23 @@ void main_frame_tick(void) {
     Gfx *p2;
     s32 n;
 
-    n = F5_PTR_GET(g->gfx_dl_ptr, Gfx) - p0;
+    n = RE2_PTR_GET(g->gfx_dl_ptr, Gfx) - p0;
     if (g_main_dl_3d_peak_len < n) {
         g_main_dl_3d_peak_len = n;
     }
     p1 = g_gfx_overlay_dl_buf_a;
-    n = F5_PTR(Gfx, g->ot_cur) - p1;
+    n = RE2_PTR(Gfx, g->ot_cur) - p1;
     if (g_main_dl_ovl0_peak_len < n) {
         g_main_dl_ovl0_peak_len = n;
     }
     p2 = g_gfx_overlay_dl_buf_b;
-    n = F5_PTR_GET(g->dl_ovl_b_head, Gfx) - p2;
+    n = RE2_PTR_GET(g->dl_ovl_b_head, Gfx) - p2;
     if (g_main_dl_ovl1_peak_len < n) {
         g_main_dl_ovl1_peak_len = n;
     }
-    F5_PTR_SET(g->gfx_dl_ptr, Gfx, p0);
-    g->ot_cur = F5_PTR_ADDR(p1);
-    F5_PTR_SET(g->dl_ovl_b_head, Gfx, p2);
+    RE2_PTR_SET(g->gfx_dl_ptr, Gfx, p0);
+    g->ot_cur = RE2_PTR_ADDR(p1);
+    RE2_PTR_SET(g->dl_ovl_b_head, Gfx, p2);
 
     if (g->sys_flags & MAIN_SYS_FLAG_RESET_TITLE) {
         main_reset_to_title();
@@ -323,7 +323,7 @@ void main_frame_tick(void) {
             u16 old = e->pause_pad_cur;
             u16 cur;
             e->pause_pad_trg = old;
-            cur = ~((F5_U32_B2(&g->pad_cur) << 8) | F5_U32_B3(&g->pad_cur));
+            cur = ~((RE2_U32_B2(&g->pad_cur) << 8) | RE2_U32_B3(&g->pad_cur));
             e->pause_pad_cur = cur;
             e->pause_pad_trg = cur & (old ^ cur);
             if (e->pause_pad_trg & MAIN_PAD_BTN_PAUSE_RESUME) {
@@ -371,7 +371,7 @@ void main_frame_tick(void) {
             n64_sched_set_vi_swap_enable(0);
         }
         prim_reset_rdp_cache();
-        F5_PTR_SET(((Re2GameState *)g_game_state)->dl_ovl_b_head, Gfx, prim_draw_tile(F5_PTR_GET(((Re2GameState *)g_game_state)->dl_ovl_b_head, Gfx), e->ch0_tile_buf));
+        RE2_PTR_SET(((Re2GameState *)g_game_state)->dl_ovl_b_head, Gfx, prim_draw_tile(RE2_PTR_GET(((Re2GameState *)g_game_state)->dl_ovl_b_head, Gfx), e->ch0_tile_buf));
         e->level -= 2;
         if (e->level < 0) {
             ((Re2GameState *)g_game_state)->sys_flags &= ~MAIN_SYS_FLAG_FLASH_FADE;
@@ -440,7 +440,7 @@ void main_boot_sequence_task(void) {
     }
     asset_tag_load_table();
     task_sleep(1);
-    prim_load_rom_tex(F5_PTR_GET(g_arena_asset_work_buf, u8) + MAIN_FONT_ATLAS_WORK_OFS, &g_font_atlas_tex, MAIN_FONT_ATLAS_ROM_ID, 0);
+    prim_load_rom_tex(RE2_PTR_GET(g_arena_asset_work_buf, u8) + MAIN_FONT_ATLAS_WORK_OFS, &g_font_atlas_tex, MAIN_FONT_ATLAS_ROM_ID, 0);
     ((MainScreenFadeCtrl *)g_screen_fade_ctrl)->intro_done_flag = 0;
     task_spawn(1, boot_intro_logo_sequence);
     while (((MainScreenFadeCtrl *)g_screen_fade_ctrl)->intro_done_flag == 0) {
@@ -486,7 +486,7 @@ void main_present_active_fb(void) {
     } else {
         fb_addr = g_gfx_fb_addr_0;
     }
-    n64_sched_request_fb_swap(F5_PTR(void, fb_addr));
+    n64_sched_request_fb_swap(RE2_PTR(void, fb_addr));
 }
 
 void main_present_fb_if_ready(void) {
@@ -499,7 +499,7 @@ void main_present_fb_if_ready(void) {
         } else {
             fb_addr = g_gfx_fb_addr_0;
         }
-        n64_sched_request_fb_swap(F5_PTR(void, fb_addr));
+        n64_sched_request_fb_swap(RE2_PTR(void, fb_addr));
     }
 }
 
@@ -542,7 +542,7 @@ typedef enum MainSpecialBgRomId {
 void main_process_bg_and_mode_queue(void) {
 
     if (((Re2ScreenFadeCtrl *)g_screen_fade_ctrl)->bg_clear_mode == 0 || ((Re2ScreenFadeCtrl *)g_screen_fade_ctrl)->bg_clear_mode == 3) {
-        u16 val = F5_PTR_GET(F5_PTR_GET(k_camutil_room_bg_rom_id_ptrs[((Re2GameState *)g_game_state)->stage_no], F5_PTR_CELL(u16))[((Re2GameState *)g_game_state)->room_no], u16)[((Re2GameState *)g_game_state)->cam_id];
+        u16 val = RE2_PTR_GET(RE2_PTR_GET(k_camutil_room_bg_rom_id_ptrs[((Re2GameState *)g_game_state)->stage_no], RE2_PTR_CELL(u16))[((Re2GameState *)g_game_state)->room_no], u16)[((Re2GameState *)g_game_state)->cam_id];
         if (val == MAIN_BG_ROM_DUAL_LAYER_A || val == MAIN_BG_ROM_DUAL_LAYER_B) {
             ((Re2ScreenFadeCtrl *)g_screen_fade_ctrl)->bg_clear_mode = 3;
         } else {
@@ -599,7 +599,7 @@ void main_process_bg_and_mode_queue(void) {
             g_main_cached_bg0_mode = g_main_active_video_mode;
             gfx_set_active_bg_image(g_gfx_bg_color_buf_0);
             if (g_os_mem_size <= MAIN_RAM_SIZE_8MB_LIMIT) {
-                u64 *p = F5_PTR(u64, g_gfx_bg_color_buf_0 + g_n64_sched_vi_width * (g_n64_sched_vi_height - MAIN_BG_BOTTOM_STRIP_ROWS) * 2);
+                u64 *p = RE2_PTR(u64, g_gfx_bg_color_buf_0 + g_n64_sched_vi_width * (g_n64_sched_vi_height - MAIN_BG_BOTTOM_STRIP_ROWS) * 2);
                 u32 cnt = (g_n64_sched_vi_width * MAIN_BG_BOTTOM_STRIP_ROWS * 2) >> 3;
                 while (cnt-- != 0) {
                     *p++ = MAIN_BG_BLACK_STRIP_PACKED;
@@ -662,7 +662,7 @@ void main_process_bg_and_mode_queue(void) {
         u64 *p;
         n64_sched_wait_gfx_task2(0);
         cnt = (g_gfx_fb_width * g_gfx_fb_height * 2) >> 3;
-        p = F5_PTR(u64, g_gfx_bg_zbuf_scratch_addr);
+        p = RE2_PTR(u64, g_gfx_bg_zbuf_scratch_addr);
         while (cnt-- != 0) {
             *p++ = MAIN_ZBUF_CLEAR_PATTERN;
         }
@@ -694,7 +694,7 @@ void main_set_room_camera_cut(s32 cut_idx) {
         g_cam_cut_pending_flag = 1;
         ((Re2GameState *)g_game_state)->status_flg |= MAIN_STATUS_CAM_CUT_CHANGED;
     }
-    ((Re2GameState *)g_game_state)->room_light_ptr = F5_PTR_ADDR(camutil_find_zone_list_for_cam(((Re2GameState *)g_game_state)->cam_id));
+    ((Re2GameState *)g_game_state)->room_light_ptr = RE2_PTR_ADDR(camutil_find_zone_list_for_cam(((Re2GameState *)g_game_state)->cam_id));
 }
 
 void main_submit_frame_and_swap(void) {
@@ -861,10 +861,10 @@ void fade_update_and_draw_all(void) {
             p->tiles[0].c.rgba.a = p->level.u >> 7;
             p->level.u += p->step.u;
             if (p->tiles[0].c.rgba.a != 0 && ((MainScreenFadeCtrl *)g_screen_fade_ctrl)->bg_clear_mode != 5) {
-                g_game_state_hi.dl_cursor = F5_PTR_ADDR(prim_draw_tile(F5_PTR(Gfx, g_game_state_hi.dl_cursor), &p->tiles[0]));
+                g_game_state_hi.dl_cursor = RE2_PTR_ADDR(prim_draw_tile(RE2_PTR(Gfx, g_game_state_hi.dl_cursor), &p->tiles[0]));
             }
         }
-        { s32 da = i, db = (s32)F5_PTR_ADDR(p); da ^= db; db ^= da; da ^= db; db ^= da; }
+        { s32 da = i, db = (s32)RE2_PTR_ADDR(p); da ^= db; db ^= da; da ^= db; db ^= da; }
         p++;
     } while (--i > 0);
     if (((Re2GameState *)g_game_state)->status_flg & MAIN_STATUS_LETTERBOX_ACTIVE) {
@@ -879,8 +879,8 @@ void fade_update_and_draw_all(void) {
     g_fade_letterbox_tiles[1].tiles[0].c.rgba.a = ((MainScreenFadeCtrl *)g_screen_fade_ctrl)->letterbox_alpha;
     g_fade_letterbox_tiles[0].tiles[0].c.rgba.a = ((MainScreenFadeCtrl *)g_screen_fade_ctrl)->letterbox_alpha;
     if (!(((Re2GameState *)g_game_state)->sys_flags & MAIN_SYS_FLAG_HIDE_LETTERBOX) && ((MainScreenFadeCtrl *)g_screen_fade_ctrl)->letterbox_alpha != 0) {
-        F5_PTR_SET(((Re2GameState *)g_game_state)->dl_ovl_b_head, Gfx, prim_draw_tile(F5_PTR_GET(((Re2GameState *)g_game_state)->dl_ovl_b_head, Gfx), &g_fade_letterbox_tiles[0]));
-        F5_PTR_SET(((Re2GameState *)g_game_state)->dl_ovl_b_head, Gfx, prim_draw_tile(F5_PTR_GET(((Re2GameState *)g_game_state)->dl_ovl_b_head, Gfx), &g_fade_letterbox_tiles[1]));
+        RE2_PTR_SET(((Re2GameState *)g_game_state)->dl_ovl_b_head, Gfx, prim_draw_tile(RE2_PTR_GET(((Re2GameState *)g_game_state)->dl_ovl_b_head, Gfx), &g_fade_letterbox_tiles[0]));
+        RE2_PTR_SET(((Re2GameState *)g_game_state)->dl_ovl_b_head, Gfx, prim_draw_tile(RE2_PTR_GET(((Re2GameState *)g_game_state)->dl_ovl_b_head, Gfx), &g_fade_letterbox_tiles[1]));
     }
 }
 

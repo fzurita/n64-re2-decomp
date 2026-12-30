@@ -282,8 +282,8 @@ def _parse_struct_byte_pattern(body: str, prim_w: dict, known_structs: dict):
         stmt = stmt.strip()
         if not stmt:
             continue
-        # Handle F5_PTR_CELL(...) / F5_FPTR_CELL(...)
-        mf = re.match(r"F5_F?PTR_CELL\s*\([^)]*\)\s+(.+)$", stmt)
+        # Handle RE2_PTR_CELL(...) / RE2_FPTR_CELL(...)
+        mf = re.match(r"RE2_F?PTR_CELL\s*\([^)]*\)\s+(.+)$", stmt)
         if mf:
             ty_pat, align = (4, 4, 4, 4), 4
             decls_str = mf.group(1)
@@ -335,13 +335,13 @@ def scan_c_extern_widths():
     )
     f5ptr_re = re.compile(
         r"^\s*extern\s+(?:const\s+|volatile\s+)*"
-        r"F5_F?PTR_CELL\s*\(.*\)\s+([A-Za-z_]\w*)(\s*(?:\[[^\]]*\])*)\s*;"
+        r"RE2_F?PTR_CELL\s*\(.*\)\s+([A-Za-z_]\w*)(\s*(?:\[[^\]]*\])*)\s*;"
     )
     struct_re = re.compile(r"typedef\s+struct(?:\s+[A-Za-z_]\w*)?\s*\{([^{}]*)\}\s*([A-Za-z_]\w*)\s*;", re.S)
     type_w = {
         "u8": 1, "s8": 1, "char": 1,
         "u16": 2, "s16": 2, "short": 2,
-        "u32": 4, "s32": 4, "f32": 4, "int": 4, "float": 4, "F5Ptr32": 4,
+        "u32": 4, "s32": 4, "f32": 4, "int": 4, "float": 4, "Re2Ptr32": 4,
         "u64": 8, "s64": 8, "f64": 8, "double": 8, "OSTime": 8,
     }
     global_structs = {

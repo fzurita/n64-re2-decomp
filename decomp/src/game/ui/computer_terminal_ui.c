@@ -91,7 +91,7 @@ typedef struct {
     } rgba_cmd;
     u32 xy_packed;
     u32 uv_clut;
-    F5_PTR_CELL(void) tex_ptr;
+    RE2_PTR_CELL(void) tex_ptr;
     u32 wh_packed;
 } PcTermSprtPrim;
 typedef struct {
@@ -172,8 +172,8 @@ typedef struct {
     Re2I8 key_flash_flag;           /* 0x2DE */
     u8 pad_2df[5];                  /* 0x2DF */
     u8 input_buf[20];               /* 0x2E4 */
-    F5_PTR_CELL(u8) str_start;      /* 0x2F8 */
-    F5_PTR_CELL(u8) str_ptr;        /* 0x2FC */
+    RE2_PTR_CELL(u8) str_start;      /* 0x2F8 */
+    RE2_PTR_CELL(u8) str_ptr;        /* 0x2FC */
     union {
         PcTermSpriteSlot all[364];
         struct {
@@ -195,7 +195,7 @@ extern s32 k_pc_term_newline_str;
 extern PcTermSpriteDefHdr k_pc_term_sprite_defs;
 extern s32 g_pc_term_font_tex;
 extern u8 g_game_state[];
-extern F5_PTR_CELL(void) g_pc_term_work_ptr;
+extern RE2_PTR_CELL(void) g_pc_term_work_ptr;
 
 extern void fade_stop_channel(s32);
 extern void task_sleep(s32);
@@ -278,7 +278,7 @@ done:
 
 s32 pc_term_read_input_line(u32 max_len, u32 prompt_mode) {
     s32 print_done = 0;
-    PcTermWork *kbd = F5_PTR_GET(g_pc_term_work_ptr, PcTermWork);
+    PcTermWork *kbd = RE2_PTR_GET(g_pc_term_work_ptr, PcTermWork);
 
     if (pc_term_update_kbd_cursor() != 0) {
         kbd->key_flash_flag.u = 1;
@@ -366,7 +366,7 @@ s32 pc_term_read_input_line(u32 max_len, u32 prompt_mode) {
 }
 
 void pc_term_set_keyboard_box(s32 visible, s32 width, s32 height, s32 brightness) {
-    PcTermWork *p = F5_PTR_GET(g_pc_term_work_ptr, PcTermWork);
+    PcTermWork *p = RE2_PTR_GET(g_pc_term_work_ptr, PcTermWork);
     PcTermSpriteSlot *q = &p->sprites.named.kbd_box;
     u16 v2;
 
@@ -386,7 +386,7 @@ void pc_term_set_keyboard_box(s32 visible, s32 width, s32 height, s32 brightness
 }
 
 s32 pc_term_update_kbd_cursor(void) {
-    PcTermWork *w = F5_PTR_GET(g_pc_term_work_ptr, PcTermWork);
+    PcTermWork *w = RE2_PTR_GET(g_pc_term_work_ptr, PcTermWork);
     s32 moved = 0;
 
     pad_ctrl_set_repeat_config(PC_TERM_PAD_REPEAT_MASK, PC_TERM_PAD_REPEAT_RATE);
@@ -519,7 +519,7 @@ s32 pc_term_update_window_anim(void) {
 }
 
 void pc_term_set_border_lines(s32 x0, s32 y0, s32 x1, s32 y1) {
-    PcTermBorderLine *p = F5_PTR_GET(g_pc_term_work_ptr, PcTermWork)->lines[((Re2GameState *)g_game_state)->frame_toggle];
+    PcTermBorderLine *p = RE2_PTR_GET(g_pc_term_work_ptr, PcTermWork)->lines[((Re2GameState *)g_game_state)->frame_toggle];
     s32 val = PC_TERM_BORDER_LINE_CMD;
     s32 i;
 
@@ -547,7 +547,7 @@ void pc_term_set_border_lines(s32 x0, s32 y0, s32 x1, s32 y1) {
 }
 
 s32 pc_term_step_border_anim(s32 x, s32 y, u32 width, u32 height) {
-    PcTermWork *s = F5_PTR_GET(g_pc_term_work_ptr, PcTermWork);
+    PcTermWork *s = RE2_PTR_GET(g_pc_term_work_ptr, PcTermWork);
 
     switch (((Re2GameState *)g_game_state)->border_anim_dir) {
     case PC_TERM_BORDER_EXPAND:
@@ -576,16 +576,16 @@ s32 pc_term_key_code_to_ascii(u8 key_code) {
 }
 
 s32 pc_term_print_stream(s32 char_delay, u8 *text, s32 *done_flag) {
-    PcTermWork *w = F5_PTR_GET(g_pc_term_work_ptr, PcTermWork);
+    PcTermWork *w = RE2_PTR_GET(g_pc_term_work_ptr, PcTermWork);
     u8 printed;
 
     if (*done_flag != 0) {
         return 0;
     }
 
-    if (F5_PTR_GET(w->str_start, u8) != text) {
-        F5_PTR_SET(w->str_start, u8, text);
-        F5_PTR_SET(w->str_ptr, u8, text);
+    if (RE2_PTR_GET(w->str_start, u8) != text) {
+        RE2_PTR_SET(w->str_start, u8, text);
+        RE2_PTR_SET(w->str_ptr, u8, text);
         w->delay = 1;
     }
 
@@ -596,36 +596,36 @@ s32 pc_term_print_stream(s32 char_delay, u8 *text, s32 *done_flag) {
 
     w->delay = char_delay;
     printed = 0;
-    while (*F5_PTR_GET(w->str_ptr, u8) != 0) {
-        switch (*F5_PTR_GET(w->str_ptr, u8)) {
+    while (*RE2_PTR_GET(w->str_ptr, u8) != 0) {
+        switch (*RE2_PTR_GET(w->str_ptr, u8)) {
             case ']':
                 w->buf.grid.col.u = 0;
                 w->buf.grid.row.u++;
                 break;
             case '[':
-                w->delay = (*F5_PTR_ADD(w->str_ptr, u8, 1) - '0') * PC_TERM_DEC_HUNDREDS;
-                w->delay += (*F5_PTR_ADD(w->str_ptr, u8, 1) - '0') * PC_TERM_DEC_TENS;
-                w->delay += *F5_PTR_ADD(w->str_ptr, u8, 1) - '0';
-                F5_PTR_POSTINC(w->str_ptr, u8);
+                w->delay = (*RE2_PTR_ADD(w->str_ptr, u8, 1) - '0') * PC_TERM_DEC_HUNDREDS;
+                w->delay += (*RE2_PTR_ADD(w->str_ptr, u8, 1) - '0') * PC_TERM_DEC_TENS;
+                w->delay += *RE2_PTR_ADD(w->str_ptr, u8, 1) - '0';
+                RE2_PTR_POSTINC(w->str_ptr, u8);
                 return 0;
             case '^':
-                F5_PTR_POSTINC(w->str_ptr, u8);
+                RE2_PTR_POSTINC(w->str_ptr, u8);
                 {
-                    u8 n = (*F5_PTR_GET(w->str_ptr, u8) - '0') * PC_TERM_DEC_TENS;
-                    F5_PTR_POSTINC(w->str_ptr, u8);
-                    n += *F5_PTR_GET(w->str_ptr, u8) - '0';
+                    u8 n = (*RE2_PTR_GET(w->str_ptr, u8) - '0') * PC_TERM_DEC_TENS;
+                    RE2_PTR_POSTINC(w->str_ptr, u8);
+                    n += *RE2_PTR_GET(w->str_ptr, u8) - '0';
                     w->buf.grid.col.u -= n;
                 }
                 break;
             case '|':
-                F5_PTR_POSTINC(w->str_ptr, u8);
-                w->cur_color.u = *F5_PTR_GET(w->str_ptr, u8) - '0';
+                RE2_PTR_POSTINC(w->str_ptr, u8);
+                w->cur_color.u = *RE2_PTR_GET(w->str_ptr, u8) - '0';
                 break;
             default:
                 printed = 1;
                 {
                     s32 off = w->buf.grid.row.u * PC_TERM_GRID_COLS + (s32)(w->buf.grid.chars.grid[0] - w->buf.raw);
-                    (w->buf.raw + off)[w->buf.grid.col.u] = *F5_PTR_GET(w->str_ptr, u8);
+                    (w->buf.raw + off)[w->buf.grid.col.u] = *RE2_PTR_GET(w->str_ptr, u8);
                     off = w->buf.grid.row.u * PC_TERM_GRID_COLS + (s32)(w->buf.grid.colors.grid[0] - w->buf.raw);
                     (w->buf.raw + off)[w->buf.grid.col.u] = w->cur_color.u;
                 }
@@ -642,19 +642,19 @@ s32 pc_term_print_stream(s32 char_delay, u8 *text, s32 *done_flag) {
             pc_term_scroll_text_up();
         }
         sndmgr_queue_sfx_3d(PC_TERM_SFX_CURSOR, NULL);
-        F5_PTR_POSTINC(w->str_ptr, u8);
+        RE2_PTR_POSTINC(w->str_ptr, u8);
         if (char_delay != 0 && printed != 0) {
             return 0;
         }
     }
 
-    F5_PTR_SET(w->str_start, u8, NULL);
+    RE2_PTR_SET(w->str_start, u8, NULL);
     *done_flag = 1;
     return 1;
 }
 
 s32 pc_term_put_char_at_cursor(s32 ch) {
-    PcTermWork *w = F5_PTR_GET(g_pc_term_work_ptr, PcTermWork);
+    PcTermWork *w = RE2_PTR_GET(g_pc_term_work_ptr, PcTermWork);
     s32 row_ofs;
 
     row_ofs = w->buf.grid.row.u * PC_TERM_GRID_COLS;
@@ -664,7 +664,7 @@ s32 pc_term_put_char_at_cursor(s32 ch) {
 
 void pc_term_scroll_text_up(void) {
     u32 i;
-    PcTermWork *p = F5_PTR_GET(g_pc_term_work_ptr, PcTermWork);
+    PcTermWork *p = RE2_PTR_GET(g_pc_term_work_ptr, PcTermWork);
 
     for (i = 0; i < PC_TERM_SCROLL_ROWS_U; i++) {
         camutil_byte_copy(p->buf.grid.chars.grid[i], p->buf.grid.chars.grid[i + 1], PC_TERM_GRID_COLS);
@@ -682,7 +682,7 @@ void pc_term_clear_screen_buf(void) {
     s8 *color_ptr;
     u32 idx;
 
-    p = F5_PTR_GET(g_pc_term_work_ptr, PcTermWork);
+    p = RE2_PTR_GET(g_pc_term_work_ptr, PcTermWork);
     char_ptr = p->buf.grid.chars.sflat;
     color_ptr = p->buf.grid.colors.sflat;
     for (idx = 0; idx < PC_TERM_GRID_CELLS_U; idx++) {
@@ -704,7 +704,7 @@ void pc_term_build_glyph_entries(s32 visible) {
     u32 x;
 
     prim_reset_rdp_cache();
-    s = F5_PTR_GET(g_pc_term_work_ptr, PcTermWork);
+    s = RE2_PTR_GET(g_pc_term_work_ptr, PcTermWork);
     p1 = s->buf.grid.chars.flat;
     p2 = s->buf.grid.colors.flat;
     it = s->sprites.named.glyphs;
@@ -745,7 +745,7 @@ void pc_term_render_sprites(s32 sprite_count) {
     PcTermSpriteSlot *mid;
 
     prim_reset_rdp_cache();
-    base = F5_PTR_GET(g_pc_term_work_ptr, PcTermWork);
+    base = RE2_PTR_GET(g_pc_term_work_ptr, PcTermWork);
     dst = (PcTermSprtPrim *)base->sprt_pools[((Re2GameState *)g_game_state)->frame_toggle];
     src = base->sprites.all;
     end = src + sprite_count;
@@ -764,18 +764,18 @@ void pc_term_render_sprites(s32 sprite_count) {
             } else {
                 dst->rgba_cmd.bytes.semi_flag = 0;
             }
-            F5_PTR_SET(dst->tex_ptr, void, &g_pc_term_font_tex);
+            RE2_PTR_SET(dst->tex_ptr, void, &g_pc_term_font_tex);
             if (src == mid) {
                 saved = *dst;
             } else {
-                F5_PTR_SET(((Re2GameState *)g_game_state)->gfx_dl_ptr, void, prim_draw_sprt(F5_PTR_GET(((Re2GameState *)g_game_state)->gfx_dl_ptr, void), dst, 0, 0));
+                RE2_PTR_SET(((Re2GameState *)g_game_state)->gfx_dl_ptr, void, prim_draw_sprt(RE2_PTR_GET(((Re2GameState *)g_game_state)->gfx_dl_ptr, void), dst, 0, 0));
             }
             dst++;
         }
         src++;
     } while (src < end);
     if (base->sprites.named.text_cursor.attr.bytes.visible.u != 0) {
-        F5_PTR_SET(((Re2GameState *)g_game_state)->gfx_dl_ptr, void, prim_draw_sprt(F5_PTR_GET(((Re2GameState *)g_game_state)->gfx_dl_ptr, void), &saved, 0, 0));
+        RE2_PTR_SET(((Re2GameState *)g_game_state)->gfx_dl_ptr, void, prim_draw_sprt(RE2_PTR_GET(((Re2GameState *)g_game_state)->gfx_dl_ptr, void), &saved, 0, 0));
     }
     pc_term_render_delay_spin();
 }

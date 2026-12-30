@@ -17,7 +17,7 @@
 @@ -950,7 +950,7 @@
                  u16 *p;
                  GBI(dl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_XLU_Z_CMP);
-                 p = F5_PTR(u16, tex->tlut.u + poly->f_A);
+                 p = RE2_PTR(u16, tex->tlut.u + poly->f_A);
 -                c = p[tex->fmt.b.b0];
 +                c = __builtin_bswap16(p[tex->fmt.b.b0]);
                  a = tex->fmt.b.b1;
@@ -26,14 +26,14 @@
 @@ -983,7 +983,7 @@
                  GBI(dl, RDP_CC_SEMI_ALPHA_HI, RDP_CC_SEMI_ALPHA_LO);
              } else {
-                 u16 *p = F5_PTR(u16, tex->tlut.u + poly->f_A);
+                 u16 *p = RE2_PTR(u16, tex->tlut.u + poly->f_A);
 -                u16 c = p[tex->fmt.b.b0];
 +                u16 c = __builtin_bswap16(p[tex->fmt.b.b0]);
                  u32 a = tex->fmt.b.b1;
                  poly->u.c.r = (c & RGBA5551_R_MASK) >> 8;
                  poly->u.c.g = (c & RGBA5551_G_MASK) >> 3;
 @@ -1976,7 +1976,7 @@
-     dst = (s16 *)(F5_PTR_GET(dst_buf->tlut.p, u8) + (s32)dst_buf->pitch * rect->y * 2 + rect->x);
+     dst = (s16 *)(RE2_PTR_GET(dst_buf->tlut.p, u8) + (s32)dst_buf->pitch * rect->y * 2 + rect->x);
      for (y = 0; y < rect->h; y++) {
          for (x = 0; x < rect->w; x += 2) {
 -            *dst++ = camutil_bswap16(*src_pixels++);
@@ -50,7 +50,7 @@
 -            u32 c4 = sub | ya;
 +            u32 x0_lo = (u32)sub >> 16;
 +            u32 x1_lo = (u32)t_scale >> 16;
-             do { *F5_PTR(s32, F5_PTR_ADDR(&sp.a) | ((F5_PTR_ADDR(poly) << 1) & 1U)) = ya; } while (0);
+             do { *RE2_PTR(s32, RE2_PTR_ADDR(&sp.a) | ((RE2_PTR_ADDR(poly) << 1) & 1U)) = ya; } while (0);
 -            poly->xy1 = (u32)t_scale | ya;
 -            sub |= tmp2;
 -            poly->xy3 = (u32)t_scale | tmp2;
@@ -71,7 +71,7 @@
          sp.b = u0;
          v0 = p[1];
          p += 4;
-         F5_PTR_SET(poly->tex_desc, void, &g_esprnd_tex_descriptors[id]);
+         RE2_PTR_SET(poly->tex_desc, void, &g_esprnd_tex_descriptors[id]);
 -        { u32 s8 = tile_v_step << 8; v0 <<= ESP_PACKED_HALFWORD_SHIFT; do { tmp2 = v0 + s8; } while (0); }
 +        tmp2 = (v0 + (tile_v_step >> 8)) & BYTE_MASK;
          {
@@ -105,7 +105,7 @@
 +    d = ((u32)(p->v + tile_size) & BYTE_MASK) << 8;
  
      gte_rot_trans_pers(&v[0]);
-     if ((F5_PTR_ADDR(p) << 1) & 1U) { pp->uv2 = d; }
+     if ((RE2_PTR_ADDR(p) << 1) & 1U) { pp->uv2 = d; }
 @@ -497,16 +492,20 @@
          if ((u32)z > ESP_SCREEN_Z_MAX_U) {
              return;
@@ -123,11 +123,11 @@
 +        pp->xy1 = (pp->xy1 >> 16) | (pp->xy1 << 16);
 +        pp->xy2 = (pp->xy2 >> 16) | (pp->xy2 << 16);
 +        pp->xy3 = (pp->xy3 >> 16) | (pp->xy3 << 16);
-         F5_PTR_SET(pp->tex, void, &g_esprnd_tex_descriptors[work->bank_id]);
+         RE2_PTR_SET(pp->tex, void, &g_esprnd_tex_descriptors[work->bank_id]);
          ((s16 *)&pp->uv3)[1] = 1;
 -        ((u8 *)&pp->tag)[3] = clut.b[1];
 +        ((u8 *)&pp->tag)[3] = (u8)(clut.s & BYTE_MASK);
-         ((Re2GameState *)g_game_state)->ot_cur = (s32)F5_PTR_ADDR(prim_draw_poly_ft4_quad(F5_PTR(void, ((Re2GameState *)g_game_state)->ot_cur), pp, 0));
+         ((Re2GameState *)g_game_state)->ot_cur = (s32)RE2_PTR_ADDR(prim_draw_poly_ft4_quad(RE2_PTR(void, ((Re2GameState *)g_game_state)->ot_cur), pp, 0));
          p++;
          if (--quad_count != 0) {
 --- a/game/esp/esp_mgr.c

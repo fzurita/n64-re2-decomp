@@ -3,12 +3,12 @@
 @@ -658,7 +658,7 @@
      }
      {
-         u16 *p_id = (u16 *)F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(k_rdt_omd_list_ptrs[(g_game_state.status_flags & S32_SIGN_BIT) != 0], F5_PTR_CELL(F5_PTR_CELL(u8)))[g->stage], F5_PTR_CELL(u8))[g->room], u8);
--        F5_PTR_GET(g->rdt, RdtHdr)->nOmodel = ((u8 *)p_id)[1];
-+        F5_PTR_GET(g->rdt, RdtHdr)->nOmodel = (u8)p_id[0];
+         u16 *p_id = (u16 *)RE2_PTR_GET(RE2_PTR_GET(RE2_PTR_GET(k_rdt_omd_list_ptrs[(g_game_state.status_flags & S32_SIGN_BIT) != 0], RE2_PTR_CELL(RE2_PTR_CELL(u8)))[g->stage], RE2_PTR_CELL(u8))[g->room], u8);
+-        RE2_PTR_GET(g->rdt, RdtHdr)->nOmodel = ((u8 *)p_id)[1];
++        RE2_PTR_GET(g->rdt, RdtHdr)->nOmodel = (u8)p_id[0];
          STEP();
          p_id++;
-         if (F5_PTR_GET(g->rdt, RdtHdr)->nOmodel != 0) {
+         if (RE2_PTR_GET(g->rdt, RdtHdr)->nOmodel != 0) {
 @@ -728,7 +728,7 @@
          u8 cnt;
          STEP();
@@ -20,17 +20,17 @@
              OmdEntry *omd;
 @@ -948,7 +948,7 @@
                  saved = (u16)(tmp & S16_SIGN_BIT);
-                 F5_FPTR_GET(g_game_state.fn_tbl[ent->id - EM_ID_ZOMBIE_COP], RdtEnemyInitFn)(ent);
+                 RE2_FPTR_GET(g_game_state.fn_tbl[ent->id - EM_ID_ZOMBIE_COP], RdtEnemyInitFn)(ent);
                  if (init_anim != 0) {
 -                    ent->routine.word = (((init_anim & RDT_ENEMY_INIT_SUB_MASK) - RDT_ENEMY_INIT_SUB_BIAS) << 8) | RDT_ENEMY_INIT_RTN_BASE;
 +                    ent->routine.word = RE2_BE4((((init_anim & RDT_ENEMY_INIT_SUB_MASK) - RDT_ENEMY_INIT_SUB_BIAS) << 8) | RDT_ENEMY_INIT_RTN_BASE);
                      ent->anim_state.sbytes.routine_0 = init_anim;
                      ent->ctrl_flg = (u16)ent->turn_step;
-                     F5_FPTR_GET(g_game_state.fn_tbl[ent->id - EM_ID_ZOMBIE_COP], RdtEnemyInitFn)(ent);
+                     RE2_FPTR_GET(g_game_state.fn_tbl[ent->id - EM_ID_ZOMBIE_COP], RdtEnemyInitFn)(ent);
 --- a/game/world/bg_mask_zbuf.c
 +++ b/game/world/bg_mask_zbuf.c
 @@ -446,13 +446,13 @@
-     dst = F5_PTR(u8, (F5_PTR_ADDR(src + src_size + 7)) & ~7);
+     dst = RE2_PTR(u8, (RE2_PTR_ADDR(src + src_size + 7)) & ~7);
      dst_start = dst;
  
 -    *(u16 *)dst = *(u16 *)src;

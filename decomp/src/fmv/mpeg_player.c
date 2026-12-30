@@ -33,7 +33,7 @@ typedef struct {
 } FmvMovieDims;
 typedef struct {
     u32 cap;
-    F5_PTR_CELL(u32) buf;
+    RE2_PTR_CELL(u32) buf;
     u32 head;
     u32 tail;
 } RingBuf;
@@ -76,7 +76,7 @@ extern volatile s32 g_mpeg_cur_bgm_handle;
 extern s32 g_mpeg_saved_video_mode;
 extern volatile s32 g_mpeg_fb_pillarbox_cleared[2];
 extern MovieEntry k_fmvplay_movie_table[];
-extern F5_PTR_CELL(F5_PTR_CELL(RingBuf)) g_mpeg_pad_ring_buf;
+extern RE2_PTR_CELL(RE2_PTR_CELL(RingBuf)) g_mpeg_pad_ring_buf;
 
 extern void osViSetMode(void *);
 extern void osViSetSpecialFeatures(u32);
@@ -124,8 +124,8 @@ void mpeg_apply_vi_mode(void) {
 }
 
 void mpeg_init_pad_handle(void) {
-    void *p = pad_ring_get_port(F5_PTR(void, g_pad_ring_mgr), 0);
-    F5_PTR_SET(g_mpeg_pad_ring_buf, F5_PTR_CELL(RingBuf), p);
+    void *p = pad_ring_get_port(RE2_PTR(void, g_pad_ring_mgr), 0);
+    RE2_PTR_SET(g_mpeg_pad_ring_buf, RE2_PTR_CELL(RingBuf), p);
 }
 
 u32 mpeg_check_skip_button(void) {
@@ -135,8 +135,8 @@ u32 mpeg_check_skip_button(void) {
     u16 *v1;
     u32 mask;
 
-    pad_ring_poll_all(F5_PTR(void, g_pad_ring_mgr));
-    rb = F5_PTR_LOAD(F5_PTR_GET(g_mpeg_pad_ring_buf, F5_PTR_CELL(RingBuf)), RingBuf);
+    pad_ring_poll_all(RE2_PTR(void, g_pad_ring_mgr));
+    rb = RE2_PTR_LOAD(RE2_PTR_GET(g_mpeg_pad_ring_buf, RE2_PTR_CELL(RingBuf)), RingBuf);
     t1 = rb->tail;
     t0 = rb->head;
     mask = START_BUTTON;
@@ -158,7 +158,7 @@ u32 mpeg_check_skip_button(void) {
             } else {
                 idx = a1 - a0;
             }
-            v1 = (u16 *)&F5_PTR_GET(rb->buf, u32)[idx];
+            v1 = (u16 *)&RE2_PTR_GET(rb->buf, u32)[idx];
         }
         if (v1 != NULL) {
             flag = (u16)(v1[1] & mask);

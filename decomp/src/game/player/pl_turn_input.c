@@ -109,7 +109,7 @@ void pl_input_turn(PlayerTurnActor *player, s32 btn_held, s32 btn_trig) {
     }
     if ((btn_held & PL_BTN_ACTION) || (btn_trig & PL_BTN_ACTION)) {
         if (player->col_flags & PL_COL_FLAG_STAIRS) {
-            sca_trigger_stairs(player, PL_STAIRS_TRIGGER_DIST, F5_PTR(void, g_sca_last_hit_col_ptr));
+            sca_trigger_stairs(player, PL_STAIRS_TRIGGER_DIST, RE2_PTR(void, g_sca_last_hit_col_ptr));
             return;
         }
         if (col_pl_check_climb_drop(((u8 *)player)[8] + 4) != 0) {

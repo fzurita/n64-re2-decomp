@@ -499,7 +499,7 @@ typedef struct BirkinG3BodyPart {
     u8 pad_58[8];
     u32 tint_color;
     u8 pad_64[0xBC];
-    F5_PTR_CELL(Re2MorphWork) morph_data;
+    RE2_PTR_CELL(Re2MorphWork) morph_data;
     s16 scale_x;
     s16 scale_y;
     s16 scale_z;
@@ -600,15 +600,15 @@ typedef struct BirkinG3Work {
     Re2I8 loop_cnt;
     u8 shadow_work[0xA];
     s16 scale_factor;
-    F5_PTR_CELL(BirkinG3AnimFlags) anim_flags_ptr;
+    RE2_PTR_CELL(BirkinG3AnimFlags) anim_flags_ptr;
     s32 anim_bank_b;
     u8 pad_21C[8];
     u32 motion_ptr_a;
     u32 motion_ptr_b;
     u8 pad_22C[8];
-    F5_PTR_CELL(BirkinG3BodyPart) parts;
+    RE2_PTR_CELL(BirkinG3BodyPart) parts;
     u8 pad_238[0x18];
-    F5_PTR_CELL(struct BirkinG3Work) target_actor;
+    RE2_PTR_CELL(struct BirkinG3Work) target_actor;
     u8 pad_254[8];
     Re2I8 render_flags;
     s8 aim_part_idx;
@@ -638,7 +638,7 @@ typedef struct BirkinG3Work {
 
 extern u8 k_birkin_g3_fx_part_id_tbl[];
 typedef void (*k_birkin_g3_main_state_tbl_PcFn)(BirkinG3Work *, s32, s32);
-extern F5_FPTR_CELL(k_birkin_g3_main_state_tbl_PcFn) k_birkin_g3_main_state_tbl[];
+extern RE2_FPTR_CELL(k_birkin_g3_main_state_tbl_PcFn) k_birkin_g3_main_state_tbl[];
 extern s8 g_birkin_g3_eye_uv_x;
 extern s8 g_birkin_g3_eye_uv_y;
 extern s16 g_birkin_g3_eye_uv_vel_x;
@@ -648,15 +648,15 @@ extern s8 g_birkin_g3_eye_uv_target_y;
 typedef s32 (*BirkinG3StateFn)();
 typedef void (*BirkinG3HitFxWeaponFn)(void *, s32, s32);
 
-extern F5_FPTR_CELL(BirkinG3StateFn) k_birkin_g3_ai_state_tbl[];
-extern F5_FPTR_CELL(BirkinG3StateFn) k_birkin_g3_mutate_state_tbl[];
+extern RE2_FPTR_CELL(BirkinG3StateFn) k_birkin_g3_ai_state_tbl[];
+extern RE2_FPTR_CELL(BirkinG3StateFn) k_birkin_g3_mutate_state_tbl[];
 extern u8 k_birkin_g3_mutate_morph_parts[];
 extern u16 k_birkin_g3_zone_turn_yaw_tbl[];
 typedef void (*k_birkin_g3_claw_slash_tbl_PcFn)();
-extern F5_FPTR_CELL(k_birkin_g3_claw_slash_tbl_PcFn) k_birkin_g3_claw_slash_tbl[];
-extern F5_FPTR_CELL(BirkinG3StateFn) k_birkin_g3_combo_attack_tbl[];
-extern F5_FPTR_CELL(BirkinG3StateFn) k_birkin_g3_grab_attack_tbl[];
-extern F5_FPTR_CELL(BirkinG3StateFn) k_birkin_g3_leap_attack_tbl[];
+extern RE2_FPTR_CELL(k_birkin_g3_claw_slash_tbl_PcFn) k_birkin_g3_claw_slash_tbl[];
+extern RE2_FPTR_CELL(BirkinG3StateFn) k_birkin_g3_combo_attack_tbl[];
+extern RE2_FPTR_CELL(BirkinG3StateFn) k_birkin_g3_grab_attack_tbl[];
+extern RE2_FPTR_CELL(BirkinG3StateFn) k_birkin_g3_leap_attack_tbl[];
 extern s8 k_birkin_g3_leap_zone_target_tbl[];
 extern s8 k_birkin_g3_leap_zone_mat_a[];
 extern s8 k_birkin_g3_leap_zone_mat_b[];
@@ -665,12 +665,12 @@ extern u8 k_birkin_g3_hit_zone_part_tbl[];
 extern u8 k_birkin_g3_stagger_dmg_hi_hp[];
 extern u8 k_birkin_g3_stagger_dmg_lo_hp[];
 extern s32 k_gte_identity_mtx;
-extern F5_FPTR_CELL(BirkinG3StateFn) k_birkin_g3_event_state_tbl[];
+extern RE2_FPTR_CELL(BirkinG3StateFn) k_birkin_g3_event_state_tbl[];
 typedef void (*k_birkin_g3_pl_hit_state_tbl_PcFn)(void *, s32, s32);
-extern F5_FPTR_CELL(k_birkin_g3_pl_hit_state_tbl_PcFn) k_birkin_g3_pl_hit_state_tbl[];
+extern RE2_FPTR_CELL(k_birkin_g3_pl_hit_state_tbl_PcFn) k_birkin_g3_pl_hit_state_tbl[];
 extern u8 k_birkin_g3_pinned_part_tbl[];
 typedef void (*k_birkin_g3_eye_state_tbl_PcFn)(s32, void *);
-extern F5_FPTR_CELL(k_birkin_g3_eye_state_tbl_PcFn) k_birkin_g3_eye_state_tbl[];
+extern RE2_FPTR_CELL(k_birkin_g3_eye_state_tbl_PcFn) k_birkin_g3_eye_state_tbl[];
 extern s32 g_em_eyeball_tex_slot;
 extern BirkinG3EyeUvPolyIds k_birkin_g3_eye_uv_poly_ids;
 extern BirkinG3EyePolyIds k_birkin_g3_eye_poly_ids;
@@ -725,7 +725,7 @@ extern u8 g_game_state[];
 extern u8 g_player_actor[];
 extern s16 k_birkin_g3_claw_hit_part_tbl[];
 extern u8 k_birkin_g3_esp_def_tbl[];
-extern F5_FPTR_CELL(BirkinG3HitFxWeaponFn) k_birkin_g3_hit_fx_weapon_tbl[];
+extern RE2_FPTR_CELL(BirkinG3HitFxWeaponFn) k_birkin_g3_hit_fx_weapon_tbl[];
 extern void actor_apply_local_vel_xz(void *, s32);
 extern void actor_apply_local_vel_yz(void *, s32, s32);
 extern s32 actor_atan2_xz(s16, s16, s16, s16);
@@ -767,7 +767,7 @@ void birkin_g3_main(BirkinG3Work *work) {
     if (sub->grab_cooldown != 0) {
         sub->grab_cooldown--;
     }
-    F5_FPTR_GET(k_birkin_g3_main_state_tbl[work->state.b.routine], k_birkin_g3_main_state_tbl_PcFn)(work, work->anim_bank_a, work->anim_bank_b);
+    RE2_FPTR_GET(k_birkin_g3_main_state_tbl[work->state.b.routine], k_birkin_g3_main_state_tbl_PcFn)(work, work->anim_bank_a, work->anim_bank_b);
     ik_update_head_yaw_only(work, work->yaw.s);
     if (sub->fx_burst_timer != 0) {
         sub->fx_burst_timer--;
@@ -775,7 +775,7 @@ void birkin_g3_main(BirkinG3Work *work) {
         birkin_g3_spawn_part_fx((BirkinG3Work *)work, k_birkin_g3_fx_part_id_tbl[(actor_rand_u8() & 7) + 2], 7);
     }
     birkin_g3_eye_dispatch((BirkinG3Work *)work, sub);
-    birkin_g3_update_eye_uv((s32)F5_PTR_ADDR(work), (s32)F5_PTR_ADDR(&F5_PTR_GET(work->parts, BirkinG3BodyPart)[G3_PART_EYE]));
+    birkin_g3_update_eye_uv((s32)RE2_PTR_ADDR(work), (s32)RE2_PTR_ADDR(&RE2_PTR_GET(work->parts, BirkinG3BodyPart)[G3_PART_EYE]));
     birkin_g3_update_chest_morph((BirkinG3Work *)work, sub);
     birkin_g3_update_blood_spray((BirkinG3Work *)work);
     col_resolve_actor_all(work);
@@ -816,17 +816,17 @@ void birkin_g3_init(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b) {
     ex->flinch_meter = G3_FLINCH_METER_MAX;
     work->flags.u |= G3_BE_FLAG_BOSS_COL;
     shadow_alloc_slot(work->shadow_work, 0, G3_SHADOW_SIZE_PACKED, 0, &work->pos_x.w);
-    F5_PTR_SET(work->target_actor, void, (s32 *)g_player_actor);
+    RE2_PTR_SET(work->target_actor, void, (s32 *)g_player_actor);
     work->aim_part_idx = 3;
     work->render_flags.s = 0;
-    p = &F5_PTR_GET(work->parts, Re2PartsWork)[3];
+    p = &RE2_PTR_GET(work->parts, Re2PartsWork)[3];
     p->cur_rot_z = G3_HEAD_IK_LIM_A;
     p->ang_vel_x = G3_HEAD_IK_LIM_B;
     p->ik_limit_c = G3_HEAD_IK_LIM_C;
     p->col_ofs_x = 0;
     p->vel_y = 0;
     p->ik_limit_d = G3_HEAD_IK_LIM_D;
-    p = F5_PTR_GET(work->parts, Re2PartsWork);
+    p = RE2_PTR_GET(work->parts, Re2PartsWork);
     for (i = 0; i < G3_PART_COUNT; i++, p++) {
         p->flags |= G3_PART_FLAG_INIT;
     }
@@ -849,9 +849,9 @@ void birkin_g3_init(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b) {
     work->col_ofs_z = 0;
     g_birkin_g3_eye_uv_target_y = 0;
     work->anim.word = 0;
-    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
-    F5_PTR_SET(((Re2GameState *)g_game_state)->pl_hit_cb, void, birkin_g3_player_hit_dispatch);
-    F5_PTR_SET(((Re2GameState *)g_game_state)->pl_dead_cb, void, birkin_g3_player_dead_exec);
+    skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+    RE2_PTR_SET(((Re2GameState *)g_game_state)->pl_hit_cb, void, birkin_g3_player_hit_dispatch);
+    RE2_PTR_SET(((Re2GameState *)g_game_state)->pl_dead_cb, void, birkin_g3_player_dead_exec);
     switch (work->form_flags.u) {
     case BIRKIN_G3_SPAWN_COMBAT:
         work->state.b.sub_s = 1;
@@ -866,7 +866,7 @@ void birkin_g3_init(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b) {
 void birkin_g3_ai_dispatch(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b) {
     BirkinG3SubState *sub = &work->sub.s;
 
-    F5_FPTR_GET(k_birkin_g3_ai_state_tbl[work->state.h.sub_u], BirkinG3StateFn)();
+    RE2_FPTR_GET(k_birkin_g3_ai_state_tbl[work->state.h.sub_u], BirkinG3StateFn)();
     sub->saved_sub = work->state.h.sub_u;
     sub->saved_phase = work->state.b.step;
     sub->saved_step = work->state.b.sub_step;
@@ -877,7 +877,7 @@ void birkin_g3_ai_dispatch(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b)
 }
 
 void birkin_g3_mutate_dispatch(BirkinG3Work *work) {
-    F5_FPTR_GET(k_birkin_g3_mutate_state_tbl[work->state.b.step], BirkinG3StateFn)();
+    RE2_FPTR_GET(k_birkin_g3_mutate_state_tbl[work->state.b.step], BirkinG3StateFn)();
 }
 
 void birkin_g3_mutate_setup(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b) {
@@ -891,8 +891,8 @@ void birkin_g3_mutate_setup(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b
         work->cutscene_timer = 0;
         work->anim.word = G3_ANIM_MUTATE_WALK_IN;
         work->render_flags.u |= 1;
-        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+        actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
         work->sub.s.chest_paused.u = 1;
         work->scale_factor = G3_MUT_SCALE_INIT;
         work->flags.s |= G3_BE_FLAG_SCALE_ACTIVE;
@@ -900,7 +900,7 @@ void birkin_g3_mutate_setup(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b
             birkin_g3_set_part_morph(work, k_birkin_g3_mutate_morph_parts[i], 0, G3_MORPH_WEIGHT_MAX);
         }
         for (i = G3_PART_CLAW_L_START; i < G3_PART_CLAW_L_LIMIT_U; i++) {
-            part = &F5_PTR_GET(work->parts, BirkinG3BodyPart)[i];
+            part = &RE2_PTR_GET(work->parts, BirkinG3BodyPart)[i];
             part->scale_x = FX_ONE;
             part->scale_y = 0;
             part->scale_z = FX_ONE;
@@ -917,8 +917,8 @@ void birkin_g3_mutate_setup(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b
 s32 birkin_g3_mutate_walk_in(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b) {
 
 
-    actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+    actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+    skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
     actor_apply_local_vel_xz(work, 0);
     if (work->cutscene_step == 2) {
         work->state.h.step_half = G3_STEP_PACK_2;
@@ -930,13 +930,13 @@ s32 birkin_g3_mutate_morph_step(BirkinG3Work *work, s32 anim_bank_a, s32 anim_ba
 
     u16 next_timer;
 
-    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+    skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
     next_timer = work->timer.u - timer_dec;
     work->timer.u = next_timer;
     if ((s16)next_timer < 0) {
         work->timer.u = 0U;
     }
-    return (s32)F5_PTR_GET(work->anim_flags_ptr, BirkinG3AnimFlags)->h.hi;
+    return (s32)RE2_PTR_GET(work->anim_flags_ptr, BirkinG3AnimFlags)->h.hi;
 }
 
 void birkin_g3_mutate_morph_arms(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b) {
@@ -978,7 +978,7 @@ void birkin_g3_mutate_transform(BirkinG3Work *work, s32 anim_bank_a, s32 anim_ba
             birkin_g3_set_part_morph((BirkinG3Work *)work, G3_PART_ARM_L, 0, G3_MORPH_PULSE_ARM);
             birkin_g3_set_part_morph((BirkinG3Work *)work, G3_PART_ARM_R, 0, G3_MORPH_PULSE_ARM);
         }
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
         work->anim.ub.b1 = 0;
         if (--work->timer.s == 0) {
             work->state.b.sub_step = 3;
@@ -992,8 +992,8 @@ void birkin_g3_mutate_transform(BirkinG3Work *work, s32 anim_bank_a, s32 anim_ba
             birkin_g3_set_part_morph((BirkinG3Work *)work, G3_PART_ARM_L, 0, G3_MORPH_PULSE_ARM);
             birkin_g3_set_part_morph((BirkinG3Work *)work, G3_PART_ARM_R, 0, G3_MORPH_PULSE_ARM);
         }
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_FAST);
-        if (*F5_PTR_GET(work->anim_flags_ptr, u32) & G3_ANIM_EVT_ACTION) {
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_FAST);
+        if (*RE2_PTR_GET(work->anim_flags_ptr, u32) & G3_ANIM_EVT_ACTION) {
             work->state.b.sub_step = 4;
             work->timer.s = G3_MORPH_WEIGHT_MAX;
         }
@@ -1058,7 +1058,7 @@ void birkin_g3_mutate_transform(BirkinG3Work *work, s32 anim_bank_a, s32 anim_ba
         birkin_g3_set_part_morph((BirkinG3Work *)work, G3_PART_TORSO_L, 0, work->timer_b);
         birkin_g3_set_part_morph((BirkinG3Work *)work, G3_PART_TORSO_R, 0, work->timer_b);
         birkin_g3_mutate_morph_arms((BirkinG3Work *)work, anim_bank_a, anim_bank_b);
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
         if (--work->loop_cnt.s == 0) {
             work->state.b.sub_step = 8;
         }
@@ -1066,8 +1066,8 @@ void birkin_g3_mutate_transform(BirkinG3Work *work, s32 anim_bank_a, s32 anim_ba
     case BIRKIN_G3_MUT_HOLD_GROWTH:
         work->scale_factor += (++work->side_flag.u & 1) ? G3_MUT_SCALE_JITTER : -G3_MUT_SCALE_JITTER;
         birkin_g3_mutate_morph_arms((BirkinG3Work *)work, anim_bank_a, anim_bank_b);
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
-        if (*F5_PTR_GET(work->anim_flags_ptr, u32) & G3_ANIM_EVT_SURGE) {
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+        if (*RE2_PTR_GET(work->anim_flags_ptr, u32) & G3_ANIM_EVT_SURGE) {
             work->state.b.sub_step = 9;
         }
         break;
@@ -1078,7 +1078,7 @@ void birkin_g3_mutate_transform(BirkinG3Work *work, s32 anim_bank_a, s32 anim_ba
             work->state.b.sub_step = BIRKIN_G3_MUT_SCALE_SETTLE;
         }
         birkin_g3_mutate_morph_arms((BirkinG3Work *)work, anim_bank_a, anim_bank_b);
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
         break;
     case BIRKIN_G3_MUT_SCALE_SETTLE:
         work->scale_factor -= 5;
@@ -1086,7 +1086,7 @@ void birkin_g3_mutate_transform(BirkinG3Work *work, s32 anim_bank_a, s32 anim_ba
             work->scale_factor = G3_MORPH_WEIGHT_MAX;
         }
         birkin_g3_mutate_morph_arms((BirkinG3Work *)work, anim_bank_a, anim_bank_b);
-        if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
+        if (skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
             work->state.b.sub_step = BIRKIN_G3_MUT_GROW_CLAWS;
             work->sub.s.chest_paused.s = 0;
             work->anim.word = G3_ANIM_ROAR;
@@ -1095,12 +1095,12 @@ void birkin_g3_mutate_transform(BirkinG3Work *work, s32 anim_bank_a, s32 anim_ba
         break;
     case BIRKIN_G3_MUT_GROW_CLAWS:
         for (i = G3_PART_CLAW_L_START; i < G3_PART_CLAW_L_LIMIT; i++) {
-            Re2PartsWork *p = &F5_PTR_GET(work->parts, Re2PartsWork)[i];
+            Re2PartsWork *p = &RE2_PTR_GET(work->parts, Re2PartsWork)[i];
             if ((p->scale_y += G3_MUT_MORPH_STEP_ARM_L) >= FX_ONE) {
                 p->scale_y = G3_MORPH_WEIGHT_MAX;
             }
         }
-        if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
+        if (skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
             work->state.b.sub_step = BIRKIN_G3_MUT_FINISH_WAIT;
             work->timer.s = G3_MUT_FINISH_WAIT_FRAMES;
         }
@@ -1130,7 +1130,7 @@ void birkin_g3_mutate_finish(BirkinG3Work *work) {
         birkin_g3_set_part_morph(work, k_birkin_g3_mutate_morph_parts[i], 0, 0);
     }
     for (i = G3_PART_CLAW_L_START; i < G3_PART_CLAW_L_LIMIT; i++) {
-        BirkinG3BodyPart *p = &i[F5_PTR_GET(work->parts, BirkinG3BodyPart)];
+        BirkinG3BodyPart *p = &i[RE2_PTR_GET(work->parts, BirkinG3BodyPart)];
         p->flags &= ~G3_PART_FLAG_SCALE_OVERRIDE;
     }
     work->sub.s.eye_mode.u = 0;
@@ -1151,7 +1151,7 @@ void birkin_g3_idle_taunt(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b) 
         sndmgr_queue_actor_sfx(G3_SFX_ROAR_A, work);
         work->render_flags.u &= G3_RENDER_FLAG_LOCK_CLR;
     }
-    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+    skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
     next_timer = work->timer.u - 1;
     work->timer.u = next_timer;
     if ((next_timer << 16) == 0) {
@@ -1188,7 +1188,7 @@ void birkin_g3_walk_chase(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b) 
         if (p->hp >= 0) {
             work->yaw.u += actor_calc_turn_step_xz(work, work->target_x, work->target_z, turn_rate);
         }
-        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
+        actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
         if (work->sub.s.stuck_timer >= G3_STUCK_THRESH_U) {
             work->state.b.step = 2U;
         }
@@ -1202,7 +1202,7 @@ void birkin_g3_walk_chase(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b) 
         work->timer.u = G3_UNSTUCK_TIMER_U;
         work->sub.s.turn_val.u = zone_yaw;
     case BIRKIN_G3_WALK_UNSTUCK_TURN:
-        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
+        actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
         done_turning = 0;
         if ((birkin_g3_turn_toward_yaw(work, G3_TURN_RATE_UNSTUCK) != 0) || (next_timer = work->timer.u - 1, work->timer.u = next_timer, ((next_timer << 16) == 0))) {
             done_turning = 1;
@@ -1213,7 +1213,7 @@ void birkin_g3_walk_chase(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b) 
         }
         break;
     }
-    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+    skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
     actor_apply_local_vel_xz(work, 0);
     actor_trigger_anim_sfx(work);
     if (birkin_g3_check_attack_range((BirkinG3Work *)work) == -1) {
@@ -1307,9 +1307,9 @@ void birkin_g3_turn_in_place(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_
         birkin_g3_check_attack_range((BirkinG3Work *)work);
         birkin_g3_try_leap_attack((BirkinG3Work *)work);
     }
-    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+    skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
     actor_trigger_anim_sfx(work);
-    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+    skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
     actor_trigger_anim_sfx(work);
 }
 
@@ -1325,7 +1325,7 @@ void birkin_g3_claw_slash_dispatch(BirkinG3Work *work) {
 
     s32 part_id;
 
-    F5_FPTR_GET(k_birkin_g3_claw_slash_tbl[work->state.b.step], k_birkin_g3_claw_slash_tbl_PcFn)(work);
+    RE2_FPTR_GET(k_birkin_g3_claw_slash_tbl[work->state.b.step], k_birkin_g3_claw_slash_tbl_PcFn)(work);
     do {
         part_id = k_birkin_g3_claw_hit_part_tbl[work->sub.s.turn_val.s * 2];
     } while (0);
@@ -1360,8 +1360,8 @@ void birkin_g3_claw_slash_start(BirkinG3Work *work, s32 anim_bank_a, s32 anim_ba
         work->timer_b = (1 << (actor_rand_u8() & BIT_MASK_4)) & G3_RAND_MASK_SLASH_CHAIN;
     }
     work->anim.word = ((s->turn_val.s + 7) << 24) + G3_ANIM_FLAGS_BLEND;
-    actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+    actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+    skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
     work->side_flag.s = 0;
     work->loop_cnt.s = 0;
     work->render_flags.u |= 1;
@@ -1376,9 +1376,9 @@ void birkin_g3_claw_slash_swing(BirkinG3Work *work, s32 anim_bank_a, s32 anim_ba
     u32 flags;
     s32 flg;
 
-    actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-    if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
-        flags = *F5_PTR_GET(work->anim_flags_ptr, u32);
+    actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+    if (skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
+        flags = *RE2_PTR_GET(work->anim_flags_ptr, u32);
         work->state.b.sub_s = 2;
         work->state.h.step_half = 0;
         if (sub->turn_trigger_flag.u == 0) {
@@ -1389,7 +1389,7 @@ void birkin_g3_claw_slash_swing(BirkinG3Work *work, s32 anim_bank_a, s32 anim_ba
         sub->turn_trigger_flag.u = 0;
         sub->leap_cooldown.s = ((u8)work->side_flag.s * 4) + G3_COOLDOWN_LONG;
     } else {
-        flags = *F5_PTR_GET(work->anim_flags_ptr, u32);
+        flags = *RE2_PTR_GET(work->anim_flags_ptr, u32);
         if (work->state.b.sub_step == 0 && work->timer_b != 0) {
             flg = 0;
             if (flags & G3_ANIM_EVT_CHAIN) {
@@ -1431,9 +1431,9 @@ u8 part_idx;
     u16 pos_z_lo;
     BirkinG3BodyPart *part;
 
-    if (F5_PTR_GET(work->anim_flags_ptr, BirkinG3AnimFlags)->w & G3_ANIM_EVT_WALL_SPARK) {
+    if (RE2_PTR_GET(work->anim_flags_ptr, BirkinG3AnimFlags)->w & G3_ANIM_EVT_WALL_SPARK) {
         if (birkin_g3_check_part_wall(work, (u8)part_idx, G3_WALL_SPARK_RAD) != 0) {
-            part = &F5_PTR_GET(work->parts, BirkinG3BodyPart)[(u8)part_idx];
+            part = &RE2_PTR_GET(work->parts, BirkinG3BodyPart)[(u8)part_idx];
             pos_z_lo = part->pos_z.u.lo;
             if ((u32)((part->pos_x.u.lo + G3_ARENA_SPARK_X_BIAS) & HALFWORD_MASK) < G3_ARENA_SPARK_X_SPAN_U) {
                 if ((s16)pos_z_lo >= G3_ARENA_SPARK_Z_MIN) {
@@ -1472,7 +1472,7 @@ void birkin_g3_claw_slash_recover(BirkinG3Work *work, s32 anim_bank_a, s32 anim_
         birkin_g3_spawn_part_fx(work, (part_id + 2) & BYTE_MASK, 6);
         birkin_g3_spawn_part_fx(work, (part_id + 3) & BYTE_MASK, 6);
     }
-    if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
+    if (skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
         work->state.b.sub_s = 2;
         work->state.h.step_half = 0;
         sub->cooldowns.u[sub->turn_val.s] = G3_COOLDOWN_SHORT;
@@ -1491,7 +1491,7 @@ void birkin_g3_check_player_dead(BirkinG3Work *work) {
 }
 
 void birkin_g3_combo_attack_dispatch(BirkinG3Work *work) {
-    F5_FPTR_GET(k_birkin_g3_combo_attack_tbl[work->state.b.step], BirkinG3StateFn)();
+    RE2_FPTR_GET(k_birkin_g3_combo_attack_tbl[work->state.b.step], BirkinG3StateFn)();
 }
 
 void birkin_g3_combo_lunge(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b) {
@@ -1500,30 +1500,30 @@ void birkin_g3_combo_lunge(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b)
     case BIRKIN_G3_LUNGE_INIT:
         work->state.b.sub_step = 1;
         work->anim.word = G3_ANIM_COMBO_LUNGE;
-        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+        actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
         work->sub.s.turn_val.u = actor_calc_turn_step_xz(work, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, G3_TURN_RATE_FAR);
         work->sub.s.grapple_flag_b.s = 0;
         work->render_flags.u |= 1;
         break;
     case BIRKIN_G3_LUNGE_CHARGE:
-        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+        actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
         actor_apply_local_vel_xz(work, 0);
         work->yaw.u += work->sub.s.turn_val.u;
-        if ((*F5_PTR_GET(work->anim_flags_ptr, s32) & G3_ANIM_EVT_COMBO_HIT) && birkin_g3_apply_combo_hit(work, 3) != 0) {
+        if ((*RE2_PTR_GET(work->anim_flags_ptr, s32) & G3_ANIM_EVT_COMBO_HIT) && birkin_g3_apply_combo_hit(work, 3) != 0) {
             sndmgr_queue_actor_sfx(G3_SFX_HEAVY_HIT, work);
             work->state.h.step_half = G3_STEP_PACK_1;
-        } else if (*F5_PTR_GET(work->anim_flags_ptr, s32) & G3_ANIM_EVT_LUNGE_MISS) {
+        } else if (*RE2_PTR_GET(work->anim_flags_ptr, s32) & G3_ANIM_EVT_LUNGE_MISS) {
             work->state.b.sub_step = 2;
             work->anim.word = G3_ANIM_ATTACK_MISS;
-            actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-            skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+            actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+            skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
         }
         break;
     case BIRKIN_G3_LUNGE_MISS_RECOVER:
-        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-        if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
+        actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+        if (skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
             work->state.h.sub_u = 2;
             work->state.h.step_half = 0;
             work->sub.s.combo_flag.s = 0;
@@ -1548,13 +1548,13 @@ void birkin_g3_combo_flurry(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b
         work->side_flag.s = 4;
         work->loop_cnt.s = 4;
     }
-    actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-    if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
+    actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+    if (skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
         work->state.h.step_half = G3_STEP_PACK_2;
     }
     actor_apply_local_vel_xz(work, 0);
     actor_trigger_anim_sfx(work);
-    hit_mask = F5_PTR_GET(work->anim_flags_ptr, BirkinG3AnimFlags)->h.hi & 7;
+    hit_mask = RE2_PTR_GET(work->anim_flags_ptr, BirkinG3AnimFlags)->h.hi & 7;
     if ((hit_mask != 0) && (work->side_flag.s != (s8)hit_mask) && (birkin_g3_apply_combo_hit(work, hit_mask - 1) != 0)) {
         sfx_id = G3_SFX_HEAVY_HIT;
         if (hit_mask < 3U) {
@@ -1584,22 +1584,22 @@ void birkin_g3_combo_recover(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_
     case BIRKIN_G3_COMBO_REC_INIT:
         work->state.b.sub_step = 1;
         work->anim.word = G3_ANIM_ROAR;
-        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+        actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
         sndmgr_queue_actor_sfx(G3_SFX_ROAR_B, work);
         break;
     case BIRKIN_G3_COMBO_REC_ROAR:
-        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-        if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
+        actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+        if (skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
             work->state.b.sub_step = 2;
             work->timer.s = G3_COMBO_PAUSE_FRAMES;
             work->anim.word = G3_ANIM_CMD_COMBO_PAUSE;
-            skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_SLOW);
+            skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_SLOW);
         }
         actor_apply_local_vel_xz(work, 0);
         break;
     case BIRKIN_G3_COMBO_REC_PAUSE:
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_SLOW);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_SLOW);
         if (--work->timer.s == 0) {
             work->state.h.sub_u = 2;
             work->state.hu.step_half_u = 0;
@@ -1612,7 +1612,7 @@ void birkin_g3_combo_recover(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_
 }
 
 void birkin_g3_grab_attack_dispatch(BirkinG3Work *work) {
-    F5_FPTR_GET(k_birkin_g3_grab_attack_tbl[work->state.b.step], BirkinG3StateFn)();
+    RE2_FPTR_GET(k_birkin_g3_grab_attack_tbl[work->state.b.step], BirkinG3StateFn)();
 }
 
 void birkin_g3_grab_attempt(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b) {
@@ -1623,16 +1623,16 @@ void birkin_g3_grab_attempt(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b
     case BIRKIN_G3_GRAB_TRY_INIT:
         work->state.b.sub_step = 1;
         work->anim.word = G3_ANIM_ROAR;
-        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+        actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
         actor_apply_local_vel_xz(work, 0);
         work->render_flags.u |= 1;
         break;
     case BIRKIN_G3_GRAB_TRY_WINDUP:
-        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+        actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
         actor_apply_local_vel_xz(work, 0);
-        if (*F5_PTR_GET(work->anim_flags_ptr, u32) & G3_ANIM_EVT_ACTION) {
+        if (*RE2_PTR_GET(work->anim_flags_ptr, u32) & G3_ANIM_EVT_ACTION) {
             work->state.b.sub_step = 2;
             work->sub.s.turn_val.u = 0;
             if (actor_calc_turn_step_xz(work, pl->pos_x.w, pl->pos_z.w, G3_TURN_RATE_PIVOT) != 0) {
@@ -1643,15 +1643,15 @@ void birkin_g3_grab_attempt(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b
     case BIRKIN_G3_GRAB_TRY_REACH_INIT:
         work->state.b.sub_step = 3;
         work->anim.word = G3_ANIM_GRAB_REACH;
-        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+        actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
         break;
     case BIRKIN_G3_GRAB_TRY_REACH:
         work->yaw.u += work->sub.s.turn_val.u;
-        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+        actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
         actor_apply_local_vel_xz(work, 0);
-        if ((*F5_PTR_GET(work->anim_flags_ptr, u32) & G3_ANIM_EVT_ACTION) && (birkin_g3_check_claw_hit((BirkinG3Work *)work, 4) != 0)) {
+        if ((*RE2_PTR_GET(work->anim_flags_ptr, u32) & G3_ANIM_EVT_ACTION) && (birkin_g3_check_claw_hit((BirkinG3Work *)work, 4) != 0)) {
             if (pl->hp < G3_PL_DANGER_HP) {
                 if (!(actor_same_facing_hemi(work, pl) & BYTE_MASK)) {
                     work->state.h.step_half = G3_STEP_PACK_1;
@@ -1667,19 +1667,19 @@ void birkin_g3_grab_attempt(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b
             sndmgr_queue_actor_sfx(G3_SFX_HEAVY_HIT, work);
             birkin_g3_spawn_part_fx((BirkinG3Work *)work, 6, 1);
         }
-        if (*F5_PTR_GET(work->anim_flags_ptr, u32) & G3_ANIM_EVT_CHAIN) {
+        if (*RE2_PTR_GET(work->anim_flags_ptr, u32) & G3_ANIM_EVT_CHAIN) {
             work->state.b.sub_step = 4;
         }
         break;
     case BIRKIN_G3_GRAB_TRY_MISS_INIT:
         work->state.b.sub_step = 5;
         work->anim.word = G3_ANIM_ATTACK_MISS;
-        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+        actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
         break;
     case BIRKIN_G3_GRAB_TRY_MISS:
-        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-        if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
+        actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+        if (skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
             work->state.b.sub_s = 2;
             work->state.h.step_half = 0;
             work->sub.s.combo_flag.s = 0;
@@ -1701,7 +1701,7 @@ void birkin_g3_grab_execute(BirkinG3Work *actor, s32 anim_bank_a, s32 anim_bank_
         actor->flags.u |= 2;
         actor->status_flags |= G3_INVULN_LOCK_BIT;
         actor->state.b.sub_step = 1;
-        F5_PTR_SET(((Re2Actor *)g_player_actor)->target_actor, void, actor);
+        RE2_PTR_SET(((Re2Actor *)g_player_actor)->target_actor, void, actor);
         ((Re2Actor *)g_player_actor)->sec_anim_tbl = actor->motion_ptr_a;
         ((Re2Actor *)g_player_actor)->routine.word = G3_PL_RTN_GRAB_DEATH;
         ((Re2Actor *)g_player_actor)->sec_anim_data = actor->motion_ptr_b;
@@ -1711,16 +1711,16 @@ void birkin_g3_grab_execute(BirkinG3Work *actor, s32 anim_bank_a, s32 anim_bank_
         ((Re2Actor *)g_player_actor)->be_flg |= G3_BE_FLAG_NO_HIT_COLLIDE;
         actor->sub.s.eye_mode.s = 1;
         actor->sub.s.eye_step.s = 1;
-        F5_PTR_GET(actor->parts, BirkinG3BodyPart)[6].tint_color = G3_TINT_RGB_BLOODY;
+        RE2_PTR_GET(actor->parts, BirkinG3BodyPart)[6].tint_color = G3_TINT_RGB_BLOODY;
         ((Re2GameState *)g_game_state)->sys_flags |= G3_PL_FLAG_GRAB_KILL_LOCK;
     }
-    actor_extract_anim_root_delta(actor, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-    if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
+    actor_extract_anim_root_delta(actor, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+    if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
         actor->state.h.step_half = G3_STEP_PACK_2;
     }
     actor_apply_local_vel_xz(actor, 0);
     actor_trigger_anim_sfx(actor);
-    flags = *F5_PTR_GET(actor->anim_flags_ptr, u32);
+    flags = *RE2_PTR_GET(actor->anim_flags_ptr, u32);
     if (flags & G3_ANIM_EVT_GRAB_BLOOD) {
         if ((G3_RAND_MASK_GRAB_FX_A >> (actor_rand_u8() & BIT_MASK_4)) & 1) {
             birkin_g3_spawn_part_fx((BirkinG3Work *)actor, 6, actor_rand_u8() & 1);
@@ -1731,11 +1731,11 @@ void birkin_g3_grab_execute(BirkinG3Work *actor, s32 anim_bank_a, s32 anim_bank_
     }
     if (flags & G3_ANIM_EVT_GRAB_TINT) {
         for (i = G3_PART_CLAW_R_START; i < G3_PART_CLAW_R_LIMIT; i++) {
-            BirkinG3BodyPart *p = &i[F5_PTR_GET(actor->parts, BirkinG3BodyPart)];
+            BirkinG3BodyPart *p = &i[RE2_PTR_GET(actor->parts, BirkinG3BodyPart)];
             p->tint_color = G3_TINT_RGB_BLOODY;
         }
         for (i = G3_PART_CLAW_L_START; i < G3_PART_CLAW_L_LIMIT; i++) {
-            BirkinG3BodyPart *p = &i[F5_PTR_GET(actor->parts, BirkinG3BodyPart)];
+            BirkinG3BodyPart *p = &i[RE2_PTR_GET(actor->parts, BirkinG3BodyPart)];
             p->tint_color = G3_TINT_RGB_BLOODY;
         }
     }
@@ -1757,26 +1757,26 @@ void birkin_g3_grab_recover(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b
     case BIRKIN_G3_GRAB_REC_INIT:
         work->state.b.sub_step = 1U;
         work->anim.word = G3_ANIM_ROAR;
-        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+        actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
         sndmgr_queue_actor_sfx(G3_SFX_ROAR_A, work);
         return;
     case BIRKIN_G3_GRAB_REC_ROAR:
-        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-        if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
+        actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+        if (skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
             work->state.b.sub_step = 2U;
             work->anim.word = G3_ANIM_CMD_GRAB_IDLE;
         }
         actor_apply_local_vel_xz(work, 0);
         return;
     case BIRKIN_G3_GRAB_REC_IDLE:
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_IDLE_HOLD);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_IDLE_HOLD);
         return;
     }
 }
 
 void birkin_g3_leap_attack_dispatch(BirkinG3Work *work) {
-    F5_FPTR_GET(k_birkin_g3_leap_attack_tbl[work->state.b.step], BirkinG3StateFn)();
+    RE2_FPTR_GET(k_birkin_g3_leap_attack_tbl[work->state.b.step], BirkinG3StateFn)();
 }
 
 void birkin_g3_leap_ascend(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b) {
@@ -1800,8 +1800,8 @@ void birkin_g3_leap_ascend(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b)
         work->render_flags.u |= 1;
     case BIRKIN_G3_LEAP_ASC_CROUCH:
         birkin_g3_turn_toward_yaw((BirkinG3Work *)work, G3_TURN_RATE_LEAP);
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
-        if (*F5_PTR_GET(work->anim_flags_ptr, u32) & G3_ANIM_EVT_ACTION) {
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+        if (*RE2_PTR_GET(work->anim_flags_ptr, u32) & G3_ANIM_EVT_ACTION) {
             work->state.b.sub_step = 2;
             work->sub.s.fall_phase.s = 1;
             work->loop_cnt.s = 0;
@@ -1813,7 +1813,7 @@ void birkin_g3_leap_ascend(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b)
         break;
     case BIRKIN_G3_LEAP_ASC_AIRBORNE:
         actor_apply_local_vel_yz(work, 0, 0);
-        if (work->loop_cnt.s == 0 && skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
+        if (work->loop_cnt.s == 0 && skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
             work->loop_cnt.s = 1;
             work->flags.u |= G3_BE_FLAG_HIDDEN;
         }
@@ -1842,15 +1842,15 @@ void birkin_g3_leap_perch_wait(BirkinG3Work *work, s32 anim_bank_a, s32 anim_ban
     if (work->state.b.sub_step == 0) {
         work->state.b.sub_step = 1;
         work->anim.word = G3_ANIM_WALK_PERCH;
-        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+        actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
         dx = G3_PERCH_POS_X - ((Re2GameState *)g_game_state)->player_pos_x.w;
         dz = G3_PERCH_POS_Z - ((Re2GameState *)g_game_state)->player_pos_z.w;
         work->timer.u = gte_sqrt_u32(dx * dx + dz * dz) >> 4;
         work->form_flags.u |= G3_FORM_FLAG_PERCHED;
     }
-    actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+    actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+    skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
     v = work->vel_x;
     if (v < 0) {
         v = -v;
@@ -1876,7 +1876,7 @@ void birkin_g3_leap_drop_slam(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank
         tbl = k_birkin_g3_leap_zone_target_tbl;
         {
             s32 idx = tbl[blk_path_find_zone_at_pos(pl->pos_x.s.lo, pl->pos_z.s.lo) & BYTE_MASK];
-            p = F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->floor_data, BirkinG3ZoneRect)[idx].coords;
+            p = RE2_PTR_GET(RE2_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->floor_data, BirkinG3ZoneRect)[idx].coords;
         }
         work->target_x = (p[0] + p[2]) >> 1;
         work->target_z = (p[1] + p[3]) >> 1;
@@ -1889,8 +1889,8 @@ void birkin_g3_leap_drop_slam(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank
         work->flags.u |= 4;
         /* fallthrough */
     case BIRKIN_G3_DROP_SLAM_LAUNCH:
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
-        if (*F5_PTR_GET(work->anim_flags_ptr, u32) & G3_ANIM_EVT_ACTION) {
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+        if (*RE2_PTR_GET(work->anim_flags_ptr, u32) & G3_ANIM_EVT_ACTION) {
             work->state.b.sub_step = 2;
             work->loop_cnt.s = 0;
             sndmgr_queue_actor_sfx(6, work);
@@ -1899,7 +1899,7 @@ void birkin_g3_leap_drop_slam(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank
     case BIRKIN_G3_DROP_SLAM_FALLING:
         actor_apply_local_vel_yz(work, work->sub.s.turn_val.s - work->yaw.s, 0);
         if (work->loop_cnt.s == 0) {
-            if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
+            if (skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
                 work->loop_cnt.s = 1;
             }
         }
@@ -1919,7 +1919,7 @@ void birkin_g3_leap_drop_slam(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank
             work->anim.word = G3_ANIM_DROP_SLAM_LAND;
             work->side_flag.s = 1;
             work->sub.s.fall_phase.s = 0;
-            skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_SLAM);
+            skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_SLAM);
             work->pos_x.w = work->target_x;
             work->pos_y = work->floor_y;
             work->floor_no.s = 0;
@@ -1931,7 +1931,7 @@ void birkin_g3_leap_drop_slam(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank
         }
         break;
     case BIRKIN_G3_DROP_SLAM_IMPACT:
-        if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_SLAM) != 0) {
+        if (skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_SLAM) != 0) {
             work->sub.s.fall_phase.s = 0;
             work->state.b.sub_s = 2;
             work->state.h.step_half = 0;
@@ -1942,13 +1942,13 @@ void birkin_g3_leap_drop_slam(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank
             birkin_g3_check_player_dead((BirkinG3Work *)work);
         }
         actor_trigger_anim_sfx(work);
-        if ((*F5_PTR_GET(work->anim_flags_ptr, u32) & G3_ANIM_EVT_ACTION) && (work->side_flag.s == 0) && (birkin_g3_apply_slash_hit((BirkinG3Work *)work, 0) != 0)) {
+        if ((*RE2_PTR_GET(work->anim_flags_ptr, u32) & G3_ANIM_EVT_ACTION) && (work->side_flag.s == 0) && (birkin_g3_apply_slash_hit((BirkinG3Work *)work, 0) != 0)) {
             work->side_flag.s = 1;
             work->loop_cnt.s = 3;
             sndmgr_queue_actor_sfx(3, work);
             birkin_g3_spawn_part_fx((BirkinG3Work *)g_player_actor, 8, 0);
         }
-        if (*F5_PTR_GET(work->anim_flags_ptr, u32) & G3_ANIM_EVT_SLAM_SHAKE) {
+        if (*RE2_PTR_GET(work->anim_flags_ptr, u32) & G3_ANIM_EVT_SLAM_SHAKE) {
             work->sub.s.shake_bit.s = G3_SHAKE_BIT_HEAVY;
             work->sub.s.shake_timer.s = 7;
         }
@@ -2002,14 +2002,14 @@ void birkin_g3_stagger_flinch(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank
     case BIRKIN_G3_STAGGER_INIT:
         work->state.b.step = 1;
         work->anim.word = G3_ANIM_STAGGER;
-        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+        actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
         sndmgr_queue_actor_sfx(G3_SFX_ROAR_A, work);
         return;
     case BIRKIN_G3_STAGGER_RECOIL:
-        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
-        if (F5_PTR_GET(work->anim_flags_ptr, BirkinG3AnimFlags)->w & G3_ANIM_EVT_ACTION) {
+        actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+        if (RE2_PTR_GET(work->anim_flags_ptr, BirkinG3AnimFlags)->w & G3_ANIM_EVT_ACTION) {
             work->status_flags &= BIT_MASK_7;
             if (birkin_g3_check_leap_zone(work, 1) == 0) {
                 sub->hit_fx_type = 0;
@@ -2021,8 +2021,8 @@ void birkin_g3_stagger_flinch(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank
         actor_apply_local_vel_xz(work, 0);
         break;
     case BIRKIN_G3_STAGGER_RECOVER:
-        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-        if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
+        actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+        if (skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
             work->state.word = RE2_RTN_MOVE_2;
             sub->hit_fx_type = 0;
         }
@@ -2040,13 +2040,13 @@ void birkin_g3_enrage_roar(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b)
         work->state.b.step = 1U;
         work->sub.s.combo_flag.s = 2;
         work->anim.word = G3_ANIM_ROAR;
-        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+        actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
         sndmgr_queue_actor_sfx(G3_SFX_ROAR_B, work);
         return;
     }
-    actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-    if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
+    actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+    if (skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
         work->state.word = RE2_RTN_MOVE_2;
         work->status_flags &= BIT_MASK_7;
         sub->hit_fx_type = 0;
@@ -2068,7 +2068,7 @@ void birkin_g3_damage_process(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank
     SVECTOR sv;
     BirkinG3SubState *sub = &work->sub.s;
 
-    F5_FPTR_GET(k_birkin_g3_hit_fx_weapon_tbl[work->state.h.sub_u - 1], BirkinG3HitFxWeaponFn)(work, anim_bank_a, anim_bank_b);
+    RE2_FPTR_GET(k_birkin_g3_hit_fx_weapon_tbl[work->state.h.sub_u - 1], BirkinG3HitFxWeaponFn)(work, anim_bank_a, anim_bank_b);
     sub->eye_mode.s = 2;
     sub->eye_step.s = 0;
     if (work->state.h.sub_u != WPN_FLAMETHROWER) {
@@ -2148,8 +2148,8 @@ s32 birkin_g3_damage_recover(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_
 
     BirkinG3SubState *sub = &work->sub.s;
 
-    actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-    if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
+    actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+    if (skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
         work->state.word = RE2_RTN_MOVE_2;
         work->status_flags &= BIT_MASK_7;
         sub->saved_sub = work->state.h.sub_u;
@@ -2273,7 +2273,7 @@ void birkin_g3_update_blood_spray(BirkinG3Work *work) {
         gte_apply_matrix_sv_asm(&mtx, &sv0, &sv2);
 
         {
-            Re2PartsWork *p = F5_PTR_GET(work->parts, Re2PartsWork);
+            Re2PartsWork *p = RE2_PTR_GET(work->parts, Re2PartsWork);
             sv0.vx = work->pos_x.s.lo + sv1.vx;
             sv0.vy = p[9].world_y.s.lo + sv1.vy;
             sv0.vz = work->pos_z.s.lo + sv1.vz;
@@ -2384,27 +2384,27 @@ void birkin_g3_death_sequence(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank
         u16 val;
         work->state.b.step = 1;
         work->anim.word = G3_ANIM_STAGGER;
-        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+        actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
         idx = blk_path_find_zone_at_pos(work->pos_x.s.lo, work->pos_z.s.lo);
         val = k_birkin_g3_zone_turn_yaw_tbl[idx & BYTE_MASK];
         work->timer.s = G3_DEATH_TURN_TIMER;
         work->loop_cnt.u = 2;
         work->sub.s.turn_val.u = val;
         work->side_flag.s = (val & G3_YAW_QUADRANT_MASK) != 0;
-        F5_FPTR_GET(k_birkin_g3_hit_fx_weapon_tbl[(s32)work->state.h.sub_u - 1], BirkinG3HitFxWeaponFn)(work, anim_bank_a, anim_bank_b);
+        RE2_FPTR_GET(k_birkin_g3_hit_fx_weapon_tbl[(s32)work->state.h.sub_u - 1], BirkinG3HitFxWeaponFn)(work, anim_bank_a, anim_bank_b);
         work->sub.s.fall_phase.u = 0;
         sndmgr_queue_actor_sfx(G3_SFX_ROAR_A, work);
         work->render_flags.u |= 1;
         break;
     }
     case BIRKIN_G3_DEATH_STAGGER:
-        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-        if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
+        actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+        if (skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
             work->state.b.step = 2;
             work->anim.word = G3_ANIM_DEATH_WALK;
-            actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-            skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+            actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+            skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
             work->flags.u |= 4;
         } else {
             actor_apply_local_vel_xz(work, 0);
@@ -2413,14 +2413,14 @@ void birkin_g3_death_sequence(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank
     case BIRKIN_G3_DEATH_WALK_EDGE: {
         s32 diff, ad;
         birkin_g3_turn_toward_yaw((BirkinG3Work *)work, G3_TURN_RATE_UNSTUCK);
-        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+        actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
         diff = work->sub.s.turn_val.s - (work->yaw.u & ANGLE_MASK);
         if ((work->bg_hit_flags.u & 1) && (({ if (diff < 0) { if (((u32)diff << 1) & 1U) { s32 t0 = work->state.word; s32 t1 = work->u08.header_08; s32 t2 = work->header_0C; s32 t3 = work->header_10; work->anim.word = diff + (t0 ^ t1) + (t2 ^ t3); } ad = -diff; } else { ad = diff; } ad; }) < ANGLE_90)) {
             work->state.b.step = 3;
             work->anim.word = G3_ANIM_DEATH_EDGE_ALIGN;
-            actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-            skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+            actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+            skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
             sndmgr_queue_actor_sfx(G3_SFX_EDGE_GROAN, work);
         } else {
             actor_trigger_anim_sfx(work);
@@ -2430,19 +2430,19 @@ void birkin_g3_death_sequence(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank
     }
     case BIRKIN_G3_DEATH_ALIGN_EDGE:
         birkin_g3_turn_toward_yaw((BirkinG3Work *)work, G3_TURN_RATE_WALK);
-        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+        actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
         actor_apply_local_vel_xz(work, 0);
-        if (*F5_PTR_GET(work->anim_flags_ptr, u32) & G3_ANIM_EVT_ACTION) {
+        if (*RE2_PTR_GET(work->anim_flags_ptr, u32) & G3_ANIM_EVT_ACTION) {
             work->state.b.step = 4;
             work->anim.word = G3_ANIM_DEATH_THRASH;
         }
         break;
     case BIRKIN_G3_DEATH_THRASH:
-        if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
+        if (skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
             work->anim.b.blend = BIT_MASK_4;
         }
-        if (*F5_PTR_GET(work->anim_flags_ptr, u32) & G3_ANIM_EVT_ACTION) {
+        if (*RE2_PTR_GET(work->anim_flags_ptr, u32) & G3_ANIM_EVT_ACTION) {
             if (--work->loop_cnt.s == 0) {
                 work->state.b.step = 5;
                 work->anim.word = G3_ANIM_DEATH_LEAP_START;
@@ -2451,9 +2451,9 @@ void birkin_g3_death_sequence(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank
         }
         break;
     case BIRKIN_G3_DEATH_LEAP_START:
-        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
-        if (*F5_PTR_GET(work->anim_flags_ptr, u32) & G3_ANIM_EVT_ACTION) {
+        actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+        if (*RE2_PTR_GET(work->anim_flags_ptr, u32) & G3_ANIM_EVT_ACTION) {
             work->state.b.step = 6;
             work->vel_x = G3_DEATH_LEAP_VEL_Z;
             work->vel_y = G3_DEATH_LEAP_VEL_Y;
@@ -2465,7 +2465,7 @@ void birkin_g3_death_sequence(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank
     case BIRKIN_G3_DEATH_FALL_LEDGE: {
         s32 lim;
         if (work->loop_cnt.s == 0) {
-            if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
+            if (skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
                 work->loop_cnt.u = 1;
             }
         }
@@ -2481,7 +2481,7 @@ void birkin_g3_death_sequence(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank
         break;
     }
     case BIRKIN_G3_DEATH_LAND_LEDGE:
-        if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_LEDGE) != 0) {
+        if (skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_LEDGE) != 0) {
             work->state.b.step = 8;
             work->vel_y = G3_DEATH_JUMP_VEL_Y;
             work->anim.word = G3_ANIM_DEATH_JUMP_OFF;
@@ -2490,7 +2490,7 @@ void birkin_g3_death_sequence(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank
         }
         break;
     case BIRKIN_G3_DEATH_JUMP_OFF:
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_SLAM);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_SLAM);
         actor_apply_local_vel_yz(work, 0, 0);
         work->vel_y += G3_DEATH_GRAVITY;
         if (work->vel_y >= 0) {
@@ -2499,7 +2499,7 @@ void birkin_g3_death_sequence(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank
         }
         break;
     case BIRKIN_G3_DEATH_DESCENT_ANIM:
-        if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_SLAM) != 0) {
+        if (skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_SLAM) != 0) {
             work->state.b.step = BIRKIN_G3_DEATH_DROP_ABYSS;
         }
         break;
@@ -2529,7 +2529,7 @@ void birkin_g3_death_sequence(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank
 }
 
 void birkin_g3_event_dispatch(BirkinG3Work *work) {
-    F5_FPTR_GET(k_birkin_g3_event_state_tbl[work->state.h.sub_u], BirkinG3StateFn)();
+    RE2_FPTR_GET(k_birkin_g3_event_state_tbl[work->state.h.sub_u], BirkinG3StateFn)();
 }
 
 void birkin_g3_event_perch_wait(BirkinG3Work *work) {
@@ -2573,17 +2573,17 @@ void birkin_g3_event_drop_in(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_
             work->state.b.step = 2;
             work->anim.word = G3_ANIM_EVT_DROP_LAND;
             work->pos_y = floor_y;
-            skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+            skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
         }
         break;
     case BIRKIN_G3_EVT_DROP_LAND:
-        if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
+        if (skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
             work->state.b.step = 3;
             work->anim.word = G3_ANIM_FLAGS_BLEND;
         }
         break;
     case BIRKIN_G3_EVT_DROP_WAIT:
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
         if (work->cutscene_step == 2) {
             work->state.b.sub_s = 2;
             work->state.hu.step_half_u = 0;
@@ -2601,19 +2601,19 @@ void birkin_g3_event_slash(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b)
     if (work->state.b.step == 0) {
         work->state.b.step = 1;
         work->anim.word = G3_ANIM_SLASH_RIGHT;
-        actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+        actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
         work->loop_cnt.s = 0;
         return;
     }
-    actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-    if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
+    actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
+    if (skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
         work->state.b.sub_s = 3;
         work->state.h.step_half = 0;
     }
     actor_apply_local_vel_xz(work, 0);
     actor_trigger_anim_sfx(work);
-    if ((F5_PTR_GET(work->anim_flags_ptr, BirkinG3AnimFlags)->w & G3_ANIM_EVT_ACTION) && (work->state.b.sub_step == 0)) {
+    if ((RE2_PTR_GET(work->anim_flags_ptr, BirkinG3AnimFlags)->w & G3_ANIM_EVT_ACTION) && (work->state.b.sub_step == 0)) {
         work->state.b.sub_step = 1;
         sndmgr_queue_actor_sfx(3, work);
         work->loop_cnt.s = G3_ROCKET_BURST_DMG_FRAMES;
@@ -2637,15 +2637,15 @@ void birkin_g3_event_leap_away(BirkinG3Work *work, s32 anim_bank_a, s32 anim_ban
         work->vel_y = -G3_EVT_DROP_VEL_Y;
         
     case BIRKIN_G3_EVT_LEAP_WAIT:
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
         if (work->cutscene_step == 3) {
             work->state.b.step = 2U;
             work->anim.word = G3_ANIM_LEAP_TAKEOFF;
         }
         break;
     case BIRKIN_G3_EVT_LEAP_TAKEOFF:
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
-        if (F5_PTR_GET(work->anim_flags_ptr, BirkinG3AnimFlags)->w & G3_ANIM_EVT_ACTION) {
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+        if (RE2_PTR_GET(work->anim_flags_ptr, BirkinG3AnimFlags)->w & G3_ANIM_EVT_ACTION) {
             work->state.b.step = 3U;
             work->loop_cnt.s = 0;
             work->sub.s.fall_phase.u = 1;
@@ -2654,7 +2654,7 @@ void birkin_g3_event_leap_away(BirkinG3Work *work, s32 anim_bank_a, s32 anim_ban
         break;
     case BIRKIN_G3_EVT_LEAP_ASCEND:
         actor_apply_local_vel_yz(work, 0, 0);
-        if ((work->loop_cnt.s == 0) && (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0)) {
+        if ((work->loop_cnt.s == 0) && (skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0)) {
             work->loop_cnt.s = 1;
             work->flags.s |= G3_BE_FLAG_HIDDEN;
         }
@@ -2673,12 +2673,12 @@ void birkin_g3_event_idle_end(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank
         work->state.b.step = 1U;
         work->anim.word = G3_ANIM_FLAGS_BLEND;
     }
-    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+    skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
     work->cutscene_timer = 1;
 }
 
 void birkin_g3_player_hit_dispatch(BirkinG3Work *pl, s32 anim_bank_a, s32 anim_bank_b) {
-    F5_FPTR_GET(k_birkin_g3_pl_hit_state_tbl[pl->state.h.sub_u], k_birkin_g3_pl_hit_state_tbl_PcFn)(pl, anim_bank_b, anim_bank_a);
+    RE2_FPTR_GET(k_birkin_g3_pl_hit_state_tbl[pl->state.h.sub_u], k_birkin_g3_pl_hit_state_tbl_PcFn)(pl, anim_bank_b, anim_bank_a);
 }
 
 void birkin_g3_player_hit_knockback(Re2Actor *pl) {
@@ -2703,7 +2703,7 @@ void birkin_g3_player_hit_knockback(Re2Actor *pl) {
         }
         sndmgr_queue_sfx_3d((((a0 & 1) + 1) << 16) | G3_SFX_PL_HIT_BASE, &pl->pos_x.w);
     case BIRKIN_G3_PLHIT_SLIDE:
-        if (skelanim_step_euler_keyframe(pl, F5_PTR(void, s2), F5_PTR(void, s1), G3_ANIM_SPEED_NORMAL) != 0) {
+        if (skelanim_step_euler_keyframe(pl, RE2_PTR(void, s2), RE2_PTR(void, s1), G3_ANIM_SPEED_NORMAL) != 0) {
             pl->routine.word = RE2_RTN_MOVE_0;
             pl->ik_flg &= ~1;
             pl->invuln_timer &= ~G3_INVULN_LOCK_BIT;
@@ -2727,7 +2727,7 @@ void birkin_g3_player_hit_pinned(BirkinG3Work *pl) {
     bank_a = pl->anim_bank_a;
     bank_b = pl->anim_bank_b;
     if (pl->state.b.step != 0) {
-        if (skelanim_step_euler_keyframe(pl, F5_PTR(void, bank_a), F5_PTR(void, bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
+        if (skelanim_step_euler_keyframe(pl, RE2_PTR(void, bank_a), RE2_PTR(void, bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
             pl->state.word = RE2_RTN_MOVE_0;
             pl->render_flags.u &= G3_RENDER_FLAG_LOCK_CLR;
             pl->status_flags &= BIT_MASK_7;
@@ -2737,13 +2737,13 @@ void birkin_g3_player_hit_pinned(BirkinG3Work *pl) {
         pl->state.b.step = 1U;
         pl->render_flags.u |= 1;
         pl->anim.word = ((pl->state.h.sub_u + 1) << 24) + G3_ANIM_FLAGS_BLEND;
-        skelanim_step_euler_keyframe(pl, F5_PTR(void, bank_a), F5_PTR(void, bank_b), G3_ANIM_SPEED_NORMAL);
+        skelanim_step_euler_keyframe(pl, RE2_PTR(void, bank_a), RE2_PTR(void, bank_b), G3_ANIM_SPEED_NORMAL);
         sndmgr_queue_sfx_3d(((pl->timer.s + 1) << 16) | G3_SFX_PL_HIT_BASE, &pl->pos_x.w);
     }
-    owner = F5_PTR_GET(pl->target_actor, BirkinG3Work);
-    pin_idx = (F5_PTR_GET(owner->anim_flags_ptr, BirkinG3AnimFlags)->w >> 20) & BIT_MASK_4;
+    owner = RE2_PTR_GET(pl->target_actor, BirkinG3Work);
+    pin_idx = (RE2_PTR_GET(owner->anim_flags_ptr, BirkinG3AnimFlags)->w >> 20) & BIT_MASK_4;
     if (pin_idx != 0) {
-        BirkinG3BodyPart *part = &F5_PTR_GET(owner->parts, BirkinG3BodyPart)[k_birkin_g3_pinned_part_tbl[pin_idx - 1]];
+        BirkinG3BodyPart *part = &RE2_PTR_GET(owner->parts, BirkinG3BodyPart)[k_birkin_g3_pinned_part_tbl[pin_idx - 1]];
         pl->pos_x.w = part->pos_x.w;
         pl->pos_z.w = part->pos_z.w;
     }
@@ -2756,7 +2756,7 @@ void birkin_g3_player_dead_exec(BirkinG3Work *pl, s32 anim_bank_a, s32 anim_bank
     u32 i;
     BirkinG3BodyPart *parts;
     BirkinG3BodyPart *part;
-    owner = (Re2Actor *)F5_PTR_GET(pl->target_actor, BirkinG3Work);
+    owner = (Re2Actor *)RE2_PTR_GET(pl->target_actor, BirkinG3Work);
     switch (pl->state.h.sub_u) {
     case BIRKIN_G3_PLDEAD_INIT:
         pl->state.h.sub_u = 1;
@@ -2781,34 +2781,34 @@ void birkin_g3_player_dead_exec(BirkinG3Work *pl, s32 anim_bank_a, s32 anim_bank
         pad_rumble_add_ramp(G3_RUMBLE_KILL_R2_DUR, G3_RUMBLE_HIT_POWER, 0, G3_RUMBLE_KILL_R2_DELAY);
     case BIRKIN_G3_PLDEAD_PLAY:
         pl->yaw.u += ANGLE_180;
-        actor_apply_grapple_offset(pl, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
+        actor_apply_grapple_offset(pl, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
         pl->yaw.u -= ANGLE_180;
-        pl->state.h.sub_u += skelanim_step_euler_keyframe(pl, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
+        pl->state.h.sub_u += skelanim_step_euler_keyframe(pl, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
         break;
     }
-    if (F5_PTR_GET(pl->anim_flags_ptr, BirkinG3AnimFlags)->w & G3_ANIM_EVT_ACTION) {
+    if (RE2_PTR_GET(pl->anim_flags_ptr, BirkinG3AnimFlags)->w & G3_ANIM_EVT_ACTION) {
         birkin_g3_spawn_part_fx((BirkinG3Work *)pl, 8, 0);
-        parts = F5_PTR_GET(pl->parts, BirkinG3BodyPart);
+        parts = RE2_PTR_GET(pl->parts, BirkinG3BodyPart);
         parts[8].flags &= ~1;
         if (pl->u08.char_id & 1) {
             for (i = G3_PL_HEAD_EXTRA_PART_START; i < G3_PL_HEAD_EXTRA_PART_END_U; i++) {
-                part = &F5_PTR_GET(pl->parts, BirkinG3BodyPart)[i];
+                part = &RE2_PTR_GET(pl->parts, BirkinG3BodyPart)[i];
                 part->flags &= ~1;
             }
         }
-        part = F5_PTR_GET(pl->parts, BirkinG3BodyPart);
+        part = RE2_PTR_GET(pl->parts, BirkinG3BodyPart);
         part->gib_param = G3_PL_GIB_PARAM;
         part->gib_tint = G3_PL_GIB_TINT;
         part->flags |= G3_PART_FLAG_GIB_ACTIVE;
         {
-            BirkinG3BodyPart *p1 = F5_PTR_GET(pl->parts, BirkinG3BodyPart);
+            BirkinG3BodyPart *p1 = RE2_PTR_GET(pl->parts, BirkinG3BodyPart);
             part = &p1[9];
             p1[9].flags |= G3_PART_FLAG_GIB_ACTIVE;
             part->gib_param = G3_PL_GIB_PARAM;
             part->gib_tint = G3_PL_GIB_TINT;
         }
         {
-            BirkinG3BodyPart *p2 = F5_PTR_GET(pl->parts, BirkinG3BodyPart);
+            BirkinG3BodyPart *p2 = RE2_PTR_GET(pl->parts, BirkinG3BodyPart);
             part = &p2[13];
             p2[13].flags |= G3_PART_FLAG_GIB_ACTIVE;
             part->gib_param = G3_PL_GIB_PARAM;
@@ -2822,7 +2822,7 @@ void birkin_g3_corpse_noop(void) {
 }
 
 void birkin_g3_eye_dispatch(BirkinG3Work *work, BirkinG3SubState *sub) {
-    F5_FPTR_GET(k_birkin_g3_eye_state_tbl[sub->eye_mode.u], k_birkin_g3_eye_state_tbl_PcFn)((s32)F5_PTR_ADDR(work), sub);
+    RE2_FPTR_GET(k_birkin_g3_eye_state_tbl[sub->eye_mode.u], k_birkin_g3_eye_state_tbl_PcFn)((s32)RE2_PTR_ADDR(work), sub);
 }
 
 void birkin_g3_eye_track_player(BirkinG3Work *work, BirkinG3SubState *sub) {
@@ -2909,8 +2909,8 @@ s32 birkin_g3_eye_blink_lid(BirkinG3Work *work, BirkinG3SubState *sub) {
         }
         break;
     }
-    part = &F5_PTR_GET(work->parts, BirkinG3BodyPart)[G3_PART_EYE];
-    F5_PTR_GET(part->morph_data, Re2MorphWork)->weight_a = (s16)(sub->eye_timer << 9);
+    part = &RE2_PTR_GET(work->parts, BirkinG3BodyPart)[G3_PART_EYE];
+    RE2_PTR_GET(part->morph_data, Re2MorphWork)->weight_a = (s16)(sub->eye_timer << 9);
     morph_anim_eval_part_and_bones(work, part);
 }
 
@@ -2970,13 +2970,13 @@ void birkin_g3_update_chest_morph(BirkinG3Work *work, BirkinG3SubState *sub) {
             }
             break;
         }
-        part = &F5_PTR_GET(work->parts, BirkinG3BodyPart)[2];
+        part = &RE2_PTR_GET(work->parts, BirkinG3BodyPart)[2];
         if ((s16)sub->chest_phase < FX_ONE) {
-            F5_PTR_GET(part->morph_data, Re2MorphWork)->weight_b = 0;
-            F5_PTR_GET(part->morph_data, Re2MorphWork)->weight_c = (s16)(FX_ONE - sub->chest_phase);
+            RE2_PTR_GET(part->morph_data, Re2MorphWork)->weight_b = 0;
+            RE2_PTR_GET(part->morph_data, Re2MorphWork)->weight_c = (s16)(FX_ONE - sub->chest_phase);
         } else {
-            F5_PTR_GET(part->morph_data, Re2MorphWork)->weight_b = (s16)(sub->chest_phase - FX_ONE);
-            F5_PTR_GET(part->morph_data, Re2MorphWork)->weight_c = 0;
+            RE2_PTR_GET(part->morph_data, Re2MorphWork)->weight_b = (s16)(sub->chest_phase - FX_ONE);
+            RE2_PTR_GET(part->morph_data, Re2MorphWork)->weight_c = 0;
         }
         morph_anim_eval_part_and_bones(work, part);
     }
@@ -2993,7 +2993,7 @@ void birkin_g3_spawn_part_fx(BirkinG3Work *work, s32 part_idx, u8 fx_idx) {
 
     entry = &((BirkinG3PartFxEntry *)k_birkin_g3_esp_def_tbl)[fx_idx];
     yaw_to_pl = (s16)actor_atan2_xz(work->pos_x.s.lo, work->pos_z.s.lo, ((Re2Actor *)g_player_actor)->pos_x.s.lo, ((Re2Actor *)g_player_actor)->pos_z.s.lo);
-    part = &F5_PTR_GET(work->parts, BirkinG3BodyPart)[part_idx & BYTE_MASK];
+    part = &RE2_PTR_GET(work->parts, BirkinG3BodyPart)[part_idx & BYTE_MASK];
     fx_flags = entry->b0;
     hi = fx_flags & BIT_MASK_7;
     if (!(fx_flags & S8_SIGN_BIT)) {
@@ -3020,7 +3020,7 @@ void birkin_g3_spawn_part_fx_offset(Re2Actor *work, u8 part_idx, u8 fx_idx, SVEC
 
     e = &((BirkinG3PartFxOffsetEntry *)k_birkin_g3_esp_def_tbl)[fx_idx];
     ang = (s16)actor_atan2_xz(work->pos_x.s.lo, work->pos_z.s.lo, ((Re2Actor *)g_player_actor)->pos_x.s.lo, ((Re2Actor *)g_player_actor)->pos_z.s.lo);
-    p = &F5_PTR_GET(work->parts, Re2PartsWork)[part_idx];
+    p = &RE2_PTR_GET(work->parts, Re2PartsWork)[part_idx];
     fx_flags = e->a;
     id = fx_flags & BIT_MASK_7;
     if (!(fx_flags & S8_SIGN_BIT)) {
@@ -3045,7 +3045,7 @@ void birkin_g3_set_player_damage(s32 hit_dir) {
 void birkin_g3_set_player_special_hit(Re2Actor *work, s32 base_sub, s32 hemi_dir) {
 
     s32 x;
-    F5_PTR_SET(((Re2Actor *)g_player_actor)->target_actor, void, work);
+    RE2_PTR_SET(((Re2Actor *)g_player_actor)->target_actor, void, work);
     x = work->sec_anim_tbl;
     ((Re2Actor *)g_player_actor)->routine.s_word = G3_PL_RTN_SPECIAL_HIT;
     ((Re2Actor *)g_player_actor)->sec_anim_tbl = x;
@@ -3071,7 +3071,7 @@ s32 birkin_g3_check_claw_hit(BirkinG3Work *work, s32 attack_idx) {
 
     pl = (BirkinG3Work *)g_player_actor;
     idx = attack_idx * 2;
-    p = &F5_PTR_GET(work->parts, Re2PartsWork)[k_birkin_g3_claw_hit_part_tbl[idx]];
+    p = &RE2_PTR_GET(work->parts, Re2PartsWork)[k_birkin_g3_claw_hit_part_tbl[idx]];
     if (!(pl->status_flags & G3_INVULN_LOCK_BIT) && pl->life >= 0) {
         if (actor_within_xz_dist(&pl->pos_x.w, &p->world_x.w, k_birkin_g3_claw_hit_part_tbl[idx + 1])) {
             dy = work->pos_y - p->world_y.w;
@@ -3093,7 +3093,7 @@ s32 birkin_g3_apply_slash_hit(BirkinG3Work *work, s32 attack_idx) {
 
     if (birkin_g3_check_claw_hit((BirkinG3Work *)work, attack_idx) != 0) {
         if (pl_apply_damage(G3_DMG_HEAVY, 0) != 2) {
-            part = &F5_PTR_GET(work->parts, BirkinG3BodyPart)[3];
+            part = &RE2_PTR_GET(work->parts, BirkinG3BodyPart)[3];
             ((Re2Actor *)g_player_actor)->timer = actor_atan2_xz(part->pos_x.s.lo, part->pos_z.s.lo, ((Re2Actor *)g_player_actor)->pos_x.s.lo, ((Re2Actor *)g_player_actor)->pos_z.s.lo);
             if (work->sub.s.fall_phase.u == 0) {
                 birkin_g3_set_player_special_hit((Re2Actor *)work, 0, actor_same_facing_hemi(work, (Re2Actor *)g_player_actor) & BYTE_MASK);
@@ -3132,7 +3132,7 @@ s32 birkin_g3_apply_combo_hit(void *work, s32 attack_idx) {
 }
 
 s32 birkin_g3_check_part_wall(BirkinG3Work *work, s32 part_idx, s32 radius) {
-    return sca_check_actor_collision(&F5_PTR_GET(work->parts, BirkinG3BodyPart)[part_idx].pos_x.w, radius, 1 << work->floor_no.u, G3_BG_COL_RADIUS);
+    return sca_check_actor_collision(&RE2_PTR_GET(work->parts, BirkinG3BodyPart)[part_idx].pos_x.w, radius, 1 << work->floor_no.u, G3_BG_COL_RADIUS);
 }
 
 void birkin_g3_update_eye_uv(s32 work, s32 eye_part) {
@@ -3204,14 +3204,14 @@ void birkin_g3_update_eye_uv(s32 work, s32 eye_part) {
     {
         s16 dx = g_birkin_g3_eye_uv_x - tmp1;
         s16 dy = g_birkin_g3_eye_uv_y - tmp2;
-        actor_scroll_part_tex_uv(F5_PTR(void, eye_part), dy, dx, g_em_eyeball_tex_slot);
+        actor_scroll_part_tex_uv(RE2_PTR(void, eye_part), dy, dx, g_em_eyeball_tex_slot);
     }
 }
 
 s32 birkin_g3_set_part_morph(BirkinG3Work *work, s32 part_idx, s32 slot_idx, s32 weight) {
-    BirkinG3BodyPart *part = &F5_PTR_GET(work->parts, BirkinG3BodyPart)[part_idx];
+    BirkinG3BodyPart *part = &RE2_PTR_GET(work->parts, BirkinG3BodyPart)[part_idx];
 
-    ((BirkinG3MorphSlot *)&F5_PTR_GET(part->morph_data, Re2MorphWork)->weight_a)[slot_idx].weight = (s16)weight;
+    ((BirkinG3MorphSlot *)&RE2_PTR_GET(part->morph_data, Re2MorphWork)->weight_a)[slot_idx].weight = (s16)weight;
     morph_anim_eval_part_and_bones(work, part);
 }
 

@@ -459,9 +459,9 @@ typedef struct CPAT_N64 {
   s32 lTime;
   s32 baseTime;
   u32 curTime;
-  F5Ptr32 addr;
-  F5Ptr32 pbAddr;
-  F5Ptr32 modAddr;
+  Re2Ptr32 addr;
+  Re2Ptr32 pbAddr;
+  Re2Ptr32 modAddr;
   u16 pbVal;
   u16 modVal;
   u32 pbTime;
@@ -547,7 +547,7 @@ typedef struct GROUP_DATA {
 typedef struct HW_STREAM_VOICE_N64 {
   u8 active;
   u8 pad_01[3];
-  F5Ptr32 cb; /* fnptr: u32 (*)(s16 *, u32, s16 *, u32, u32) */
+  Re2Ptr32 cb; /* fnptr: u32 (*)(s16 *, u32, s16 *, u32, u32) */
   u32 buf;
   u32 len;
   u32 lastPos;
@@ -821,33 +821,33 @@ typedef struct PRG_STATE {
 } PRG_STATE;
 
 typedef struct SAL_HOOKS_CACHE_N64 {
-  F5Ptr32 startTask;
+  Re2Ptr32 startTask;
   u32 pad_04[2];
-  F5Ptr32 frameCb;
+  Re2Ptr32 frameCb;
   u32 dmaCb;
-  F5Ptr32 transAddr;
-  F5Ptr32 mallocFn;
-  F5Ptr32 freeFn;
+  Re2Ptr32 transAddr;
+  Re2Ptr32 mallocFn;
+  Re2Ptr32 freeFn;
 } SAL_HOOKS_CACHE_N64;
 
 typedef struct SAL_HOOKS_N64 {
-  F5Ptr32 startTask;
+  Re2Ptr32 startTask;
   u32 pad_04[2];
-  F5Ptr32 frameCb;
+  Re2Ptr32 frameCb;
   u32 dmaCb;
-  F5Ptr32 transAddr;
-  F5Ptr32 mallocFn;
-  F5Ptr32 freeFn;
+  Re2Ptr32 transAddr;
+  Re2Ptr32 mallocFn;
+  Re2Ptr32 freeFn;
 } SAL_HOOKS_N64;
 
 typedef struct SAL_HOOKS_STRM_N64 {
-  F5Ptr32 startTask;
+  Re2Ptr32 startTask;
   u32 pad_04[2];
-  F5Ptr32 frameCb;
+  Re2Ptr32 frameCb;
   u32 dmaCb;
-  F5Ptr32 transAddr;
-  F5Ptr32 mallocFn;
-  F5Ptr32 freeFn;
+  Re2Ptr32 transAddr;
+  Re2Ptr32 mallocFn;
+  Re2Ptr32 freeFn;
 } SAL_HOOKS_STRM_N64;
 
 #define SAL_START_TASK(h, a)              ((void (*)(void *))(u32)(h).startTask)(a)
@@ -1039,8 +1039,8 @@ typedef struct SND_FVECTOR {
 } SND_FVECTOR;
 
 typedef struct SND_HOOKS {
-  F5Ptr32 malloc;
-  F5Ptr32 free;
+  Re2Ptr32 malloc;
+  Re2Ptr32 free;
 } SND_HOOKS;
 
 typedef struct SND_PARAMETER {
@@ -1075,17 +1075,17 @@ typedef struct SND_STUDIO_INPUT {
 
 typedef struct STREAM_BLK_N64 {
   union {
-      F5Ptr32 next;
+      Re2Ptr32 next;
       u32 next_h;
   } next_u;
   union {
-      F5Ptr32 prev;
+      Re2Ptr32 prev;
       u32 prev_h;
   } prev_u;
   u32 start;
   u32 tag;
   u32 len;
-  F5Ptr32 buf;
+  Re2Ptr32 buf;
 } STREAM_BLK_N64;
 
 typedef struct STREAM_SLOT_N64 {
@@ -1094,7 +1094,7 @@ typedef struct STREAM_SLOT_N64 {
   u8 pad_168[0x28];
   s32 gate_val_190;
   s32 gate_val_194;
-  F5Ptr32 stream_buf_ptr;
+  Re2Ptr32 stream_buf_ptr;
   u32 stream_buf_len;
   u8 gsm_ring_buf[0x1000];
   u16 total_frames;
@@ -1282,7 +1282,7 @@ typedef struct VOICE_RT_ENTRY {
   u32 len;
   u32 src;
   union {
-      F5Ptr32 dst;
+      Re2Ptr32 dst;
       u32 dst_h;
   } dst_u;
 } VOICE_RT_ENTRY;
@@ -1634,8 +1634,8 @@ typedef struct SND_ROOM {
   f32 distance;
   u8 studio;
   u8 pad_20[3];
-  F5Ptr32 activateReverb;
-  F5Ptr32 deActivateReverb;
+  Re2Ptr32 activateReverb;
+  Re2Ptr32 deActivateReverb;
   u32 user;
   u32 curMVol;
 } SND_ROOM;
@@ -1646,7 +1646,7 @@ typedef struct STREAM_INFO {
   u8 state;
   u8 type;
   u8 pad_0c[2];
-  F5Ptr32 updateFunction;
+  Re2Ptr32 updateFunction;
   u32 buffer;
   u32 size;
   u32 bytes;
@@ -1689,10 +1689,10 @@ typedef struct TRACK {
 
 typedef struct TRACK_N64 {
   union {
-      F5Ptr32 base;
+      Re2Ptr32 base;
       u32 base_h;
   } base_u;
-  F5Ptr32 addr;
+  Re2Ptr32 addr;
   u32 low;
   u32 high;
 } TRACK_N64;
@@ -1700,10 +1700,10 @@ typedef struct TRACK_N64 {
 typedef struct VOICE_REC {
   u16 cnt;
   u16 seal_idx;
-  F5Ptr32 studio_mask;
-  F5Ptr32 mix_buf;
+  Re2Ptr32 studio_mask;
+  Re2Ptr32 mix_buf;
   union {
-      F5Ptr32 studio_obj;
+      Re2Ptr32 studio_obj;
       u32 studio_obj_h;
   } studio_obj_u;
   u32 mixer_cmd;
@@ -1712,7 +1712,7 @@ typedef struct VOICE_REC {
   u16 seal_flags;
   u32 src_pairs;
   union {
-      F5Ptr32 mixer_scratch;
+      Re2Ptr32 mixer_scratch;
       u32 mixer_scratch_h;
   } mixer_scratch_u;
   u32 out_buf;
@@ -1889,8 +1889,8 @@ typedef struct SEQ_INST_N64 {
   u32 mTrackAddr;
   u32 mTrackLow;
   s32 mTrackHigh;
-  F5Ptr32 noteRoot;
-  F5Ptr32 keyOffRoot;
+  Re2Ptr32 noteRoot;
+  Re2Ptr32 keyOffRoot;
   u32 prgState[16];
   u8 active;
   u8 state;
@@ -2113,8 +2113,8 @@ typedef struct DSPstudioinfo {
   u8 pad_40[1];
   SND_STUDIO_TYPE type;
   DSPinput in[7];
-  F5Ptr32 auxAHandler;
-  F5Ptr32 auxBHandler;
+  Re2Ptr32 auxAHandler;
+  Re2Ptr32 auxBHandler;
   u32 auxAUser;
   u32 auxBUser;
 } DSPstudioinfo;

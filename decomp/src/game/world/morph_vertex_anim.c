@@ -21,15 +21,15 @@ typedef struct {
     u8 a;
 } MorphVtx;
 typedef struct {
-    F5_PTR_CELL(MorphVtx) vtx;
-    F5_PTR_CELL(void) nrm_ptr;
-    F5_PTR_CELL(void) prim_ptr;
-    F5_PTR_CELL(void) extra_ptr;
+    RE2_PTR_CELL(MorphVtx) vtx;
+    RE2_PTR_CELL(void) nrm_ptr;
+    RE2_PTR_CELL(void) prim_ptr;
+    RE2_PTR_CELL(void) extra_ptr;
 } MorphPart;
 typedef struct {
     s32 count;
-    F5_PTR_CELL(MorphPart) parts;
-    F5_PTR_CELL(MorphPart) alt_parts;
+    RE2_PTR_CELL(MorphPart) parts;
+    RE2_PTR_CELL(MorphPart) alt_parts;
     Re2Word32 vert_table;
 } MorphModelView;
 typedef struct {
@@ -78,24 +78,24 @@ extern s32 g_morph_anim_init_flag;
 
 void morph_anim_apply_base_verts(Re2Actor *target, s16 *src_verts) {
     MorphVtx *buf[MORPH_MAX_MODEL_PARTS];
-    MorphModelView *c8 = F5_PTR_GET(target->model, MorphModelView);
+    MorphModelView *c8 = RE2_PTR_GET(target->model, MorphModelView);
     u16 *q;
     u32 *p;
     s32 i;
     MorphVtx **dst;
     MorphPart *parts;
 
-    if (F5_PTR_GET(c8->vert_table.p, u32) == NULL) {
+    if (RE2_PTR_GET(c8->vert_table.p, u32) == NULL) {
         return;
     }
-    q = (u16 *)F5_PTR_GET(c8->vert_table.p, u32);
+    q = (u16 *)RE2_PTR_GET(c8->vert_table.p, u32);
     p = (u32 *)q;
-    parts = F5_PTR_GET(c8->parts, MorphPart);
+    parts = RE2_PTR_GET(c8->parts, MorphPart);
     i = 0;
     if (c8->count > 0) {
         dst = buf;
         do {
-            *dst++ = F5_PTR_GET(parts++->vtx, MorphVtx);
+            *dst++ = RE2_PTR_GET(parts++->vtx, MorphVtx);
             i++;
         } while (i < c8->count);
     }
@@ -138,17 +138,17 @@ void morph_anim_blend_target_verts(Re2Actor *target, s16 *src_verts, s32 base_we
     s32 i;
     MorphVtx *dst;
 
-    sub = F5_PTR_GET(target->model, MorphModelView);
-    hdr = F5_PTR_GET(sub->vert_table.p, u32);
+    sub = RE2_PTR_GET(target->model, MorphModelView);
+    hdr = RE2_PTR_GET(sub->vert_table.p, u32);
     if (hdr == 0) {
         return;
     }
 
     p = (u16 *)hdr;
     gp = (MorphGroupHdr *)hdr;
-    it = F5_PTR_GET(sub->parts, MorphPart);
+    it = RE2_PTR_GET(sub->parts, MorphPart);
     for (i = 0; i < sub->count; i++) {
-        ptrs[i] = F5_PTR_GET(it->vtx, MorphVtx);
+        ptrs[i] = RE2_PTR_GET(it->vtx, MorphVtx);
         it++;
     }
     for (; i < MORPH_MAX_MODEL_PARTS; i++) {
@@ -197,14 +197,14 @@ void morph_anim_blend_target_verts(Re2Actor *target, s16 *src_verts, s32 base_we
 
 void morph_anim_init_actor_data(Re2Actor *actor, u32 *morph_buf) {
     u32 *hdr = morph_buf;
-    F5_PTR_SET(actor->morph_data, u32, morph_buf);
+    RE2_PTR_SET(actor->morph_data, u32, morph_buf);
     if (morph_buf != NULL && *morph_buf != 0) {
         void **slot;
         s32 n;
         s32 bit = 0;
         morph_buf += 3;
-        slot = (void **)(F5_PTR_GET(actor->parts, u8) + MORPH_PART_WORK_SLOT_OFF);
-        n = F5_PTR_GET(actor->part_hdr, MorphActorPartHdr)->count;
+        slot = (void **)(RE2_PTR_GET(actor->parts, u8) + MORPH_PART_WORK_SLOT_OFF);
+        n = RE2_PTR_GET(actor->part_hdr, MorphActorPartHdr)->count;
         do {
             u32 mask = 1U << bit;
             *slot = NULL;
@@ -264,40 +264,40 @@ void morph_anim_eval_part_and_bones(Re2Actor *actor, Re2Actor *target) {
     s32 pad[2];
     (void)&pad;
 
-    if (F5_PTR_GET(target->model, MorphModelView)->vert_table.s == 0) {
+    if (RE2_PTR_GET(target->model, MorphModelView)->vert_table.s == 0) {
         if (g_morph_anim_init_flag == 0) {
             g_morph_anim_init_flag = 1;
         }
         return;
     }
-    sub120 = F5_PTR(MorphBlendTrack, target->col_x);
-    p258 = F5_PTR_GET(actor->morph_data, Re2MorphWork);
-    t = (u32)sub120->base_offset + F5_PTR_ADDR(p258);
-    base = F5_PTR(u16, t | ((t << 1) & 1U));
-    morph_anim_apply_base_verts(target, F5_PTR(void, t));
+    sub120 = RE2_PTR(MorphBlendTrack, target->col_x);
+    p258 = RE2_PTR_GET(actor->morph_data, Re2MorphWork);
+    t = (u32)sub120->base_offset + RE2_PTR_ADDR(p258);
+    base = RE2_PTR(u16, t | ((t << 1) & 1U));
+    morph_anim_apply_base_verts(target, RE2_PTR(void, t));
 
-    p1a4 = F5_PTR(MorphBoneTableHdr, actor->anim_chunk_ptr);
+    p1a4 = RE2_PTR(MorphBoneTableHdr, actor->anim_chunk_ptr);
     idx = target->part_idx;
     tbl = (u8 *)p1a4 + (p1a4->tbl_offset & MORPH_BONE_TBL_ALIGN_MASK);
-    entry = *F5_PTR(u32, F5_PTR_ADDR(tbl) + (idx << 2));
+    entry = *RE2_PTR(u32, RE2_PTR_ADDR(tbl) + (idx << 2));
     rem = ((u16 *)sub120)[5];
     stride = sub120->frame_stride >> 1;
     lp1 = tbl + (entry >> 16);
-    list_ptr = F5_PTR(u8, F5_PTR_ADDR(lp1) | ((F5_PTR_ADDR(lp1) << 1) & 1U));
-    frames = F5_PTR(u8, (u32)p258->frames_offset + F5_PTR_ADDR(p258));
+    list_ptr = RE2_PTR(u8, RE2_PTR_ADDR(lp1) | ((RE2_PTR_ADDR(lp1) << 1) & 1U));
+    frames = RE2_PTR(u8, (u32)p258->frames_offset + RE2_PTR_ADDR(p258));
     limit = p1a4->bone_count;
-    bones = F5_PTR_GET(actor->parts, Re2PartsWork);
+    bones = RE2_PTR_GET(actor->parts, Re2PartsWork);
 
-    if (((u32)idx << 1) & 1U) { t = F5_PTR(u32, idx)[26]; F5_PTR(u32, idx)[27] = t; F5_PTR(u32, idx)[0] = idx; F5_PTR(u32, idx)[1] = idx; F5_PTR(u32, idx)[2] = idx; F5_PTR(u32, idx)[3] = idx; F5_PTR(u32, idx)[4] = idx; F5_PTR(u32, idx)[5] = idx; F5_PTR(u32, idx)[6] = idx; F5_PTR(u32, idx)[7] = idx; F5_PTR(u32, idx)[8] = limit; F5_PTR(u32, idx)[9] = limit; F5_PTR(u32, idx)[10] = limit; F5_PTR(u32, idx)[11] = limit; F5_PTR(u32, idx)[12] = limit; F5_PTR(u32, idx)[13] = limit; F5_PTR(u32, idx)[14] = limit; F5_PTR(u32, idx)[15] = limit; }
+    if (((u32)idx << 1) & 1U) { t = RE2_PTR(u32, idx)[26]; RE2_PTR(u32, idx)[27] = t; RE2_PTR(u32, idx)[0] = idx; RE2_PTR(u32, idx)[1] = idx; RE2_PTR(u32, idx)[2] = idx; RE2_PTR(u32, idx)[3] = idx; RE2_PTR(u32, idx)[4] = idx; RE2_PTR(u32, idx)[5] = idx; RE2_PTR(u32, idx)[6] = idx; RE2_PTR(u32, idx)[7] = idx; RE2_PTR(u32, idx)[8] = limit; RE2_PTR(u32, idx)[9] = limit; RE2_PTR(u32, idx)[10] = limit; RE2_PTR(u32, idx)[11] = limit; RE2_PTR(u32, idx)[12] = limit; RE2_PTR(u32, idx)[13] = limit; RE2_PTR(u32, idx)[14] = limit; RE2_PTR(u32, idx)[15] = limit; }
     if (idx < limit) {
         s32 n;
         n = entry & HALFWORD_MASK;
         count = n | ((n << 1) & 1);
         while (--n != -1) {
             Vec3s *v;
-            b = *F5_PTR(u8, F5_PTR_ADDR(lp1) ^ 3);
+            b = *RE2_PTR(u8, RE2_PTR_ADDR(lp1) ^ 3);
             bn = &bones[b];
-            v = F5_PTR(Vec3s, (u32)(b * 6) + F5_PTR_ADDR(frames));
+            v = RE2_PTR(Vec3s, (u32)(b * 6) + RE2_PTR_ADDR(frames));
             bn->local_tx = v->x;
             bn->local_ty = v->y;
             bn->local_tz = v->z;
@@ -309,7 +309,7 @@ void morph_anim_eval_part_and_bones(Re2Actor *actor, Re2Actor *target) {
     off = i * stride;
 outer_loop:
     {
-        MorphBlendTrack *ep = F5_PTR(MorphBlendTrack, (u32)(i * 4) + F5_PTR_ADDR(sub120));
+        MorphBlendTrack *ep = RE2_PTR(MorphBlendTrack, (u32)(i * 4) + RE2_PTR_ADDR(sub120));
         BlendEntry *be;
         s32 w;
         s32 inv_w;
@@ -331,7 +331,7 @@ outer_loop:
                         s16 *vp;
                         s16 t0, t1, t2;
                         s32 x, y, z;
-                        b = *F5_PTR(u8, F5_PTR_ADDR(lp) ^ 3);
+                        b = *RE2_PTR(u8, RE2_PTR_ADDR(lp) ^ 3);
                         bn = &bones[b];
                         vp = (s16 *)(fbase + b * 6);
                         t0 = *vp++;
@@ -347,7 +347,7 @@ outer_loop:
                     } while (0);
                     goto loop2;
                 }
-                if (((u32)w << 1) & 1U) { F5_PTR(u32, w)[0] = F5_PTR_ADDR(lp); F5_PTR(u32, w)[1] = F5_PTR_ADDR(lp); }
+                if (((u32)w << 1) & 1U) { RE2_PTR(u32, w)[0] = RE2_PTR_ADDR(lp); RE2_PTR(u32, w)[1] = RE2_PTR_ADDR(lp); }
             }
         }
         do { do { do { off += stride; } while (0); } while (0); } while (0);
@@ -357,15 +357,15 @@ outer_loop:
             goto outer_loop;
         }
     }
-    if (((u32)off << 1) & 1U) { *F5_PTR(u32, off) = F5_PTR_ADDR(frames); }
+    if (((u32)off << 1) & 1U) { *RE2_PTR(u32, off) = RE2_PTR_ADDR(frames); }
 }
 
 void morph_anim_eval_bones_only(Re2Actor *actor, Re2Actor *target) {
-    Re2MorphWork *s258 = F5_PTR_GET(actor->morph_data, Re2MorphWork);
-    Re2PartsWork *parts = F5_PTR_GET(actor->parts, Re2PartsWork);
-    u32 num = F5_PTR(MorphBoneTableHdr, actor->anim_chunk_ptr)->bone_count;
-    u8 *anim = F5_PTR(u8, (u32)s258->frames_offset + F5_PTR_ADDR(s258));
-    MorphBlendTrack *hdr = F5_PTR(MorphBlendTrack, target->col_x);
+    Re2MorphWork *s258 = RE2_PTR_GET(actor->morph_data, Re2MorphWork);
+    Re2PartsWork *parts = RE2_PTR_GET(actor->parts, Re2PartsWork);
+    u32 num = RE2_PTR(MorphBoneTableHdr, actor->anim_chunk_ptr)->bone_count;
+    u8 *anim = RE2_PTR(u8, (u32)s258->frames_offset + RE2_PTR_ADDR(s258));
+    MorphBlendTrack *hdr = RE2_PTR(MorphBlendTrack, target->col_x);
     s32 i;
     s32 cnt;
     s32 bidx = 1;
@@ -427,13 +427,13 @@ void morph_anim_eval_verts_only(Re2Actor *actor, void *target_ptr, void *unused_
     s32 i = 1;
     s32 base;
     s32 a = blend_track->base_offset;
-    s32 b = (s32)F5_PTR_ADDR(F5_PTR_GET(actor->morph_data, void));
+    s32 b = (s32)RE2_PTR_ADDR(RE2_PTR_GET(actor->morph_data, void));
     s32 t = a + b;
     s32 cnt;
     u32 step, off;
     s32 k;
     base = (s32)((u32)t | (((u32)t << 1) & 1U));
-    morph_anim_apply_base_verts((Re2Actor *)target_ptr, F5_PTR(s16, t));
+    morph_anim_apply_base_verts((Re2Actor *)target_ptr, RE2_PTR(s16, t));
     k = FX_ONE;
     cnt = blend_track->track.hdr.blend_count;
     step = blend_track->frame_stride >> i;
@@ -443,12 +443,12 @@ loop:
         s16 v = i[blend_track->track.entries].w;
         s32 d = k - v;
         if (v != 0) {
-            morph_anim_blend_target_verts((Re2Actor *)target_ptr, F5_PTR(s16, base + off * 2), d, v);
+            morph_anim_blend_target_verts((Re2Actor *)target_ptr, RE2_PTR(s16, base + off * 2), d, v);
         }
     }
     off += step;
     cnt--;
     i++;
     if (cnt != 0) goto loop;
-    if ((off << 1) & 1U) { s32 q = F5_PTR(s32, off)[10]; a = F5_PTR(s32, off)[11]; F5_PTR(s32, off)[12] = q; F5_PTR(s32, off)[13] = a; t = F5_PTR(s32, off)[16]; F5_PTR(s32, off)[17] = t; F5_PTR(s32, off)[0] = i; F5_PTR(s32, off)[1] = i; F5_PTR(s32, off)[2] = i; F5_PTR(s32, off)[3] = i; F5_PTR(s32, off)[4] = (s32)F5_PTR_ADDR(target_ptr); F5_PTR(s32, off)[5] = (s32)F5_PTR_ADDR(target_ptr); F5_PTR(s32, off)[6] = (s32)step; }
+    if ((off << 1) & 1U) { s32 q = RE2_PTR(s32, off)[10]; a = RE2_PTR(s32, off)[11]; RE2_PTR(s32, off)[12] = q; RE2_PTR(s32, off)[13] = a; t = RE2_PTR(s32, off)[16]; RE2_PTR(s32, off)[17] = t; RE2_PTR(s32, off)[0] = i; RE2_PTR(s32, off)[1] = i; RE2_PTR(s32, off)[2] = i; RE2_PTR(s32, off)[3] = i; RE2_PTR(s32, off)[4] = (s32)RE2_PTR_ADDR(target_ptr); RE2_PTR(s32, off)[5] = (s32)RE2_PTR_ADDR(target_ptr); RE2_PTR(s32, off)[6] = (s32)step; }
 }

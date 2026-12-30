@@ -53,9 +53,9 @@ extern WpnHitConeParam k_wpn_hit_cone_params[][3];
 extern WpnFireRumbleParam k_wpn_fire_rumble_params[];
 extern u8 k_wpn_aim_pitch_to_cone_idx[];
 typedef void (*k_wpn_fire_fx_handler_table_PcFn)(Re2Actor *);
-extern F5_FPTR_CELL(k_wpn_fire_fx_handler_table_PcFn) k_wpn_fire_fx_handler_table[];
+extern RE2_FPTR_CELL(k_wpn_fire_fx_handler_table_PcFn) k_wpn_fire_fx_handler_table[];
 typedef void (*k_wpn_fire_end_handler_table_PcFn)(Re2Actor *);
-extern F5_FPTR_CELL(k_wpn_fire_end_handler_table_PcFn) k_wpn_fire_end_handler_table[];
+extern RE2_FPTR_CELL(k_wpn_fire_end_handler_table_PcFn) k_wpn_fire_end_handler_table[];
 
 enum GatlingFireStep {
     GATLING_FIRE_START          = 0,
@@ -74,14 +74,14 @@ void wpn_action_fire_gatling(Re2Actor *player, s32 anim_hdr, s32 anim_data, s32 
     case GATLING_FIRE_START:
         player->anim_state.s_word = GATLING_ANIM_SPINUP;
         player->target_dist |= PL_ACTION_FIRING;
-        F5_FPTR_GET(k_wpn_fire_fx_handler_table[(player->status_flags & WPN_ID_MASK) - 1], k_wpn_fire_fx_handler_table_PcFn)(player);
+        RE2_FPTR_GET(k_wpn_fire_fx_handler_table[(player->status_flags & WPN_ID_MASK) - 1], k_wpn_fire_fx_handler_table_PcFn)(player);
         wpn_reset_hit_seq(player, &k_wpn_hit_cone_params[player->status_flags & WPN_ID_MASK][k_wpn_aim_pitch_to_cone_idx[mode]]);
         player->routine.bytes.routine_3 = GATLING_FIRE_SPINUP;
         sndmgr_queue_sfx_3d(SFX_GATLING_FIRE_START, &player->pos_x);
         pad_rumble_add_ramp(GATLING_RUMBLE_DURATION, 0, k_wpn_fire_rumble_params[(player->status_flags & WPN_ID_MASK) - 2].strength, 0);
     case GATLING_FIRE_SPINUP:
         wpn_trigger_gatling_spin(player);
-        if (skelanim_step_euler_keyframe(player, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), GATLING_ANIM_STEP_SPEED) != 0) {
+        if (skelanim_step_euler_keyframe(player, RE2_PTR(void, anim_hdr), RE2_PTR(void, anim_data), GATLING_ANIM_STEP_SPEED) != 0) {
             player->anim_state.s_word = GATLING_ANIM_FIRE_LOOP;
             player->routine.bytes.routine_3 = GATLING_FIRE_LOOP;
         }
@@ -93,8 +93,8 @@ void wpn_action_fire_gatling(Re2Actor *player, s32 anim_hdr, s32 anim_data, s32 
             s32 w = player->status_flags & WPN_ID_MASK;
             wpn_check_hit_enemies(player, ((w - 1) << 16) | (mode & BYTE_MASK), &k_wpn_hit_cone_params[w][k_wpn_aim_pitch_to_cone_idx[mode & BYTE_MASK]]);
         }
-        skelanim_step_euler_keyframe(player, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), GATLING_ANIM_STEP_SPEED);
-        F5_FPTR_GET(k_wpn_fire_end_handler_table[(player->status_flags & WPN_ID_MASK) - 1], k_wpn_fire_end_handler_table_PcFn)(player);
+        skelanim_step_euler_keyframe(player, RE2_PTR(void, anim_hdr), RE2_PTR(void, anim_data), GATLING_ANIM_STEP_SPEED);
+        RE2_FPTR_GET(k_wpn_fire_end_handler_table[(player->status_flags & WPN_ID_MASK) - 1], k_wpn_fire_end_handler_table_PcFn)(player);
         if (!(input_bits & PL_INPUT_AIM)) {
             player->routine.s16s.lo = PL_WPN_STATE_LOWER;
             sndmgr_queue_sfx_3d(SFX_GATLING_WIND_DOWN, &player->pos_x);
@@ -114,7 +114,7 @@ void wpn_action_fire_gatling(Re2Actor *player, s32 anim_hdr, s32 anim_data, s32 
         player->vel_x = 0;
         sndmgr_queue_sfx_3d(SFX_GATLING_WIND_DOWN, &player->pos_x);
     case GATLING_FIRE_WIND_DOWN:
-        player->routine.bytes.routine_3 += skelanim_step_euler_keyframe(player, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), GATLING_ANIM_STEP_SPEED);
+        player->routine.bytes.routine_3 += skelanim_step_euler_keyframe(player, RE2_PTR(void, anim_hdr), RE2_PTR(void, anim_data), GATLING_ANIM_STEP_SPEED);
         if (input_bits & PL_INPUT_FIRE) {
             if (statmenu_has_weapon_ammo(player->status_flags & WPN_ID_MASK) != 0) {
                 player->routine.s16s.lo = PL_WPN_STATE_REFIRE;

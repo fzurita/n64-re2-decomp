@@ -54,7 +54,7 @@ typedef struct {
     u16 x3, y3;     /* 0x1C, 0x1E */
     u16 pad_20;
     u16 z3;         /* 0x22 */
-    F5_PTR_CELL(TexInfo) tex;   /* 0x24 */
+    RE2_PTR_CELL(TexInfo) tex;   /* 0x24 */
 } Sprite27;
 typedef struct {
     u16 v[8];
@@ -104,7 +104,7 @@ void boot_intro_logo_sequence(void) {
 
     fade_set_bg_clear_mode(0, 0);
     g_pause_disable_flag = 1;
-    if (pad_ring_get_port(F5_PTR(void, g_pad_ring_mgr), 0) == NULL) {
+    if (pad_ring_get_port(RE2_PTR(void, g_pad_ring_mgr), 0) == NULL) {
         f32 blink = 0.0f;
         while (1) {
             blink += BOOT_NO_CTRL_BLINK_STEP_F;
@@ -139,7 +139,7 @@ void boot_intro_logo_sequence(void) {
     fade_set_bg_clear_mode(2, 0);
     g_pause_disable_flag = 0;
     {
-        Sprite27 *tmp = prim_load_rom_tex(F5_PTR(void, g_arena_room_scratch_buf + BOOT_LOGO_TEX_SCRATCH_OFF), &tex, BOOT_LOGO_TEX_ARCHIVE_ID, 0);
+        Sprite27 *tmp = prim_load_rom_tex(RE2_PTR(void, g_arena_room_scratch_buf + BOOT_LOGO_TEX_SCRATCH_OFF), &tex, BOOT_LOGO_TEX_ARCHIVE_ID, 0);
         TexInfo *pt;
         prim_reset_rdp_cache();
         spr = tmp;
@@ -152,14 +152,14 @@ void boot_intro_logo_sequence(void) {
         spr->z3 = 0;
         spr->z2 = 0;
         pt = &tex;
-        F5_PTR_SET(spr->tex, TexInfo, pt);
+        RE2_PTR_SET(spr->tex, TexInfo, pt);
         w = pt->w;
         h = pt->h;
         tex.cx = (u32)((f32)(RE2_SCREEN_WIDTH - w) * 0.5f);
         tex.cy = (u32)((f32)(RE2_SCREEN_HEIGHT - h) * 0.5f);
 
-        prim_set_uv4_ft4(spr, 0, 0, (u16)(F5_PTR_GET(spr->tex, TexInfo)->w - 1), 0, 0, (u16)(F5_PTR_GET(spr->tex, TexInfo)->h - 1),
-                      (u16)(F5_PTR_GET(spr->tex, TexInfo)->w - 1), (u16)(F5_PTR_GET(spr->tex, TexInfo)->h - 1));
+        prim_set_uv4_ft4(spr, 0, 0, (u16)(RE2_PTR_GET(spr->tex, TexInfo)->w - 1), 0, 0, (u16)(RE2_PTR_GET(spr->tex, TexInfo)->h - 1),
+                      (u16)(RE2_PTR_GET(spr->tex, TexInfo)->w - 1), (u16)(RE2_PTR_GET(spr->tex, TexInfo)->h - 1));
         prim_set_xy4(spr, tex.cx, tex.cy, (u16)(tex.cx + w), tex.cy, tex.cx, (u16)(tex.cy + h),
                       (u16)(tex.cx + w), (u16)(tex.cy + h));
 
@@ -195,7 +195,7 @@ void boot_intro_logo_sequence(void) {
             if (t > BOOT_LOGO_HOLD_SEC_F) {
                 state = 2;
             }
-            g_game_state_hi.ot_cur = F5_PTR_ADDR(prim_draw_poly_ft4_quad(F5_PTR(void, g_game_state_hi.ot_cur), spr, 0));
+            g_game_state_hi.ot_cur = RE2_PTR_ADDR(prim_draw_poly_ft4_quad(RE2_PTR(void, g_game_state_hi.ot_cur), spr, 0));
         } else if (state == 2) {
             f32 dt = t - BOOT_LOGO_HOLD_SEC_F;
             f32 ratio = 1.0f;
@@ -243,20 +243,20 @@ void boot_intro_logo_sequence(void) {
                 if (angles[i] != 0.0f) {
                     main_rotate_sprite_quad_2d(spr, &q0, angles[i]);
                     spr->b = (u32)(((f32)(i + 1) / count_f) * alpha);
-                    g_game_state_hi.ot_cur = F5_PTR_ADDR(prim_draw_poly_ft4_quad(F5_PTR(void, g_game_state_hi.ot_cur), spr, 0));
+                    g_game_state_hi.ot_cur = RE2_PTR_ADDR(prim_draw_poly_ft4_quad(RE2_PTR(void, g_game_state_hi.ot_cur), spr, 0));
                 }
                 if (old0 != 0.0f) {
                     main_rotate_sprite_quad_2d(spr, &q0, old0);
                     old0 = 0.0f;
                     spr->b = 0;
-                    g_game_state_hi.ot_cur = F5_PTR_ADDR(prim_draw_poly_ft4_quad(F5_PTR(void, g_game_state_hi.ot_cur), spr, 0));
+                    g_game_state_hi.ot_cur = RE2_PTR_ADDR(prim_draw_poly_ft4_quad(RE2_PTR(void, g_game_state_hi.ot_cur), spr, 0));
                 }
             }
             if (t > BOOT_LOGO_DONE_SEC_F) {
                 state = 0;
             }
         }
-        { u32 da = F5_PTR_ADDR(spr) ^ 1U, db = da ^ (u32)state; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; }
+        { u32 da = RE2_PTR_ADDR(spr) ^ 1U, db = da ^ (u32)state; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; da ^= db; db ^= da; }
         t += BOOT_LOGO_FRAME_DT_F;
         task_sleep(1);
     }
@@ -303,5 +303,5 @@ s32 boot_intro_spin_delay_ptr(s32 ptr) {
 }
 
 void boot_intro_touch_global(void) {
-    boot_intro_spin_delay_ptr((s32)F5_PTR_ADDR(&g_game_state));
+    boot_intro_spin_delay_ptr((s32)RE2_PTR_ADDR(&g_game_state));
 }

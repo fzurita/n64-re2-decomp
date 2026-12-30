@@ -216,7 +216,7 @@ u8 mcmdLoop(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
             svoice->loop = 0;
             return 0;
         }
-        svoice->curAddr = F5_PTR_ADDR(F5_PTR(MSTEP, svoice->addr) + (u16)cstep->para[1]);
+        svoice->curAddr = RE2_PTR_ADDR(RE2_PTR(MSTEP, svoice->addr) + (u16)cstep->para[1]);
     }
     return 0;
 }
@@ -592,7 +592,7 @@ u8 mcmdIfVarCompare(SYNTH_VOICE *svoice, MSTEP *cstep, u8 cmp) {
         result = !result;
     }
     if ((u8)result != 0) {
-        svoice->curAddr = F5_PTR_ADDR(F5_PTR(MSTEP, svoice->addr) + (u16)(cstep->para[1] >> 0x10));
+        svoice->curAddr = RE2_PTR_ADDR(RE2_PTR(MSTEP, svoice->addr) + (u16)(cstep->para[1] >> 0x10));
     }
     return 0;
 }
@@ -826,7 +826,7 @@ static __inline__ u8 mcmdLastKeyInline_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep)
 }
 
 static __inline__ u8 waitMsInline_u11(SYNTH_VOICE_RS *svoice, MSTEP *cstep) {
-    F5_U32_B2(&cstep->para[1]) = 1;
+    RE2_U32_B2(&cstep->para[1]) = 1;
     return mcmdWait(svoice, cstep);
 }
 
@@ -1047,7 +1047,7 @@ void macHandleActive(SYNTH_VOICE_RS *svoice) {
     if (svoice->trapEventCurAddr != 0) {
         if (!(svoice->cFlags & 0x40000000)) {
             if (svoice->cFlags & 8) {
-                MSTEP *t = F5_PTR(MSTEP, svoice->trapEventAddr);
+                MSTEP *t = RE2_PTR(MSTEP, svoice->trapEventAddr);
                 svoice->curAddr = svoice->trapEventCurAddr;
                 svoice->wait = 0;
                 svoice->trapEventCurAddr = 0;
@@ -1062,8 +1062,8 @@ void macHandleActive(SYNTH_VOICE_RS *svoice) {
             if (++DebugMacroSteps > 0x20) {
                 break;
             }
-            staged_param_slot_a.para[0] = F5_PTR(MSTEP, svoice->curAddr)->para[0];
-            staged_param_slot_a.para[1] = F5_PTR(MSTEP, svoice->curAddr)->para[1];
+            staged_param_slot_a.para[0] = RE2_PTR(MSTEP, svoice->curAddr)->para[0];
+            staged_param_slot_a.para[1] = RE2_PTR(MSTEP, svoice->curAddr)->para[1];
             svoice->curAddr = svoice->curAddr + sizeof(MSTEP);
             switch (staged_param_slot_a.para[0] & 0x7F) {
             case MAC_CMD_END:

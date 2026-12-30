@@ -62,7 +62,7 @@ typedef struct MidiSetupRS {
 
 extern u8 g_musyx_snd_active;
 extern s16 cast_walk_depth_counter;
-extern F5_PTR_CELL(GroupRS) cast_owner_record_ptr_tbl[128];
+extern RE2_PTR_CELL(GroupRS) cast_owner_record_ptr_tbl[128];
 
 extern s32 dataInsertMacro(u16, void *);
 extern void *hwTransAddr(void *);
@@ -164,15 +164,15 @@ u8 sndPushGroup(void *proj, u16 groupId, void *samp, SdirEntryRS *sdir, void *po
         g = (GroupRS *)proj;
         while (g->size != -1) {
             if (g->groupId == groupId) {
-                F5_PTR_SET(cast_owner_record_ptr_tbl[cast_walk_depth_counter], GroupRS, g);
-                InsertMacros(F5_PTR(u16, (u32)g->macroList + F5_PTR_ADDR(g) + 8), pool);
-                InsertSDir(F5_PTR(u16, (u32)g->sdirList + F5_PTR_ADDR(g) + 8), samp, sdir);
-                InsertTables(F5_PTR(u16, (u32)g->tableList + F5_PTR_ADDR(g) + 8), pool);
-                InsertKeymaps(F5_PTR(u16, (u32)g->keymapList + F5_PTR_ADDR(g) + 8), pool);
-                InsertLayers(F5_PTR(u16, (u32)g->layerList + F5_PTR_ADDR(g) + 8), pool);
+                RE2_PTR_SET(cast_owner_record_ptr_tbl[cast_walk_depth_counter], GroupRS, g);
+                InsertMacros(RE2_PTR(u16, (u32)g->macroList + RE2_PTR_ADDR(g) + 8), pool);
+                InsertSDir(RE2_PTR(u16, (u32)g->sdirList + RE2_PTR_ADDR(g) + 8), samp, sdir);
+                InsertTables(RE2_PTR(u16, (u32)g->tableList + RE2_PTR_ADDR(g) + 8), pool);
+                InsertKeymaps(RE2_PTR(u16, (u32)g->keymapList + RE2_PTR_ADDR(g) + 8), pool);
+                InsertLayers(RE2_PTR(u16, (u32)g->layerList + RE2_PTR_ADDR(g) + 8), pool);
                 if (g->type == 1) {
-                    u32 base = (u32)g->fxTable + F5_PTR_ADDR(g) + 8;
-                    u16 *fx = F5_PTR(u16, base | ((base << 1) & 1U));
+                    u32 base = (u32)g->fxTable + RE2_PTR_ADDR(g) + 8;
+                    u16 *fx = RE2_PTR(u16, base | ((base << 1) & 1U));
                     dataInsertFX(groupId, fx + 2, fx[0]);
                 }
                 ++cast_walk_depth_counter;
@@ -222,12 +222,12 @@ static __inline__ void RemoveLayers(u16 *ids) {
 u8 sndPopGroup(void) {
     GroupRS *g;
     if (g_musyx_snd_active != 0 && cast_walk_depth_counter != 0) {
-        g = F5_PTR_GET(cast_owner_record_ptr_tbl[--cast_walk_depth_counter], GroupRS);
-        RemoveMacros(F5_PTR(u16, (u32)g->macroList + F5_PTR_ADDR(g) + 8));
-        RemoveSDir(F5_PTR(u16, (u32)g->sdirList + F5_PTR_ADDR(g) + 8));
-        RemoveTables(F5_PTR(u16, (u32)g->tableList + F5_PTR_ADDR(g) + 8));
-        RemoveKeymaps(F5_PTR(u16, (u32)g->keymapList + F5_PTR_ADDR(g) + 8));
-        RemoveLayers(F5_PTR(u16, (u32)g->layerList + F5_PTR_ADDR(g) + 8));
+        g = RE2_PTR_GET(cast_owner_record_ptr_tbl[--cast_walk_depth_counter], GroupRS);
+        RemoveMacros(RE2_PTR(u16, (u32)g->macroList + RE2_PTR_ADDR(g) + 8));
+        RemoveSDir(RE2_PTR(u16, (u32)g->sdirList + RE2_PTR_ADDR(g) + 8));
+        RemoveTables(RE2_PTR(u16, (u32)g->tableList + RE2_PTR_ADDR(g) + 8));
+        RemoveKeymaps(RE2_PTR(u16, (u32)g->keymapList + RE2_PTR_ADDR(g) + 8));
+        RemoveLayers(RE2_PTR(u16, (u32)g->layerList + RE2_PTR_ADDR(g) + 8));
         if (g->type == 1) {
             dataRemoveFX(g->groupId);
         }
@@ -250,11 +250,11 @@ u32 sndSeqPlay(u16 sgid, u16 sid, void *arrfile, void *para) {
 
     if (g_musyx_snd_active != 0) {
         for (i = 0; i < cast_walk_depth_counter; ++i) {
-            if (F5_PTR_GET(cast_owner_record_ptr_tbl[i], GroupRS)->groupId != (u16)(sgid | ((sgid << 1) & 1U))) {
+            if (RE2_PTR_GET(cast_owner_record_ptr_tbl[i], GroupRS)->groupId != (u16)(sgid | ((sgid << 1) & 1U))) {
                 continue;
             }
-            if (F5_PTR_GET(cast_owner_record_ptr_tbl[i], GroupRS)->type == 0) {
-                g = (SongGroupRS *)F5_PTR_GET(cast_owner_record_ptr_tbl[i], GroupRS);
+            if (RE2_PTR_GET(cast_owner_record_ptr_tbl[i], GroupRS)->type == 0) {
+                g = (SongGroupRS *)RE2_PTR_GET(cast_owner_record_ptr_tbl[i], GroupRS);
                 norm = (u8 *)g + (g->normpageOff + 8);
                 drum = (u8 *)g + (g->drumpageOff + 8);
                 midiSetup = (MidiSetupRS *)((u8 *)g + (g->midiSetupOff + 8));
@@ -290,11 +290,11 @@ u32 seqPlaySong(u16 sgid, u16 sid, void *arrfile, void *para, u8 irq_call) {
 
     if (g_musyx_snd_active != 0) {
         for (i = 0; i < cast_walk_depth_counter; ++i) {
-            if (F5_PTR_GET(cast_owner_record_ptr_tbl[i], GroupRS)->groupId != sgid) {
+            if (RE2_PTR_GET(cast_owner_record_ptr_tbl[i], GroupRS)->groupId != sgid) {
                 continue;
             }
-            if (F5_PTR_GET(cast_owner_record_ptr_tbl[i], GroupRS)->type == 0) {
-                g = (SongGroupRS *)F5_PTR_GET(cast_owner_record_ptr_tbl[i], GroupRS);
+            if (RE2_PTR_GET(cast_owner_record_ptr_tbl[i], GroupRS)->type == 0) {
+                g = (SongGroupRS *)RE2_PTR_GET(cast_owner_record_ptr_tbl[i], GroupRS);
                 norm = (u8 *)g + (g->normpageOff + 8);
                 drum = (u8 *)g + (g->drumpageOff + 8);
                 midiSetup = (MidiSetupRS *)((u8 *)g + (g->midiSetupOff + 8));

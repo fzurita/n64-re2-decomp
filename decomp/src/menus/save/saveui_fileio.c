@@ -18,11 +18,11 @@
 
 typedef struct {
     s32 type;
-    F5_PTR_CELL(void) param;
+    RE2_PTR_CELL(void) param;
 } Req;
 typedef struct {
     s32 port;
-    F5_PTR_CELL(volatile s32) result_ptr;
+    RE2_PTR_CELL(volatile s32) result_ptr;
     s32 offset;
     s32 mode;
     s32 file_no;
@@ -31,8 +31,8 @@ typedef struct {
     s16 company_code;
     u8 ext_name[4];
     u8 game_name[0x10];
-    F5_PTR_CELL(void) data_buf;
-    F5_PTR_CELL(void) reply_mq;
+    RE2_PTR_CELL(void) data_buf;
+    RE2_PTR_CELL(void) reply_mq;
 } Param;
 typedef struct {
     u8 data[0x824];
@@ -61,7 +61,7 @@ typedef struct {
     s32 sizes[16];
 } PfsList;
 
-extern F5_PTR_CELL(u8) g_saveui_work_ptr;
+extern RE2_PTR_CELL(u8) g_saveui_work_ptr;
 extern volatile s32 g_saveui_pak_io_result;
 extern Req g_saveui_sipak_req;
 extern Param g_saveui_fileio_param;
@@ -82,23 +82,23 @@ extern s32 saveui_format_pak_stub(void *);
 
 s32 saveui_read_save_file(void *dst_buf, u8 *file_name, u16 company_code, s32 game_code, s32 nbytes, s32 offset) {
     g_saveui_sipak_req.type = SIPAK_REQ_READ_FILE;
-    F5_PTR_SET(g_saveui_sipak_req.param, void, &g_saveui_fileio_param);
-    g_saveui_fileio_param.port = *F5_PTR_GET(g_saveui_work_ptr, u8);
+    RE2_PTR_SET(g_saveui_sipak_req.param, void, &g_saveui_fileio_param);
+    g_saveui_fileio_param.port = *RE2_PTR_GET(g_saveui_work_ptr, u8);
     g_saveui_fileio_param.company_code = company_code;
-    F5_PTR_SET(g_saveui_fileio_param.result_ptr, volatile s32, &g_saveui_pak_io_result);
+    RE2_PTR_SET(g_saveui_fileio_param.result_ptr, volatile s32, &g_saveui_pak_io_result);
     g_saveui_fileio_param.nbytes = nbytes;
     g_saveui_fileio_param.game_code = game_code;
     re2_strncpy(g_saveui_fileio_param.game_name, file_name, SAVEUI_GAME_NAME_LEN);
     re2_strncpy(g_saveui_fileio_param.ext_name, file_name + SAVEUI_GAME_NAME_LEN, SAVEUI_EXT_NAME_LEN);
     g_saveui_fileio_param.mode = 0;
     g_saveui_fileio_param.offset = offset;
-    F5_PTR_SET(g_saveui_fileio_param.data_buf, void, dst_buf);
-    F5_PTR_SET(g_saveui_fileio_param.reply_mq, void, &g_saveui_reply_mesg_queue);
-    if (*F5_PTR_GET(g_saveui_work_ptr, u8) == 0) {
+    RE2_PTR_SET(g_saveui_fileio_param.data_buf, void, dst_buf);
+    RE2_PTR_SET(g_saveui_fileio_param.reply_mq, void, &g_saveui_reply_mesg_queue);
+    if (*RE2_PTR_GET(g_saveui_work_ptr, u8) == 0) {
         s32 idx = (file_name[SAVEUI_FILENAME_SLOT_TENS_OFS] - SAVEUI_FONT_DIGIT_ZERO) * SAVEUI_DECIMAL_BASE + (file_name[SAVEUI_FILENAME_SLOT_ONES_OFS] - SAVEUI_FONT_DIGIT_ZERO);
         u8 *base_p = (u8 *)g_saveui_sram_slot_bodies;
-        memcpy(dst_buf, F5_PTR(void, (idx * SAVEUI_SRAM_SLOT_SIZE + offset) + (s32)F5_PTR_ADDR(base_p)), g_saveui_fileio_param.nbytes);
-        osSendMesg(F5_PTR_GET(g_saveui_fileio_param.reply_mq, void), 0, 0);
+        memcpy(dst_buf, RE2_PTR(void, (idx * SAVEUI_SRAM_SLOT_SIZE + offset) + (s32)RE2_PTR_ADDR(base_p)), g_saveui_fileio_param.nbytes);
+        osSendMesg(RE2_PTR_GET(g_saveui_fileio_param.reply_mq, void), 0, 0);
         g_saveui_pak_io_result = 0;
         return g_saveui_pak_io_result;
     }

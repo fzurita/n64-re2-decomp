@@ -256,7 +256,7 @@ typedef struct {
 } EndingClearSnapshot;
 
 typedef void (*k_ending_state_tbl_PcFn)(void);
-extern F5_FPTR_CELL(k_ending_state_tbl_PcFn) k_ending_state_tbl[];
+extern RE2_FPTR_CELL(k_ending_state_tbl_PcFn) k_ending_state_tbl[];
 extern u8 g_ending_main_state;
 extern s32 g_arena_room_scratch_buf;
 extern s32 g_pad_rumble_stop_req;
@@ -272,7 +272,7 @@ extern Re2RdtHeader g_ending_room_obj;
 extern s16 g_fade_channels;
 extern s32 g_gfx_bg_zbuf_scratch_addr;
 extern u8 g_snd_bgm_fade_state;
-extern F5_PTR_CELL(u16) g_bgm_room_track_pair_ptr;
+extern RE2_PTR_CELL(u16) g_bgm_room_track_pair_ptr;
 extern EndingBgmSlotState g_snd_bgm_slot_states[];
 extern u8 g_ending_seq_substep;
 extern u32 g_ending_label_fade_step;
@@ -346,7 +346,7 @@ void ending_main(void) {
 
     ending_init();
     do {
-        F5_FPTR_GET(k_ending_state_tbl[g_ending_main_state], k_ending_state_tbl_PcFn)();
+        RE2_FPTR_GET(k_ending_state_tbl[g_ending_main_state], k_ending_state_tbl_PcFn)();
         ending_draw_result_labels();
         task_sleep(1);
     } while (1);
@@ -368,10 +368,10 @@ void ending_init(void) {
     g_screen_fade_ctrl[ENDING_FADE_CTRL_IDX_E] = 0;
     g_ending_backdrop_loaded_flag = 0;
     ((Re2GameState *)g_game_state)->morph_pool_ptr = (g_arena_room_scratch_buf + ENDING_SCRATCH_BASE_ALIGN) & ~7;
-    ((Re2GameState *)g_game_state)->morph_pool_ptr = ((s32)F5_PTR_ADDR(prim_load_rom_tex(F5_PTR(void, ((Re2GameState *)g_game_state)->morph_pool_ptr), &g_ending_tex_info_0, ENDING_TEX_ROM_ID_0, 1)) + 7) & ~7;
-    ((Re2GameState *)g_game_state)->morph_pool_ptr = ((s32)F5_PTR_ADDR(prim_load_rom_tex(F5_PTR(void, ((Re2GameState *)g_game_state)->morph_pool_ptr), &g_ending_tex_info_1, ENDING_TEX_ROM_ID_1, 1)) + 7) & ~7;
-    ((Re2GameState *)g_game_state)->morph_pool_ptr = ((s32)F5_PTR_ADDR(prim_load_rom_tex(F5_PTR(void, ((Re2GameState *)g_game_state)->morph_pool_ptr), &g_ending_tex_info_2, ENDING_TEX_ROM_ID_2, 1)) + 7) & ~7;
-    ((Re2GameState *)g_game_state)->morph_pool_ptr = ((s32)F5_PTR_ADDR(prim_load_rom_tex(F5_PTR(void, ((Re2GameState *)g_game_state)->morph_pool_ptr), &g_ending_tex_info_3, ENDING_TEX_ROM_ID_3, 1)) + 7) & ~7;
+    ((Re2GameState *)g_game_state)->morph_pool_ptr = ((s32)RE2_PTR_ADDR(prim_load_rom_tex(RE2_PTR(void, ((Re2GameState *)g_game_state)->morph_pool_ptr), &g_ending_tex_info_0, ENDING_TEX_ROM_ID_0, 1)) + 7) & ~7;
+    ((Re2GameState *)g_game_state)->morph_pool_ptr = ((s32)RE2_PTR_ADDR(prim_load_rom_tex(RE2_PTR(void, ((Re2GameState *)g_game_state)->morph_pool_ptr), &g_ending_tex_info_1, ENDING_TEX_ROM_ID_1, 1)) + 7) & ~7;
+    ((Re2GameState *)g_game_state)->morph_pool_ptr = ((s32)RE2_PTR_ADDR(prim_load_rom_tex(RE2_PTR(void, ((Re2GameState *)g_game_state)->morph_pool_ptr), &g_ending_tex_info_2, ENDING_TEX_ROM_ID_2, 1)) + 7) & ~7;
+    ((Re2GameState *)g_game_state)->morph_pool_ptr = ((s32)RE2_PTR_ADDR(prim_load_rom_tex(RE2_PTR(void, ((Re2GameState *)g_game_state)->morph_pool_ptr), &g_ending_tex_info_3, ENDING_TEX_ROM_ID_3, 1)) + 7) & ~7;
     {
         s32 p = g_ending_tex_info_0.tlut_addr;
         ((Re2GameState *)g_game_state)->morph_pool_ptr = (((Re2GameState *)g_game_state)->morph_pool_ptr + 7) & ~7;
@@ -381,9 +381,9 @@ void ending_init(void) {
         g_ending_tex_info_2.tlut_addr = p;
         g_ending_tex_info_1.tlut_addr = p;
     }
-    sz = rom_archive_load_entry(ENDING_SND_BANK_ROM_ID, F5_PTR(void, ((Re2GameState *)g_game_state)->morph_pool_ptr), 1, g_ending_room_snd_load_ctx);
+    sz = rom_archive_load_entry(ENDING_SND_BANK_ROM_ID, RE2_PTR(void, ((Re2GameState *)g_game_state)->morph_pool_ptr), 1, g_ending_room_snd_load_ctx);
     g_ending_room_obj.reverb_level = 0;
-    F5_PTR_SET(((Re2GameState *)g_game_state)->rdt_hdr, void, &g_ending_room_obj);
+    RE2_PTR_SET(((Re2GameState *)g_game_state)->rdt_hdr, void, &g_ending_room_obj);
     {
         s32 cur = ((Re2GameState *)g_game_state)->morph_pool_ptr;
         g_ending_room_obj.room_edh_ptr = cur;
@@ -497,7 +497,7 @@ void ending_state_sequence(void) {
                 fmvplay_start_movie(ENDING_FMV_ID_SCENARIO_B);
             }
             bgm_track_pair = ENDING_BGM_PAIR_RESULTS;
-            F5_PTR_SET(g_bgm_room_track_pair_ptr, u16, &bgm_track_pair);
+            RE2_PTR_SET(g_bgm_room_track_pair_ptr, u16, &bgm_track_pair);
             g_snd_bgm_slot_states[0].play_state = 0;
             g_snd_bgm_slot_states[0].vol_cur = ENDING_BGM_VOL_FULL;
             g_snd_bgm_slot_states[0].vol_target = ENDING_BGM_VOL_FULL;
@@ -530,7 +530,7 @@ void ending_state_sequence(void) {
         if (g_snd_bgm_fade_state == 0) {
             if (!(((Re2GameState *)g_game_state)->status_flg & ENDING_SCEN_FLAG_SCENARIO_B)) {
                 bgm_track_pair = ENDING_BGM_PAIR_STOP;
-                F5_PTR_SET(g_bgm_room_track_pair_ptr, u16, &bgm_track_pair);
+                RE2_PTR_SET(g_bgm_room_track_pair_ptr, u16, &bgm_track_pair);
                 g_snd_bgm_slot_states[0].play_state = 0;
                 g_snd_bgm_slot_states[0].vol_cur = ENDING_BGM_VOL_FULL;
                 g_snd_bgm_slot_states[0].vol_target = ENDING_BGM_VOL_FULL;
@@ -545,7 +545,7 @@ void ending_state_sequence(void) {
             g_ending_unlock_flags |= ENDING_FLAG_BG_KEEP;
             ending_state_fade_in();
             bgm_track_pair = ENDING_BGM_PAIR_RESULTS;
-            F5_PTR_SET(g_bgm_room_track_pair_ptr, u16, &bgm_track_pair);
+            RE2_PTR_SET(g_bgm_room_track_pair_ptr, u16, &bgm_track_pair);
             g_snd_bgm_slot_states[0].play_state = 0;
             g_snd_bgm_slot_states[0].vol_cur = ENDING_BGM_VOL_FULL;
             g_snd_bgm_slot_states[0].vol_target = ENDING_BGM_VOL_FULL;
@@ -622,7 +622,7 @@ void ending_state_sequence(void) {
             if (((Re2GameState *)g_game_state)->status_flg & ENDING_SCEN_FLAG_SCENARIO_B) {
                 s32 id = g_gfx_bg_zbuf_scratch_addr;
                 ((Re2GameState *)g_game_state)->status_flg &= ~ENDING_SCEN_FLAG_SCENARIO_B;
-                sram_write_header_word(F5_PTR(void, g_gfx_bg_zbuf_scratch_addr), sram_read_header_word(F5_PTR(void, id)) | 1);
+                sram_write_header_word(RE2_PTR(void, g_gfx_bg_zbuf_scratch_addr), sram_read_header_word(RE2_PTR(void, id)) | 1);
             } else {
                 ((Re2GameState *)g_game_state)->status_flg |= ENDING_SCEN_FLAG_SCENARIO_B;
             }
@@ -646,13 +646,13 @@ void ending_state_sequence(void) {
             }
             if (((Re2GameState *)g_game_state)->status_flg & ENDING_SCEN_FLAG_SCENARIO_B) {
                 bgm_track_pair = ENDING_BGM_PAIR_STOP;
-                F5_PTR_SET(g_bgm_room_track_pair_ptr, u16, &bgm_track_pair);
+                RE2_PTR_SET(g_bgm_room_track_pair_ptr, u16, &bgm_track_pair);
                 g_snd_bgm_slot_states[0].play_state = 0;
                 g_snd_bgm_slot_states[0].vol_cur = ENDING_BGM_VOL_FULL;
                 g_snd_bgm_slot_states[0].vol_target = ENDING_BGM_VOL_FULL;
                 sndmgr_load_main_bgm();
                 bgm_track_pair = ENDING_BGM_PAIR_UNLOCK;
-                F5_PTR_SET(g_bgm_room_track_pair_ptr, u16, &bgm_track_pair);
+                RE2_PTR_SET(g_bgm_room_track_pair_ptr, u16, &bgm_track_pair);
                 g_snd_bgm_slot_states[1].play_state = 0;
                 g_snd_bgm_slot_states[1].vol_cur = ENDING_BGM_VOL_FULL;
                 g_snd_bgm_slot_states[1].vol_target = ENDING_BGM_VOL_FULL;
@@ -801,7 +801,7 @@ void ending_state_sequence(void) {
     case ENDING_SEQ_EXTRA_START:
         if (g_snd_bgm_fade_state == 0) {
             bgm_track_pair = ENDING_BGM_PAIR_EXTRA;
-            F5_PTR_SET(g_bgm_room_track_pair_ptr, u16, &bgm_track_pair);
+            RE2_PTR_SET(g_bgm_room_track_pair_ptr, u16, &bgm_track_pair);
             g_snd_bgm_slot_states[0].play_state = 0;
             g_snd_bgm_slot_states[0].vol_cur = ENDING_BGM_VOL_FULL;
             g_snd_bgm_slot_states[0].vol_target = ENDING_BGM_VOL_FULL;
@@ -933,7 +933,7 @@ void ending_draw_result_labels(void) {
                 p->v3 = v1;
                 p->tex = k_ending_tex_info_ptrs[(p->tpage - ENDING_TPAGE_TEX_BASE) >> 1];
                 p->color.c.code = 4;
-                ((Re2GameStateHi *)g_game_state_hi)->ot_cur = (s32)F5_PTR_ADDR(prim_draw_poly_ft4_quad(F5_PTR(void, ((Re2GameStateHi *)g_game_state_hi)->ot_cur), p, 0));
+                ((Re2GameStateHi *)g_game_state_hi)->ot_cur = (s32)RE2_PTR_ADDR(prim_draw_poly_ft4_quad(RE2_PTR(void, ((Re2GameStateHi *)g_game_state_hi)->ot_cur), p, 0));
                 x += g->w;
             }
         }
@@ -1009,7 +1009,7 @@ void ending_draw_clear_stats(void) {
         p->v3 = v1;
         p->tex = k_ending_tex_info_ptrs[(p->tpage - ENDING_TPAGE_TEX_BASE) >> 1];
         p->color.c.code = 4;
-        ((Re2GameStateHi *)g_game_state_hi)->ot_cur = (s32)F5_PTR_ADDR(prim_draw_poly_ft4_quad(F5_PTR(void, ((Re2GameStateHi *)g_game_state_hi)->ot_cur), p, 0));
+        ((Re2GameStateHi *)g_game_state_hi)->ot_cur = (s32)RE2_PTR_ADDR(prim_draw_poly_ft4_quad(RE2_PTR(void, ((Re2GameStateHi *)g_game_state_hi)->ot_cur), p, 0));
     } while (i != 0);
 }
 

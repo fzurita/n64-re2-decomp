@@ -293,10 +293,10 @@ def transform_re2_signedness_and_externs(src):
 
 
 def transform_fpu_intrinsics(src):
-    """Try f5_fpu_intrinsics.h for sqrtf/fabsf."""
+    """Try re2_fpu_intrinsics.h for sqrtf/fabsf."""
     if "sqrtf(" not in src and "fabsf(" not in src and "sqrt(" not in src:
         return None
-    s = '#include "f5_fpu_intrinsics.h"\n' + src
+    s = '#include "re2_fpu_intrinsics.h"\n' + src
     s = re.sub(r"\bsqrtf\s*\(", "f5_sqrtf(", s)
     s = re.sub(r"\bfabsf\s*\(", "f5_fabsf(", s)
     return s

@@ -2335,7 +2335,7 @@ def slice_c_for_func(src_text: str, target_fn: str, include_dirs=()) -> str:
         else set()
     )
     dropped_header_type_names = (
-        _collect_header_type_names(other_includes, include_dirs, defined_guards=("IJIM_TYPES_H",)) - header_type_names
+        _collect_header_type_names(other_includes, include_dirs, defined_guards=("RE2_BASE_TYPES_H",)) - header_type_names
         if other_includes
         else set()
     )

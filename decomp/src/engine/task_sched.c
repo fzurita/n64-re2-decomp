@@ -27,13 +27,13 @@ typedef struct {
     u8 thread[0x1B0];
     Re2Word32 entry;
     s32 id;
-    F5_PTR_CELL(void) stack;
+    RE2_PTR_CELL(void) stack;
     s16 flag;
     u16 reserved_1c6;
 } TaskSlot;
 typedef struct {
     TaskSlot thr[2];
-    F5_PTR_CELL(TaskSlot) volatile cur;
+    RE2_PTR_CELL(TaskSlot) volatile cur;
 } TaskSchedTickCtx;
 typedef struct {
     s32 rom_offset;
@@ -44,7 +44,7 @@ typedef void (*ModeOvlCallFn)(void);
 typedef struct {
     u8 seg_id;
     union {
-        F5_FPTR_CELL(ModeOvlCallFn) fn;
+        RE2_FPTR_CELL(ModeOvlCallFn) fn;
         s32 entry_addr;
     } entry;
 } ModeOvlEntry;
@@ -83,8 +83,8 @@ void task_sched_init(void) {
     osCreateMesgQueue(&g_tasksched_yield_mq, &g_tasksched_yield_msg_buf, 1);
     ((Re2TaskSchedCtx *)g_task_sched_ctx)->slot0_id = TASK_WORKER0_THREAD_ID;
     ((Re2TaskSchedCtx *)g_task_sched_ctx)->slot1_id = TASK_WORKER1_THREAD_ID;
-    F5_PTR_SET(((Re2TaskSchedCtx *)g_task_sched_ctx)->slot0_stack, void, &g_sched_worker0_thread_stack);
-    F5_PTR_SET(((Re2TaskSchedCtx *)g_task_sched_ctx)->slot1_stack, void, &g_sched_worker1_thread_stack);
+    RE2_PTR_SET(((Re2TaskSchedCtx *)g_task_sched_ctx)->slot0_stack, void, &g_sched_worker0_thread_stack);
+    RE2_PTR_SET(((Re2TaskSchedCtx *)g_task_sched_ctx)->slot1_stack, void, &g_sched_worker1_thread_stack);
     ((Re2TaskSchedCtx *)g_task_sched_ctx)->state = TASK_STATE_IDLE;
     ((Re2TaskSchedCtx *)g_task_sched_ctx)->slot1_state = TASK_STATE_IDLE;
     ((Re2TaskSchedCtx *)g_task_sched_ctx)->slot0_flag = 0;
@@ -99,29 +99,29 @@ void task_sched_tick(void) {
         if (i >= TASK_SLOT_COUNT) {
             break;
         }
-        F5_PTR_SET(((TaskSchedTickCtx *)g_task_sched_ctx)->cur, TaskSlot, &((TaskSchedTickCtx *)g_task_sched_ctx)->thr[i]);
-        switch (F5_PTR_GET(((TaskSchedTickCtx *)g_task_sched_ctx)->cur, TaskSlot)->state.u) {
+        RE2_PTR_SET(((TaskSchedTickCtx *)g_task_sched_ctx)->cur, TaskSlot, &((TaskSchedTickCtx *)g_task_sched_ctx)->thr[i]);
+        switch (RE2_PTR_GET(((TaskSchedTickCtx *)g_task_sched_ctx)->cur, TaskSlot)->state.u) {
         case TASK_STATE_SPAWNING: {
             s32 mask = os_disable_interrupts();
-            TaskSlot *t0 = F5_PTR_GET(((TaskSchedTickCtx *)g_task_sched_ctx)->cur, TaskSlot);
-            TaskSlot *t1 = F5_PTR_GET(((TaskSchedTickCtx *)g_task_sched_ctx)->cur, TaskSlot);
-            TaskSlot *t2 = F5_PTR_GET(((TaskSchedTickCtx *)g_task_sched_ctx)->cur, TaskSlot);
+            TaskSlot *t0 = RE2_PTR_GET(((TaskSchedTickCtx *)g_task_sched_ctx)->cur, TaskSlot);
+            TaskSlot *t1 = RE2_PTR_GET(((TaskSchedTickCtx *)g_task_sched_ctx)->cur, TaskSlot);
+            TaskSlot *t2 = RE2_PTR_GET(((TaskSchedTickCtx *)g_task_sched_ctx)->cur, TaskSlot);
             s32 pri = osGetThreadPri(&g_n64_sched_game_thread) + 1;
             s32 id = t0->id;
-            void *entry = F5_PTR_GET(t1->entry.p, void);
-            void *stack = F5_PTR_GET(t2->stack, void);
-            osCreateThread(F5_PTR_GET(((TaskSchedTickCtx *)g_task_sched_ctx)->cur, TaskSlot)->thread, id, entry, NULL, stack, pri);
+            void *entry = RE2_PTR_GET(t1->entry.p, void);
+            void *stack = RE2_PTR_GET(t2->stack, void);
+            osCreateThread(RE2_PTR_GET(((TaskSchedTickCtx *)g_task_sched_ctx)->cur, TaskSlot)->thread, id, entry, NULL, stack, pri);
             os_enable_interrupts(mask);
         }
         case TASK_STATE_READY:
-            F5_PTR_GET(((TaskSchedTickCtx *)g_task_sched_ctx)->cur, TaskSlot)->state.u = TASK_STATE_RUNNING;
-            osStartThread(F5_PTR_GET(((TaskSchedTickCtx *)g_task_sched_ctx)->cur, TaskSlot)->thread);
+            RE2_PTR_GET(((TaskSchedTickCtx *)g_task_sched_ctx)->cur, TaskSlot)->state.u = TASK_STATE_RUNNING;
+            osStartThread(RE2_PTR_GET(((TaskSchedTickCtx *)g_task_sched_ctx)->cur, TaskSlot)->thread);
             osRecvMesg(&g_tasksched_yield_mq, &msg, 1);
             break;
         case TASK_STATE_SLEEPING:
-            if (--F5_PTR_GET(((TaskSchedTickCtx *)g_task_sched_ctx)->cur, TaskSlot)->sleep_ticks <= 0) {
-                F5_PTR_GET(((TaskSchedTickCtx *)g_task_sched_ctx)->cur, TaskSlot)->state.u = TASK_STATE_RUNNING;
-                osStartThread(F5_PTR_GET(((TaskSchedTickCtx *)g_task_sched_ctx)->cur, TaskSlot)->thread);
+            if (--RE2_PTR_GET(((TaskSchedTickCtx *)g_task_sched_ctx)->cur, TaskSlot)->sleep_ticks <= 0) {
+                RE2_PTR_GET(((TaskSchedTickCtx *)g_task_sched_ctx)->cur, TaskSlot)->state.u = TASK_STATE_RUNNING;
+                osStartThread(RE2_PTR_GET(((TaskSchedTickCtx *)g_task_sched_ctx)->cur, TaskSlot)->thread);
                 osRecvMesg(&g_tasksched_yield_mq, &msg, 1);
             }
             break;
@@ -139,7 +139,7 @@ s32 mode_ovl_decompress(RomSegmentDesc *seg) {
 
     if (seg->comp_size != 0) {
         zlib_stream_open_at(&inflate_ctx.stream, g_gfx_zbuf_addr);
-        zlib_inflate_buffer(&inflate_ctx.stream, seg->rom_offset, F5_PTR(u8, seg->dst_addr), seg->comp_size);
+        zlib_inflate_buffer(&inflate_ctx.stream, seg->rom_offset, RE2_PTR(u8, seg->dst_addr), seg->comp_size);
         ret = inflate_ctx.stream.total_out;
         zlib_stream_close(&inflate_ctx.stream, TASK_ZLIB_CLOSE_MODE);
         return ret;
@@ -149,7 +149,7 @@ s32 mode_ovl_decompress(RomSegmentDesc *seg) {
 
 void mode_ovl_load_and_call(s32 mode_idx) {
     mode_ovl_decompress(rom_get_segment_entry(((ModeOvlEntry *)k_task_mode_ovl_table)[mode_idx].seg_id));
-    F5_FPTR_GET(((ModeOvlEntry *)k_task_mode_ovl_table)[mode_idx].entry.fn, ModeOvlCallFn)();
+    RE2_FPTR_GET(((ModeOvlEntry *)k_task_mode_ovl_table)[mode_idx].entry.fn, ModeOvlCallFn)();
 }
 
 s32 mode_ovl_load_and_spawn(s32 slot_idx, s32 mode_idx) {
@@ -168,16 +168,16 @@ TaskSlot *task_spawn(s32 slot_idx, s32 entry_addr) {
 }
 
 void task_sleep(s16 sleep_ticks) {
-    F5_PTR_GET(((Re2TaskSchedCtx *)g_task_sched_ctx)->cur_slot, TaskSlot)->sleep_ticks = sleep_ticks;
-    F5_PTR_GET(((Re2TaskSchedCtx *)g_task_sched_ctx)->cur_slot, TaskSlot)->state.u = TASK_STATE_SLEEPING;
+    RE2_PTR_GET(((Re2TaskSchedCtx *)g_task_sched_ctx)->cur_slot, TaskSlot)->sleep_ticks = sleep_ticks;
+    RE2_PTR_GET(((Re2TaskSchedCtx *)g_task_sched_ctx)->cur_slot, TaskSlot)->state.u = TASK_STATE_SLEEPING;
     osJamMesg(&g_tasksched_yield_mq, 0, 0);
     osStopThread(NULL);
 }
 
 void task_exit(void) {
     Re2TaskSchedCtx *p = (Re2TaskSchedCtx *)g_task_sched_ctx;
-    *F5_PTR_GET(p->cur_slot, s16) = TASK_STATE_IDLE;
-    osJamMesg(&g_tasksched_yield_mq, ((F5_PTR_ADDR(p) << 1) & 1U), 0);
+    *RE2_PTR_GET(p->cur_slot, s16) = TASK_STATE_IDLE;
+    osJamMesg(&g_tasksched_yield_mq, ((RE2_PTR_ADDR(p) << 1) & 1U), 0);
     osStopThread(NULL);
 }
 
@@ -187,12 +187,12 @@ void task_kill(s32 slot_idx) {
 
 s32 task_chain(s32 entry_addr) {
     Re2TaskSchedCtx *ctx = (Re2TaskSchedCtx *)g_task_sched_ctx;
-    TaskSlot *cur = F5_PTR_GET(ctx->cur_slot, TaskSlot);
+    TaskSlot *cur = RE2_PTR_GET(ctx->cur_slot, TaskSlot);
 
     if (cur == NULL) {
-        return (s32)F5_PTR_ADDR(ctx);
+        return (s32)RE2_PTR_ADDR(ctx);
     }
-    F5_PTR_SET(cur->entry.p, void, F5_PTR(void, entry_addr));
+    RE2_PTR_SET(cur->entry.p, void, RE2_PTR(void, entry_addr));
     cur->state.u = TASK_STATE_SPAWNING;
     osJamMesg(&g_tasksched_yield_mq, 0, 0);
     osStopThread(NULL);

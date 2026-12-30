@@ -54,7 +54,7 @@ GCC 2.95 allocates registers in descending order of:
    - When retail emits `sw $zero` instead of `swc1` for `0.0f` or reloads a struct field across an unrelated store without `volatile`, matching the original alias class (e.g., `*(u32 *)&x = 0`, `s32 *` vs struct pointer, or union punning) reproduces the exact reload/scheduling under `-fstrict-aliasing`.
 8. **8-byte stack frame nudges**: Local struct/array/double variables or dummy stack-homed struct copies shift frame size by 8 B (`-0x98` vs `-0xA0`).
 9. **Factor 5 intrinsics & `static inline` idioms**:
-   - `#include "f5_fpu_intrinsics.h"` for bare `sqrt.s` (`sqrtf`) and `abs.s` (`fabsf`).
+   - `#include "re2_fpu_intrinsics.h"` for bare `sqrt.s` (`sqrtf`) and `abs.s` (`fabsf`).
    - `static inline` helpers preserve original address/test structure that GCC otherwise folds:
      - `static inline CamSlot *get_prev_base(CamPair *cams) { return &cams->prev; }` (splits `addiu +0x188` from `%lo(sym)`).
      - `static inline s32 has_flag(Obj *p, u32 mask) { return (p->flags & mask) == mask; }` (emits `beq $v0, $v1` instead of `bnez`).
@@ -192,7 +192,7 @@ GCC 2.95 allocates registers in descending order of:
 - **RS-2 — Integer-cast commutative `addu` swap**: GCC 2.8.1 canonicalizes `ptr + int` to `addu rd, ptr, int` even when written `int + ptr`. To flip `addu rd, ptr, int` → `addu rd, int, ptr`, cast both operands to `u32`: `(void *)((u32)(off) + (u32)(ptr))`.
 - **RS-3 — Float argument scheduling via exact callee prototype**: Passing an `f32` literal (`10.0f`) to a callee prototyped `(void *, f32)` (e.g. `Script_AddDeferredCall`) schedules `lui $a1, hi` before `addiu $a0, lo`, whereas an unprototyped integer hex literal (`0x41200000`) swaps them. Always check `build/rs3d_map.json` for exact callee prototypes.
 - **RS-4 — Ternary clamp (`bnezl` vs `beqzl`)**: In GCC 2.8.1, `x = (x > C) ? C : x;` emits `li v1, C; sltiu v0, x, C+1; bnezl v0, +8; move v1, x; move x, v1` instead of `if (x > C) x = C;` (`sltiu; beqzl; li x, C`).
-- **RS-5 — `sqrtf` vs `f5_sqrtf`**: MusyX `s_3d.c` uses GCC's built-in `extern float sqrtf(float);` (`sqrt.s` + NaN fallback call), whereas Factor 5 engine/game code that emits bare `sqrt.s`/`abs.s` uses `#include "f5_fpu_intrinsics.h"` (`f5_sqrtf`/`f5_fabsf`).
+- **RS-5 — `sqrtf` vs `f5_sqrtf`**: MusyX `s_3d.c` uses GCC's built-in `extern float sqrtf(float);` (`sqrt.s` + NaN fallback call), whereas Factor 5 engine/game code that emits bare `sqrt.s`/`abs.s` uses `#include "re2_fpu_intrinsics.h"` (`f5_sqrtf`/`f5_fabsf`).
 - **RS-6 — Unmapped `.data`/`.bss`/`COMMON`**: Never define non-`extern` globals or `static` mutable buffers in partial TUs before full-segment consolidation; `promote_tus.py` rejects any `.data`/`.bss`/`COMMON` emission.
 
 ---

@@ -58,9 +58,9 @@ typedef struct {
 } WeaponHitConeParams;
 typedef s32 (*PartnerGunStateFn)();
 
-extern F5_FPTR_CELL(PartnerGunStateFn) k_partner_gun_state_table[];
+extern RE2_FPTR_CELL(PartnerGunStateFn) k_partner_gun_state_table[];
 extern u8 k_adaai_enemy_class_table[];
-extern F5_FPTR_CELL(PartnerFireAngleFn) k_partner_gun_fire_angle_table[];
+extern RE2_FPTR_CELL(PartnerFireAngleFn) k_partner_gun_fire_angle_table[];
 extern PartnerAimAnimTable k_partner_aim_anim_ids;
 extern Re2EspWork g_esp_slot_pool[];
 extern WeaponHitConeParams k_partner_gun_hit_cone_params[];
@@ -76,7 +76,7 @@ extern void wpn_spawn_water_splash_ring(void *);
 extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 
 void partner_gun_dispatch_state(Re2Actor *partner, s32 anim_data, s32 skel_data) {
-    F5_FPTR_GET(k_partner_gun_state_table[partner->routine.bytes.routine_2], PartnerGunStateFn)();
+    RE2_FPTR_GET(k_partner_gun_state_table[partner->routine.bytes.routine_2], PartnerGunStateFn)();
 }
 
 void partner_gun_noop_a(void) {
@@ -95,10 +95,10 @@ void partner_gun_draw_weapon(Re2Actor *partner, s32 anim_data, s32 skel_data) {
             wpn_spawn_water_splash_ring(partner);
         }
     case PARTNER_DRAW_ANIMATE:
-        if (F5_PTR_GET(partner->target_actor, Re2Actor) != partner) {
-            actor_turn_toward_xz(partner, F5_PTR_GET(partner->target_actor, Re2Actor)->pos_x.w, F5_PTR_GET(partner->target_actor, Re2Actor)->pos_z.w, PARTNER_TURN_SPEED);
+        if (RE2_PTR_GET(partner->target_actor, Re2Actor) != partner) {
+            actor_turn_toward_xz(partner, RE2_PTR_GET(partner->target_actor, Re2Actor)->pos_x.w, RE2_PTR_GET(partner->target_actor, Re2Actor)->pos_z.w, PARTNER_TURN_SPEED);
         }
-        partner->routine.bytes.routine_3 += skelanim_step_euler_keyframe(partner, F5_PTR(void, anim_data), F5_PTR(void, skel_data), PARTNER_ANIM_STEP_NORMAL);
+        partner->routine.bytes.routine_3 += skelanim_step_euler_keyframe(partner, RE2_PTR(void, anim_data), RE2_PTR(void, skel_data), PARTNER_ANIM_STEP_NORMAL);
         break;
     case PARTNER_DRAW_DONE:
         partner->routine.s16s.lo = PARTNER_SUB_STATE_AIM_READY;
@@ -108,7 +108,7 @@ void partner_gun_draw_weapon(Re2Actor *partner, s32 anim_data, s32 skel_data) {
 }
 
 void partner_gun_check_target_alive(Re2Actor *partner) {
-    Re2Actor *p = F5_PTR_GET(partner->target_actor, Re2Actor);
+    Re2Actor *p = RE2_PTR_GET(partner->target_actor, Re2Actor);
 
     if (p->invuln_timer == 0 && p->hp >= 0) {
         if (!(p->status_flags & PARTNER_ATTR_TARGET_DOWN)) {
@@ -143,7 +143,7 @@ void partner_gun_check_fire_angle(Re2Actor *partner) {
         return;
     }
     if (!(partner->target_dist & PARTNER_AIM_FLAG_LOCKED_MASK) || (partner->anim_state.bytes.routine_2 == 0)) {
-        F5_FPTR_GET(k_partner_gun_fire_angle_table[k_adaai_enemy_class_table[F5_PTR_GET(partner->target_actor, Re2Actor)->id - EM_ID_ZOMBIE_COP]], PartnerFireAngleFn)(partner, partner->status_flags);
+        RE2_FPTR_GET(k_partner_gun_fire_angle_table[k_adaai_enemy_class_table[RE2_PTR_GET(partner->target_actor, Re2Actor)->id - EM_ID_ZOMBIE_COP]], PartnerFireAngleFn)(partner, partner->status_flags);
     }
 }
 
@@ -154,12 +154,12 @@ void partner_gun_hold_aim_wait(Re2Actor *partner, s32 anim_data, s32 skel_data) 
     if (partner->routine.bytes.routine_3 == 0) {
         s32 v;
         partner->routine.bytes.routine_3 = 1;
-        if ((F5_PTR_ADDR(partner) << 1) & 1U) { idx = anim_data; }
+        if ((RE2_PTR_ADDR(partner) << 1) & 1U) { idx = anim_data; }
         v = tbl.a[idx & HALFWORD_MASK];
         partner->timer = PARTNER_HOLD_AIM_FRAMES;
         partner->anim_state.s_word = (v << 24) + PARTNER_ANIM_AIM_BASE_FLAGS;
     }
-    skelanim_step_euler_keyframe(partner, F5_PTR(void, anim_data), F5_PTR(void, skel_data), PARTNER_ANIM_STEP_NORMAL);
+    skelanim_step_euler_keyframe(partner, RE2_PTR(void, anim_data), RE2_PTR(void, skel_data), PARTNER_ANIM_STEP_NORMAL);
     if (--partner->timer == 0) {
         partner->routine.s16s.lo = PARTNER_SUB_STATE_HOLSTER;
     }
@@ -182,14 +182,14 @@ void partner_gun_fire_shot(Re2Actor *partner, s32 anim_data, s32 skel_data) {
         partner->routine.bytes.routine_3 = 1;
         partner->anim_state.s_word = (arr[partner->target_dist >> 13] << 24) + PARTNER_ANIM_AIM_BASE_FLAGS;
         partner->id = 1;
-        wpn_update_aim_elevation(partner, F5_PTR_GET(partner->parts, Re2PartsWork)[14].world_y.w, 3);
+        wpn_update_aim_elevation(partner, RE2_PTR_GET(partner->parts, Re2PartsWork)[14].world_y.w, 3);
         partner->id = saved;
         wpn_reset_hit_seq(partner, &k_partner_gun_hit_cone_params[k_wpn_aim_pitch_to_cone_idx[(u32)partner->be_flg >> 29]]);
         partner->ai_flags_2b8 &= PARTNER_AI_FLAG_CLEAR_CAN_FIRE;
         if (partner->water_y != 0 && partner->water_y < partner->ground_y) {
             wpn_spawn_water_splash_ring(partner);
         }
-        p = F5_PTR_GET(partner->parts, Re2PartsWork)[11].world_mtx;
+        p = RE2_PTR_GET(partner->parts, Re2PartsWork)[11].world_mtx;
         sv.vx = PARTNER_MUZZLE_OFS_X;
         sv.vy = PARTNER_MUZZLE_OFS_Y;
         sv.vz = PARTNER_MUZZLE_OFS_Z;
@@ -201,7 +201,7 @@ void partner_gun_fire_shot(Re2Actor *partner, s32 anim_data, s32 skel_data) {
     if (res != 0 && res != INVALID_IDX_U8) {
         partner->ai_flags_2b8 |= PARTNER_AI_FLAG_CAN_FIRE;
     }
-    if (skelanim_step_euler_keyframe(partner, F5_PTR(void, anim_data), F5_PTR(void, skel_data), PARTNER_ANIM_STEP_NORMAL) != 0) {
+    if (skelanim_step_euler_keyframe(partner, RE2_PTR(void, anim_data), RE2_PTR(void, skel_data), PARTNER_ANIM_STEP_NORMAL) != 0) {
         partner->routine.s16s.lo = PARTNER_SUB_STATE_AIM_READY;
     }
 }
@@ -215,7 +215,7 @@ void partner_gun_holster_weapon(Re2Actor *partner, s32 anim_data, s32 skel_data)
         partner->routine.bytes.routine_3 = 1U;
         partner->anim_state.s_word = PARTNER_ANIM_HOLSTER_GUN;
     }
-    if (skelanim_step_euler_keyframe(partner, F5_PTR(void, anim_data), F5_PTR(void, skel_data), PARTNER_ANIM_STEP_HOLSTER) != 0) {
+    if (skelanim_step_euler_keyframe(partner, RE2_PTR(void, anim_data), RE2_PTR(void, skel_data), PARTNER_ANIM_STEP_HOLSTER) != 0) {
         partner->routine.s_word = RE2_RTN_MOVE_0;
         partner->shoot_cooldown = PARTNER_HOLSTER_COOLDOWN;
         partner->ik_flg &= PARTNER_COMBAT_FLAG_CLEAR_MASK;
@@ -231,7 +231,7 @@ void partner_gun_recoil_recover(Re2Actor *partner, s32 anim_data, s32 skel_data)
         partner->routine.bytes.routine_3 = 1U;
         partner->anim_state.s_word = PARTNER_ANIM_RECOIL_RECOVER;
     }
-    if (skelanim_step_euler_keyframe(partner, F5_PTR(void, anim_data), F5_PTR(void, skel_data), PARTNER_ANIM_STEP_NORMAL) != 0) {
+    if (skelanim_step_euler_keyframe(partner, RE2_PTR(void, anim_data), RE2_PTR(void, skel_data), PARTNER_ANIM_STEP_NORMAL) != 0) {
         partner->routine.s16s.lo = PARTNER_SUB_STATE_AIM_READY;
     }
 }
@@ -251,7 +251,7 @@ void partner_gun_track_target_yaw(Re2Actor *partner) {
         partner->anim_state.s_word = PARTNER_ANIM_TRACK_TURN;
 
     case PARTNER_TRACK_TURN:
-        target = F5_PTR_GET(partner->target_actor, Re2Actor);
+        target = RE2_PTR_GET(partner->target_actor, Re2Actor);
         actor_turn_toward_xz(partner, target->pos_x.w, target->pos_z.w, PARTNER_TURN_SPEED);
         if (actor_calc_turn_step_xz(partner, target->pos_x.w, target->pos_z.w, PARTNER_TURN_TOLERANCE) == 0) {
             partner->routine.s16s.lo = PARTNER_SUB_STATE_AIM_READY;

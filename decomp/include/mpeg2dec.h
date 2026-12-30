@@ -12,13 +12,13 @@
 #include "types.h"
 
 struct layer_data {
-    F5_PTR_CELL(u8) Rdbfr;
+    RE2_PTR_CELL(u8) Rdbfr;
     s32 Infile;
-    F5_PTR_CELL(u8) Rdptr;
+    RE2_PTR_CELL(u8) Rdptr;
     u32 Bfr;
     s32 Incnt;
     s32 Bitcnt;
-    F5_PTR_CELL(u8) Rdmax;
+    RE2_PTR_CELL(u8) Rdmax;
     s32 intra_quantizer_matrix[64];
     s32 non_intra_quantizer_matrix[64];
     s32 chroma_intra_quantizer_matrix[64];

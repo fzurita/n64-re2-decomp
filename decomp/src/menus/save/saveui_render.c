@@ -243,11 +243,11 @@ typedef struct {
 } Chunk32;
 typedef struct {
     s32 cmd_type;
-    F5_PTR_CELL(void) param_ptr;
+    RE2_PTR_CELL(void) param_ptr;
 } SaveUiPakMsg;
 typedef struct {
     u32 device_id;
-    F5_PTR_CELL(void) result_ptr;
+    RE2_PTR_CELL(void) result_ptr;
     s32 offset;
     s32 write_flag;
     s32 reserved;
@@ -261,8 +261,8 @@ typedef struct {
             u8 note_name[0x12];
         } s;
     } u;
-    F5_PTR_CELL(void) data_buf;
-    F5_PTR_CELL(void) reply_mq;
+    RE2_PTR_CELL(void) data_buf;
+    RE2_PTR_CELL(void) reply_mq;
 } SaveUiFileIoReq;
 typedef struct {
     s32 magic;
@@ -295,12 +295,12 @@ extern Str6 k_saveui_note_name_prefix;
 extern volatile s32 g_saveui_pak_io_result;
 extern SaveUiPakMsg g_saveui_sipak_req;
 extern SaveUiFileIoReq g_saveui_fileio_param;
-extern F5_PTR_CELL(void) g_saveui_fileio_reply_mq_ptr;
+extern RE2_PTR_CELL(void) g_saveui_fileio_reply_mq_ptr;
 extern s32 g_saveui_reply_mesg_queue;
 extern SaveUiSramSlot g_saveui_sram_slots[];
 extern u8 g_game_state[];
 extern Re2StatusWork g_stat_work;
-extern F5_PTR_CELL(u8) g_saveui_work_ptr;
+extern RE2_PTR_CELL(u8) g_saveui_work_ptr;
 
 typedef void *OSMesg;
 extern void fade_set_channel_rect(s32, s32, s32, void *);
@@ -333,7 +333,7 @@ void saveui_draw_cursor(s32 x, s32 y);
 void saveui_render_screen(s32 screen_mode, s32 is_load_mode, s32 cursor_row, s32 msg_idx) {
     u8 buf[SAVEUI_LINE_BUF_SIZE];
     SaveUiRect box;
-    SaveUiWork *p = F5_PTR_GET(g_saveui_work_ptr, SaveUiWork);
+    SaveUiWork *p = RE2_PTR_GET(g_saveui_work_ptr, SaveUiWork);
     s32 fade_flag = 0;
 
     switch (screen_mode) {
@@ -376,7 +376,7 @@ void saveui_render_screen(s32 screen_mode, s32 is_load_mode, s32 cursor_row, s32
             box.y = p->rect_y;
             box.w = p->rect_w;
             box.h = p->rect_h;
-            ((Re2GameState *)g_game_state)->ot_cur = F5_PTR_ADDR(prim_draw_tile(F5_PTR(void, ((Re2GameState *)g_game_state)->ot_cur), &box));
+            ((Re2GameState *)g_game_state)->ot_cur = RE2_PTR_ADDR(prim_draw_tile(RE2_PTR(void, ((Re2GameState *)g_game_state)->ot_cur), &box));
             for (i = 0; i < (p->scroll_offset_y != 0 ? 6U : 5U); i++) {
                 u32 slot;
                 s32 y;
@@ -550,7 +550,7 @@ void saveui_render_screen(s32 screen_mode, s32 is_load_mode, s32 cursor_row, s32
         break;
     case SAVEUI_SCREEN_STATUS_MSG:
         if (msg_idx != 4) {
-            if (F5_PTR_GET(g_saveui_work_ptr, SaveUiWork)->device_mode == 0) {
+            if (RE2_PTR_GET(g_saveui_work_ptr, SaveUiWork)->device_mode == 0) {
                 font_draw_encoded_str(saveui_get_text_center_x(SAVEUI_MSG_DEVICE_SRAM), SAVEUI_HEADER_Y, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[SAVEUI_MSG_DEVICE_SRAM]], SAVEUI_FONT_STYLE_STD);
             } else {
                 font_draw_encoded_str(saveui_get_text_center_x(SAVEUI_MSG_DEVICE_PAK), SAVEUI_HEADER_Y, &k_saveui_msg_text_pool[k_saveui_msg_text_offsets[SAVEUI_MSG_DEVICE_PAK]], SAVEUI_FONT_STYLE_STD);
@@ -588,7 +588,7 @@ void saveui_render_screen(s32 screen_mode, s32 is_load_mode, s32 cursor_row, s32
 }
 
 void saveui_draw_cursor(s32 x, s32 y) {
-    if (F5_PTR_GET(g_saveui_work_ptr, u8)[1] == 0) {
+    if (RE2_PTR_GET(g_saveui_work_ptr, u8)[1] == 0) {
         msg_printf_large(x, y, 0, 0, &k_saveui_cursor_glyph_str, 0);
     }
 }
@@ -603,7 +603,7 @@ void saveui_map_slot_indices(u8 *slot_map) {
     }
     for (i = 0; i < SAVEUI_MAX_SLOTS_U; i++) {
         s32 y;
-        base = F5_PTR_GET(g_saveui_work_ptr, u8);
+        base = RE2_PTR_GET(g_saveui_work_ptr, u8);
         if (i >= base[SAVEUI_WORK_DIR_COUNT_OFF]) {
             break;
         }
@@ -620,7 +620,7 @@ s32 saveui_load_slot_headers(u8 *slot_map) {
     s32 off;
     s32 res;
 
-    s1 = F5_PTR_GET(g_saveui_work_ptr, u8);
+    s1 = RE2_PTR_GET(g_saveui_work_ptr, u8);
     g_saveui_io_progress_step = 6;
     saveui_filter_dir_entries(*s1, s1 + SAVEUI_WORK_DIR_OFF, SAVEUI_GAME_CODE, SAVEUI_COMPANY_CODE);
     g_saveui_io_progress_step = 7;
@@ -784,9 +784,9 @@ s32 saveui_write_save_file(u8 *data_buf, u8 device_id, u8 *note_name, u16 game_c
     data_buf[3] = (data_size / SAVEUI_PAK_PAGE_SIZE) + ((data_size % SAVEUI_PAK_PAGE_SIZE) != 0);
     re2_strcpy(data_buf + 4, title_str);
     g_saveui_sipak_req.cmd_type = 7;
-    F5_PTR_SET(g_saveui_sipak_req.param_ptr, void, &g_saveui_fileio_param);
+    RE2_PTR_SET(g_saveui_sipak_req.param_ptr, void, &g_saveui_fileio_param);
     g_saveui_fileio_param.device_id = device_id;
-    F5_PTR_SET(g_saveui_fileio_param.result_ptr, void, (void *)&g_saveui_pak_io_result);
+    RE2_PTR_SET(g_saveui_fileio_param.result_ptr, void, (void *)&g_saveui_pak_io_result);
     g_saveui_fileio_param.u.s.data_size = data_size;
     g_saveui_fileio_param.u.s.company_code = company_code;
     g_saveui_fileio_param.u.s.game_code = game_code;
@@ -794,9 +794,9 @@ s32 saveui_write_save_file(u8 *data_buf, u8 device_id, u8 *note_name, u16 game_c
     re2_strncpy(g_saveui_fileio_param.u.s.ext_name, note_name + SAVEUI_NOTE_NAME_LEN, 4);
     g_saveui_fileio_param.write_flag = 1;
     g_saveui_fileio_param.offset = 0;
-    F5_PTR_SET(g_saveui_fileio_param.data_buf, void, data_buf);
-    F5_PTR_SET(g_saveui_fileio_param.reply_mq, void, &g_saveui_reply_mesg_queue);
-    if (*F5_PTR_GET(g_saveui_work_ptr, u8) == 0) {
+    RE2_PTR_SET(g_saveui_fileio_param.data_buf, void, data_buf);
+    RE2_PTR_SET(g_saveui_fileio_param.reply_mq, void, &g_saveui_reply_mesg_queue);
+    if (*RE2_PTR_GET(g_saveui_work_ptr, u8) == 0) {
         Chunk32 *hdr;
         s32 csum;
         SaveUiSramSlot *b;
@@ -806,7 +806,7 @@ s32 saveui_write_save_file(u8 *data_buf, u8 device_id, u8 *note_name, u16 game_c
             hdr = (Chunk32 *)(hbase + idx * (s32)sizeof(SaveUiSramSlot));
         }
         *hdr = g_saveui_fileio_param.u.c;
-        memcpy(g_saveui_sram_slots[idx].body, F5_PTR_GET(g_saveui_fileio_param.data_buf, void), g_saveui_fileio_param.u.s.data_size);
+        memcpy(g_saveui_sram_slots[idx].body, RE2_PTR_GET(g_saveui_fileio_param.data_buf, void), g_saveui_fileio_param.u.s.data_size);
         csum = sram_calc_checksum(hdr, SAVEUI_SRAM_CSUM_LEN);
         b = g_saveui_sram_slots;
         b[idx].checksum = csum;
@@ -819,7 +819,7 @@ s32 saveui_write_save_file(u8 *data_buf, u8 device_id, u8 *note_name, u16 game_c
         } else {
             g_saveui_pak_io_result = 0;
         }
-        osSendMesg(F5_PTR_GET(g_saveui_fileio_reply_mq_ptr, void), NULL, 0);
+        osSendMesg(RE2_PTR_GET(g_saveui_fileio_reply_mq_ptr, void), NULL, 0);
         return g_saveui_pak_io_result;
     }
     sipak_send_request_msg(&g_saveui_sipak_req);

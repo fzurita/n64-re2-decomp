@@ -299,7 +299,7 @@ if(PC_PORT_MATCHED_SOURCES)
 
   add_library(matched_game STATIC ${MATCHED_C})
   target_compile_definitions(matched_game PRIVATE
-    PC_PORT=1 RE2_HOST_PC=1 F5_HOST_PORT=1 F5_HOST_LP64=1 _LANGUAGE_C MAX_WBITS=14)
+    PC_PORT=1 RE2_HOST_PC=1 RE2_HOST_PORT=1 RE2_HOST_LP64=1 _LANGUAGE_C MAX_WBITS=14)
   target_include_directories(matched_game PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/../decomp/include
     ${CMAKE_CURRENT_SOURCE_DIR}/../decomp/include/ultralib

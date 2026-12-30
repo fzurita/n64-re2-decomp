@@ -71,7 +71,7 @@ void bgmseq_start_or_toggle(s16 slot_idx, u8 play_mode, s32 reserved, s16 start_
                     sndSeqStop(g_bgmseq_slots[slot_idx].seq_handles[i]);
                 }
             }
-            g_bgmseq_slots[slot_idx].seq_handles[i] = sndSeqPlay(g_bgmseq_slots[slot_idx].group_id, g_bgmseq_slots[slot_idx].song_ids[i], F5_PTR(void, g_bgmseq_slots[slot_idx].track_data[i]), NULL);
+            g_bgmseq_slots[slot_idx].seq_handles[i] = sndSeqPlay(g_bgmseq_slots[slot_idx].group_id, g_bgmseq_slots[slot_idx].song_ids[i], RE2_PTR(void, g_bgmseq_slots[slot_idx].track_data[i]), NULL);
             g_bgmseq_slots[slot_idx].state = -2;
             if (start_muted != 0) {
                 g_bgmseq_slots[slot_idx].track_vols[i] = 0;

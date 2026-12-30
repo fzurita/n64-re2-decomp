@@ -110,7 +110,7 @@ def audit_4b_4c(src_root):
                 gn += 1
         if gn:
             gptr_by_file[rel] = gn
-        # 4C: raw struct pointer fields (not wrapped in F5_PTR_CELL / F5_FPTR_CELL)
+        # 4C: raw struct pointer fields (not wrapped in RE2_PTR_CELL / RE2_FPTR_CELL)
         sn = 0
         bd = 0
         in_st = False
@@ -121,11 +121,11 @@ def audit_4b_4c(src_root):
                     body = s[s.index("{") + 1:s.rindex("}")]
                     for stmt in body.split(";"):
                         st = stmt.strip()
-                        if st and "*" in st and "F5_PTR_CELL" not in st and "F5_FPTR_CELL" not in st:
+                        if st and "*" in st and "RE2_PTR_CELL" not in st and "RE2_FPTR_CELL" not in st:
                             sn += 1
                     continue
                 in_st = True
-            if in_st and bd >= 1 and s.endswith(";") and "F5_PTR_CELL" not in s and "F5_FPTR_CELL" not in s:
+            if in_st and bd >= 1 and s.endswith(";") and "RE2_PTR_CELL" not in s and "RE2_FPTR_CELL" not in s:
                 if "*" in s and not s.startswith(("typedef ", "extern ", "#")):
                     sn += 1
             bd += ln.count("{") - ln.count("}")

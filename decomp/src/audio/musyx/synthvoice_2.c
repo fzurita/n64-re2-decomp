@@ -132,7 +132,7 @@ void vidInit(void) {
 #pragma pack(push, 4)
 #pragma pack(pop)
 static __inline__ VID_LIST *get_vidlist_u1(u32 vid) {
-  VID_LIST *vl = F5_PTR(VID_LIST, vidRoot);
+  VID_LIST *vl = RE2_PTR(VID_LIST, vidRoot);
   while (vl != NULL) {
     if (vl->vid == vid) {
       return vl;
@@ -140,7 +140,7 @@ static __inline__ VID_LIST *get_vidlist_u1(u32 vid) {
     if (vl->vid > vid) {
       break;
     }
-    vl = F5_PTR(struct VID_LIST, vl->next);
+    vl = RE2_PTR(struct VID_LIST, vl->next);
   }
   return NULL;
 }
@@ -153,22 +153,22 @@ static __inline__ u32 get_newvid_u1() {
   return vid;
 }
 
-static __inline__ void vidRemove_u1(F5_PTR_CELL(VID_LIST) *vidList) {
-  if (F5_PTR(struct VID_LIST, (F5_PTR_LOAD(vidList, VID_LIST))->prev) != NULL) {
-    F5_PTR(struct VID_LIST, (F5_PTR_LOAD(vidList, VID_LIST))->prev)->next = (F5_PTR_LOAD(vidList, VID_LIST))->next;
+static __inline__ void vidRemove_u1(RE2_PTR_CELL(VID_LIST) *vidList) {
+  if (RE2_PTR(struct VID_LIST, (RE2_PTR_LOAD(vidList, VID_LIST))->prev) != NULL) {
+    RE2_PTR(struct VID_LIST, (RE2_PTR_LOAD(vidList, VID_LIST))->prev)->next = (RE2_PTR_LOAD(vidList, VID_LIST))->next;
   } else {
-    vidRoot = (u32)F5_PTR(struct VID_LIST, (F5_PTR_LOAD(vidList, VID_LIST))->next);
+    vidRoot = (u32)RE2_PTR(struct VID_LIST, (RE2_PTR_LOAD(vidList, VID_LIST))->next);
   }
-  if (F5_PTR(struct VID_LIST, (F5_PTR_LOAD(vidList, VID_LIST))->next) != NULL) {
-    F5_PTR(struct VID_LIST, (F5_PTR_LOAD(vidList, VID_LIST))->next)->prev = (F5_PTR_LOAD(vidList, VID_LIST))->prev;
+  if (RE2_PTR(struct VID_LIST, (RE2_PTR_LOAD(vidList, VID_LIST))->next) != NULL) {
+    RE2_PTR(struct VID_LIST, (RE2_PTR_LOAD(vidList, VID_LIST))->next)->prev = (RE2_PTR_LOAD(vidList, VID_LIST))->prev;
   }
-  (F5_PTR_LOAD(vidList, VID_LIST))->next =vidFree;
+  (RE2_PTR_LOAD(vidList, VID_LIST))->next =vidFree;
   if (vidFree != 0) {
-    F5_PTR(VID_LIST, vidFree)->prev = F5_PTR_ADDR(F5_PTR_LOAD(vidList, VID_LIST));
+    RE2_PTR(VID_LIST, vidFree)->prev = RE2_PTR_ADDR(RE2_PTR_LOAD(vidList, VID_LIST));
   }
-  (F5_PTR_LOAD(vidList, VID_LIST))->prev = (u32)NULL;
+  (RE2_PTR_LOAD(vidList, VID_LIST))->prev = (u32)NULL;
   vidFree = (u32)*vidList;
-  F5_PTR_STORE(vidList, VID_LIST, NULL);
+  RE2_PTR_STORE(vidList, VID_LIST, NULL);
 }
 
 static __inline__ void _voiceInitFreeList_n64_u1(void) {
@@ -196,7 +196,7 @@ static __inline__ void _voiceInitPrioSort_n64_u1(void) {
 }
 
 static __inline__ VID_LIST *_get_vidlist_n64_u1(u32 vid) {
-  VID_LIST *vl = F5_PTR(VID_LIST, vidRoot);
+  VID_LIST *vl = RE2_PTR(VID_LIST, vidRoot);
   while (vl != NULL) {
     if (vl->vid == vid) {
         return vl;
@@ -204,7 +204,7 @@ static __inline__ VID_LIST *_get_vidlist_n64_u1(u32 vid) {
     if (vl->vid > vid) {
         break;
     }
-    vl = F5_PTR(struct VID_LIST, vl->next);
+    vl = RE2_PTR(struct VID_LIST, vl->next);
   }
   return NULL;
 }
@@ -221,7 +221,7 @@ static __inline__ u32 _vidGetInternalId_n64_u1(u32 vid) {
 
 static __inline__ void _voiceKill_n64_u1(u32 vi) {
   SYNTH_VOICE *sv = &synthVoice[vi];
-  if (F5_PTR(MSTEP, sv->addr) != NULL) {
+  if (RE2_PTR(MSTEP, sv->addr) != NULL) {
     vidRemoveVoiceReferences(sv);
     sv->age = 0;
     sv->cFlags &= ~3;

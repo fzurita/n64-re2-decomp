@@ -67,15 +67,15 @@ extern Re2GameState g_game_state;
 extern u32 g_common_flags;
 extern u32 g_zapping_event_flags;
 extern Re2MsgWork g_msg_work;
-extern F5_PTR_CELL(PcTermWorkRpdView) g_pc_term_work_ptr;
+extern RE2_PTR_CELL(PcTermWorkRpdView) g_pc_term_work_ptr;
 extern u8 k_pc_rpd_text_blob[];
 extern u16 k_pc_rpd_text_offsets[];
 extern u32 g_pc_rpd_stream_advance_flag;
 extern u32 g_pc_rpd_stream_done_flag;
 extern u8 g_pc_rpd_task_state;
 extern u8 g_pc_rpd_keycard_slot;
-extern F5_PTR_CELL(u8) g_pc_rpd_prompt_str_ptr;
-extern F5_PTR_CELL(u8) g_pc_rpd_status_str_ptr;
+extern RE2_PTR_CELL(u8) g_pc_rpd_prompt_str_ptr;
+extern RE2_PTR_CELL(u8) g_pc_rpd_status_str_ptr;
 
 void main_set_room_camera_cut(s32);
 void msg_open_dialogue(s32, s32, s32, u32);
@@ -95,7 +95,7 @@ s32 statcore_find_item_slot(s32);
 void statcore_compact_inventory(void);
 
 void pc_rpd_door_lock_task(void) {
-    PcTermWorkRpdView *work = F5_PTR_GET(g_pc_term_work_ptr, PcTermWorkRpdView);
+    PcTermWorkRpdView *work = RE2_PTR_GET(g_pc_term_work_ptr, PcTermWorkRpdView);
     u32 state;
     s32 i;
 
@@ -118,15 +118,15 @@ void pc_rpd_door_lock_task(void) {
             break;
         }
         if (g_pc_rpd_stream_advance_flag != 0) {
-            F5_PTR_SET(g_pc_rpd_status_str_ptr, u8, 0);
-            F5_PTR_SET(g_pc_rpd_prompt_str_ptr, u8, 0);
+            RE2_PTR_SET(g_pc_rpd_status_str_ptr, u8, 0);
+            RE2_PTR_SET(g_pc_rpd_prompt_str_ptr, u8, 0);
         }
         state = g_game_state.pc_sub_state;
         switch (state) {
         case PC_RPD_STATE_INIT:
-            F5_PTR_SET(g_pc_term_work_ptr, PcTermWorkRpdView, F5_PTR(PcTermWorkRpdView, g_game_state.morph_pool_ptr));
+            RE2_PTR_SET(g_pc_term_work_ptr, PcTermWorkRpdView, RE2_PTR(PcTermWorkRpdView, g_game_state.morph_pool_ptr));
             g_game_state.morph_pool_ptr += PC_TERM_WORK_SIZE;
-            work = F5_PTR_GET(g_pc_term_work_ptr, PcTermWorkRpdView);
+            work = RE2_PTR_GET(g_pc_term_work_ptr, PcTermWorkRpdView);
             pc_term_open_session(g_game_state.char_slot_flags >> 4, 1);
             g_pc_rpd_keycard_slot = statcore_find_item_slot(ITEM_ID_RPD_KEYCARD);
             if ((s8)g_pc_rpd_keycard_slot < 0) {
@@ -137,7 +137,7 @@ void pc_rpd_door_lock_task(void) {
             g_game_state.pc_sub_state = PC_RPD_STATE_PRINT_HEADER;
 
         case PC_RPD_STATE_PRINT_HEADER:
-            F5_PTR_SET(g_pc_rpd_status_str_ptr, u8, &k_pc_rpd_text_blob[k_pc_rpd_text_offsets[0]]);
+            RE2_PTR_SET(g_pc_rpd_status_str_ptr, u8, &k_pc_rpd_text_blob[k_pc_rpd_text_offsets[0]]);
             pc_term_print_stream(1, k_str_rpd_door_lock_hdr, &g_pc_rpd_stream_done_flag);
             if (g_pc_rpd_stream_done_flag & g_pc_rpd_stream_advance_flag) {
                 g_game_state.pc_sub_state = PC_RPD_STATE_CHECK_STATUS;
@@ -146,15 +146,15 @@ void pc_rpd_door_lock_task(void) {
 
         case PC_RPD_STATE_CHECK_STATUS:
             if (bitflag_test(&g_common_flags, COMMON_FLAG_RPD_LOCKS_OPEN) != 0) {
-                F5_PTR_SET(g_pc_rpd_prompt_str_ptr, u8, &k_pc_rpd_text_blob[k_pc_rpd_text_offsets[1]]);
-                F5_PTR_SET(g_pc_rpd_status_str_ptr, u8, &k_pc_rpd_text_blob[k_pc_rpd_text_offsets[2]]);
+                RE2_PTR_SET(g_pc_rpd_prompt_str_ptr, u8, &k_pc_rpd_text_blob[k_pc_rpd_text_offsets[1]]);
+                RE2_PTR_SET(g_pc_rpd_status_str_ptr, u8, &k_pc_rpd_text_blob[k_pc_rpd_text_offsets[2]]);
                 pc_term_print_stream(1, k_str_rpd_doors_released, &g_pc_rpd_stream_done_flag);
                 if (g_pc_rpd_stream_done_flag & g_pc_rpd_stream_advance_flag) {
                     g_game_state.pc_sub_state = PC_RPD_STATE_CLOSE;
                 }
             } else {
-                F5_PTR_SET(g_pc_rpd_prompt_str_ptr, u8, &k_pc_rpd_text_blob[k_pc_rpd_text_offsets[3]]);
-                F5_PTR_SET(g_pc_rpd_status_str_ptr, u8, &k_pc_rpd_text_blob[k_pc_rpd_text_offsets[4]]);
+                RE2_PTR_SET(g_pc_rpd_prompt_str_ptr, u8, &k_pc_rpd_text_blob[k_pc_rpd_text_offsets[3]]);
+                RE2_PTR_SET(g_pc_rpd_status_str_ptr, u8, &k_pc_rpd_text_blob[k_pc_rpd_text_offsets[4]]);
                 pc_term_print_stream(1, k_str_rpd_doors_locked, &g_pc_rpd_stream_done_flag);
                 if (g_pc_rpd_stream_done_flag & g_pc_rpd_stream_advance_flag) {
                     g_game_state.pc_sub_state = PC_RPD_STATE_CARD_KEY_HINT;
@@ -163,8 +163,8 @@ void pc_rpd_door_lock_task(void) {
             break;
 
         case PC_RPD_STATE_CARD_KEY_HINT:
-            F5_PTR_SET(g_pc_rpd_prompt_str_ptr, u8, &k_pc_rpd_text_blob[k_pc_rpd_text_offsets[5]]);
-            F5_PTR_SET(g_pc_rpd_status_str_ptr, u8, &k_pc_rpd_text_blob[k_pc_rpd_text_offsets[6]]);
+            RE2_PTR_SET(g_pc_rpd_prompt_str_ptr, u8, &k_pc_rpd_text_blob[k_pc_rpd_text_offsets[5]]);
+            RE2_PTR_SET(g_pc_rpd_status_str_ptr, u8, &k_pc_rpd_text_blob[k_pc_rpd_text_offsets[6]]);
             pc_term_print_stream(1, k_str_rpd_card_key_hint, &g_pc_rpd_stream_done_flag);
             if (g_pc_rpd_stream_done_flag & g_pc_rpd_stream_advance_flag) {
                 if (bitflag_test(&g_common_flags, COMMON_FLAG_RPD_LOCKS_OPEN) != 0) {
@@ -210,7 +210,7 @@ void pc_rpd_door_lock_task(void) {
             break;
 
         case PC_RPD_STATE_CHECK_ID_CARD:
-            F5_PTR_SET(g_pc_rpd_status_str_ptr, u8, &k_pc_rpd_text_blob[k_pc_rpd_text_offsets[7]]);
+            RE2_PTR_SET(g_pc_rpd_status_str_ptr, u8, &k_pc_rpd_text_blob[k_pc_rpd_text_offsets[7]]);
             pc_term_print_stream(1, k_str_rpd_checking_id_card, &g_pc_rpd_stream_done_flag);
             if (g_pc_rpd_stream_done_flag != 0) {
                 g_game_state.pc_sub_state = PC_RPD_STATE_UNLOCK_CUTSCENE;
@@ -254,7 +254,7 @@ void pc_rpd_door_lock_task(void) {
             break;
 
         case PC_RPD_STATE_PRINT_RELEASED:
-            F5_PTR_SET(g_pc_rpd_status_str_ptr, u8, &k_pc_rpd_text_blob[k_pc_rpd_text_offsets[8]]);
+            RE2_PTR_SET(g_pc_rpd_status_str_ptr, u8, &k_pc_rpd_text_blob[k_pc_rpd_text_offsets[8]]);
             pc_term_print_stream(1, k_str_rpd_lock_released_ok, &g_pc_rpd_stream_done_flag);
             if (g_pc_rpd_stream_done_flag & g_pc_rpd_stream_advance_flag) {
                 g_game_state.pc_sub_state = PC_RPD_STATE_CLOSE;
@@ -262,7 +262,7 @@ void pc_rpd_door_lock_task(void) {
             break;
 
         case PC_RPD_STATE_PRESS_ANY_KEY:
-            F5_PTR_SET(g_pc_rpd_status_str_ptr, u8, &k_pc_rpd_text_blob[k_pc_rpd_text_offsets[9]]);
+            RE2_PTR_SET(g_pc_rpd_status_str_ptr, u8, &k_pc_rpd_text_blob[k_pc_rpd_text_offsets[9]]);
             pc_term_print_stream(1, k_str_rpd_press_any_key, &g_pc_rpd_stream_done_flag);
             g_pc_rpd_task_state = PC_RPD_INPUT_ANY_KEY;
             if (g_pc_rpd_stream_done_flag & g_pc_rpd_stream_advance_flag) {
@@ -292,10 +292,10 @@ void pc_rpd_door_lock_task(void) {
     }
 
     if ((g_pc_rpd_stream_advance_flag & g_pc_rpd_stream_done_flag) || state != g_game_state.pc_sub_state) {
-        F5_PTR_SET(g_pc_rpd_status_str_ptr, u8, 0);
+        RE2_PTR_SET(g_pc_rpd_status_str_ptr, u8, 0);
         g_pc_rpd_stream_done_flag = 0;
         g_pc_rpd_stream_advance_flag = 0;
-        F5_PTR_SET(g_pc_rpd_prompt_str_ptr, u8, 0);
+        RE2_PTR_SET(g_pc_rpd_prompt_str_ptr, u8, 0);
     }
     pc_term_build_glyph_entries(1);
     pc_term_render_sprites(PC_TERM_SPRITE_OT_Z);

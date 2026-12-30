@@ -291,14 +291,14 @@ typedef struct CrowActor {
     } phase_timer; /* 0x1f4 */
     s16 sub_timer; /* 0x1f6 */
     u8 pad_1f8[0x10];
-    F5_PTR_CELL(Re2ShadowSlot) shadow_slot; /* 0x208 */
+    RE2_PTR_CELL(Re2ShadowSlot) shadow_slot; /* 0x208 */
     u8 pad_20c[0x0C];
     s32 anim_ptr_b; /* 0x218 */
     u8 pad_21c[8];
     s32 grapple_anim_a; /* 0x224 */
     s32 grapple_anim_b; /* 0x228 */
     u8 pad_22c[8];
-    F5_PTR_CELL(Re2PartsWork) parts; /* 0x234 */
+    RE2_PTR_CELL(Re2PartsWork) parts; /* 0x234 */
     u8 pad_238[0x24];
     s8 col_flag; /* 0x25c */
     s8 sound_bank; /* 0x25d */
@@ -332,15 +332,15 @@ typedef void (*CrowThinkFn)(CrowActor *);
 typedef void (*CrowActionFn)(CrowActor *, s32, s32);
 
 extern s32 g_player_pos;
-extern F5_FPTR_CELL(CrowThinkFn) k_crow_flock_think_tbl[];
-extern F5_FPTR_CELL(CrowActionFn) k_crow_flock_action_tbl[];
-extern F5_FPTR_CELL(CrowThinkFn) k_crow_solo_think_tbl[];
-extern F5_FPTR_CELL(CrowActionFn) k_crow_solo_action_tbl[];
+extern RE2_FPTR_CELL(CrowThinkFn) k_crow_flock_think_tbl[];
+extern RE2_FPTR_CELL(CrowActionFn) k_crow_flock_action_tbl[];
+extern RE2_FPTR_CELL(CrowThinkFn) k_crow_solo_think_tbl[];
+extern RE2_FPTR_CELL(CrowActionFn) k_crow_solo_action_tbl[];
 extern s32 k_gte_identity_mtx;
 extern s32 k_crow_damage_state_tbl;
 extern s32 k_crow_event_state_tbl;
 extern s32 k_crow_dead_state_tbl;
-extern F5_PTR_CELL(CrowActor) g_enemy_ptr_list[];
+extern RE2_PTR_CELL(CrowActor) g_enemy_ptr_list[];
 extern s32 k_crow_pl_pecked_state_tbl;
 
 extern void col_resolve_actor_all(CrowActor *);
@@ -380,7 +380,7 @@ typedef s32 (*CrowVoidFn)(void);
 
 extern u8 g_game_state[];
 extern u8 g_player_actor[];
-extern F5_FPTR_CELL(CrowMainStateFn) k_crow_main_state_tbl[];
+extern RE2_FPTR_CELL(CrowMainStateFn) k_crow_main_state_tbl[];
 
 extern void actor_apply_local_vel_xz(void *, s32);
 extern void actor_apply_local_vel_yz(void *, s32, s32);
@@ -421,7 +421,7 @@ void crow_update(CrowActor *actor) {
     } else {
         actor->col_off_y = 0;
     }
-    F5_FPTR_GET(k_crow_main_state_tbl[actor->routine.s.r0.u], CrowMainStateFn)(actor, actor->anim_ptr_a, actor->anim_ptr_b);
+    RE2_FPTR_GET(k_crow_main_state_tbl[actor->routine.s.r0.u], CrowMainStateFn)(actor, actor->anim_ptr_a, actor->anim_ptr_b);
     crow_update_shadow_scale(actor);
     crow_release_attack_lock(actor);
     col_resolve_actor_all(actor);
@@ -436,10 +436,10 @@ void crow_update_shadow_scale(CrowActor *actor) {
         height = actor->ground_y - actor->pos_y.full;
         if ((height - CROW_GROUND_CLEARANCE) > 0) {
             radius = CROW_SHADOW_SCALE_NUM / (s32) ((s32) (height + CROW_SHADOW_SCALE_BIAS) >> 1);
-            *(s32 *)&F5_PTR_GET(actor->shadow_slot, Re2ShadowSlot)->radius_x = (s32) (radius | (radius << 16));
+            *(s32 *)&RE2_PTR_GET(actor->shadow_slot, Re2ShadowSlot)->radius_x = (s32) (radius | (radius << 16));
             return;
         }
-        *(s32 *)&F5_PTR_GET(actor->shadow_slot, Re2ShadowSlot)->radius_x = CROW_SHADOW_DEFAULT_PACK;
+        *(s32 *)&RE2_PTR_GET(actor->shadow_slot, Re2ShadowSlot)->radius_x = CROW_SHADOW_DEFAULT_PACK;
     }
 }
 
@@ -468,10 +468,10 @@ void crow_init(CrowActor *actor, s32 anim_a, s32 anim_b) {
     actor->event_param_2 = 0;
     actor->event_param_3 = 0;
     actor->anim_cmd.word = 0;
-    skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
+    skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
     actor->sound_bank = 8;
     actor->col_flag = 0;
-    head_part = &F5_PTR_GET(actor->parts, Re2PartsWork)[2];
+    head_part = &RE2_PTR_GET(actor->parts, Re2PartsWork)[2];
     head_part->cur_rot_z = CROW_HEAD_IK_VEL;
     head_part->ang_vel_x = CROW_HEAD_IK_VEL;
     head_part->ik_limit_c = CROW_HEAD_IK_LIMIT_X;
@@ -494,13 +494,13 @@ void crow_init(CrowActor *actor, s32 anim_a, s32 anim_b) {
         actor->attr.flags = (u16) (actor->attr.flags & CROW_ATTR_CLEAR_EVENT);
         actor->routine.s.r1.s = (s8) (actor->attr.bytes.lo & BIT_MASK_4);
         actor->sub.f.crow_flags = (u16) (actor->sub.f.crow_flags | CROW_FLG_ALERTED);
-        F5_FPTR_GET(k_crow_main_state_tbl[actor->routine.s.r0.u], CrowMainStateFn)(actor, anim_a, anim_b);
+        RE2_FPTR_GET(k_crow_main_state_tbl[actor->routine.s.r0.u], CrowMainStateFn)(actor, anim_a, anim_b);
     }
     if (actor->attr.flags & CROW_ATTR_HIGH_PERCH) {
         actor->invuln_timer = S8_SIGN_BIT;
         actor->flags.s |= BE_FLAG_DAMAGEABLE;
     }
-    F5_FPTR_SET(((Re2GameState *)g_game_state)->em_pl_crow_cb, CrowPlPeckedCbFn, (CrowPlPeckedCbFn)crow_pl_pecked_dispatch);
+    RE2_FPTR_SET(((Re2GameState *)g_game_state)->em_pl_crow_cb, CrowPlPeckedCbFn, (CrowPlPeckedCbFn)crow_pl_pecked_dispatch);
 }
 
 void crow_ai_dispatch(CrowActor *actor, s32 anim_a, s32 anim_b) {
@@ -531,11 +531,11 @@ void crow_ai_dispatch(CrowActor *actor, s32 anim_a, s32 anim_b) {
         blk_path_update_enemy_route(actor, &g_player_pos, 0, 0);
     }
     if (actor->attr.flags & CROW_ATTR_SOLO_AI) {
-        F5_FPTR_GET(k_crow_solo_think_tbl[actor->routine.s.r1.u], CrowThinkFn)(actor);
-        F5_FPTR_GET(k_crow_solo_action_tbl[actor->routine.s.r1.u], CrowActionFn)(actor, anim_a, anim_b);
+        RE2_FPTR_GET(k_crow_solo_think_tbl[actor->routine.s.r1.u], CrowThinkFn)(actor);
+        RE2_FPTR_GET(k_crow_solo_action_tbl[actor->routine.s.r1.u], CrowActionFn)(actor, anim_a, anim_b);
     } else {
-        F5_FPTR_GET(k_crow_flock_think_tbl[actor->routine.s.r1.u], CrowThinkFn)(actor);
-        F5_FPTR_GET(k_crow_flock_action_tbl[actor->routine.s.r1.u], CrowActionFn)(actor, anim_a, anim_b);
+        RE2_FPTR_GET(k_crow_flock_think_tbl[actor->routine.s.r1.u], CrowThinkFn)(actor);
+        RE2_FPTR_GET(k_crow_flock_action_tbl[actor->routine.s.r1.u], CrowActionFn)(actor, anim_a, anim_b);
     }
 }
 
@@ -768,7 +768,7 @@ void crow_perch_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
         actor->sub.f.action_timer.u--;
         break;
     case CROW_PERCH_PLAY_ANIM_REV:
-        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_REV)) {
+        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_REV)) {
             actor->routine.s.lo.b.r2 = 0;
         }
         break;
@@ -777,12 +777,12 @@ void crow_perch_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
             sndmgr_queue_actor_sfx(6, actor);
         }
     case CROW_PERCH_PLAY_ANIM:
-        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL)) {
+        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL)) {
             actor->routine.s.lo.b.r2 = 0;
         }
         break;
     case CROW_PERCH_LOOK_OPEN:
-        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL)) {
+        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL)) {
             actor->routine.s.lo.b.r2 = CROW_PERCH_LOOK_PAUSE;
             actor->sub.f.action_timer.u = (actor_rand_u8() & BYTE_MASK) % CROW_PERCH_WAIT_RANGE_U;
         }
@@ -794,7 +794,7 @@ void crow_perch_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
         actor->sub.f.action_timer.u--;
         break;
     case CROW_PERCH_HOP_OUT:
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_REV);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_REV);
         crow_sync_perch_pos(actor);
         if (actor->anim_cmd.bytes.frame == actor->sub.f.action_timer.u) {
             actor->routine.s.lo.b.r2 = CROW_PERCH_HOP_RETURN;
@@ -802,7 +802,7 @@ void crow_perch_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
         }
         break;
     case CROW_PERCH_HOP_RETURN:
-        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL)) {
+        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL)) {
             actor->routine.s.lo.b.r2 = 0;
             actor->pos_x.full = actor->sub.f.swoop_target_y;
             actor->pos_z.full = actor->sub.f.saved_pos_z;
@@ -905,7 +905,7 @@ void crow_takeoff_up_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
         if (actor->vel_x.s < CROW_VEL_X_MAX) {
             actor->vel_x.s++;
         }
-        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL) != 0) {
+        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL) != 0) {
             crow_set_substate(actor, 4);
         }
         break;
@@ -947,7 +947,7 @@ void crow_takeoff_drop_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
         if (actor->vel_x.s < CROW_VEL_X_MAX) {
             actor->vel_x.s++;
         }
-        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL) != 0) {
+        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL) != 0) {
             actor->routine.s.lo.b.r2 = 3;
         }
         if (--actor->sub.f.action_timer.u == INVALID_IDX_U8) {
@@ -1009,7 +1009,7 @@ void crow_fly_level_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
         if (actor->vel_x.s < CROW_VEL_X_MAX) {
             actor->vel_x.s += actor->sub.f.next_step.u;
         }
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
         if (--actor->sub.f.action_timer.u == INVALID_IDX_U8) {
             actor->routine.s.lo.b.r2 = 0;
         }
@@ -1056,7 +1056,7 @@ void crow_fly_climb_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
         if (actor->vel_x.s < CROW_VEL_X_MAX) {
             actor->vel_x.s = (s16) (actor->vel_x.u + 2);
         }
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
         return;
     }
 }
@@ -1100,7 +1100,7 @@ void crow_fly_descend_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
         if (actor->vel_x.s < CROW_VEL_X_MAX) {
             actor->vel_x.s = (s16) (actor->vel_x.u + 1);
         }
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
         return;
     }
 }
@@ -1136,7 +1136,7 @@ void crow_land_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
                 actor->routine.s.lo.b.r2 = 2;
             }
         }
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
         break;
     case CROW_LAND_FLARE_INIT:
         actor->anim_cmd.word = CROW_ANIM_HOP_LAND;
@@ -1175,7 +1175,7 @@ void crow_land_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
         if (actor->pos_y.full > actor->ground_y - CROW_GROUND_CLEARANCE) {
             actor->pos_y.full = actor->ground_y - CROW_GROUND_CLEARANCE;
         }
-        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL) != 0) {
+        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL) != 0) {
             actor->vel_x.s = CROW_VEL_X_SETTLE;
             actor->routine.s.lo.b.r2 = 6;
             actor->anim_cmd.word = CROW_ANIM_LAND_SETTLE;
@@ -1185,7 +1185,7 @@ void crow_land_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
         actor_turn_toward_xz(actor, actor->target_x, actor->target_z, CROW_TURN_MED);
         actor_apply_local_vel_yz(actor, 0, 0);
         actor->pos_y.full = actor->ground_y - CROW_GROUND_CLEARANCE;
-        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL) != 0) {
+        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL) != 0) {
             if (((Re2GameState *)g_game_state)->pl_hp < 0 && actor->sub.f.alert_timer <= 0) {
                 crow_set_substate(actor, 0);
             } else {
@@ -1230,7 +1230,7 @@ void crow_circle_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
         done = 0;
         actor->rot_y.u = (u16) (actor->rot_y.u + actor->sub.f.next_step.s);
         actor_apply_local_vel_yz(actor, 0, 0);
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
         if ((actor_calc_turn_step_xz(actor, actor->target_x, actor->target_z, CROW_TURN_MED) == 0) || (action_timer = actor->sub.f.action_timer.u - 1, sub_fields->action_timer.s = action_timer, ((action_timer & BYTE_MASK) == INVALID_IDX_U8))) {
             done = 1;
         }
@@ -1255,7 +1255,7 @@ void crow_recover_perch_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
 
     case CROW_STEP_RUN:
         actor_turn_toward_xz(actor, actor->target_x, actor->target_z, CROW_TURN_MED);
-        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL) != 0) {
+        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL) != 0) {
             actor->phase_timer.s = (s16) (actor_rand_u8() & BIT_MASK_4);
             crow_set_substate(actor, 0);
         }
@@ -1280,7 +1280,7 @@ void crow_wall_stun_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
         actor->sub.f.wall_hit_cnt.s = 0;
         actor->routine.s.lo.b.r2 = 1;
     case CROW_STUN_AIR_ANIM:
-        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL) != 0) {
+        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL) != 0) {
             actor->routine.s.lo.b.r2 = 2;
         }
     case CROW_STUN_FALL:
@@ -1303,11 +1303,11 @@ void crow_wall_stun_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
         if (--actor->sub.f.action_timer.u == INVALID_IDX_U8) {
             actor->routine.s.lo.b.r2 = 4;
         }
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
         actor->anim_cmd.bytes.frame -= 1;
         break;
     case CROW_STUN_RECOVER:
-        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL) != 0) {
+        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL) != 0) {
             crow_set_state(actor, RE2_ROUTINE_MOVE, 9);
         }
         break;
@@ -1347,7 +1347,7 @@ void crow_swoop_shove_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
         if (actor->vel_x.s < CROW_VEL_X_MAX) {
             actor->vel_x.s += 5;
         }
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
         if (actor->sub.f.next_step.u == 0) {
             if (actor->pos_y.full > actor->sub.f.swoop_target_y) {
                 actor->pos_y.full -= CROW_VEL_Y_FLY_STEP;
@@ -1369,7 +1369,7 @@ void crow_swoop_shove_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
                 crow_set_substate(actor, 8);
                 return;
             }
-            if ((F5_PTR_ADDR(actor) << 1) & 1U) {
+            if ((RE2_PTR_ADDR(actor) << 1) & 1U) {
                 c0 = actor->sub.f.swoop_target_y;
                 actor->sub.f.swoop_target_y = c0;
             }
@@ -1405,7 +1405,7 @@ void crow_swoop_impact_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
         actor->sub.f.swoop_target_y = 0;
         actor->routine.s.lo.b.r2 = 1;
     case CROW_STUN_AIR_ANIM:
-        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL) != 0) {
+        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL) != 0) {
             actor->routine.s.lo.b.r2 = 2;
         }
     case CROW_STUN_FALL:
@@ -1427,11 +1427,11 @@ void crow_swoop_impact_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
         if (--actor->sub.f.action_timer.u == INVALID_IDX_U8) {
             actor->routine.s.lo.b.r2 = 4;
         }
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
         actor->anim_cmd.bytes.frame--;
         break;
     case CROW_STUN_RECOVER:
-        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL) != 0) {
+        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL) != 0) {
             if (actor_calc_turn_step_xz(actor, actor->target_x, actor->target_z, ANGLE_90) == 0) {
                 crow_set_substate(actor, 9);
             } else {
@@ -1486,7 +1486,7 @@ void crow_swoop_peck_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
                 actor->vel_x.s += CROW_SWOOP_PECK_ACCEL;
             }
         }
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
         d = actor->sub.f.swoop_target_y - actor->pos_y.full;
         if (d < -CROW_VEL_Y_PECK_SEEK || d > CROW_VEL_Y_PECK_SEEK) {
             if (d < -CROW_VEL_Y_PECK_SEEK) {
@@ -1538,7 +1538,7 @@ void crow_peck_attack_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
             crow_alert_flock(CROW_FLG_FLOCK_JOIN);
             crow_alert_flock(CROW_FLG_NO_ROAM);
             crow_set_state((CrowActor *)g_player_actor, RE2_ROUTINE_EVENT, 0);
-            F5_PTR_SET(((Re2GameState *)g_game_state)->grabber_work, void, actor);
+            RE2_PTR_SET(((Re2GameState *)g_game_state)->grabber_work, void, actor);
             ((Re2GameState *)g_game_state)->player_grapple_anim_a = actor->grapple_anim_a;
             ((Re2GameState *)g_game_state)->player_grapple_anim_b = actor->grapple_anim_b;
         }
@@ -1577,7 +1577,7 @@ void crow_peck_attack_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
         actor->sub.bytes[3] = 4;
         actor->routine.s.lo.b.r2 = 2;
     case CROW_PECK_HOLD:
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
         {
             s32 n = actor_check_struggle_input();
             actor->sub.bytes[1]--;
@@ -1596,7 +1596,7 @@ void crow_peck_attack_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
         }
         break;
     case CROW_PECK_RISE:
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
         {
             s32 n = actor_check_struggle_input();
             actor->sub.bytes[1]--;
@@ -1612,7 +1612,7 @@ void crow_peck_attack_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
         }
         break;
     case CROW_PECK_DIP:
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
         {
             s32 n = actor_check_struggle_input();
             actor->sub.bytes[1]--;
@@ -1645,7 +1645,7 @@ void crow_peck_attack_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
 
 s32 crow_damage_dispatch(CrowActor *actor, s32 anim_a, s32 anim_b) {
     blk_path_update_enemy_route(actor, &g_player_pos, 0, 0);
-    return F5_FPTR_LOAD(&(&k_crow_damage_state_tbl)[actor->routine.s.r1.u], CrowStateExecFn)((s32)F5_PTR_ADDR(actor), anim_a, anim_b);
+    return RE2_FPTR_LOAD(&(&k_crow_damage_state_tbl)[actor->routine.s.r1.u], CrowStateExecFn)((s32)RE2_PTR_ADDR(actor), anim_a, anim_b);
 }
 
 void crow_damage_fall(CrowActor *actor, s32 anim_a, s32 anim_b) {
@@ -1662,7 +1662,7 @@ void crow_damage_fall(CrowActor *actor, s32 anim_a, s32 anim_b) {
         actor->sub.f.swoop_target_y = 0;
         tmp = (s16)actor_atan2_xz(((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, actor->pos_x.full, actor->pos_z.full);
         actor->sub.f.saved_pos_z = tmp - actor->rot_y.s;
-        F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, CrowActor)->vel_x.s = CROW_VEL_X_TAKEOFF_BASE;
+        RE2_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, CrowActor)->vel_x.s = CROW_VEL_X_TAKEOFF_BASE;
         if (actor_rand_u8() & 1) {
             actor->sub.f.roll_vel = CROW_ROLL_VEL;
         } else {
@@ -1674,7 +1674,7 @@ void crow_damage_fall(CrowActor *actor, s32 anim_a, s32 anim_b) {
         actor->sub.f.turn_step.u = 3;
         actor->routine.s.lo.b.r2 = 1;
     case CROW_DMG_FALL_AIR_ANIM:
-        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL) != 0) {
+        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL) != 0) {
             actor->routine.s.lo.b.r2 = 2;
         }
     case CROW_DMG_FALL_DROP:
@@ -1694,7 +1694,7 @@ void crow_damage_fall(CrowActor *actor, s32 anim_a, s32 anim_b) {
         }
         actor->sub.f.swoop_target_y += CROW_VEL_Y_GRAVITY;
         actor->pos_y.full += actor->sub.f.swoop_target_y;
-        actor_apply_local_vel_xz(F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, CrowActor), actor->sub.f.saved_pos_z);
+        actor_apply_local_vel_xz(RE2_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, CrowActor), actor->sub.f.saved_pos_z);
         if (actor->sub.f.roll_vel < 0) {
             if (actor->rot_z >= -CROW_ROLL_MIN_NEG) {
                 actor->rot_z += actor->sub.f.roll_vel;
@@ -1727,11 +1727,11 @@ void crow_damage_fall(CrowActor *actor, s32 anim_a, s32 anim_b) {
         if (--actor->sub.f.action_timer.u == INVALID_IDX_U8) {
             actor->routine.s.lo.b.r2 = 4;
         }
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
         actor->anim_cmd.bytes.frame--;
         break;
     case CROW_DMG_FALL_RECOVER:
-        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL) != 0) {
+        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL) != 0) {
             if (actor_calc_turn_step_xz(actor, actor->target_x, actor->target_z, ANGLE_90) != 0) {
                 crow_set_state(actor, RE2_ROUTINE_MOVE, 9);
             } else {
@@ -1741,7 +1741,7 @@ void crow_damage_fall(CrowActor *actor, s32 anim_a, s32 anim_b) {
         }
         break;
     case CROW_DMG_FALL_DIE:
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
         if (--actor->sub.f.action_timer.u == INVALID_IDX_U8) {
             crow_set_state(actor, RE2_ROUTINE_SPECIAL, 0);
         }
@@ -1757,43 +1757,43 @@ void crow_die_gib_burst(Re2Actor *actor) {
     actor->vel_y = 0;
     ang = actor_atan2_xz(((Re2GameState *)g_game_state)->player_pos_x.s.lo, ((Re2GameState *)g_game_state)->player_pos_z.s.lo, actor->pos_x.s.lo, actor->pos_z.s.lo);
     r = (u8)actor_rand_u8();
-    crow_detach_part_gib(&F5_PTR_GET(actor->parts, Re2PartsWork)[0], ang);
+    crow_detach_part_gib(&RE2_PTR_GET(actor->parts, Re2PartsWork)[0], ang);
     if (r & 1) {
-        crow_detach_part_gib(&F5_PTR_GET(actor->parts, Re2PartsWork)[1], ang);
-        crow_detach_part_gib(&F5_PTR_GET(actor->parts, Re2PartsWork)[2], ang);
+        crow_detach_part_gib(&RE2_PTR_GET(actor->parts, Re2PartsWork)[1], ang);
+        crow_detach_part_gib(&RE2_PTR_GET(actor->parts, Re2PartsWork)[2], ang);
     } else {
-        crow_scatter_part_gib(&F5_PTR_GET(actor->parts, Re2PartsWork)[1], ang);
-        crow_scatter_part_gib(&F5_PTR_GET(actor->parts, Re2PartsWork)[2], ang);
+        crow_scatter_part_gib(&RE2_PTR_GET(actor->parts, Re2PartsWork)[1], ang);
+        crow_scatter_part_gib(&RE2_PTR_GET(actor->parts, Re2PartsWork)[2], ang);
     }
     if (r & 2) {
-        crow_detach_part_gib(&F5_PTR_GET(actor->parts, Re2PartsWork)[3], ang);
-        crow_detach_part_gib(&F5_PTR_GET(actor->parts, Re2PartsWork)[4], ang);
-        crow_detach_part_gib(&F5_PTR_GET(actor->parts, Re2PartsWork)[5], ang);
+        crow_detach_part_gib(&RE2_PTR_GET(actor->parts, Re2PartsWork)[3], ang);
+        crow_detach_part_gib(&RE2_PTR_GET(actor->parts, Re2PartsWork)[4], ang);
+        crow_detach_part_gib(&RE2_PTR_GET(actor->parts, Re2PartsWork)[5], ang);
     } else {
-        crow_scatter_part_gib(&F5_PTR_GET(actor->parts, Re2PartsWork)[3], ang);
-        crow_scatter_part_gib(&F5_PTR_GET(actor->parts, Re2PartsWork)[4], ang);
-        crow_scatter_part_gib(&F5_PTR_GET(actor->parts, Re2PartsWork)[5], ang);
+        crow_scatter_part_gib(&RE2_PTR_GET(actor->parts, Re2PartsWork)[3], ang);
+        crow_scatter_part_gib(&RE2_PTR_GET(actor->parts, Re2PartsWork)[4], ang);
+        crow_scatter_part_gib(&RE2_PTR_GET(actor->parts, Re2PartsWork)[5], ang);
     }
     if (r & 4) {
-        crow_detach_part_gib(&F5_PTR_GET(actor->parts, Re2PartsWork)[6], ang);
-        crow_detach_part_gib(&F5_PTR_GET(actor->parts, Re2PartsWork)[7], ang);
-        crow_detach_part_gib(&F5_PTR_GET(actor->parts, Re2PartsWork)[8], ang);
+        crow_detach_part_gib(&RE2_PTR_GET(actor->parts, Re2PartsWork)[6], ang);
+        crow_detach_part_gib(&RE2_PTR_GET(actor->parts, Re2PartsWork)[7], ang);
+        crow_detach_part_gib(&RE2_PTR_GET(actor->parts, Re2PartsWork)[8], ang);
     } else {
-        crow_scatter_part_gib(&F5_PTR_GET(actor->parts, Re2PartsWork)[6], ang);
-        crow_scatter_part_gib(&F5_PTR_GET(actor->parts, Re2PartsWork)[7], ang);
-        crow_scatter_part_gib(&F5_PTR_GET(actor->parts, Re2PartsWork)[8], ang);
+        crow_scatter_part_gib(&RE2_PTR_GET(actor->parts, Re2PartsWork)[6], ang);
+        crow_scatter_part_gib(&RE2_PTR_GET(actor->parts, Re2PartsWork)[7], ang);
+        crow_scatter_part_gib(&RE2_PTR_GET(actor->parts, Re2PartsWork)[8], ang);
     }
-    crow_detach_part_gib(&F5_PTR_GET(actor->parts, Re2PartsWork)[9], ang);
-    crow_detach_part_gib(&F5_PTR_GET(actor->parts, Re2PartsWork)[10], ang);
+    crow_detach_part_gib(&RE2_PTR_GET(actor->parts, Re2PartsWork)[9], ang);
+    crow_detach_part_gib(&RE2_PTR_GET(actor->parts, Re2PartsWork)[10], ang);
     if (r & 8) {
-        crow_detach_part_gib(&F5_PTR_GET(actor->parts, Re2PartsWork)[11], ang);
+        crow_detach_part_gib(&RE2_PTR_GET(actor->parts, Re2PartsWork)[11], ang);
     } else {
-        crow_scatter_part_gib(&F5_PTR_GET(actor->parts, Re2PartsWork)[11], ang);
+        crow_scatter_part_gib(&RE2_PTR_GET(actor->parts, Re2PartsWork)[11], ang);
     }
     if (r & CROW_GIB_PART12_RAND_BIT) {
-        crow_detach_part_gib(&F5_PTR_GET(actor->parts, Re2PartsWork)[12], ang);
+        crow_detach_part_gib(&RE2_PTR_GET(actor->parts, Re2PartsWork)[12], ang);
     } else {
-        crow_scatter_part_gib(&F5_PTR_GET(actor->parts, Re2PartsWork)[12], ang);
+        crow_scatter_part_gib(&RE2_PTR_GET(actor->parts, Re2PartsWork)[12], ang);
     }
     crow_spawn_blood_fx((Re2Actor *)actor);
     crow_spawn_blood_fx((Re2Actor *)actor);
@@ -1851,7 +1851,7 @@ void crow_die_spiral_fall(CrowActor *actor, s32 anim_a, s32 anim_b) {
         actor->vel_x.s >>= 1;
         actor->vel_z >>= 1;
     case CROW_SPIRAL_AIR_ANIM:
-        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL) != 0) {
+        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL) != 0) {
             actor->routine.s.lo.b.r2 = 2;
         }
     case CROW_SPIRAL_DROP:
@@ -1878,7 +1878,7 @@ void crow_die_spiral_fall(CrowActor *actor, s32 anim_a, s32 anim_b) {
             }
             actor->anim_cmd.word = CROW_ANIM_WALL_DIE;
             actor->anim_cmd.bytes.frame = 3;
-            skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
+            skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
             crow_set_state(actor, RE2_ROUTINE_SPECIAL, 2);
         }
         break;
@@ -1894,7 +1894,7 @@ void crow_die_spiral_fall(CrowActor *actor, s32 anim_a, s32 anim_b) {
         }
         break;
     case CROW_SPIRAL_SETTLE:
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
         if (--actor->sub.f.action_timer.u == INVALID_IDX_U8) {
             crow_set_state(actor, RE2_ROUTINE_SPECIAL, 0);
         }
@@ -1924,7 +1924,7 @@ void crow_die_blast_throw(Re2Actor *actor, s32 anim_a, s32 anim_b) {
             actor->rot_y.u = ang;
         }
     case CROW_BLAST_LAUNCH_ANIM:
-        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL) != 0) {
+        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL) != 0) {
             actor->routine.bytes.routine_2 = 2;
         }
     case CROW_BLAST_FLY:
@@ -1976,7 +1976,7 @@ void crow_unused_stub(void) {
 
 s32 crow_event_dispatch(CrowActor *actor, s32 anim_a, s32 anim_b) {
     blk_path_update_enemy_route(actor, &g_player_pos, 0, 0);
-    return F5_FPTR_LOAD(&(&k_crow_event_state_tbl)[actor->routine.s.r1.u], CrowStateExecFn)((s32)F5_PTR_ADDR(actor), anim_a, anim_b);
+    return RE2_FPTR_LOAD(&(&k_crow_event_state_tbl)[actor->routine.s.r1.u], CrowStateExecFn)((s32)RE2_PTR_ADDR(actor), anim_a, anim_b);
 }
 
 void crow_event_wait_trigger(CrowActor *actor, s32 anim_a, s32 anim_b) {
@@ -2026,7 +2026,7 @@ void crow_event_window_crash(CrowActor *actor, s32 anim_a, s32 anim_b) {
     case CROW_EV_WINDOW_ENTRY:
         actor_turn_toward_xz(actor, -CROW_WINDOW_PT1_X, -CROW_WINDOW_PT1_Z, CROW_TURN_MED);
         actor_apply_local_vel_yz(actor, 0, 0);
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
         entry_timer = actor->sub.f.action_timer.u - 1;
         actor->sub.f.action_timer.u = entry_timer;
         if (entry_timer == INVALID_IDX_U8) {
@@ -2040,7 +2040,7 @@ void crow_event_window_crash(CrowActor *actor, s32 anim_a, s32 anim_b) {
     case CROW_EV_WINDOW_FLY_ROOM:
         actor_turn_toward_xz(actor, -CROW_WINDOW_PT2_X, -CROW_WINDOW_PT2_Z, CROW_TURN_MED);
         actor_apply_local_vel_yz(actor, 0, 0);
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
         fly_timer = actor->sub.f.action_timer.u - 1;
         actor->sub.f.action_timer.u = fly_timer;
         if (fly_timer == INVALID_IDX_U8) {
@@ -2078,7 +2078,7 @@ void crow_event_fly_in(CrowActor *actor, s32 anim_a, s32 anim_b) {
         return;
     case CROW_EV_FLYIN_GLIDE:
         actor_apply_local_vel_yz(actor, 0, 0);
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
         actor->vel_x.u = (u16) (actor->vel_x.u - CROW_FLYIN_DECEL_X);
         glide_timer = actor->sub.f.action_timer.u - 1;
         actor->sub.f.action_timer.u = glide_timer;
@@ -2091,7 +2091,7 @@ void crow_event_fly_in(CrowActor *actor, s32 anim_a, s32 anim_b) {
 }
 
 void crow_dead_dispatch(CrowActor *actor) {
-    F5_FPTR_LOAD(&(&k_crow_dead_state_tbl)[actor->routine.s.r1.u], CrowVoidFn)();
+    RE2_FPTR_LOAD(&(&k_crow_dead_state_tbl)[actor->routine.s.r1.u], CrowVoidFn)();
 }
 
 void crow_dead_corpse_bleed(CrowActor *actor, s32 anim_a, s32 anim_b) {
@@ -2110,9 +2110,9 @@ void crow_dead_corpse_bleed(CrowActor *actor, s32 anim_a, s32 anim_b) {
         actor->flags.s |= BE_FLAG_VISIBLE;
         actor->sub.f.action_timer.u = (actor_rand_u8() & BIT_MASK_5) + CROW_CORPSE_DELAY_BASE;
         actor->phase_timer.s = actor->sub.f.action_timer.u;
-        shadow_set_slot_color(F5_PTR_GET(actor->shadow_slot, Re2ShadowSlot), ((Re2GameState *)g_game_state)->blood_mode_hi);
-        F5_PTR_GET(actor->shadow_slot, Re2ShadowSlot)->radius_x = CROW_SHADOW_BLOOD_BASE;
-        F5_PTR_GET(actor->shadow_slot, Re2ShadowSlot)->radius_z = CROW_SHADOW_BLOOD_BASE;
+        shadow_set_slot_color(RE2_PTR_GET(actor->shadow_slot, Re2ShadowSlot), ((Re2GameState *)g_game_state)->blood_mode_hi);
+        RE2_PTR_GET(actor->shadow_slot, Re2ShadowSlot)->radius_x = CROW_SHADOW_BLOOD_BASE;
+        RE2_PTR_GET(actor->shadow_slot, Re2ShadowSlot)->radius_z = CROW_SHADOW_BLOOD_BASE;
         actor->sub_timer = CROW_CORPSE_BLEED_FRAMES;
         actor->routine.s.lo.b.r2 = 1U;
 
@@ -2135,10 +2135,10 @@ void crow_dead_corpse_bleed(CrowActor *actor, s32 anim_a, s32 anim_b) {
             actor->routine.s.lo.b.r2 = 2U;
         }
         if (actor->sub_timer != 0) {
-            shadow_x = F5_PTR_GET(actor->shadow_slot, Re2ShadowSlot);
+            shadow_x = RE2_PTR_GET(actor->shadow_slot, Re2ShadowSlot);
             actor->sub_timer -= 1;
             shadow_x->radius_x += CROW_SHADOW_BLOOD_STEP;
-            shadow_z = F5_PTR_GET(actor->shadow_slot, Re2ShadowSlot);
+            shadow_z = RE2_PTR_GET(actor->shadow_slot, Re2ShadowSlot);
             shadow_z->radius_z += CROW_SHADOW_BLOOD_STEP;
             return;
         }
@@ -2156,7 +2156,7 @@ void crow_dead_corpse_bleed(CrowActor *actor, s32 anim_a, s32 anim_b) {
                     sndmgr_queue_actor_sfx(3, actor);
                 }
             }
-            skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
+            skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
             actor->sub.f.action_timer.u -= 1;
         }
         if (actor->sub.f.action_timer.u == 0) {
@@ -2177,7 +2177,7 @@ void crow_dead_gibbed(CrowActor *actor) {
     if (actor->routine.s.lo.b.r2 == 0) {
         actor->invuln_timer = S8_SIGN_BIT;
         actor->flags.s |= BE_FLAG_VISIBLE;
-        F5_PTR_GET(actor->shadow_slot, Re2ShadowSlot)->active = 0;
+        RE2_PTR_GET(actor->shadow_slot, Re2ShadowSlot)->active = 0;
         actor->routine.s.lo.b.r2 = 1U;
     }
 }
@@ -2192,7 +2192,7 @@ void crow_dead_flutter(CrowActor *actor, s32 anim_a, s32 anim_b) {
         actor->flags.u |= BE_FLAG_VISIBLE;
         actor->sub.f.action_timer.u = (actor_rand_u8() & BIT_MASK_5) + CROW_CORPSE_DELAY_BASE;
         actor->phase_timer.s = actor->sub.f.action_timer.u;
-        F5_PTR_GET(actor->shadow_slot, Re2ShadowSlot)->active = 0;
+        RE2_PTR_GET(actor->shadow_slot, Re2ShadowSlot)->active = 0;
         actor->sub_timer = CROW_CORPSE_BLEED_FRAMES;
         actor->routine.s.lo.b.r2 = 1;
     case CROW_FLUTTER_WAIT:
@@ -2214,7 +2214,7 @@ void crow_dead_flutter(CrowActor *actor, s32 anim_a, s32 anim_b) {
             }
         }
         if (y != 0) {
-            skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
+            skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
             if (actor->phase_timer.s < CROW_FLUTTER_FAST_MAX) {
                 actor->anim_cmd.bytes.frame++;
             }
@@ -2248,7 +2248,7 @@ void crow_dead_flutter(CrowActor *actor, s32 anim_a, s32 anim_b) {
         }
         break;
     case CROW_FLUTTER_SETTLE:
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
         if (--actor->sub.f.action_timer.u == INVALID_IDX_U8) {
             actor->routine.s.lo.b.r2 = 5;
         }
@@ -2264,21 +2264,21 @@ void crow_dead_pool_only(CrowActor *actor, s32 anim_a, s32 anim_b) {
         actor->invuln_timer = S8_SIGN_BIT;
         actor->anim_cmd.word = CROW_ANIM_GROUND_DAZE;
         actor->flags.s |= BE_FLAG_VISIBLE;
-        shadow_set_slot_color(F5_PTR_GET(actor->shadow_slot, Re2ShadowSlot), ((Re2GameState *)g_game_state)->blood_mode_hi);
-        F5_PTR_GET(actor->shadow_slot, Re2ShadowSlot)->radius_x = CROW_SHADOW_BLOOD_BASE;
-        F5_PTR_GET(actor->shadow_slot, Re2ShadowSlot)->radius_z = CROW_SHADOW_BLOOD_BASE;
+        shadow_set_slot_color(RE2_PTR_GET(actor->shadow_slot, Re2ShadowSlot), ((Re2GameState *)g_game_state)->blood_mode_hi);
+        RE2_PTR_GET(actor->shadow_slot, Re2ShadowSlot)->radius_x = CROW_SHADOW_BLOOD_BASE;
+        RE2_PTR_GET(actor->shadow_slot, Re2ShadowSlot)->radius_z = CROW_SHADOW_BLOOD_BASE;
         actor->sub_timer = CROW_CORPSE_BLEED_FRAMES;
         actor->sub.f.action_timer.u = CROW_CORPSE_SETTLE_FRAMES_U;
         actor->routine.s.lo.b.r2 = 1U;
     case CROW_POOL_GROW:
         if (actor->sub.f.action_timer.u != 0) {
             actor->sub.f.action_timer.u--;
-            skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
+            skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
         }
         if (actor->sub_timer != 0) {
             actor->sub_timer--;
-            F5_PTR_GET(actor->shadow_slot, Re2ShadowSlot)->radius_x += CROW_SHADOW_BLOOD_STEP;
-            F5_PTR_GET(actor->shadow_slot, Re2ShadowSlot)->radius_z += CROW_SHADOW_BLOOD_STEP;
+            RE2_PTR_GET(actor->shadow_slot, Re2ShadowSlot)->radius_x += CROW_SHADOW_BLOOD_STEP;
+            RE2_PTR_GET(actor->shadow_slot, Re2ShadowSlot)->radius_z += CROW_SHADOW_BLOOD_STEP;
         } else {
             actor->routine.s.lo.b.r2 = 2U;
         }
@@ -2291,7 +2291,7 @@ void crow_dead_pool_only(CrowActor *actor, s32 anim_a, s32 anim_b) {
 void crow_sync_perch_pos(CrowActor *actor) {
     Re2Matrix mat;
     Re2Matrix *m = (Re2Matrix *)&actor->actor_mtx_m[0][0];
-    Re2PartsWork *parts = F5_PTR_GET(actor->parts, Re2PartsWork);
+    Re2PartsWork *parts = RE2_PTR_GET(actor->parts, Re2PartsWork);
 
     gte_rot_matrix_yxz(&actor->rot_x, m);
     gte_comp_matrix_asm(m, parts[0].local_mtx, &mat);
@@ -2324,7 +2324,7 @@ void crow_check_wall_avoid(CrowActor *actor) {
                 sv.vx = actor->pos_x.half.lo.s;
                 sv.vy = actor->pos_y.half.lo.s;
                 sv.vz = actor->pos_z.half.lo.s;
-                edge_dir = sca_get_box_edge_dir(&sv, F5_PTR(void, actor->wall_hit_box)) & HALFWORD_MASK;
+                edge_dir = sca_get_box_edge_dir(&sv, RE2_PTR(void, actor->wall_hit_box)) & HALFWORD_MASK;
                 if (edge_dir == 2) {
                     if ((u32) (yaw - ANGLE_11_25) >= CROW_WALL_EDGE_WRAP_MIN) {
                         crow_set_substate(actor, CROW_AI_WALL_STUN);
@@ -2429,12 +2429,12 @@ void crow_release_attack_lock(CrowActor *actor) {
 }
 
 void crow_alert_flock(s32 flag_mask) {
-    F5_PTR_CELL(CrowActor) *enemy_slot;
+    RE2_PTR_CELL(CrowActor) *enemy_slot;
     CrowActor *enemy;
     u16 flags;
 
-    for (enemy_slot = g_enemy_ptr_list; enemy_slot != F5_PTR_GET(((Re2GameState *)g_game_state)->enemy_list_end, F5_PTR_CELL(CrowActor)); enemy_slot++) {
-        enemy = F5_PTR_GET(*enemy_slot, CrowActor);
+    for (enemy_slot = g_enemy_ptr_list; enemy_slot != RE2_PTR_GET(((Re2GameState *)g_game_state)->enemy_list_end, RE2_PTR_CELL(CrowActor)); enemy_slot++) {
+        enemy = RE2_PTR_GET(*enemy_slot, CrowActor);
         if (enemy->enemy_id == EM_ID_CROW) {
             flags = enemy->sub.f.crow_flags;
             if (!(flags & CROW_FLG_ATTACK_LOCK)) {
@@ -2487,7 +2487,7 @@ void crow_set_collision_radius(CrowActor *actor, s16 radius) {
 }
 
 void crow_pl_pecked_dispatch(CrowActor *actor) {
-    F5_FPTR_LOAD(&(&k_crow_pl_pecked_state_tbl)[actor->routine.s.r1.u], CrowVoidFn)();
+    RE2_FPTR_LOAD(&(&k_crow_pl_pecked_state_tbl)[actor->routine.s.r1.u], CrowVoidFn)();
 }
 
 void crow_pl_pecked_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
@@ -2499,13 +2499,13 @@ void crow_pl_pecked_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
         actor->anim_cmd.word = CROW_ANIM_FLAGS_STD;
         actor->routine.s.lo.b.r2 = 1U;
     case CROW_PL_PECKED_ENTER:
-        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL) != 0) {
+        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL) != 0) {
             actor->anim_cmd.word = CROW_ANIM_PERCH_LOOK;
             actor->routine.s.lo.b.r2 = 2U;
         }
         break;
     case CROW_PL_PECKED_LOOP:
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL);
         break;
     case CROW_PL_PECKED_RELEASE_INIT:
         if (((Re2GameState *)g_game_state)->pl_hp < 0) {
@@ -2518,7 +2518,7 @@ void crow_pl_pecked_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
         actor->anim_cmd.word = CROW_ANIM_PERCH_RUFFLE;
         actor->routine.s.lo.b.r2 = 4U;
     case CROW_PL_PECKED_RECOVER:
-        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL) != 0) {
+        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL) != 0) {
             actor->anim_cmd.word = CROW_ANIM_PERCH_LOOK;
             crow_set_state((CrowActor *)g_player_actor, RE2_ROUTINE_MOVE, 0);
         }

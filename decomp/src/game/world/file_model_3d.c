@@ -59,7 +59,7 @@ typedef struct {
     u8 pad64[4];
     FileModelLights lights;
     u8 padA4[0x10];
-    F5_PTR_CELL(s32) model_data;
+    RE2_PTR_CELL(s32) model_data;
     u8 padB8[0x10];
     s32 model_gfx;
     u8 padCC[4];
@@ -213,6 +213,6 @@ do_neg:
     }
     lights->num = 3;
     camutil_noop_d(model_work->trans_buf);
-    model_work->model_gfx = F5_PTR_GET(model_work->model_data, s32)[2];
+    model_work->model_gfx = RE2_PTR_GET(model_work->model_data, s32)[2];
     t64rq_enqueue_static_model(&model_work->lights);
 }

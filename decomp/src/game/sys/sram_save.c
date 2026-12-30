@@ -27,14 +27,14 @@ typedef struct {
     u16 type;
     u8 pri;
     u8 status;
-    F5_PTR_CELL(void) retQueue;
-    F5_PTR_CELL(void) dramAddr;
+    RE2_PTR_CELL(void) retQueue;
+    RE2_PTR_CELL(void) dramAddr;
     u32 devAddr;
     u32 size;
-    F5_PTR_CELL(void) piHandle;
+    RE2_PTR_CELL(void) piHandle;
 } OSIoMesg;
 typedef struct SramPiHandle {
-    F5_PTR_CELL(struct SramPiHandle) next;
+    RE2_PTR_CELL(struct SramPiHandle) next;
     u8 type;
     u8 latency;
     u8 page_size;
@@ -50,7 +50,7 @@ extern Re2GameState g_game_state;
 extern s32 g_sram_dma_mesg_queue;
 extern s32 g_sram_dma_mesg_buf;
 extern s32 g_sram_pi_handle;
-extern F5_PTR_CELL(SramPiHandle) g_os_pi_handle_list;
+extern RE2_PTR_CELL(SramPiHandle) g_os_pi_handle_list;
 
 extern void bzero(void *, unsigned long);
 extern s32 osEPiStartDma(void *, OSIoMesg *, s32);
@@ -90,8 +90,8 @@ s32 sram_read_or_format(s32 *buf) {
     }
 
     io.pri = 0;
-    F5_PTR_SET(io.retQueue, void, &g_sram_dma_mesg_queue);
-    F5_PTR_SET(io.dramAddr, void, buf);
+    RE2_PTR_SET(io.retQueue, void, &g_sram_dma_mesg_queue);
+    RE2_PTR_SET(io.dramAddr, void, buf);
     io.devAddr = SRAM_PHYS_ADDR;
     io.size = SRAM_SIZE;
     osEPiStartDma(&g_sram_pi_handle, &io, SRAM_DMA_READ);
@@ -108,8 +108,8 @@ s32 sram_read_or_format(s32 *buf) {
         }
 
         io.pri = 0;
-        F5_PTR_SET(io.retQueue, void, &g_sram_dma_mesg_queue);
-        F5_PTR_SET(io.dramAddr, void, buf);
+        RE2_PTR_SET(io.retQueue, void, &g_sram_dma_mesg_queue);
+        RE2_PTR_SET(io.dramAddr, void, buf);
         io.devAddr = SRAM_PHYS_ADDR;
         io.size = SRAM_SIZE;
         osEPiStartDma(&g_sram_pi_handle, &io, SRAM_DMA_WRITE);
@@ -124,8 +124,8 @@ s32 sram_read_or_format(s32 *buf) {
         }
 
         io.pri = 0;
-        F5_PTR_SET(io.retQueue, void, &g_sram_dma_mesg_queue);
-        F5_PTR_SET(io.dramAddr, void, buf);
+        RE2_PTR_SET(io.retQueue, void, &g_sram_dma_mesg_queue);
+        RE2_PTR_SET(io.dramAddr, void, buf);
         io.devAddr = SRAM_PHYS_ADDR;
         io.size = SRAM_SIZE;
         osEPiStartDma(&g_sram_pi_handle, &io, SRAM_DMA_READ);
@@ -150,16 +150,16 @@ s32 sram_write_and_verify(s32 *buf) {
     osSetIntMask(mask);
 
     iom.pri = 0;
-    F5_PTR_SET(iom.retQueue, void, &g_sram_dma_mesg_queue);
-    F5_PTR_SET(iom.dramAddr, void, buf);
+    RE2_PTR_SET(iom.retQueue, void, &g_sram_dma_mesg_queue);
+    RE2_PTR_SET(iom.dramAddr, void, buf);
     iom.devAddr = SRAM_PHYS_ADDR;
     iom.size = SRAM_SIZE;
     osEPiStartDma(&g_sram_pi_handle, &iom, SRAM_DMA_WRITE);
     osRecvMesg(&g_sram_dma_mesg_queue, &g_sram_dma_mesg_buf, SRAM_MESG_BLOCK);
 
     iom.pri = 0;
-    F5_PTR_SET(iom.retQueue, void, &g_sram_dma_mesg_queue);
-    F5_PTR_SET(iom.dramAddr, void, buf);
+    RE2_PTR_SET(iom.retQueue, void, &g_sram_dma_mesg_queue);
+    RE2_PTR_SET(iom.dramAddr, void, buf);
     iom.devAddr = SRAM_PHYS_ADDR;
     iom.size = SRAM_SIZE;
     osEPiStartDma(&g_sram_pi_handle, &iom, SRAM_DMA_READ);
@@ -185,8 +185,8 @@ void sram_init_pi_handle(SramPiHandle *handle) {
         handle->domain = SRAM_PI_DOMAIN;
         bzero(handle->transfer_info, SRAM_TRANSFER_INFO_SIZE);
         mask = osSetIntMask(1);
-        F5_PTR_SET(handle->next, struct SramPiHandle, F5_PTR_GET(g_os_pi_handle_list, SramPiHandle));
-        F5_PTR_SET(g_os_pi_handle_list, SramPiHandle, handle);
+        RE2_PTR_SET(handle->next, struct SramPiHandle, RE2_PTR_GET(g_os_pi_handle_list, SramPiHandle));
+        RE2_PTR_SET(g_os_pi_handle_list, SramPiHandle, handle);
         osSetIntMask(mask);
     }
 }

@@ -77,7 +77,7 @@ s32 blk_path_update_enemy_route(Re2Actor *actor, VecS32 *target_pos, u8 forced_z
     actor->los_timer--;
     if (!(actor->los_timer & BLK_LOS_LOCK_BIT)) {
         actor->target_dist &= ~BLK_STATE_HAS_LOS;
-        if (sca_raycast_los(F5_PTR_GET(actor->parts, BlkActorPart)[actor->head_part_idx].world_mtx, F5_PTR_GET(((Re2GameState *)g_game_state)->player_parts, BlkActorPart)[((Re2GameState *)g_game_state)->player_los_part_idx].world_mtx, BLK_LOS_RAY_DIST, 1) == 0) {
+        if (sca_raycast_los(RE2_PTR_GET(actor->parts, BlkActorPart)[actor->head_part_idx].world_mtx, RE2_PTR_GET(((Re2GameState *)g_game_state)->player_parts, BlkActorPart)[((Re2GameState *)g_game_state)->player_los_part_idx].world_mtx, BLK_LOS_RAY_DIST, 1) == 0) {
             actor->target_dist |= BLK_STATE_HAS_LOS;
         }
     }
@@ -107,7 +107,7 @@ s32 blk_path_update_enemy_route(Re2Actor *actor, VecS32 *target_pos, u8 forced_z
         BlkZoneArea *a;
         s16 *p;
         r2 = forced_zone;
-        a = &F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->floor_data, BlkZoneArea)[r2];
+        a = &RE2_PTR_GET(RE2_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->floor_data, BlkZoneArea)[r2];
         p = &a->v[0][0];
         tx = (a->v[0][0] + p[2]) >> 1;
         tz = (p[1] + p[3]) >> 1;
@@ -117,7 +117,7 @@ s32 blk_path_update_enemy_route(Re2Actor *actor, VecS32 *target_pos, u8 forced_z
         actor->aim_yaw_hi = tz;
         return 1;
     }
-    if (F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, Re2Actor)->los_timer != 0) {
+    if (RE2_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, Re2Actor)->los_timer != 0) {
         return 2;
     }
     blk_path_search_shortest(r1, r2, tx, tz);
@@ -125,7 +125,7 @@ s32 blk_path_update_enemy_route(Re2Actor *actor, VecS32 *target_pos, u8 forced_z
 }
 
 u32 blk_path_pick_random_zone(void) {
-    u16 n = *F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->floor_data, u16);
+    u16 n = *RE2_PTR_GET(RE2_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->floor_data, u16);
     if (n == 0) {
         return INVALID_IDX_U8;
     }
@@ -133,7 +133,7 @@ u32 blk_path_pick_random_zone(void) {
 }
 
 s32 blk_path_find_zone_at_pos(s16 pos_x, s16 pos_z) {
-    SRect *tbl = F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->floor_data, SRect);
+    SRect *tbl = RE2_PTR_GET(RE2_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->floor_data, SRect);
     u16 i = tbl->count;
     Rect *p = (Rect *)&tbl[i].x0;
     do {
@@ -196,8 +196,8 @@ void blk_path_search_shortest(s32 start_zone, u8 goal_zone, s16 goal_x, s16 goal
     BlkZoneRect *a;
     BlkZoneRect *b;
 
-    tbl = F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->floor_data, BlkZoneRawEntry);
-    actor = F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, Re2Actor);
+    tbl = RE2_PTR_GET(RE2_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->floor_data, BlkZoneRawEntry);
+    actor = RE2_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, Re2Actor);
     target_mask = 1 << goal_zone;
     p_adj = stack_adj;
     p_vis = stack_vis;

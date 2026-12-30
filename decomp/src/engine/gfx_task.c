@@ -89,9 +89,9 @@ typedef struct {
     s32 blood_mode_lo;
     Gfx dl_header;
     Gfx dl[0x303E];
-    F5_PTR_CELL(Gfx) dl_head;
-    F5_PTR_CELL(Gfx) dl_ovl_a_head;
-    F5_PTR_CELL(Gfx) dl_ovl_b_head;
+    RE2_PTR_CELL(Gfx) dl_head;
+    RE2_PTR_CELL(Gfx) dl_ovl_a_head;
+    RE2_PTR_CELL(Gfx) dl_ovl_b_head;
 } GfxDlWork;
 typedef struct {
     u16 v;
@@ -99,35 +99,35 @@ typedef struct {
 typedef struct {
     u32 type;
     u32 flags;
-    F5_PTR_CELL(u64) ucode_boot;
+    RE2_PTR_CELL(u64) ucode_boot;
     u32 ucode_boot_size;
-    F5_PTR_CELL(u64) ucode;
+    RE2_PTR_CELL(u64) ucode;
     u32 ucode_size;
-    F5_PTR_CELL(u64) ucode_data;
+    RE2_PTR_CELL(u64) ucode_data;
     u32 ucode_data_size;
-    F5_PTR_CELL(u64) dram_stack;
+    RE2_PTR_CELL(u64) dram_stack;
     u32 dram_stack_size;
-    F5_PTR_CELL(u64) output_buff;
-    F5_PTR_CELL(u64) output_buff_size;
-    F5_PTR_CELL(u64) data_ptr;
+    RE2_PTR_CELL(u64) output_buff;
+    RE2_PTR_CELL(u64) output_buff_size;
+    RE2_PTR_CELL(u64) data_ptr;
     u32 data_size;
-    F5_PTR_CELL(u64) yield_data_ptr;
+    RE2_PTR_CELL(u64) yield_data_ptr;
     u32 yield_data_size;
 } GfxOsTask;
 typedef struct {
     s32 type;
     s32 flags;
-    F5_PTR_CELL(void) ucode_boot;
+    RE2_PTR_CELL(void) ucode_boot;
     s32 ucode_boot_size;
     s32 ucode;
     s32 ucode_size;
     s32 ucode_data;
     s32 ucode_data_size;
-    F5_PTR_CELL(void) dram_stack;
+    RE2_PTR_CELL(void) dram_stack;
     s32 dram_stack_size;
     s32 output_buff;
     s32 output_buff_size;
-    F5_PTR_CELL(void) data_ptr;
+    RE2_PTR_CELL(void) data_ptr;
     s32 data_size;
     s32 yield_data_ptr;
     s32 yield_data_size;
@@ -135,17 +135,17 @@ typedef struct {
 typedef struct {
     s32 type;
     s32 flags;
-    F5_PTR_CELL(void) ucode_boot;
+    RE2_PTR_CELL(void) ucode_boot;
     s32 ucode_boot_size;
-    F5_PTR_CELL(void) ucode;
+    RE2_PTR_CELL(void) ucode;
     s32 ucode_size;
-    F5_PTR_CELL(void) ucode_data;
+    RE2_PTR_CELL(void) ucode_data;
     s32 ucode_data_size;
     s32 dram_stack;
     s32 dram_stack_size;
     s32 output_buff;
     s32 output_buff_size;
-    F5_PTR_CELL(void) data_ptr;
+    RE2_PTR_CELL(void) data_ptr;
     s32 data_size;
     s32 yield_data_ptr;
     s32 yield_data_size;
@@ -201,7 +201,7 @@ typedef struct {
     s32 remaining_steps;
     s32 status;
 } PakWriteCmdParam;
-typedef struct { s32 cmd; F5_PTR_CELL(void) param; } PakReqMsg;
+typedef struct { s32 cmd; RE2_PTR_CELL(void) param; } PakReqMsg;
 typedef struct {
     s16 image_x;
     s16 image_w;
@@ -301,10 +301,10 @@ extern u64 k_rsp_ucode_main3d_text[];
 extern u64 k_rsp_ucode_main3d_data[];
 extern Gfx k_gfx_dl_rdp_init_3d[];
 extern Gfx k_gfx_dl_rsp_init_3d[];
-extern F5_PTR_CELL(GfxOsTask) g_gfx_main_3d_ostask_ptr;
-extern F5_PTR_CELL(GfxOsTask) g_gfx_overlay_2d_ostask_ptr;
-extern F5_PTR_CELL(GfxOsTask) g_gfx_bg_zbuf_ostask_ptr;
-extern F5_PTR_CELL(GfxOsTask) g_gfx_bg_color_ostask_ptr;
+extern RE2_PTR_CELL(GfxOsTask) g_gfx_main_3d_ostask_ptr;
+extern RE2_PTR_CELL(GfxOsTask) g_gfx_overlay_2d_ostask_ptr;
+extern RE2_PTR_CELL(GfxOsTask) g_gfx_bg_zbuf_ostask_ptr;
+extern RE2_PTR_CELL(GfxOsTask) g_gfx_bg_color_ostask_ptr;
 extern u32 g_gfx_rsp_fifo_base;
 extern u32 g_gfx_rsp_fifo_end;
 extern u64 g_gfx_rsp_dram_stack[];
@@ -459,7 +459,7 @@ Gfx *gfx_draw_bg_zbuffer(Gfx *gdl) {
             {
                 Gfx *_g = gdl++;
                 _g->w0 = GBI_CMD_S2DEX_BG_COPY_W0;
-                _g->w1 = F5_PTR_ADDR(&g_gfx_bg_zbuf_sprite);
+                _g->w1 = RE2_PTR_ADDR(&g_gfx_bg_zbuf_sprite);
             }
             break;
         case GFX_BG_MODE_CLEAR_ZBUF_SPRITE:
@@ -534,7 +534,7 @@ Gfx *gfx_draw_bg_color(Gfx *gdl, u32 fb_addr) {
     case GFX_BG_MODE_CLEAR_ZBUF_SPRITE:
         GBI(gdl++, GBI_CMD_SETOTHERMODE_L_RM, 0);
         GBI(gdl++, GBI_CMD_SETOTHERMODE_H_CYCLETYPE, GBI_CYCLE_COPY_W1);
-        GBI(gdl++, GBI_CMD_S2DEX_BG_COPY_W0, F5_PTR_ADDR(&g_gfx_bg_color_sprite));
+        GBI(gdl++, GBI_CMD_S2DEX_BG_COPY_W0, RE2_PTR_ADDR(&g_gfx_bg_color_sprite));
         break;
     case GFX_BG_MODE_CROSSFADE:
         GBI(gdl++, GBI_CMD_SETSCISSOR_W0, GBI_SCISSOR_320X240_W1);
@@ -557,10 +557,10 @@ Gfx *gfx_draw_bg_color(Gfx *gdl, u32 fb_addr) {
             }
             if (g_gfx_bg_color_sprite.image_fmt == GFX_IMG_FMT_CI) {
                 GBI(gdl++, GBI_CMD_SETOTHERMODE_H_TEXTLUT, GBI_TEXTLUT_RGBA16_W1);
-                GBI(gdl++, GBI_CMD_S2DEX_LOAD_TXTR_W0, F5_PTR_ADDR(&g_gfx_bg_color_tlut_cmd));
+                GBI(gdl++, GBI_CMD_S2DEX_LOAD_TXTR_W0, RE2_PTR_ADDR(&g_gfx_bg_color_tlut_cmd));
                 GBI(gdl++, GBI_CMD_RDPPIPESYNC_W0, 0);
             }
-            GBI(gdl++, GBI_CMD_S2DEX_BG_1CYC_W0, F5_PTR_ADDR(&g_gfx_bg_color_sprite));
+            GBI(gdl++, GBI_CMD_S2DEX_BG_1CYC_W0, RE2_PTR_ADDR(&g_gfx_bg_color_sprite));
         }
         GBI(gdl++, GBI_CMD_RDPPIPESYNC_W0, 0);
         if (g_screen_fade_ctrl.bg_ch3_level != GFX_FADE_MIN_LEVEL && g_screen_fade_ctrl.bg_ch3_level != GFX_FADE_MAX_LEVEL) {
@@ -571,10 +571,10 @@ Gfx *gfx_draw_bg_color(Gfx *gdl, u32 fb_addr) {
             }
             if (g_gfx_bg_zbuf_sprite.image_fmt == GFX_IMG_FMT_CI) {
                 GBI(gdl++, GBI_CMD_SETOTHERMODE_H_TEXTLUT, GBI_TEXTLUT_RGBA16_W1);
-                GBI(gdl++, GBI_CMD_S2DEX_LOAD_TXTR_W0, F5_PTR_ADDR(&g_gfx_bg_alt_tlut_cmd));
+                GBI(gdl++, GBI_CMD_S2DEX_LOAD_TXTR_W0, RE2_PTR_ADDR(&g_gfx_bg_alt_tlut_cmd));
                 GBI(gdl++, GBI_CMD_RDPPIPESYNC_W0, 0);
             }
-            GBI(gdl++, GBI_CMD_S2DEX_BG_1CYC_W0, F5_PTR_ADDR(&g_gfx_bg_zbuf_sprite));
+            GBI(gdl++, GBI_CMD_S2DEX_BG_1CYC_W0, RE2_PTR_ADDR(&g_gfx_bg_zbuf_sprite));
         }
         GBI(gdl++, GBI_CMD_RDPPIPESYNC_W0, 0);
         break;
@@ -586,9 +586,9 @@ void gfx_build_main_3d_task(void) {
     Gfx *g;
     u32 fb;
 
-    F5_PTR_SET(F5_PTR_GET(g_gfx_main_3d_ostask_ptr, GfxOsTask)->ucode, u64, k_rsp_ucode_main3d_text);
-    F5_PTR_SET(F5_PTR_GET(g_gfx_main_3d_ostask_ptr, GfxOsTask)->ucode_data, u64, k_rsp_ucode_main3d_data);
-    g = (Gfx *)F5_PTR_GET(F5_PTR_GET(g_gfx_main_3d_ostask_ptr, GfxOsTask)->data_ptr, u64);
+    RE2_PTR_SET(RE2_PTR_GET(g_gfx_main_3d_ostask_ptr, GfxOsTask)->ucode, u64, k_rsp_ucode_main3d_text);
+    RE2_PTR_SET(RE2_PTR_GET(g_gfx_main_3d_ostask_ptr, GfxOsTask)->ucode_data, u64, k_rsp_ucode_main3d_data);
+    g = (Gfx *)RE2_PTR_GET(RE2_PTR_GET(g_gfx_main_3d_ostask_ptr, GfxOsTask)->data_ptr, u64);
     {
         Gfx *_g = g++;
         _g->w0 = GBI_CMD_MOVEWORD_SEG0_W0;
@@ -597,12 +597,12 @@ void gfx_build_main_3d_task(void) {
     {
         Gfx *_g = g++;
         _g->w0 = GBI_CMD_DL_PUSH_W0;
-        _g->w1 = F5_PTR_ADDR(k_gfx_dl_rdp_init_3d);
+        _g->w1 = RE2_PTR_ADDR(k_gfx_dl_rdp_init_3d);
     }
     {
         Gfx *_g = g++;
         _g->w0 = GBI_CMD_DL_PUSH_W0;
-        _g->w1 = F5_PTR_ADDR(k_gfx_dl_rsp_init_3d);
+        _g->w1 = RE2_PTR_ADDR(k_gfx_dl_rsp_init_3d);
     }
     {
         Gfx *_g = g++;
@@ -655,10 +655,10 @@ void gfx_build_main_3d_task(void) {
     {
         Gfx *_g = g++;
         _g->w0 = GBI_CMD_RDPHALF_1_W0;
-        _g->w1 = F5_PTR_ADDR(&k_rsp_ucode_overlay2d_data_phys);
+        _g->w1 = RE2_PTR_ADDR(&k_rsp_ucode_overlay2d_data_phys);
         _g = g++;
         _g->w0 = GBI_CMD_LOAD_UCODE_W0;
-        _g->w1 = F5_PTR_ADDR(&k_rsp_ucode_overlay2d_text_phys);
+        _g->w1 = RE2_PTR_ADDR(&k_rsp_ucode_overlay2d_text_phys);
     }
     {
         Gfx *_g = g++;
@@ -668,7 +668,7 @@ void gfx_build_main_3d_task(void) {
     {
         Gfx *_g = g++;
         _g->w0 = GBI_CMD_DL_PUSH_W0;
-        _g->w1 = F5_PTR_ADDR(k_gfx_dl_rdp_init_3d);
+        _g->w1 = RE2_PTR_ADDR(k_gfx_dl_rdp_init_3d);
     }
     {
         Gfx *_g = g++;
@@ -683,28 +683,28 @@ void gfx_build_main_3d_task(void) {
     {
         Gfx *_g = g++;
         _g->w0 = GBI_CMD_DL_NOPUSH_W0;
-        _g->w1 = F5_PTR_ADDR(((GfxDlWork *)g_game_state)->dl);
+        _g->w1 = RE2_PTR_ADDR(((GfxDlWork *)g_game_state)->dl);
     }
     {
-        Gfx *_g = F5_PTR_POSTINC(((GfxDlWork *)g_game_state)->dl_head, Gfx);
+        Gfx *_g = RE2_PTR_POSTINC(((GfxDlWork *)g_game_state)->dl_head, Gfx);
         _g->w0 = GBI_CMD_RDPFULLSYNC_W0;
         _g->w1 = 0;
     }
     {
-        Gfx *_g = F5_PTR_POSTINC(((GfxDlWork *)g_game_state)->dl_head, Gfx);
+        Gfx *_g = RE2_PTR_POSTINC(((GfxDlWork *)g_game_state)->dl_head, Gfx);
         _g->w0 = GBI_CMD_ENDDL_W0;
         _g->w1 = 0;
     }
-    F5_PTR_GET(g_gfx_main_3d_ostask_ptr, GfxOsTask)->flags = GFX_OSTASK_FLAGS_DEFAULT;
-    F5_PTR_GET(g_gfx_main_3d_ostask_ptr, GfxOsTask)->data_size = 0;
+    RE2_PTR_GET(g_gfx_main_3d_ostask_ptr, GfxOsTask)->flags = GFX_OSTASK_FLAGS_DEFAULT;
+    RE2_PTR_GET(g_gfx_main_3d_ostask_ptr, GfxOsTask)->data_size = 0;
 }
 
 void gfx_build_overlay_2d_task(void) {
     Gfx *g;
 
-    F5_PTR_SET(F5_PTR_GET(g_gfx_overlay_2d_ostask_ptr, GfxOsTask)->ucode, u64, (u64 *)&k_rsp_ucode_overlay2d_text);
-    F5_PTR_SET(F5_PTR_GET(g_gfx_overlay_2d_ostask_ptr, GfxOsTask)->ucode_data, u64, (u64 *)&k_rsp_ucode_overlay2d_data);
-    g = (Gfx *)F5_PTR_GET(F5_PTR_GET(g_gfx_overlay_2d_ostask_ptr, GfxOsTask)->data_ptr, u64);
+    RE2_PTR_SET(RE2_PTR_GET(g_gfx_overlay_2d_ostask_ptr, GfxOsTask)->ucode, u64, (u64 *)&k_rsp_ucode_overlay2d_text);
+    RE2_PTR_SET(RE2_PTR_GET(g_gfx_overlay_2d_ostask_ptr, GfxOsTask)->ucode_data, u64, (u64 *)&k_rsp_ucode_overlay2d_data);
+    g = (Gfx *)RE2_PTR_GET(RE2_PTR_GET(g_gfx_overlay_2d_ostask_ptr, GfxOsTask)->data_ptr, u64);
 
     {
         Gfx *_g = g++;
@@ -714,7 +714,7 @@ void gfx_build_overlay_2d_task(void) {
     {
         Gfx *_g = g++;
         _g->w0 = GBI_CMD_DL_PUSH_W0;
-        _g->w1 = F5_PTR_ADDR(&k_gfx_dl_rdp_init_2d);
+        _g->w1 = RE2_PTR_ADDR(&k_gfx_dl_rdp_init_2d);
     }
     {
         Gfx *_g = g++;
@@ -729,40 +729,40 @@ void gfx_build_overlay_2d_task(void) {
     {
         Gfx *_g = g++;
         _g->w0 = GBI_CMD_DL_NOPUSH_W0;
-        _g->w1 = F5_PTR_ADDR(&g_gfx_overlay_dl_buf_a);
+        _g->w1 = RE2_PTR_ADDR(&g_gfx_overlay_dl_buf_a);
     }
     {
-        Gfx *_g = F5_PTR_POSTINC(((GfxDlWork *)g_game_state)->dl_ovl_a_head, Gfx);
+        Gfx *_g = RE2_PTR_POSTINC(((GfxDlWork *)g_game_state)->dl_ovl_a_head, Gfx);
         _g->w0 = GBI_CMD_DL_PUSH_W0;
-        _g->w1 = F5_PTR_ADDR(k_gfx_dl_rdp_init_3d);
+        _g->w1 = RE2_PTR_ADDR(k_gfx_dl_rdp_init_3d);
     }
     {
-        Gfx *_g = F5_PTR_POSTINC(((GfxDlWork *)g_game_state)->dl_ovl_a_head, Gfx);
+        Gfx *_g = RE2_PTR_POSTINC(((GfxDlWork *)g_game_state)->dl_ovl_a_head, Gfx);
         _g->w0 = GBI_CMD_SETSCISSOR_W0;
         _g->w1 = (((s32)((f32)g_n64_sched_vi_width * 4.0f) & GBI_SCISSOR_COORD_MASK) << 12) | ((s32)((f32)g_n64_sched_vi_height * 4.0f) & GBI_SCISSOR_COORD_MASK);
     }
     {
-        Gfx *_g = F5_PTR_POSTINC(((GfxDlWork *)g_game_state)->dl_ovl_a_head, Gfx);
+        Gfx *_g = RE2_PTR_POSTINC(((GfxDlWork *)g_game_state)->dl_ovl_a_head, Gfx);
         _g->w0 = GBI_CMD_DL_NOPUSH_W0;
-        _g->w1 = F5_PTR_ADDR(&g_gfx_overlay_dl_buf_b);
+        _g->w1 = RE2_PTR_ADDR(&g_gfx_overlay_dl_buf_b);
     }
     {
-        Gfx *_g = F5_PTR_POSTINC(((GfxDlWork *)g_game_state)->dl_ovl_b_head, Gfx);
+        Gfx *_g = RE2_PTR_POSTINC(((GfxDlWork *)g_game_state)->dl_ovl_b_head, Gfx);
         _g->w0 = GBI_CMD_RDPFULLSYNC_W0;
         _g->w1 = 0;
     }
     {
-        Gfx *_g = F5_PTR_POSTINC(((GfxDlWork *)g_game_state)->dl_ovl_b_head, Gfx);
+        Gfx *_g = RE2_PTR_POSTINC(((GfxDlWork *)g_game_state)->dl_ovl_b_head, Gfx);
         _g->w0 = GBI_CMD_ENDDL_W0;
         _g->w1 = 0;
     }
 
-    F5_PTR_GET(g_gfx_overlay_2d_ostask_ptr, GfxOsTask)->flags = GFX_OSTASK_FLAGS_DEFAULT;
-    F5_PTR_GET(g_gfx_overlay_2d_ostask_ptr, GfxOsTask)->data_size = 0;
+    RE2_PTR_GET(g_gfx_overlay_2d_ostask_ptr, GfxOsTask)->flags = GFX_OSTASK_FLAGS_DEFAULT;
+    RE2_PTR_GET(g_gfx_overlay_2d_ostask_ptr, GfxOsTask)->data_size = 0;
 }
 
 void gfx_build_bg_zbuf_task(void) {
-    Gfx *g = (Gfx *)F5_PTR_GET(F5_PTR_GET(g_gfx_bg_zbuf_ostask_ptr, GfxOsTask)->data_ptr, u64);
+    Gfx *g = (Gfx *)RE2_PTR_GET(RE2_PTR_GET(g_gfx_bg_zbuf_ostask_ptr, GfxOsTask)->data_ptr, u64);
 
     {
         Gfx *_g = g;
@@ -772,12 +772,12 @@ void gfx_build_bg_zbuf_task(void) {
     {
         Gfx *_g = g++;
         _g->w0 = GBI_CMD_DL_PUSH_W0;
-        _g->w1 = F5_PTR_ADDR(k_gfx_dl_rdp_init_3d);
+        _g->w1 = RE2_PTR_ADDR(k_gfx_dl_rdp_init_3d);
     }
     {
         Gfx *_g = g++;
         _g->w0 = GBI_CMD_DL_PUSH_W0;
-        _g->w1 = F5_PTR_ADDR(k_gfx_dl_rsp_init_3d);
+        _g->w1 = RE2_PTR_ADDR(k_gfx_dl_rsp_init_3d);
     }
     {
         Gfx *_g = g++;
@@ -810,63 +810,63 @@ void gfx_build_bg_zbuf_task(void) {
         _g->w1 = 0;
     }
 
-    F5_PTR_GET(g_gfx_bg_zbuf_ostask_ptr, GfxOsTask)->flags = GFX_OSTASK_FLAGS_DEFAULT;
-    F5_PTR_GET(g_gfx_bg_zbuf_ostask_ptr, GfxOsTask)->data_size = 0;
+    RE2_PTR_GET(g_gfx_bg_zbuf_ostask_ptr, GfxOsTask)->flags = GFX_OSTASK_FLAGS_DEFAULT;
+    RE2_PTR_GET(g_gfx_bg_zbuf_ostask_ptr, GfxOsTask)->data_size = 0;
 }
 
 void gfx_init_main_3d_ostask(GfxOsTask *task) {
-    F5_PTR_SET(g_gfx_main_3d_ostask_ptr, GfxOsTask, task);
+    RE2_PTR_SET(g_gfx_main_3d_ostask_ptr, GfxOsTask, task);
     task->type = GFX_OSTASK_TYPE_GFX;
-    F5_PTR_SET(task->ucode_boot, u64, (u64 *)k_rsp_boot_ucode_start);
+    RE2_PTR_SET(task->ucode_boot, u64, (u64 *)k_rsp_boot_ucode_start);
     task->ucode_boot_size = (u32)(k_rsp_boot_ucode_end - k_rsp_boot_ucode_start);
     task->ucode_size = RSP_UCODE_TEXT_SIZE;
     task->ucode_data_size = RSP_UCODE_DATA_SIZE;
-    F5_PTR_SET(task->dram_stack, u64, g_gfx_rsp_dram_stack);
+    RE2_PTR_SET(task->dram_stack, u64, g_gfx_rsp_dram_stack);
     task->dram_stack_size = RSP_DRAM_STACK_SIZE;
-    F5_PTR_SET(task->output_buff, u64, F5_PTR(u64, g_gfx_rsp_fifo_base));
-    F5_PTR_SET(task->output_buff_size, u64, F5_PTR(u64, g_gfx_rsp_fifo_end));
-    F5_PTR_SET(task->data_ptr, u64, g_gfx_main_3d_dl_buf);
-    F5_PTR_SET(task->yield_data_ptr, u64, NULL);
+    RE2_PTR_SET(task->output_buff, u64, RE2_PTR(u64, g_gfx_rsp_fifo_base));
+    RE2_PTR_SET(task->output_buff_size, u64, RE2_PTR(u64, g_gfx_rsp_fifo_end));
+    RE2_PTR_SET(task->data_ptr, u64, g_gfx_main_3d_dl_buf);
+    RE2_PTR_SET(task->yield_data_ptr, u64, NULL);
     task->yield_data_size = 0;
 }
 
 void gfx_init_overlay_2d_ostask(Overlay2dTaskInit *task) {
     u8 *p = k_rsp_boot_ucode_start;
-    F5_PTR_SET(g_gfx_overlay_2d_ostask_ptr, GfxOsTask, (GfxOsTask *)task);
+    RE2_PTR_SET(g_gfx_overlay_2d_ostask_ptr, GfxOsTask, (GfxOsTask *)task);
     task->type = GFX_OSTASK_TYPE_GFX;
     task->ucode_boot_size = k_rsp_boot_ucode_end - p;
     task->ucode_size = RSP_UCODE_TEXT_SIZE;
     task->ucode_data_size = RSP_UCODE_DATA_SIZE;
-    F5_PTR_SET(task->dram_stack, void, g_gfx_rsp_dram_stack);
-    F5_PTR_SET(task->ucode_boot, void, p);
+    RE2_PTR_SET(task->dram_stack, void, g_gfx_rsp_dram_stack);
+    RE2_PTR_SET(task->ucode_boot, void, p);
     task->dram_stack_size = RSP_DRAM_STACK_SIZE;
     task->output_buff = g_gfx_rsp_fifo_base;
     task->output_buff_size = g_gfx_rsp_fifo_end;
-    F5_PTR_SET(task->data_ptr, void, &g_gfx_overlay_2d_dl_buf);
+    RE2_PTR_SET(task->data_ptr, void, &g_gfx_overlay_2d_dl_buf);
     task->yield_data_ptr = 0;
     task->yield_data_size = 0;
 }
 
 void gfx_init_bg_zbuf_ostask(GfxOsTask *task) {
-    F5_PTR_SET(g_gfx_bg_zbuf_ostask_ptr, GfxOsTask, task);
+    RE2_PTR_SET(g_gfx_bg_zbuf_ostask_ptr, GfxOsTask, task);
     task->type = GFX_OSTASK_TYPE_GFX;
-    F5_PTR_SET(task->ucode_boot, u64, (u64 *)k_rsp_boot_ucode_start);
+    RE2_PTR_SET(task->ucode_boot, u64, (u64 *)k_rsp_boot_ucode_start);
     task->ucode_boot_size = (u32)(k_rsp_boot_ucode_end - k_rsp_boot_ucode_start);
     task->ucode_size = RSP_UCODE_TEXT_SIZE;
     task->ucode_data_size = RSP_UCODE_DATA_SIZE;
-    F5_PTR_SET(task->ucode, u64, k_rsp_ucode_main3d_text);
-    F5_PTR_SET(task->ucode_data, u64, k_rsp_ucode_main3d_data);
-    F5_PTR_SET(task->dram_stack, u64, NULL);
+    RE2_PTR_SET(task->ucode, u64, k_rsp_ucode_main3d_text);
+    RE2_PTR_SET(task->ucode_data, u64, k_rsp_ucode_main3d_data);
+    RE2_PTR_SET(task->dram_stack, u64, NULL);
     task->dram_stack_size = 0;
-    F5_PTR_SET(task->output_buff, u64, F5_PTR(u64, g_gfx_rsp_fifo_base));
-    F5_PTR_SET(task->output_buff_size, u64, F5_PTR(u64, g_gfx_rsp_fifo_end));
-    F5_PTR_SET(task->data_ptr, u64, g_gfx_bg_zbuf_dl_buf);
-    F5_PTR_SET(task->yield_data_ptr, u64, NULL);
+    RE2_PTR_SET(task->output_buff, u64, RE2_PTR(u64, g_gfx_rsp_fifo_base));
+    RE2_PTR_SET(task->output_buff_size, u64, RE2_PTR(u64, g_gfx_rsp_fifo_end));
+    RE2_PTR_SET(task->data_ptr, u64, g_gfx_bg_zbuf_dl_buf);
+    RE2_PTR_SET(task->yield_data_ptr, u64, NULL);
     task->yield_data_size = 0;
 }
 
 void gfx_build_bg_color_task(void) {
-    Gfx *g = (Gfx *)F5_PTR_GET(F5_PTR_GET(g_gfx_bg_color_ostask_ptr, GfxOsTask)->data_ptr, u64);
+    Gfx *g = (Gfx *)RE2_PTR_GET(RE2_PTR_GET(g_gfx_bg_color_ostask_ptr, GfxOsTask)->data_ptr, u64);
     u32 fb;
 
     {
@@ -877,12 +877,12 @@ void gfx_build_bg_color_task(void) {
     {
         Gfx *_g = g++;
         _g->w0 = GBI_CMD_DL_PUSH_W0;
-        _g->w1 = F5_PTR_ADDR(k_gfx_dl_rdp_init_3d);
+        _g->w1 = RE2_PTR_ADDR(k_gfx_dl_rdp_init_3d);
     }
     {
         Gfx *_g = g++;
         _g->w0 = GBI_CMD_DL_PUSH_W0;
-        _g->w1 = F5_PTR_ADDR(k_gfx_dl_rsp_init_3d);
+        _g->w1 = RE2_PTR_ADDR(k_gfx_dl_rsp_init_3d);
     }
     {
         Gfx *_g = g++;
@@ -932,25 +932,25 @@ void gfx_build_bg_color_task(void) {
         _g->w0 = GBI_CMD_ENDDL_W0;
         _g->w1 = 0;
     }
-    F5_PTR_GET(g_gfx_bg_color_ostask_ptr, GfxOsTask)->flags = GFX_OSTASK_FLAGS_DEFAULT;
-    F5_PTR_GET(g_gfx_bg_color_ostask_ptr, GfxOsTask)->data_size = 0;
+    RE2_PTR_GET(g_gfx_bg_color_ostask_ptr, GfxOsTask)->flags = GFX_OSTASK_FLAGS_DEFAULT;
+    RE2_PTR_GET(g_gfx_bg_color_ostask_ptr, GfxOsTask)->data_size = 0;
 }
 
 void gfx_init_bg_color_ostask(BgColorTaskInit *task) {
     u8 *p = k_rsp_boot_ucode_start;
-    F5_PTR_SET(g_gfx_bg_color_ostask_ptr, GfxOsTask, (GfxOsTask *)task);
+    RE2_PTR_SET(g_gfx_bg_color_ostask_ptr, GfxOsTask, (GfxOsTask *)task);
     task->type = GFX_OSTASK_TYPE_GFX;
     task->ucode_boot_size = k_rsp_boot_ucode_end - p;
     task->ucode_size = RSP_UCODE_TEXT_SIZE;
     task->ucode_data_size = RSP_UCODE_DATA_SIZE;
-    F5_PTR_SET(task->ucode, void, k_rsp_ucode_main3d_text);
-    F5_PTR_SET(task->ucode_boot, void, p);
-    F5_PTR_SET(task->ucode_data, void, k_rsp_ucode_main3d_data);
+    RE2_PTR_SET(task->ucode, void, k_rsp_ucode_main3d_text);
+    RE2_PTR_SET(task->ucode_boot, void, p);
+    RE2_PTR_SET(task->ucode_data, void, k_rsp_ucode_main3d_data);
     task->output_buff = g_gfx_rsp_fifo_base;
     task->output_buff_size = g_gfx_rsp_fifo_end;
     task->dram_stack = 0;
     task->dram_stack_size = 0;
-    F5_PTR_SET(task->data_ptr, void, &g_gfx_bg_color_dl_buf);
+    RE2_PTR_SET(task->data_ptr, void, &g_gfx_bg_color_dl_buf);
     task->yield_data_ptr = 0;
     task->yield_data_size = 0;
 }
@@ -969,13 +969,13 @@ void gfx_task_system_init(GfxOsTask *main_3d_task, Overlay2dTaskInit *overlay_2d
     osViBlack(1);
 
     i = g_gfx_fb_width * g_gfx_fb_height * 2;
-    if (g_gfx_fb_addr_0 > g_gfx_fb_addr_1) p = F5_PTR(s16, g_gfx_fb_addr_1); else p = F5_PTR(s16, g_gfx_fb_addr_0);
+    if (g_gfx_fb_addr_0 > g_gfx_fb_addr_1) p = RE2_PTR(s16, g_gfx_fb_addr_1); else p = RE2_PTR(s16, g_gfx_fb_addr_0);
     while (--i != -1) {
         *p++ = 0;
     }
 
     arena_set_align_mode(3);
-    tmp = F5_PTR_ADDR(arena_malloc_wrap(GFX_RSP_FIFO_INIT_SIZE));
+    tmp = RE2_PTR_ADDR(arena_malloc_wrap(GFX_RSP_FIFO_INIT_SIZE));
     g_gfx_rsp_fifo_base = tmp;
     g_gfx_rsp_fifo_end = tmp + GFX_RSP_FIFO_INIT_SIZE;
     arena_set_align_mode(1);
@@ -984,10 +984,10 @@ void gfx_task_system_init(GfxOsTask *main_3d_task, Overlay2dTaskInit *overlay_2d
     gfx_init_bg_zbuf_ostask(bg_zbuf_task);
     gfx_init_bg_color_ostask(bg_color_task);
     t64rq_init_bucket_pool();
-    g_pad_ring_mgr = pad_ring_init_all(F5_PTR_ADDR(arena_alloc_intsafe(1)));
+    g_pad_ring_mgr = pad_ring_init_all(RE2_PTR_ADDR(arena_alloc_intsafe(1)));
     arena_set_align_mode(3);
-    g_arena_room_scratch_buf = F5_PTR_ADDR(arena_alloc_top_down(GFX_ARENA_ROOM_SCRATCH_SIZE));
-    g_arena_asset_work_buf = F5_PTR_ADDR(arena_alloc_top_down(GFX_ARENA_ASSET_WORK_SIZE));
+    g_arena_room_scratch_buf = RE2_PTR_ADDR(arena_alloc_top_down(GFX_ARENA_ROOM_SCRATCH_SIZE));
+    g_arena_asset_work_buf = RE2_PTR_ADDR(arena_alloc_top_down(GFX_ARENA_ASSET_WORK_SIZE));
     arena_set_align_mode(1);
 }
 
@@ -1094,20 +1094,20 @@ void gfx_apply_vi_frame_rate(void) {
 
 void gfx_update_rsp_fifo_ptrs(void) {
     g_gfx_rsp_fifo_end = g_gfx_rsp_fifo_base + g_gfx_rsp_fifo_size;
-    F5_PTR_SET(F5_PTR_GET(g_gfx_main_3d_ostask_ptr, GfxOsTask)->output_buff, u64, F5_PTR(u64, g_gfx_rsp_fifo_base));
-    F5_PTR_SET(F5_PTR_GET(g_gfx_main_3d_ostask_ptr, GfxOsTask)->output_buff_size, u64, F5_PTR(u64, g_gfx_rsp_fifo_end));
-    F5_PTR_SET(F5_PTR_GET(g_gfx_overlay_2d_ostask_ptr, GfxOsTask)->output_buff, u64, F5_PTR(u64, g_gfx_rsp_fifo_base));
-    F5_PTR_SET(F5_PTR_GET(g_gfx_overlay_2d_ostask_ptr, GfxOsTask)->output_buff_size, u64, F5_PTR(u64, g_gfx_rsp_fifo_end));
-    F5_PTR_SET(F5_PTR_GET(g_gfx_bg_zbuf_ostask_ptr, GfxOsTask)->output_buff, u64, F5_PTR(u64, g_gfx_rsp_fifo_base));
-    F5_PTR_SET(F5_PTR_GET(g_gfx_bg_zbuf_ostask_ptr, GfxOsTask)->output_buff_size, u64, F5_PTR(u64, g_gfx_rsp_fifo_end));
-    F5_PTR_SET(F5_PTR_GET(g_gfx_bg_color_ostask_ptr, GfxOsTask)->output_buff, u64, F5_PTR(u64, g_gfx_rsp_fifo_base));
-    F5_PTR_SET(F5_PTR_GET(g_gfx_bg_color_ostask_ptr, GfxOsTask)->output_buff_size, u64, F5_PTR(u64, g_gfx_rsp_fifo_end));
+    RE2_PTR_SET(RE2_PTR_GET(g_gfx_main_3d_ostask_ptr, GfxOsTask)->output_buff, u64, RE2_PTR(u64, g_gfx_rsp_fifo_base));
+    RE2_PTR_SET(RE2_PTR_GET(g_gfx_main_3d_ostask_ptr, GfxOsTask)->output_buff_size, u64, RE2_PTR(u64, g_gfx_rsp_fifo_end));
+    RE2_PTR_SET(RE2_PTR_GET(g_gfx_overlay_2d_ostask_ptr, GfxOsTask)->output_buff, u64, RE2_PTR(u64, g_gfx_rsp_fifo_base));
+    RE2_PTR_SET(RE2_PTR_GET(g_gfx_overlay_2d_ostask_ptr, GfxOsTask)->output_buff_size, u64, RE2_PTR(u64, g_gfx_rsp_fifo_end));
+    RE2_PTR_SET(RE2_PTR_GET(g_gfx_bg_zbuf_ostask_ptr, GfxOsTask)->output_buff, u64, RE2_PTR(u64, g_gfx_rsp_fifo_base));
+    RE2_PTR_SET(RE2_PTR_GET(g_gfx_bg_zbuf_ostask_ptr, GfxOsTask)->output_buff_size, u64, RE2_PTR(u64, g_gfx_rsp_fifo_end));
+    RE2_PTR_SET(RE2_PTR_GET(g_gfx_bg_color_ostask_ptr, GfxOsTask)->output_buff, u64, RE2_PTR(u64, g_gfx_rsp_fifo_base));
+    RE2_PTR_SET(RE2_PTR_GET(g_gfx_bg_color_ostask_ptr, GfxOsTask)->output_buff_size, u64, RE2_PTR(u64, g_gfx_rsp_fifo_end));
 }
 
 void gfx_submit_pak_cmd_read(void) {
     g_gfx_pak_read_cmd.status = 0;
     g_gfx_pak_req_msg.cmd = SIPAK_CMD_READ;
-    F5_PTR_SET(g_gfx_pak_req_msg.param, void, &g_gfx_pak_read_cmd);
+    RE2_PTR_SET(g_gfx_pak_req_msg.param, void, &g_gfx_pak_read_cmd);
     g_gfx_pak_read_cmd.port_idx = g_gfx_pak_port_idx;
     sipak_send_request_msg(&g_gfx_pak_req_msg);
 }
@@ -1115,7 +1115,7 @@ void gfx_submit_pak_cmd_read(void) {
 void gfx_submit_pak_cmd_write(void) {
     g_gfx_pak_write_cmd.status = 0;
     g_gfx_pak_req_msg.cmd = SIPAK_CMD_WRITE;
-    F5_PTR_SET(g_gfx_pak_req_msg.param, void, &g_gfx_pak_write_cmd);
+    RE2_PTR_SET(g_gfx_pak_req_msg.param, void, &g_gfx_pak_write_cmd);
     g_gfx_pak_write_cmd.port_idx = g_gfx_pak_port_idx;
     sipak_send_request_msg(&g_gfx_pak_req_msg);
 }

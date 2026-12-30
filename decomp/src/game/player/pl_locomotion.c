@@ -185,10 +185,10 @@ typedef struct PlLocomotionActor {
     s32 wpn_anim_a;
     s32 wpn_anim_b;
     u8 pad224[0x10];
-    F5_PTR_CELL(Re2PartsWork) parts;
+    RE2_PTR_CELL(Re2PartsWork) parts;
     u8 pad238[0x18];
-    F5_PTR_CELL(void) aim_target;
-    F5_PTR_CELL(void) look_target;
+    RE2_PTR_CELL(void) aim_target;
+    RE2_PTR_CELL(void) look_target;
     u8 pad258[4];
     s8 ik_flg;
     s8 head_part_idx;
@@ -205,8 +205,8 @@ typedef struct PlLocomotionActor {
     u8 pad27C[8];
     s32 shadow_enabled;
     u8 pad288[0x18];
-    F5_PTR_CELL(void) pre_draw_cb;
-    F5_PTR_CELL(void) post_draw_cb;
+    RE2_PTR_CELL(void) pre_draw_cb;
+    RE2_PTR_CELL(void) post_draw_cb;
 } PlLocomotionActor;
 typedef struct {
     u8 v[3];
@@ -217,8 +217,8 @@ typedef struct {
 typedef struct {
     s16 x, y, z;
 } PlVec3s;
-typedef F5_PTR_CELL(Re2Actor) PlConeActorPtrCell;
-typedef F5_PTR_CELL(Re2Actor) PlLookActorPtrCell;
+typedef RE2_PTR_CELL(Re2Actor) PlConeActorPtrCell;
+typedef RE2_PTR_CELL(Re2Actor) PlLookActorPtrCell;
 
 extern s32 k_tag_pl;
 extern s32 k_tag_pl_tm3;
@@ -235,13 +235,13 @@ extern s32 g_pl_hand_part_saved_b8;
 extern s32 g_pl_hand_part_saved_c0;
 extern Re2StatusWork g_stat_work;
 typedef void (*k_pl_main_state_table_PcFn)(Re2Actor *, s32, s32);
-extern F5_FPTR_CELL(k_pl_main_state_table_PcFn) k_pl_main_state_table[];
+extern RE2_FPTR_CELL(k_pl_main_state_table_PcFn) k_pl_main_state_table[];
 extern s32 g_pl_cheat_invincible_flag;
 extern s32 g_scenario_flags;
 typedef void (*k_pl_normal_input_table_PcFn)(void *, s32, s32);
-extern F5_FPTR_CELL(k_pl_normal_input_table_PcFn) k_pl_normal_input_table[];
+extern RE2_FPTR_CELL(k_pl_normal_input_table_PcFn) k_pl_normal_input_table[];
 typedef void (*k_pl_normal_anim_table_PcFn)(void *, s32, s32);
-extern F5_FPTR_CELL(k_pl_normal_anim_table_PcFn) k_pl_normal_anim_table[];
+extern RE2_FPTR_CELL(k_pl_normal_anim_table_PcFn) k_pl_normal_anim_table[];
 extern s8 k_analog_stick_deadzone_pos_x;
 extern s8 k_analog_stick_deadzone_neg_x;
 extern s8 k_analog_stick_deadzone_pos_y;
@@ -255,8 +255,8 @@ extern s16 k_pl_walk_anim_ids[];
 extern u8 k_pl_run_anim_ids[];
 extern PlBackTurnRateTable k_pl_walk_back_turn_rates;
 extern u8 k_pl_walk_back_anim_ids[];
-extern F5_PTR_CELL(Re2Actor) g_enemy_ptr_list[];
-extern F5_PTR_CELL(Re2Actor) g_npc_enemy_ptr_list[];
+extern RE2_PTR_CELL(Re2Actor) g_enemy_ptr_list[];
+extern RE2_PTR_CELL(Re2Actor) g_npc_enemy_ptr_list[];
 extern u8 g_pl_head_look_timer;
 extern u8 g_game_state[];
 
@@ -316,38 +316,38 @@ void pl_init_model_and_state(PlLocomotionActor *player) {
     s32 a, b, c, d;
 
     buf = g_arena_asset_work_buf + PL_ARENA_START_OFF;
-    t64rq_unregister_tex_range(F5_PTR(void, buf), F5_PTR(void, g_arena_asset_work_buf + PL_ARENA_END_OFF), &k_tag_pl);
+    t64rq_unregister_tex_range(RE2_PTR(void, buf), RE2_PTR(void, g_arena_asset_work_buf + PL_ARENA_END_OFF), &k_tag_pl);
     buf = (buf + 7) & ~7;
     arena_set_align_mode(2);
     player->anim_delta_ptr = buf;
-    buf = (F5_PTR_ADDR(rom_load_delta_stream(k_pl_anim_delta_rom_ids[player->actor_id], F5_PTR(u8, buf))) + 7) & ~7;
+    buf = (RE2_PTR_ADDR(rom_load_delta_stream(k_pl_anim_delta_rom_ids[player->actor_id], RE2_PTR(u8, buf))) + 7) & ~7;
     player->anim_chunk_ptr = buf;
-    buf = (F5_PTR_ADDR(rom_load_chunk_table(k_pl_anim_chunk_rom_ids[player->actor_id], F5_PTR(u8, buf))) + 7) & ~7;
+    buf = (RE2_PTR_ADDR(rom_load_chunk_table(k_pl_anim_chunk_rom_ids[player->actor_id], RE2_PTR(u8, buf))) + 7) & ~7;
     player->wpn_anim_b = 0;
     player->wpn_anim_a = 0;
     player->model_ptr_b = 0;
     player->model_ptr_a = 0;
     player->model_ptr_b = buf;
-    buf += rom_archive_load_entry(k_pl_model_rom_ids[player->actor_id], F5_PTR(void, buf), 1, &k_tag_pl_tm3);
+    buf += rom_archive_load_entry(k_pl_model_rom_ids[player->actor_id], RE2_PTR(void, buf), 1, &k_tag_pl_tm3);
     buf = (buf + 7) & ~7;
-    mdlutil_fixup_model_ptrs(F5_PTR(void, player->model_ptr_b));
+    mdlutil_fixup_model_ptrs(RE2_PTR(void, player->model_ptr_b));
     id_val = k_pl_tex_set_ids[player->actor_id];
     t64rq_validate_mesh_tex_ids(player->tex_info, id_val);
-    buf = F5_PTR_ADDR(t64rq_load_texture_set(F5_PTR(void, buf), player->tex_page_a, player->tex_page_b, id_val, player->tex_info));
+    buf = RE2_PTR_ADDR(t64rq_load_texture_set(RE2_PTR(void, buf), player->tex_page_a, player->tex_page_b, id_val, player->tex_info));
     player->tex_slot = -1;
     if (player->actor_id == PL_ACTOR_ADA) {
         saved_buf = buf;
         buf += PL_ADA_SKIN_BUF_SIZE;
     }
-    buf = F5_PTR_ADDR(skelanim_assign_part_buffer(player, F5_PTR(void, buf)));
+    buf = RE2_PTR_ADDR(skelanim_assign_part_buffer(player, RE2_PTR(void, buf)));
     ((Re2GameState *)g_game_state)->pl_parts_end = buf;
-    buf = F5_PTR_ADDR(skelanim_init_skeleton_full(player, F5_PTR(void, buf), F5_PTR(void, player->anim_chunk_ptr), 1));
+    buf = RE2_PTR_ADDR(skelanim_init_skeleton_full(player, RE2_PTR(void, buf), RE2_PTR(void, player->anim_chunk_ptr), 1));
     if (player->actor_id == PL_ACTOR_ADA) {
-        skin_init_torso_limb_joints(player, F5_PTR(void, saved_buf));
+        skin_init_torso_limb_joints(player, RE2_PTR(void, saved_buf));
     }
     ((Re2GameState *)g_game_state)->pl_skel_end = buf;
     ((Re2GameState *)g_game_state)->gib_timer_flag = PL_ARENA_MAGIC;
-    p = &F5_PTR_GET(player->parts, Re2PartsWork)[11];
+    p = &RE2_PTR_GET(player->parts, Re2PartsWork)[11];
     a = p->tex_param_3;
     b = p->mesh_prim_a;
     c = p->mesh_vtx_b;
@@ -379,16 +379,16 @@ void pl_init_model_and_state(PlLocomotionActor *player) {
     player->col_y_max = PL_COL_HEIGHT_STD;
     player->col_radius_x = PL_COL_HALF_W_STD;
     player->col_radius_z = PL_COL_HALF_W_STD;
-    F5_PTR_SET(player->pre_draw_cb, void, (void *)pl_update_hair_and_skirt);
-    F5_PTR_SET(player->post_draw_cb, void, (void *)pl_post_draw_noop);
+    RE2_PTR_SET(player->pre_draw_cb, void, (void *)pl_update_hair_and_skirt);
+    RE2_PTR_SET(player->post_draw_cb, void, (void *)pl_post_draw_noop);
     player->col_center_x = 0;
     player->col_center_z = 0;
     if (player->actor_id == PL_ACTOR_ADA) {
-        F5_PTR_GET(player->parts, Re2PartsWork)->flags |= PL_PART_BE_SKIN_OVERLAY;
+        RE2_PTR_GET(player->parts, Re2PartsWork)->flags |= PL_PART_BE_SKIN_OVERLAY;
     }
     g_pl_poison_tint_level = 0;
     if ((player->actor_id == 0 || player->actor_id == 2) && bitflag_test(&g_common_flags, PL_COMMON_FLAG_BANDAGE) != 0) {
-        t64rq_bind_secondary_tex_variant(player, F5_PTR_GET(player->parts, Re2PartsWork), 1);
+        t64rq_bind_secondary_tex_variant(player, RE2_PTR_GET(player->parts, Re2PartsWork), 1);
     }
     if (statmenu_has_weapon_ammo(player->wpn_id.id & PL_WPN_ID_MASK) != 0) {
         player->pl_flg |= 1;
@@ -430,7 +430,7 @@ void pl_main_update(Re2Actor *player) {
             player->invuln_timer--;
         }
         if (player->id == PL_ACTOR_TOFU) {
-            Re2PartsWork *p = F5_PTR_GET(player->parts, Re2PartsWork);
+            Re2PartsWork *p = RE2_PTR_GET(player->parts, Re2PartsWork);
             u32 v = (u32)((player->hp << 15) / player->max_hp) >> 8;
             u32 rgb = (v << 16) | (v << 8);
             p->tint_color = rgb + PL_TOFU_BASE_BLUE;
@@ -459,7 +459,7 @@ void pl_main_update(Re2Actor *player) {
                 }
             }
         }
-        F5_FPTR_GET(k_pl_main_state_table[player->routine.bytes.routine_0], k_pl_main_state_table_PcFn)(player, player->anim_chunk_ptr, player->anim_delta_ptr);
+        RE2_FPTR_GET(k_pl_main_state_table[player->routine.bytes.routine_0], k_pl_main_state_table_PcFn)(player, player->anim_chunk_ptr, player->anim_delta_ptr);
         pl_update_head_look_target((Re2Actor *)player, PL_HEAD_LOOK_DIST, PL_HEAD_LOOK_HALF_ANG);
         ik_update_head_look_at(player, player->rot_y.s);
         if ((player->status_flags & PL_WPN_ID_MASK) == WPN_BOWGUN) {
@@ -483,14 +483,14 @@ void pl_state_init_setup(PlLocomotionActor *player) {
     player->neck_rot_y = 0;
     player->neck_rot_x = 0;
     player->invuln_timer = 0;
-    F5_PTR_SET(player->aim_target, void, player);
-    F5_PTR_SET(player->look_target, void, player);
+    RE2_PTR_SET(player->aim_target, void, player);
+    RE2_PTR_SET(player->look_target, void, player);
     player->anim_state.s_word = PL_ANIM_INIT_POSE;
-    skelanim_step_euler_keyframe(player, F5_PTR(void, player->wpn_anim_a), F5_PTR(void, player->wpn_anim_b), PL_ANIM_STEP_INIT);
+    skelanim_step_euler_keyframe(player, RE2_PTR(void, player->wpn_anim_a), RE2_PTR(void, player->wpn_anim_b), PL_ANIM_STEP_INIT);
     shadow_w = PL_SHADOW_W_STD;
     player->head_part_idx = 8;
     player->ik_flg = 0;
-    b = &F5_PTR_GET(player->parts, Re2PartsWork)[8];
+    b = &RE2_PTR_GET(player->parts, Re2PartsWork)[8];
     b->cur_rot_z = PL_HEAD_IK_PITCH_LIMIT;
     b->ang_vel_x = PL_HEAD_IK_PITCH_LIMIT;
     b->ik_limit_c = PL_HEAD_IK_YAW_MAX;
@@ -516,17 +516,17 @@ void pl_state_init_setup(PlLocomotionActor *player) {
         player->col_half_d = PL_COL_HALF_W_FEMALE;
         player->col_radius_x = PL_COL_HALF_W_FEMALE;
         player->col_radius_z = PL_COL_HALF_W_FEMALE;
-        b = &F5_PTR_GET(player->parts, Re2PartsWork)[15];
-        base = F5_PTR_GET(player->parts, Re2PartsWork);
+        b = &RE2_PTR_GET(player->parts, Re2PartsWork)[15];
+        base = RE2_PTR_GET(player->parts, Re2PartsWork);
         base[15].flags = 0;
         if (bitflag_test(&g_scenario_flags, PL_SCENARIO_FLAG_ADA_HOLST) != 0) {
             base[15].flags = 1;
         }
         shadow_w = PL_SHADOW_W_FEMALE;
         shadow_h = PL_SHADOW_H_FEMALE;
-        F5_PTR_SET(b->parent_mtx, void, base->world_mtx);
+        RE2_PTR_SET(b->parent_mtx, void, base->world_mtx);
         b->local_tx = PL_ADA_HOLSTER_OFS_X;
-        F5_PTR_SET(b->parent_part, void, base);
+        RE2_PTR_SET(b->parent_part, void, base);
         b->local_ty = -PL_ADA_HOLSTER_OFS_Y;
         b->local_tz = 0;
         b->rot_x = 0;
@@ -542,12 +542,12 @@ void pl_state_init_setup(PlLocomotionActor *player) {
         player->col_half_d = PL_COL_HALF_W_SHERRY;
         player->col_radius_x = PL_COL_HALF_W_SHERRY;
         player->col_radius_z = PL_COL_HALF_W_SHERRY;
-        b = &F5_PTR_GET(player->parts, Re2PartsWork)[15];
-        base = F5_PTR_GET(player->parts, Re2PartsWork);
+        b = &RE2_PTR_GET(player->parts, Re2PartsWork)[15];
+        base = RE2_PTR_GET(player->parts, Re2PartsWork);
         base[15].flags = 0;
-        F5_PTR_SET(b->parent_mtx, void, base->world_mtx);
+        RE2_PTR_SET(b->parent_mtx, void, base->world_mtx);
         b->local_tx = 8;
-        F5_PTR_SET(b->parent_part, void, base);
+        RE2_PTR_SET(b->parent_part, void, base);
         b->local_ty = -PL_SHERRY_JACKET_OFS_Y;
         b->local_tz = 0;
         b->rot_x = 0;
@@ -563,9 +563,9 @@ void pl_state_init_setup(PlLocomotionActor *player) {
         shadow_h = PL_SHADOW_H_SHERRY;
     }
     if (player->actor_id == 1 || player->actor_id == 3 || player->actor_id == 5 || player->actor_id == 7 || player->actor_id == 9) {
-        Re2PartsWork *base = F5_PTR_GET(player->parts, Re2PartsWork);
-        b = &F5_PTR_GET(player->parts, Re2PartsWork)[15];
-        base = F5_PTR_GET(player->parts, Re2PartsWork);
+        Re2PartsWork *base = RE2_PTR_GET(player->parts, Re2PartsWork);
+        b = &RE2_PTR_GET(player->parts, Re2PartsWork)[15];
+        base = RE2_PTR_GET(player->parts, Re2PartsWork);
         b[0].local_tx = -PL_HAIR_SEG0_OFS_X;
         b[0].local_ty = -PL_HAIR_SEG0_OFS_Y;
         b[0].local_tz = 0;
@@ -596,7 +596,7 @@ void pl_state_init_setup(PlLocomotionActor *player) {
         b[3].flags |= PL_PART_BE_HAIR_CHAIN;
     }
     if (!(((Re2GameState *)g_game_state)->room_shadow_flg & 1)) {
-        shadow_alloc_slot(player->shadow_work, 0, shadow_w | (shadow_h << 16), 0, &F5_PTR_GET(player->parts, Re2PartsWork)->world_x.w);
+        shadow_alloc_slot(player->shadow_work, 0, shadow_w | (shadow_h << 16), 0, &RE2_PTR_GET(player->parts, Re2PartsWork)->world_x.w);
     }
     if ((player->wpn_id.id & PL_WPN_ID_MASK) == WPN_BOWGUN) {
         wpn_bowgun_reset_bolts(player);
@@ -604,8 +604,8 @@ void pl_state_init_setup(PlLocomotionActor *player) {
 }
 
 void pl_state_normal_dispatch(Re2Actor *player) {
-    F5_FPTR_GET(k_pl_normal_input_table[player->routine.bytes.routine_1], k_pl_normal_input_table_PcFn)(player, ((Re2GameState *)g_game_state)->key_held, ((Re2GameState *)g_game_state)->pad_trig_18268);
-    F5_FPTR_GET(k_pl_normal_anim_table[player->routine.bytes.routine_1], k_pl_normal_anim_table_PcFn)(player, player->anim_chunk_ptr, player->anim_delta_ptr);
+    RE2_FPTR_GET(k_pl_normal_input_table[player->routine.bytes.routine_1], k_pl_normal_input_table_PcFn)(player, ((Re2GameState *)g_game_state)->key_held, ((Re2GameState *)g_game_state)->pad_trig_18268);
+    RE2_FPTR_GET(k_pl_normal_anim_table[player->routine.bytes.routine_1], k_pl_normal_anim_table_PcFn)(player, player->anim_chunk_ptr, player->anim_delta_ptr);
 }
 
 void pl_input_idle(PlLocomotionActor *player, u32 key_held, u32 key_trg) {
@@ -655,7 +655,7 @@ void pl_input_idle(PlLocomotionActor *player, u32 key_held, u32 key_trg) {
     }
     if ((key_held & PL_KEY_ACTION) || (key_trg & PL_KEY_ACTION)) {
         if (player->col_flg & PL_COL_FLG_STAIRS) {
-            sca_trigger_stairs(player, PL_COL_HALF_W_STD, F5_PTR(void, g_sca_last_hit_col_ptr));
+            sca_trigger_stairs(player, PL_COL_HALF_W_STD, RE2_PTR(void, g_sca_last_hit_col_ptr));
             return;
         }
         if (col_pl_check_climb_drop(player->actor_id + 4) != 0) {
@@ -682,7 +682,7 @@ void pl_anim_idle(Re2Actor *player) {
         ((Re2GameState *)g_game_state)->status_flg &= ~PL_STATUS_RECOIL_BIT;
         ((Re2GameState *)g_game_state)->status_flg &= ~PL_STATUS_AIM_BIT;
     case PL_ANIM_STEP_LOOP:
-        skelanim_step_euler_keyframe(player, F5_PTR(void, player->anim_tbl), F5_PTR(void, player->anim_data), PL_ANIM_STEP_NORMAL);
+        skelanim_step_euler_keyframe(player, RE2_PTR(void, player->anim_tbl), RE2_PTR(void, player->anim_data), PL_ANIM_STEP_NORMAL);
         break;
     }
 }
@@ -748,7 +748,7 @@ void pl_input_walk(PlLocomotionActor *player, u32 key_held, u32 key_trg) {
         }
         if ((key_held & PL_KEY_ACTION) || (key_trg & PL_KEY_ACTION)) {
             if (player->col_flg & PL_COL_FLG_STAIRS) {
-                sca_trigger_stairs(player, PL_COL_HALF_W_STD, F5_PTR(void, g_sca_last_hit_col_ptr));
+                sca_trigger_stairs(player, PL_COL_HALF_W_STD, RE2_PTR(void, g_sca_last_hit_col_ptr));
                 return;
             }
             if (col_pl_check_climb_drop(player->actor_id + 4) != 0) {
@@ -780,22 +780,22 @@ void pl_anim_walk(Re2Actor *player) {
         ((Re2GameState *)g_game_state)->status_flg &= ~PL_STATUS_AIM_BIT;
         ((Re2GameState *)g_game_state)->hud_flg |= 2;
     case PL_ANIM_STEP_LOOP:
-        actor_extract_anim_root_delta(player, F5_PTR(void, player->anim_tbl), F5_PTR(void, player->anim_data), 0);
-        skelanim_step_euler_keyframe(player, F5_PTR(void, player->anim_tbl), F5_PTR(void, player->anim_data), PL_ANIM_STEP_NORMAL);
-        flags = *F5_PTR_GET(player->keyframe_flg_ptr, u32);
+        actor_extract_anim_root_delta(player, RE2_PTR(void, player->anim_tbl), RE2_PTR(void, player->anim_data), 0);
+        skelanim_step_euler_keyframe(player, RE2_PTR(void, player->anim_tbl), RE2_PTR(void, player->anim_data), PL_ANIM_STEP_NORMAL);
+        flags = *RE2_PTR_GET(player->keyframe_flg_ptr, u32);
         if (flags & PL_ANIM_SND_FOOTSTEP_BIT) {
             sndmgr_play_footstep_sfx(0, (((flags & PL_ANIM_SND_FOOT_SIDE_BIT) >> 13) * 3) + 4, player);
             ((Re2GameState *)g_game_state)->hud_flg |= 2;
         }
         if (player->water_y != 0 && (player->anim_state.bytes.routine_1 & 1)) {
-            p = F5_PTR_GET(player->parts, Re2PartsWork);
+            p = RE2_PTR_GET(player->parts, Re2PartsWork);
             sv.vx = 0;
             sv.vy = PL_WATER_SPLASH_HAND_Y;
             sv.vz = 0;
             if (player->water_y < p[11].world_y.w + PL_WATER_SPLASH_HAND_Y) {
                 esp_spawn_basic(((actor_rand_u8() * 4) + PL_ESP_SPLASH_MIN_SCALE) | PL_ESP_SPLASH_BASE, player->rot_y.s, p[11].world_mtx, &sv);
             }
-            p = F5_PTR_GET(player->parts, Re2PartsWork);
+            p = RE2_PTR_GET(player->parts, Re2PartsWork);
             if (player->water_y < p[14].world_y.w + PL_WATER_SPLASH_HAND_Y) {
                 esp_spawn_basic(((actor_rand_u8() * 4) + PL_ESP_SPLASH_MIN_SCALE) | PL_ESP_SPLASH_BASE, player->rot_y.s, p[14].world_mtx, &sv);
             }
@@ -869,7 +869,7 @@ void pl_input_run(PlLocomotionActor *player, u32 key_held, u32 key_trg) {
         }
         if ((key_held & PL_KEY_ACTION) || (key_trg & PL_KEY_ACTION)) {
             if (player->col_flg & PL_COL_FLG_STAIRS) {
-                sca_trigger_stairs(player, PL_COL_HALF_W_STD, F5_PTR(void, g_sca_last_hit_col_ptr));
+                sca_trigger_stairs(player, PL_COL_HALF_W_STD, RE2_PTR(void, g_sca_last_hit_col_ptr));
                 return;
             }
             if (col_pl_check_climb_drop(player->actor_id + 4) != 0) {
@@ -902,39 +902,39 @@ void pl_anim_run(Re2Actor *player) {
             ((Re2GameState *)g_game_state)->status_flg &= ~PL_STATUS_AIM_BIT;
             ((Re2GameState *)g_game_state)->hud_flg |= 4;
         case PL_ANIM_STEP_LOOP:
-            actor_extract_anim_root_delta(player, F5_PTR(void, player->anim_tbl), F5_PTR(void, player->anim_data), 0);
-            skelanim_step_euler_keyframe(player, F5_PTR(void, player->anim_tbl), F5_PTR(void, player->anim_data), PL_ANIM_STEP_NORMAL);
-            tmp = *F5_PTR_GET(player->keyframe_flg_ptr, u32);
+            actor_extract_anim_root_delta(player, RE2_PTR(void, player->anim_tbl), RE2_PTR(void, player->anim_data), 0);
+            skelanim_step_euler_keyframe(player, RE2_PTR(void, player->anim_tbl), RE2_PTR(void, player->anim_data), PL_ANIM_STEP_NORMAL);
+            tmp = *RE2_PTR_GET(player->keyframe_flg_ptr, u32);
             if (tmp & PL_ANIM_SND_FOOTSTEP_BIT) {
                 sndmgr_play_footstep_sfx(1, (((tmp & PL_ANIM_SND_FOOT_SIDE_BIT) >> 13) * 3) + 4, player);
                 ((Re2GameState *)g_game_state)->hud_flg |= 4;
             }
             if (player->water_y != 0 && (player->anim_state.bytes.routine_1 & 1)) {
-                Re2PartsWork *sub = F5_PTR_GET(player->parts, Re2PartsWork);
+                Re2PartsWork *sub = RE2_PTR_GET(player->parts, Re2PartsWork);
                 sv.vx = 0;
                 sv.vy = PL_WATER_SPLASH_HAND_Y;
                 sv.vz = 0;
                 if (player->water_y < sub[11].world_y.w + PL_WATER_SPLASH_HAND_Y) {
                     esp_spawn_basic(((actor_rand_u8() * 4) + PL_ESP_SPLASH_MIN_SCALE) | PL_ESP_SPLASH_BASE, player->rot_y.s, sub[11].world_mtx, &sv);
                 }
-                sub = F5_PTR_GET(player->parts, Re2PartsWork);
+                sub = RE2_PTR_GET(player->parts, Re2PartsWork);
                 if (player->water_y < sub[14].world_y.w + PL_WATER_SPLASH_HAND_Y) {
                     esp_spawn_basic(((actor_rand_u8() * 4) + PL_ESP_SPLASH_MIN_SCALE) | PL_ESP_SPLASH_BASE, player->rot_y.s, sub[14].world_mtx, &sv);
                 }
             }
             if (player->id == PL_ACTOR_TOFU && (player->anim_state.bytes.routine_1 & 7) == 7) {
                 s32 ang;
-                sub2 = F5_PTR_GET(player->parts, Re2PartsWork);
+                sub2 = RE2_PTR_GET(player->parts, Re2PartsWork);
                 sv.vx = PL_TOFU_CRUMB_XY_BIAS - actor_rand_u8() * 2;
                 sv.vy = -PL_TOFU_CRUMB_Y_BIAS - actor_rand_u8() * 2;
                 sv.vz = PL_TOFU_CRUMB_XY_BIAS - actor_rand_u8() * 2;
                 ang = actor_rand_u8() * 2 - PL_TOFU_CRUMB_ANG_BIAS;
                 esp_spawn_basic(PL_ESP_TOFU_CRUMB, (s16)(player->rot_y.s - ang), sub2[0].world_mtx, &sv);
                 {
-                    u32 p0 = F5_PTR_ADDR(player);
+                    u32 p0 = RE2_PTR_ADDR(player);
                     if ((p0 << 1) & 1U) {
                         sub2 = (Re2PartsWork *)((u8 *)sub2 + p0);
-                        player->vel_x = (s16)F5_PTR_ADDR(sub2);
+                        player->vel_x = (s16)RE2_PTR_ADDR(sub2);
                     }
                 }
             }
@@ -1035,9 +1035,9 @@ void pl_anim_walk_back(Re2Actor *player, s32 anim_chunk, s32 anim_delta) {
                         player->swing_mode = 1;
                         player->anim_state.sbytes.routine_2 = 7;
                         player->anim_state.bytes.routine_1 = 0;
-                        actor_extract_anim_root_delta(player, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), 0);
+                        actor_extract_anim_root_delta(player, RE2_PTR(void, anim_chunk), RE2_PTR(void, anim_delta), 0);
                         player->anim_state.bytes.routine_1 = s0;
-                        actor_extract_anim_root_delta(player, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), 0);
+                        actor_extract_anim_root_delta(player, RE2_PTR(void, anim_chunk), RE2_PTR(void, anim_delta), 0);
                     }
                 } else if (player->swing_mode != 0) {
                     player->anim_state.bytes.routine_0 = 0;
@@ -1046,17 +1046,17 @@ void pl_anim_walk_back(Re2Actor *player, s32 anim_chunk, s32 anim_delta) {
                     s0 = player->anim_state.bytes.routine_1 * 7;
                     player->anim_state.sbytes.routine_2 = 7;
                     player->anim_state.bytes.routine_1 = 0;
-                    actor_extract_anim_root_delta(player, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), 0);
+                    actor_extract_anim_root_delta(player, RE2_PTR(void, anim_chunk), RE2_PTR(void, anim_delta), 0);
                     player->anim_state.bytes.routine_1 = s0;
-                    actor_extract_anim_root_delta(player, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), 0);
+                    actor_extract_anim_root_delta(player, RE2_PTR(void, anim_chunk), RE2_PTR(void, anim_delta), 0);
                 }
                 player->swing_hit_flg = PL_BACK_SCAN_COOLDOWN;
             }
         }
         player->swing_hit_flg--;
-        actor_extract_anim_root_delta(player, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), 0);
-        skelanim_step_euler_keyframe(player, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), PL_ANIM_STEP_NORMAL);
-        v1 = *F5_PTR_GET(player->keyframe_flg_ptr, s32);
+        actor_extract_anim_root_delta(player, RE2_PTR(void, anim_chunk), RE2_PTR(void, anim_delta), 0);
+        skelanim_step_euler_keyframe(player, RE2_PTR(void, anim_chunk), RE2_PTR(void, anim_delta), PL_ANIM_STEP_NORMAL);
+        v1 = *RE2_PTR_GET(player->keyframe_flg_ptr, s32);
         if (v1 & PL_ANIM_SND_FOOTSTEP_BIT) {
             sndmgr_play_footstep_sfx(0, (((u32)(v1 & PL_ANIM_SND_FOOT_SIDE_BIT) >> 13) * 3) + 4, player);
             ((Re2GameState *)g_game_state)->hud_flg |= 2;
@@ -1064,14 +1064,14 @@ void pl_anim_walk_back(Re2Actor *player, s32 anim_chunk, s32 anim_delta) {
         if ((player->water_y != 0) && (player->anim_state.bytes.routine_1 & 1)) {
             PlVec3s sv;
             Re2PartsWork *p;
-            p = F5_PTR_GET(player->parts, Re2PartsWork);
+            p = RE2_PTR_GET(player->parts, Re2PartsWork);
             sv.x = 0;
             sv.y = PL_WATER_SPLASH_HAND_Y;
             sv.z = 0;
             if (player->water_y < p[11].world_y.w + PL_WATER_SPLASH_HAND_Y) {
                 esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + PL_ESP_SPLASH_MIN_SCALE) | PL_ESP_SPLASH_BASE, player->rot_y.s, p[11].world_mtx, &sv);
             }
-            p = F5_PTR_GET(player->parts, Re2PartsWork);
+            p = RE2_PTR_GET(player->parts, Re2PartsWork);
             if (player->water_y < p[14].world_y.w + PL_WATER_SPLASH_HAND_Y) {
                 esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + PL_ESP_SPLASH_MIN_SCALE) | PL_ESP_SPLASH_BASE, player->rot_y.s, p[14].world_mtx, &sv);
             }
@@ -1091,14 +1091,14 @@ s32 pl_find_nearest_enemy_in_cone(Re2Actor *player, u32 max_dist, s16 half_angle
         u32 min_dist = max_dist;
         PlConeActorPtrCell *pp = g_enemy_ptr_list;
         do {
-            Re2Actor *ent = F5_PTR_GET(*pp, Re2Actor);
+            Re2Actor *ent = RE2_PTR_GET(*pp, Re2Actor);
             if ((ent->be_flg & 1) && !(ent->status_flags & PL_ENEMY_UNTARGETABLE_MASK)) {
                 s32 dx = player->pos_x.w - ent->pos_x.w;
                 s32 dz = player->pos_z.w - ent->pos_z.w;
                 u32 dist = gte_sqrt_u32(dx * dx + dz * dz);
                 s32 ok = 0;
                 if (ent->hp >= 0) {
-                    if (sca_raycast_los(&F5_PTR_GET(player->parts, Re2PartsWork)[player->head_part_idx].world_x.w, &F5_PTR_GET(ent->parts, Re2PartsWork)[ent->head_part_idx].world_x.w, PL_LOS_SCA_MASK, 1) == 0 &&
+                    if (sca_raycast_los(&RE2_PTR_GET(player->parts, Re2PartsWork)[player->head_part_idx].world_x.w, &RE2_PTR_GET(ent->parts, Re2PartsWork)[ent->head_part_idx].world_x.w, PL_LOS_SCA_MASK, 1) == 0 &&
                         actor_calc_turn_step_xz(player, ent->pos_x.w, ent->pos_z.w, half_angle) == 0) {
                         ok = (actor_same_facing_hemi(player, ent) == 0);
                     }
@@ -1109,16 +1109,16 @@ s32 pl_find_nearest_enemy_in_cone(Re2Actor *player, u32 max_dist, s16 half_angle
                 }
             }
             pp++;
-            if (((u32)F5_PTR_ADDR(pp) << 1) & 1U) { F5_PTR_SET(*pp, Re2Actor, ent); }
-        } while (pp != F5_PTR_GET(((Re2GameState *)g_game_state)->enemy_list_end, PlConeActorPtrCell));
+            if (((u32)RE2_PTR_ADDR(pp) << 1) & 1U) { RE2_PTR_SET(*pp, Re2Actor, ent); }
+        } while (pp != RE2_PTR_GET(((Re2GameState *)g_game_state)->enemy_list_end, PlConeActorPtrCell));
         if (best != NULL) {
             goto L_found;
         }
     }
-    F5_PTR_SET(player->target_actor, void, player);
+    RE2_PTR_SET(player->target_actor, void, player);
     return 0;
 L_found:
-    F5_PTR_SET(player->target_actor, void, best);
+    RE2_PTR_SET(player->target_actor, void, best);
     return 1;
 }
 
@@ -1138,13 +1138,13 @@ void pl_update_head_look_target(Re2Actor *player, u32 max_dist, s16 half_angle) 
     }
     g_pl_head_look_timer = PL_HEAD_LOOK_PERIOD;
     if (g->enemy_count == 0 && !(g->status_flg & PL_STATUS_NPC_PRESENT)) {
-        F5_PTR_SET(player->hit_col_ptr, void, player);
+        RE2_PTR_SET(player->hit_col_ptr, void, player);
         return;
     }
     best1_dist = max_dist;
     ep = g_npc_enemy_ptr_list;
     do {
-        Re2Actor *e = F5_PTR_GET(*ep, Re2Actor);
+        Re2Actor *e = RE2_PTR_GET(*ep, Re2Actor);
         if (!(e->be_flg & 1)) {
             ep++;
             continue;
@@ -1152,7 +1152,7 @@ void pl_update_head_look_target(Re2Actor *player, u32 max_dist, s16 half_angle) 
         if (!(e->status_flags & PL_LOOK_IGNORE_MASK)) {
             s32 ok = 0;
             u32 d = e->dist_to_player;
-            if (sca_raycast_los(&F5_PTR_GET(player->parts, Re2PartsWork)[player->head_part_idx].world_x.w, &F5_PTR_GET(e->parts, Re2PartsWork)[e->head_part_idx].world_x.w, PL_LOS_SCA_MASK, 1) == 0) {
+            if (sca_raycast_los(&RE2_PTR_GET(player->parts, Re2PartsWork)[player->head_part_idx].world_x.w, &RE2_PTR_GET(e->parts, Re2PartsWork)[e->head_part_idx].world_x.w, PL_LOS_SCA_MASK, 1) == 0) {
                 ok = (actor_calc_turn_step_xz(player, e->pos_x.w, e->pos_z.w, half_angle) == 0);
             }
             if (ok != 0) {
@@ -1170,15 +1170,15 @@ void pl_update_head_look_target(Re2Actor *player, u32 max_dist, s16 half_angle) 
             }
         }
         ep++;
-    } while (ep != F5_PTR_GET(g->enemy_list_end, PlLookActorPtrCell));
+    } while (ep != RE2_PTR_GET(g->enemy_list_end, PlLookActorPtrCell));
 
     if (best1 != NULL) {
-        F5_PTR_SET(player->hit_col_ptr, void, best1);
+        RE2_PTR_SET(player->hit_col_ptr, void, best1);
         return;
     }
     if (best2 != NULL) {
-        F5_PTR_SET(player->hit_col_ptr, void, best2);
+        RE2_PTR_SET(player->hit_col_ptr, void, best2);
         return;
     }
-    F5_PTR_SET(player->hit_col_ptr, void, player);
+    RE2_PTR_SET(player->hit_col_ptr, void, player);
 }

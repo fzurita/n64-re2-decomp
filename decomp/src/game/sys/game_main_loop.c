@@ -105,8 +105,8 @@ typedef struct {
     u8 pad18260[8];
     u32 pad_press;
     u8 pad1826C[0x1C];
-    F5_PTR_CELL(Re2Actor) cur_actor;
-    F5_PTR_CELL(F5_PTR_CELL(Re2Actor)) actor_list_end;
+    RE2_PTR_CELL(Re2Actor) cur_actor;
+    RE2_PTR_CELL(RE2_PTR_CELL(Re2Actor)) actor_list_end;
     u8 pad18290[0x17AC];
     u32 engine_flags;
     u8 pad19A40[0x1C];
@@ -119,13 +119,13 @@ typedef struct {
     } active_em_slot;
     u8 pad19A7A[6];
     u8 player_buf[0x19D38 - 0x19A80];
-    F5_PTR_CELL(Re2Actor) actor_list[34];
-    F5_FPTR_CELL(ActorCbFn) enemy_funcs[64];
+    RE2_PTR_CELL(Re2Actor) actor_list[34];
+    RE2_FPTR_CELL(ActorCbFn) enemy_funcs[64];
     u8 pad_to_20F56[0x20F56 - 0x19EC0];
     u16 demo_frame_counter;
     u8 pad20F58[0x31C];
-    F5_FPTR_CELL(GameloopCbFn) pre_update_cb;
-    F5_FPTR_CELL(GameloopCbFn) post_update_cb;
+    RE2_FPTR_CELL(GameloopCbFn) pre_update_cb;
+    RE2_FPTR_CELL(GameloopCbFn) post_update_cb;
     u8 pad2127C[0x212];
     u8 demo_exit_code;
     u8 pad2148F[0x11];
@@ -424,7 +424,7 @@ demo_end:
                 Re2GameStateHi *s18;
                 g->status_flags = 0;
                 g_gameloop_deferred_status_flags = 0;
-                s18 = F5_PTR(Re2GameStateHi, F5_PTR_ADDR(g_game_state.sec_18000) | ((F5_PTR_ADDR(g_game_state.sec_18000) << 1) & 1U));
+                s18 = RE2_PTR(Re2GameStateHi, RE2_PTR_ADDR(g_game_state.sec_18000) | ((RE2_PTR_ADDR(g_game_state.sec_18000) << 1) & 1U));
                 s18->sys_flags |= ENG_FLAG_TRANSITION_BUSY;
                 if (s18->event_flags & SYS_FLAG_OPEN_MENU_REQ) {
                     if (s18->sys_flags & ENG_FLAG_PAUSE_MENU_REQ) {
@@ -459,7 +459,7 @@ demo_end:
 
             case GAMELOOP_MODE_ROOM_RESUME:
             case3_enter:
-                F5_PTR_SET(g->cur_actor, Re2Actor, (Re2Actor *)g->player_buf);
+                RE2_PTR_SET(g->cur_actor, Re2Actor, (Re2Actor *)g->player_buf);
                 ((Re2Actor *)g->player_buf)->routine.s_word = 0;
                 pl_main_update((Re2Actor *)g->player_buf);
             case3_post:
@@ -572,8 +572,8 @@ demo_end:
                 }
 
                 g_gameloop_prev_scenario_flags = g->system_flags;
-                if (F5_FPTR_GET(g->pre_update_cb, GameloopCbFn) != NULL) {
-                    F5_FPTR_GET(g->pre_update_cb, GameloopCbFn)();
+                if (RE2_FPTR_GET(g->pre_update_cb, GameloopCbFn) != NULL) {
+                    RE2_FPTR_GET(g->pre_update_cb, GameloopCbFn)();
                 }
                 if (!(g_game_state.system_flags & SYS_FLAG_CAM_LOCKED)) {
                     camutil_check_camera_zones(0);
@@ -610,24 +610,24 @@ demo_end:
                 g_gameloop_ctrl.logic_ticked |= 1;
                 {
                     Re2Actor *pl1 = (Re2Actor *)g->player_buf;
-                    F5_PTR_CELL(Re2Actor) *ap;
+                    RE2_PTR_CELL(Re2Actor) *ap;
                     g->active_em_slot.s = g->active_em_slot.b[1];
-                    for (ap = &g->actor_list[1]; ap != F5_PTR_GET(g->actor_list_end, F5_PTR_CELL(Re2Actor)); ap++) {
-                        Re2Actor *a = F5_PTR_GET(*ap, Re2Actor);
-                        if ((F5_PTR_ADDR(a) << 1) & 1U) { a->rot_y.s = timer_frm; a->probe_x = timer_frm; }
-                        F5_PTR_SET(g->cur_actor, Re2Actor, a);
+                    for (ap = &g->actor_list[1]; ap != RE2_PTR_GET(g->actor_list_end, RE2_PTR_CELL(Re2Actor)); ap++) {
+                        Re2Actor *a = RE2_PTR_GET(*ap, Re2Actor);
+                        if ((RE2_PTR_ADDR(a) << 1) & 1U) { a->rot_y.s = timer_frm; a->probe_x = timer_frm; }
+                        RE2_PTR_SET(g->cur_actor, Re2Actor, a);
                         if ((a->be_flg & BE_FLAG_ALIVE) && !(a->status_flags & S16_SIGN_BIT)) {
                             s32 dx = a->pos_x.w - pl1->pos_x.w;
                             s32 dz = a->pos_z.w - pl1->pos_z.w;
                             a->dist_to_player = gte_sqrt_u32(dx * dx + dz * dz);
-                            F5_FPTR_GET(g->enemy_funcs[a->id - EM_ID_ZOMBIE_COP], ActorCbFn)(a);
+                            RE2_FPTR_GET(g->enemy_funcs[a->id - EM_ID_ZOMBIE_COP], ActorCbFn)(a);
                         }
                     }
                 }
                 {
                     u32 sec_ofs = sizeof(g->low_region);
                     Re2Actor *pl = (Re2Actor *)g->player_buf;
-                    F5_PTR_STORE(&((Re2GameStateHi *)&g->low_region[sec_ofs])->pad_26c[0x1C], Re2Actor, pl);
+                    RE2_PTR_STORE(&((Re2GameStateHi *)&g->low_region[sec_ofs])->pad_26c[0x1C], Re2Actor, pl);
                     if (!(pl->status_flags & S16_SIGN_BIT)) {
                         pl_main_update(pl);
                         col_resolve_actor_mask(pl);
@@ -640,8 +640,8 @@ demo_end:
                 }
                 omodel_update_all();
                 aot_update_all_actors();
-                if (F5_FPTR_GET(g->post_update_cb, GameloopCbFn) != NULL) {
-                    F5_FPTR_GET(g->post_update_cb, GameloopCbFn)();
+                if (RE2_FPTR_GET(g->post_update_cb, GameloopCbFn) != NULL) {
+                    RE2_FPTR_GET(g->post_update_cb, GameloopCbFn)();
                 }
             }
 
@@ -663,39 +663,39 @@ demo_end:
         }
         gfx_cam_emit_setup_dl(0);
         {
-        F5_PTR_CELL(Re2Actor) *ap = &g->actor_list[0];
+        RE2_PTR_CELL(Re2Actor) *ap = &g->actor_list[0];
         while (1) {
             Re2Actor *a;
             Re2ShadowSlot *mi;
-            if (ap == F5_PTR_GET(g->actor_list_end, F5_PTR_CELL(Re2Actor))) {
+            if (ap == RE2_PTR_GET(g->actor_list_end, RE2_PTR_CELL(Re2Actor))) {
                 break;
             }
-            a = F5_PTR_GET(*ap, Re2Actor);
-            F5_PTR_SET(g->cur_actor, Re2Actor, a);
+            a = RE2_PTR_GET(*ap, Re2Actor);
+            RE2_PTR_SET(g->cur_actor, Re2Actor, a);
             if (a->attribute != g_gameloop_skip_actor_id && (a->be_flg & BE_FLAG_ALIVE)) {
-                mi = F5_PTR_GET(a->shadow_slot, Re2ShadowSlot);
-                if ((F5_PTR_ADDR(a) << 1) & 1U) { a->dist_to_player = (s32)F5_PTR_ADDR(g->player_buf); a->col_x = (s32)F5_PTR_ADDR(g->player_buf); }
+                mi = RE2_PTR_GET(a->shadow_slot, Re2ShadowSlot);
+                if ((RE2_PTR_ADDR(a) << 1) & 1U) { a->dist_to_player = (s32)RE2_PTR_ADDR(g->player_buf); a->col_x = (s32)RE2_PTR_ADDR(g->player_buf); }
                 if (a == (Re2Actor *)g->player_buf) {
                     g_gameloop_pl_floor_probe_off.x = *(u16 *)&a->pad_2a8[6];
                     g_gameloop_pl_floor_probe_off.z = 0;
                     camutil_rotate_vec_y(a->rot_y.s, &g_gameloop_pl_floor_probe_off, &g_gameloop_pl_floor_probe_off);
-                    g_gameloop_pl_floor_probe_pos.x = F5_PTR_GET(mi->follow_pos, Vec3)->x + g_gameloop_pl_floor_probe_off.x;
-                    g_gameloop_pl_floor_probe_pos.y = F5_PTR_GET(mi->follow_pos, Vec3)->y;
-                    g_gameloop_pl_floor_probe_pos.z = F5_PTR_GET(mi->follow_pos, Vec3)->z + g_gameloop_pl_floor_probe_off.z;
+                    g_gameloop_pl_floor_probe_pos.x = RE2_PTR_GET(mi->follow_pos, Vec3)->x + g_gameloop_pl_floor_probe_off.x;
+                    g_gameloop_pl_floor_probe_pos.y = RE2_PTR_GET(mi->follow_pos, Vec3)->y;
+                    g_gameloop_pl_floor_probe_pos.z = RE2_PTR_GET(mi->follow_pos, Vec3)->z + g_gameloop_pl_floor_probe_off.z;
                     a->ground_y = sca_query_floor_ceil_y(&g_gameloop_pl_floor_probe_pos, 0, a->type << 8, 0);
                 } else {
-                    a->ground_y = sca_query_floor_ceil_y(F5_PTR_GET(mi->follow_pos, Vec3), 0, a->type << 8, 0);
+                    a->ground_y = sca_query_floor_ceil_y(RE2_PTR_GET(mi->follow_pos, Vec3), 0, a->type << 8, 0);
                 }
-                if (F5_FPTR_LOAD(&a->pre_render_cb, ActorCbFn) != NULL) {
-                    F5_FPTR_LOAD(&a->pre_render_cb, ActorCbFn)(a);
+                if (RE2_FPTR_LOAD(&a->pre_render_cb, ActorCbFn) != NULL) {
+                    RE2_FPTR_LOAD(&a->pre_render_cb, ActorCbFn)(a);
                 }
-                skelanim_render_actor(a, F5_PTR_GET(a->parts, void), a->be_flg, &a->pos_x.w);
+                skelanim_render_actor(a, RE2_PTR_GET(a->parts, void), a->be_flg, &a->pos_x.w);
                 if (g_game_state.system_flags & SYS_FLAG_MIRROR_ROOM) {
                     mirror_render_actor(a);
                 }
                 shadow_update_slot_pos(mi, a->ground_y + 2, a->rot_y.s, ((u32)a->be_flg & GAMELOOP_ACTOR_SHADOW_BIT) >> 9);
-                if (F5_FPTR_LOAD(&a->morph_cb, ActorCbFn) != NULL) {
-                    F5_FPTR_LOAD(&a->morph_cb, ActorCbFn)(a);
+                if (RE2_FPTR_LOAD(&a->morph_cb, ActorCbFn) != NULL) {
+                    RE2_FPTR_LOAD(&a->morph_cb, ActorCbFn)(a);
                 }
                 a->prev_pos_x = a->pos_x.w;
                 a->spawn_y = a->pos_y.w;
@@ -747,7 +747,7 @@ exit_main:
         task_spawn(1, (void *)gameloop_wait_demo_exit);
     } else {
         g_title_return_mode = 1;
-        if ((F5_PTR_ADDR(g) << 1) & 1U) { g_cam_cut_pending_flag = g_title_return_mode; g_cam_cut_pending_flag = g_title_return_mode; }
+        if ((RE2_PTR_ADDR(g) << 1) & 1U) { g_cam_cut_pending_flag = g_title_return_mode; g_cam_cut_pending_flag = g_title_return_mode; }
         main_reset_global_game_state();
     }
     task_chain(&g_title_ovl_base);
@@ -774,7 +774,7 @@ void gameloop_exec_room_transition(void) {
         task_spawn(1, k_doortrans_task_entry);
     }
     task_sleep(1);
-    d = F5_PTR_GET(((Re2GameState *)&g_game_state)->active_door, DoorData);
+    d = RE2_PTR_GET(((Re2GameState *)&g_game_state)->active_door, DoorData);
     ((Re2GameState *)&g_game_state)->player_pos_x.w = ((Re2GameState *)&g_game_state)->pl_col_x = ((Re2GameState *)&g_game_state)->pl_prev_x = d->dest_x;
     ((Re2GameState *)&g_game_state)->player_pos_y.w = ((Re2GameState *)&g_game_state)->pl_prev_y = d->dest_y;
     ((Re2GameState *)&g_game_state)->player_pos_z.w = ((Re2GameState *)&g_game_state)->pl_col_z = ((Re2GameState *)&g_game_state)->pl_prev_z = d->dest_z;
@@ -784,9 +784,9 @@ void gameloop_exec_room_transition(void) {
     main_set_room_camera_cut(d->dest_cut);
     prev_room = ((Re2GameState *)&g_game_state)->stage_no;
     ((Re2GameState *)&g_game_state)->prev_room_cut = ((prev_room + 1) << 8) + ((Re2GameState *)&g_game_state)->room_no;
-    ((Re2GameState *)&g_game_state)->room_no = F5_PTR_GET(((Re2GameState *)&g_game_state)->active_door, DoorData)->dest_room;
-    if (prev_room != F5_PTR_GET(((Re2GameState *)&g_game_state)->active_door, DoorData)->dest_stage) {
-        ((Re2GameState *)&g_game_state)->stage_no = F5_PTR_GET(((Re2GameState *)&g_game_state)->active_door, DoorData)->dest_stage;
+    ((Re2GameState *)&g_game_state)->room_no = RE2_PTR_GET(((Re2GameState *)&g_game_state)->active_door, DoorData)->dest_room;
+    if (prev_room != RE2_PTR_GET(((Re2GameState *)&g_game_state)->active_door, DoorData)->dest_stage) {
+        ((Re2GameState *)&g_game_state)->stage_no = RE2_PTR_GET(((Re2GameState *)&g_game_state)->active_door, DoorData)->dest_stage;
         rdt_room_reset_heap();
     }
     bgm_ctrl_room_fadeout_bgm();
@@ -816,7 +816,7 @@ void gameloop_apply_muzzle_light(void) {
     RoomLightData *lt;
     Re2GameLoopCtrl *p;
 
-    lt = &F5_PTR_GET(F5_PTR_GET(((Re2GameState *)&g_game_state)->rdt_hdr, Re2RdtHeader)->light_cuts, RoomLightData)[((Re2GameState *)&g_game_state)->cam_id];
+    lt = &RE2_PTR_GET(RE2_PTR_GET(((Re2GameState *)&g_game_state)->rdt_hdr, Re2RdtHeader)->light_cuts, RoomLightData)[((Re2GameState *)&g_game_state)->cam_id];
     camutil_byte_copy(g_gameloop_saved_room_light, lt, GAMELOOP_ROOM_LIGHT_SIZE);
     p = (Re2GameLoopCtrl *)(g_gameloop_saved_room_light - 8);
     lt->light_type = 0;
@@ -858,7 +858,7 @@ void gameloop_apply_muzzle_light(void) {
 
 void gameloop_restore_room_light(void) {
     u8 *p;
-    camutil_byte_copy(F5_PTR_GET(F5_PTR_GET(((Re2GameState *)&g_game_state)->rdt_hdr, Re2RdtHeader)->light_cuts, u8) + ((Re2GameState *)&g_game_state)->cam_id * GAMELOOP_ROOM_LIGHT_SIZE, g_gameloop_saved_room_light, GAMELOOP_ROOM_LIGHT_SIZE);
+    camutil_byte_copy(RE2_PTR_GET(RE2_PTR_GET(((Re2GameState *)&g_game_state)->rdt_hdr, Re2RdtHeader)->light_cuts, u8) + ((Re2GameState *)&g_game_state)->cam_id * GAMELOOP_ROOM_LIGHT_SIZE, g_gameloop_saved_room_light, GAMELOOP_ROOM_LIGHT_SIZE);
     p = g_gameloop_saved_room_light - 8;
     if (p[2] >= 2) {
         p[1] = 0;

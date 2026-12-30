@@ -28,12 +28,12 @@ typedef enum AudioStreamDecodeState {
 typedef void (*GsmDecodeSubmitFn)(s32, u32, s32, void *);
 
 typedef struct AudioStreamMesgQueue {
-    F5_PTR_CELL(void) mtqueue;
-    F5_PTR_CELL(void) fullqueue;
+    RE2_PTR_CELL(void) mtqueue;
+    RE2_PTR_CELL(void) fullqueue;
     s32 validCount;
     s32 first;
     s32 msgCount;
-    F5_PTR_CELL(void) msg;
+    RE2_PTR_CELL(void) msg;
 } AudioStreamMesgQueue;
 
 typedef struct AudioStreamWork {
@@ -45,7 +45,7 @@ typedef struct AudioStreamWork {
     s16 j;
     s16 frame_bits_a_s16;
     s16 frame_bits_b_s16;
-    F5_FPTR_CELL(GsmDecodeSubmitFn) decode_submit_fn;
+    RE2_FPTR_CELL(GsmDecodeSubmitFn) decode_submit_fn;
     s32 src_buf_ptr_s32;
     u32 frame_buf_ptr_u32;
     u32 buf_size_u32;
@@ -62,7 +62,7 @@ typedef struct AudioStreamWork {
     u32 bytes_left_u32;
     u32 reload_size_u32;
     AudioStreamMesgQueue mesg_queue;
-    F5_PTR_CELL(void) mesg_slot;
+    RE2_PTR_CELL(void) mesg_slot;
     u32 bits_total_u32;
     u32 decoded_bytes_u32;
     u32 recv_pos_u32;
@@ -79,14 +79,14 @@ extern s32 osRecvMesg(void *, void *, s32);
 extern s32 gsm_frame_bits_decode(AudioStreamWork *pStream, u8 *pcmOutBuf);
 
 void audio_stream_slot_init(STREAM_SLOT_N64 *st, int gate_val_194, void *store_val_198,
-                 u32 store_val_19c, F5_RET_ABI(void *, int) gate_val_190) {
+                 u32 store_val_19c, RE2_RET_ABI(void *, int) gate_val_190) {
   bzero((u8 *)st, AUDIO_STREAM_SLOT_CLEAR_BYTES);
   st->frame_stride = GSM_FRAME_STRIDE_BYTES;
   st->gate_val_194 = gate_val_194;
-  st->stream_buf_ptr = (F5Ptr32)F5_PTR_ADDR(store_val_198);
+  st->stream_buf_ptr = (Re2Ptr32)RE2_PTR_ADDR(store_val_198);
   st->stream_buf_len = store_val_19c;
   st->decode_remaining = 0;
-  st->gate_val_190 = (int)F5_PTR_ADDR(gate_val_190);
+  st->gate_val_190 = (int)RE2_PTR_ADDR(gate_val_190);
   osCreateMesgQueue(&st->decode_mq, &st->decode_msg_slot, 1);
   if (gate_val_194 == 0 || gate_val_190 == 0) {
     st->decode_state = AUDIO_STREAM_STATE_IDLE;
@@ -112,9 +112,9 @@ void audio_stream_decode_pump(AudioStreamWork *pAudStream) {
         if (osRecvMesg(&pAudStream->mesg_queue, 0, 0) >= 0) {
             if (pAudStream->recv_pos_u32 == 0) {
                 pAudStream->bits_total_u32 = GSM_HEADER_BITS;
-                pAudStream->stream_frames_hi_u16 = F5_BE32(pAudStream->ring.hdr.stream_pos_packed_u32) >> 16;
-                pAudStream->stream_bytes_lo_u16 = F5_BE32(pAudStream->ring.hdr.stream_pos_packed_u32);
-                pAudStream->bytes_left_u32 = F5_BE32(pAudStream->ring.hdr.stream_len_packed_u32) & GSM_STREAM_LEN_MASK_U;
+                pAudStream->stream_frames_hi_u16 = RE2_BE32(pAudStream->ring.hdr.stream_pos_packed_u32) >> 16;
+                pAudStream->stream_bytes_lo_u16 = RE2_BE32(pAudStream->ring.hdr.stream_pos_packed_u32);
+                pAudStream->bytes_left_u32 = RE2_BE32(pAudStream->ring.hdr.stream_len_packed_u32) & GSM_STREAM_LEN_MASK_U;
             }
             pAudStream->recv_pos_u32 += GSM_DMA_CHUNK_BYTES;
             if (pAudStream->bytes_left_u32 > GSM_DMA_CHUNK_WORDS_U) {
@@ -138,7 +138,7 @@ void audio_stream_decode_pump(AudioStreamWork *pAudStream) {
                 }
                 if (n > 0) {
                     pAudStream->msg_pending_u8 = 1;
-                    F5_FPTR_GET(pAudStream->decode_submit_fn, GsmDecodeSubmitFn)(pAudStream->src_buf_ptr_s32 + pAudStream->recv_pos_u32, F5_PTR_ADDR(pAudStream->ring.hdr.dst_buf_ptr_u8) + (pAudStream->recv_pos_u32 & GSM_RING_OFFSET_MASK), n, &pAudStream->mesg_queue);
+                    RE2_FPTR_GET(pAudStream->decode_submit_fn, GsmDecodeSubmitFn)(pAudStream->src_buf_ptr_s32 + pAudStream->recv_pos_u32, RE2_PTR_ADDR(pAudStream->ring.hdr.dst_buf_ptr_u8) + (pAudStream->recv_pos_u32 & GSM_RING_OFFSET_MASK), n, &pAudStream->mesg_queue);
                 }
             }
         }
@@ -153,7 +153,7 @@ void audio_stream_decode_pump(AudioStreamWork *pAudStream) {
         if (cnt <= 0) {
             break;
         }
-        gsm_frame_bits_decode(pAudStream, F5_PTR(u8, pAudStream->frame_buf_ptr_u32 + ((pAudStream->write_pos_u32 % pAudStream->buf_size_u32) >> 2) * 8));
+        gsm_frame_bits_decode(pAudStream, RE2_PTR(u8, pAudStream->frame_buf_ptr_u32 + ((pAudStream->write_pos_u32 % pAudStream->buf_size_u32) >> 2) * 8));
         pAudStream->decoded_bytes_u32 = (pAudStream->bits_total_u32 >> 3) & ~3;
         pAudStream->write_pos_u32 += GSM_PCM_FRAME_SAMPLES;
         if (--pAudStream->stream_frames_hi_u16 == 0) {
@@ -163,7 +163,7 @@ void audio_stream_decode_pump(AudioStreamWork *pAudStream) {
     }
     if ((pAudStream->stream_state_u8 == AUDIO_STREAM_STATE_PLAYING || pAudStream->stream_state_u8 == AUDIO_STREAM_STATE_DRAINING) && (pAudStream->stream_frames_hi_u16 == 0)) {
         while (pAudStream->write_pos_u32 - pAudStream->decode_base_pos_u32 < pAudStream->buf_size_u32 - GSM_PCM_FRAME_SAMPLES && cnt > 0) {
-            bzero(F5_PTR(u8, pAudStream->frame_buf_ptr_u32 + ((pAudStream->write_pos_u32 % pAudStream->buf_size_u32) >> 2) * 8), GSM_PCM_FRAME_BYTES);
+            bzero(RE2_PTR(u8, pAudStream->frame_buf_ptr_u32 + ((pAudStream->write_pos_u32 % pAudStream->buf_size_u32) >> 2) * 8), GSM_PCM_FRAME_BYTES);
             pAudStream->write_pos_u32 += GSM_PCM_FRAME_SAMPLES;
             cnt--;
         }

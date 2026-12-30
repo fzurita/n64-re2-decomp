@@ -250,7 +250,7 @@ typedef struct {
     u8 pad208[0x10];
     s32 anim_data;
     u8 pad21C[0x18];
-    F5_PTR_CELL(Re2PartsWork) parts;
+    RE2_PTR_CELL(Re2PartsWork) parts;
     u8 pad238[0x26];
     u16 floor_y;
     s16 target_x;
@@ -262,7 +262,7 @@ typedef struct {
     u8 pad270[0x1C];
     u32 dist_to_player;
     u8 pad290[0x0C];
-    F5_PTR_CELL(Re2PartsWork) wall_hit;
+    RE2_PTR_CELL(Re2PartsWork) wall_hit;
     u8 pad2A0[0x14];
     u8 gait_anim_id;
     u8 pad2B5;
@@ -287,9 +287,9 @@ extern s32 k_gte_identity_mtx;
 extern const Chunk8 k_zombie_spin_hit_anim_tbl;
 extern s32 g_player_state_word;
 typedef void (*k_zombie_die_weapon_tbl_PcFn)(ZombieDamageActor *, s32, s32);
-extern F5_FPTR_CELL(k_zombie_die_weapon_tbl_PcFn) k_zombie_die_weapon_tbl[][9];
+extern RE2_FPTR_CELL(k_zombie_die_weapon_tbl_PcFn) k_zombie_die_weapon_tbl[][9];
 typedef void (*k_zombie_die_posture_tbl_PcFn)(ZombieDamageActor *, s32, s32);
-extern F5_FPTR_CELL(k_zombie_die_posture_tbl_PcFn) k_zombie_die_posture_tbl[];
+extern RE2_FPTR_CELL(k_zombie_die_posture_tbl_PcFn) k_zombie_die_posture_tbl[];
 
 extern void actor_turn_toward_xz(void *, s32, s32, s32);
 extern s32 actor_calc_turn_step_xz(void *, s32, s32, s32);
@@ -414,10 +414,10 @@ void zombie_damage_flinch(ZombieDamageActor *actor, s32 skel_data, s32 anim_data
         }
         saved = actor->anim.bytes.routine_1;
         actor->anim.bytes.routine_1 = 0;
-        actor_extract_anim_root_delta(actor, F5_PTR(void, actor->skel_data), F5_PTR(void, actor->anim_data), 0);
+        actor_extract_anim_root_delta(actor, RE2_PTR(void, actor->skel_data), RE2_PTR(void, actor->anim_data), 0);
         off = 0;
         actor->anim.bytes.routine_1 = saved;
-        actor_extract_anim_root_delta(actor, F5_PTR(void, actor->skel_data), F5_PTR(void, actor->anim_data), 0);
+        actor_extract_anim_root_delta(actor, RE2_PTR(void, actor->skel_data), RE2_PTR(void, actor->anim_data), 0);
         actor->state.bytes.routine_2 = 1;
         actor->timer_b = 1;
         actor->timer_a = 0;
@@ -432,14 +432,14 @@ void zombie_damage_flinch(ZombieDamageActor *actor, s32 skel_data, s32 anim_data
         }
         if (actor->state.bytes.routine_1 != WPN_FLAMETHROWER) {
             if ((u8)(actor->hit_zone % 3U) != 0) {
-                p = &F5_PTR_GET(actor->parts, Re2PartsWork)[8];
+                p = &RE2_PTR_GET(actor->parts, Re2PartsWork)[8];
                 rot_vec.vx = ((Re2Split32 *)&p->local_tx)->u.lo - (actor->timer_b * ZOMBIE_BLOOD_OFS_X);
                 rot_vec.vy = ((Re2Split32 *)&p->local_ty)->u.lo + ZOMBIE_BLOOD_OFS_Y;
                 rot_vec.vz = ((Re2Split32 *)&p->local_tz)->u.lo;
-                p = F5_PTR_GET(actor->parts, Re2PartsWork);
+                p = RE2_PTR_GET(actor->parts, Re2PartsWork);
                 esp_spawn_basic(ZOMBIE_ESP_BLOOD_HIT, (s16)((u16)actor->rot_y - off), p->world_mtx, &rot_vec);
             } else {
-                Re2PartsWork *p2 = F5_PTR_GET(actor->parts, Re2PartsWork);
+                Re2PartsWork *p2 = RE2_PTR_GET(actor->parts, Re2PartsWork);
                 rot_vec.vx = 0;
                 rot_vec.vy = ZOMBIE_TORSO_BLOOD_OFS_Y;
                 rot_vec.vz = 0;
@@ -453,11 +453,11 @@ void zombie_damage_flinch(ZombieDamageActor *actor, s32 skel_data, s32 anim_data
     }
     case ZOMBIE_FLINCH_BEND:
         actor_turn_toward_xz(actor, actor->target_x, actor->target_z, ZOMBIE_TURN_SPEED_SLOW);
-        actor_extract_anim_root_delta(actor, F5_PTR(void, actor->skel_data), F5_PTR(void, actor->anim_data), 0);
+        actor_extract_anim_root_delta(actor, RE2_PTR(void, actor->skel_data), RE2_PTR(void, actor->anim_data), 0);
         actor->vel_x >>= 1;
         actor->vel_z >>= 1;
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->skel_data), F5_PTR(void, actor->anim_data), ZOMBIE_SKEL_STEP_SLOW);
-        p = F5_PTR_GET(actor->parts, Re2PartsWork);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, actor->skel_data), RE2_PTR(void, actor->anim_data), ZOMBIE_SKEL_STEP_SLOW);
+        p = RE2_PTR_GET(actor->parts, Re2PartsWork);
         rot_vec.vx = 0;
         rot_vec.vy = 0;
         rot_vec.vz = -(actor->timer_a * actor->work_cnt_b * 8) * actor->timer_b;
@@ -482,9 +482,9 @@ void zombie_damage_flinch(ZombieDamageActor *actor, s32 skel_data, s32 anim_data
         break;
     case ZOMBIE_FLINCH_RECOVER:
         actor_turn_toward_xz(actor, actor->target_x, actor->target_z, ZOMBIE_TURN_SPEED_SLOW);
-        actor_extract_anim_root_delta(actor, F5_PTR(void, actor->skel_data), F5_PTR(void, actor->anim_data), 0);
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->skel_data), F5_PTR(void, actor->anim_data), ZOMBIE_SKEL_STEP_SLOW);
-        p = F5_PTR_GET(actor->parts, Re2PartsWork);
+        actor_extract_anim_root_delta(actor, RE2_PTR(void, actor->skel_data), RE2_PTR(void, actor->anim_data), 0);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, actor->skel_data), RE2_PTR(void, actor->anim_data), ZOMBIE_SKEL_STEP_SLOW);
+        p = RE2_PTR_GET(actor->parts, Re2PartsWork);
         rot_vec.vx = 0;
         rot_vec.vy = 0;
         rot_vec.vz = -(actor->timer_a * actor->work_cnt_b) * actor->timer_b;
@@ -500,7 +500,7 @@ void zombie_damage_flinch(ZombieDamageActor *actor, s32 skel_data, s32 anim_data
         if (actor->timer_a == -1) {
             actor->state.bytes.routine_2 = 3;
         }
-        if (dist < ZOMBIE_FLINCH_GRAB_DIST_U && !(((Re2GameState *)g_game_state)->player_invuln_flg & S8_SIGN_BIT) && actor->floor_id == ((Re2GameState *)g_game_state)->player_floor_idx && !(*F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], u32) & 1)) {
+        if (dist < ZOMBIE_FLINCH_GRAB_DIST_U && !(((Re2GameState *)g_game_state)->player_invuln_flg & S8_SIGN_BIT) && actor->floor_id == ((Re2GameState *)g_game_state)->player_floor_idx && !(*RE2_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], u32) & 1)) {
             if (!(actor->status_bits & ZOMBIE_STATUS_NO_LEFT_ARM) && actor_is_outside_yaw_cone(&actor->transform.pos.x, &g_player_pos, (s16)((u16)actor->rot_y + ANGLE_22_5), ZOMBIE_GRAB_YAW_CONE) == 0) {
                 actor->state.s_word = ZOMBIE_RTN_LUNGE_GRAB;
             }
@@ -583,14 +583,14 @@ void zombie_damage_knockback(ZombieDamageActor *actor, s32 skel_data, s32 anim_d
             actor->work_cnt_a = -1;
         }
         if ((u8)(actor->hit_zone % 3U) != 0) {
-            p = &F5_PTR_GET(actor->parts, Re2PartsWork)[8];
+            p = &RE2_PTR_GET(actor->parts, Re2PartsWork)[8];
             fx_ofs.vx = ((Re2Split32 *)&p->local_tx)->u.lo - actor->work_cnt_a * ZOMBIE_BLOOD_OFS_X;
             fx_ofs.vy = ((Re2Split32 *)&p->local_ty)->u.lo + ZOMBIE_BLOOD_OFS_Y;
             fx_ofs.vz = ((Re2Split32 *)&p->local_tz)->u.lo;
-            p = F5_PTR_GET(actor->parts, Re2PartsWork);
+            p = RE2_PTR_GET(actor->parts, Re2PartsWork);
             esp_spawn_basic(ZOMBIE_ESP_BLOOD_HIT, (s16)((u16)actor->rot_y - off), p->world_mtx, &fx_ofs);
         } else {
-            Re2PartsWork *q = F5_PTR_GET(actor->parts, Re2PartsWork);
+            Re2PartsWork *q = RE2_PTR_GET(actor->parts, Re2PartsWork);
             fx_ofs.vx = 0;
             fx_ofs.vy = ZOMBIE_TORSO_BLOOD_OFS_Y;
             fx_ofs.vz = 0;
@@ -608,7 +608,7 @@ void zombie_damage_knockback(ZombieDamageActor *actor, s32 skel_data, s32 anim_d
                 if (bit != 0) {
                     actor->status_bits = (actor->status_bits & ZOMBIE_STATUS_CLEAR_LEFT_ARM) | ZOMBIE_STATUS_NO_RIGHT_ARM;
                 }
-                p = &F5_PTR_GET(actor->parts, Re2PartsWork)[bit * 3 + ZOMBIE_PART_LEFT_ARM_BASE];
+                p = &RE2_PTR_GET(actor->parts, Re2PartsWork)[bit * 3 + ZOMBIE_PART_LEFT_ARM_BASE];
                 ((ZombiePartFx *)&p->col_ofs_x)->dissolve.off_x = 0;
                 ((ZombiePartFx *)&p->col_ofs_x)->dissolve.off_y = 0;
                 ((ZombiePartFx *)&p->col_ofs_x)->dissolve.scale_rate = ZOMBIE_DISSOLVE_SCALE_RATE;
@@ -631,12 +631,12 @@ void zombie_damage_knockback(ZombieDamageActor *actor, s32 skel_data, s32 anim_d
         }
     }
     case ZOMBIE_KNOCKBACK_PLAY:
-        actor_extract_anim_root_delta(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), 0);
-        actor->state.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), ZOMBIE_SKEL_STEP_ONCE);
+        actor_extract_anim_root_delta(actor, RE2_PTR(void, skel_data), RE2_PTR(void, anim_data), 0);
+        actor->state.bytes.routine_2 += skelanim_step_euler_keyframe(actor, RE2_PTR(void, skel_data), RE2_PTR(void, anim_data), ZOMBIE_SKEL_STEP_ONCE);
         actor_apply_local_vel_xz(actor, 0);
         if (actor->timer_b != 0 && actor->work_cnt_a != 0) {
             if (!((u16)actor->timer_b & 1)) {
-                p = F5_PTR_GET(actor->parts, Re2PartsWork);
+                p = RE2_PTR_GET(actor->parts, Re2PartsWork);
                 if (actor->knockback_flag == 0) {
                     s32 r1 = actor_rand_u8();
                     s32 r2 = actor_rand_u8();
@@ -693,22 +693,22 @@ void zombie_apply_burn_fx(Re2Actor *actor) {
     sv.vx = 0;
     sv.vy = ZOMBIE_BURN_FX_Y_OFS;
     sv.vz = 0;
-    p = F5_PTR_GET(actor->parts, Re2PartsWork);
+    p = RE2_PTR_GET(actor->parts, Re2PartsWork);
     if (actor_rand_u8() & 1) {
         esp_spawn_basic(ZOMBIE_ESP_FIRE_TORSO, actor->rot_y.s, p->world_mtx, &sv);
-        if (F5_PTR_GET(actor->parts, Re2PartsWork)[8].flags & BE_FLAG_ALIVE) {
-            esp_spawn_basic(ZOMBIE_ESP_FIRE_HEAD, actor->rot_y.s, F5_PTR_GET(actor->parts, Re2PartsWork)[8].world_mtx, NULL);
+        if (RE2_PTR_GET(actor->parts, Re2PartsWork)[8].flags & BE_FLAG_ALIVE) {
+            esp_spawn_basic(ZOMBIE_ESP_FIRE_HEAD, actor->rot_y.s, RE2_PTR_GET(actor->parts, Re2PartsWork)[8].world_mtx, NULL);
         }
-        if (F5_PTR_GET(actor->parts, Re2PartsWork)[3].flags & BE_FLAG_ALIVE) {
-            esp_spawn_basic(ZOMBIE_ESP_FIRE_LIMB, actor->rot_y.s, F5_PTR_GET(actor->parts, Re2PartsWork)[3].world_mtx, &sv);
+        if (RE2_PTR_GET(actor->parts, Re2PartsWork)[3].flags & BE_FLAG_ALIVE) {
+            esp_spawn_basic(ZOMBIE_ESP_FIRE_LIMB, actor->rot_y.s, RE2_PTR_GET(actor->parts, Re2PartsWork)[3].world_mtx, &sv);
         }
     } else {
         esp_spawn_basic(ZOMBIE_ESP_FIRE_TORSO, actor->rot_y.s, p->world_mtx, NULL);
-        if (F5_PTR_GET(actor->parts, Re2PartsWork)[3].flags & BE_FLAG_ALIVE) {
-            esp_spawn_basic(ZOMBIE_ESP_FIRE_HEAD, actor->rot_y.s, F5_PTR_GET(actor->parts, Re2PartsWork)[3].world_mtx, &sv);
+        if (RE2_PTR_GET(actor->parts, Re2PartsWork)[3].flags & BE_FLAG_ALIVE) {
+            esp_spawn_basic(ZOMBIE_ESP_FIRE_HEAD, actor->rot_y.s, RE2_PTR_GET(actor->parts, Re2PartsWork)[3].world_mtx, &sv);
         }
         {
-            Re2PartsWork *q = F5_PTR_GET(actor->parts, Re2PartsWork);
+            Re2PartsWork *q = RE2_PTR_GET(actor->parts, Re2PartsWork);
             sv.vy = -ZOMBIE_BURN_FX_Y_OFS;
             if (q[6].flags & BE_FLAG_ALIVE) {
                 esp_spawn_basic(ZOMBIE_ESP_FIRE_LIMB, actor->rot_y.s, q[6].world_mtx, &sv);
@@ -716,18 +716,18 @@ void zombie_apply_burn_fx(Re2Actor *actor) {
         }
     }
     if (actor->routine.bytes.routine_1 != WPN_FLAMETHROWER) {
-        p = F5_PTR_GET(actor->parts, Re2PartsWork);
+        p = RE2_PTR_GET(actor->parts, Re2PartsWork);
         p[0].tint_color = ZOMBIE_TINT_CHAR_DARK;
-        F5_PTR_GET(actor->parts, Re2PartsWork)[1].tint_color = ZOMBIE_TINT_CHAR_MID;
-        F5_PTR_GET(actor->parts, Re2PartsWork)[2].tint_color = ZOMBIE_TINT_CHAR_LIMB;
-        F5_PTR_GET(actor->parts, Re2PartsWork)[5].tint_color = ZOMBIE_TINT_CHAR_LIMB;
-        F5_PTR_GET(actor->parts, Re2PartsWork)[8].tint_color = ZOMBIE_TINT_CHAR_LIGHT;
-        F5_PTR_GET(actor->parts, Re2PartsWork)[9].tint_color = ZOMBIE_TINT_CHAR_LIGHT;
-        F5_PTR_GET(actor->parts, Re2PartsWork)[10].tint_color = ZOMBIE_TINT_CHAR_MID;
-        F5_PTR_GET(actor->parts, Re2PartsWork)[11].tint_color = ZOMBIE_TINT_CHAR_DARK;
-        F5_PTR_GET(actor->parts, Re2PartsWork)[12].tint_color = ZOMBIE_TINT_CHAR_LIGHT;
-        F5_PTR_GET(actor->parts, Re2PartsWork)[13].tint_color = ZOMBIE_TINT_CHAR_DARK;
-        F5_PTR_GET(actor->parts, Re2PartsWork)[14].tint_color = ZOMBIE_TINT_CHAR_DARK;
+        RE2_PTR_GET(actor->parts, Re2PartsWork)[1].tint_color = ZOMBIE_TINT_CHAR_MID;
+        RE2_PTR_GET(actor->parts, Re2PartsWork)[2].tint_color = ZOMBIE_TINT_CHAR_LIMB;
+        RE2_PTR_GET(actor->parts, Re2PartsWork)[5].tint_color = ZOMBIE_TINT_CHAR_LIMB;
+        RE2_PTR_GET(actor->parts, Re2PartsWork)[8].tint_color = ZOMBIE_TINT_CHAR_LIGHT;
+        RE2_PTR_GET(actor->parts, Re2PartsWork)[9].tint_color = ZOMBIE_TINT_CHAR_LIGHT;
+        RE2_PTR_GET(actor->parts, Re2PartsWork)[10].tint_color = ZOMBIE_TINT_CHAR_MID;
+        RE2_PTR_GET(actor->parts, Re2PartsWork)[11].tint_color = ZOMBIE_TINT_CHAR_DARK;
+        RE2_PTR_GET(actor->parts, Re2PartsWork)[12].tint_color = ZOMBIE_TINT_CHAR_LIGHT;
+        RE2_PTR_GET(actor->parts, Re2PartsWork)[13].tint_color = ZOMBIE_TINT_CHAR_DARK;
+        RE2_PTR_GET(actor->parts, Re2PartsWork)[14].tint_color = ZOMBIE_TINT_CHAR_DARK;
     }
 }
 
@@ -736,21 +736,21 @@ void zombie_apply_acid_fx(ZombieDamageActor *actor) {
     Re2PartsWork *p;
     (void)pad;
     actor->status_bits |= ZOMBIE_STATUS_ACID_AND_BURN;
-    p = F5_PTR_GET(actor->parts, Re2PartsWork);
+    p = RE2_PTR_GET(actor->parts, Re2PartsWork);
     p[0].tint_color = ZOMBIE_TINT_ACID_DARK;
-    F5_PTR_GET(actor->parts, Re2PartsWork)[1].tint_color = ZOMBIE_TINT_ACID_DARK;
-    F5_PTR_GET(actor->parts, Re2PartsWork)[2].tint_color = ZOMBIE_TINT_ACID_MID;
-    F5_PTR_GET(actor->parts, Re2PartsWork)[5].tint_color = ZOMBIE_TINT_ACID_MID;
-    F5_PTR_GET(actor->parts, Re2PartsWork)[8].tint_color = ZOMBIE_TINT_ACID_DARK;
-    F5_PTR_GET(actor->parts, Re2PartsWork)[9].tint_color = ZOMBIE_TINT_ACID_LIGHT;
-    F5_PTR_GET(actor->parts, Re2PartsWork)[12].tint_color = ZOMBIE_TINT_ACID_LIGHT;
-    esp_spawn_basic(ZOMBIE_ESP_ACID_TORSO, actor->rot_y, F5_PTR_GET(actor->parts, Re2PartsWork)[0].world_mtx, 0);
-    p = F5_PTR_GET(actor->parts, Re2PartsWork);
+    RE2_PTR_GET(actor->parts, Re2PartsWork)[1].tint_color = ZOMBIE_TINT_ACID_DARK;
+    RE2_PTR_GET(actor->parts, Re2PartsWork)[2].tint_color = ZOMBIE_TINT_ACID_MID;
+    RE2_PTR_GET(actor->parts, Re2PartsWork)[5].tint_color = ZOMBIE_TINT_ACID_MID;
+    RE2_PTR_GET(actor->parts, Re2PartsWork)[8].tint_color = ZOMBIE_TINT_ACID_DARK;
+    RE2_PTR_GET(actor->parts, Re2PartsWork)[9].tint_color = ZOMBIE_TINT_ACID_LIGHT;
+    RE2_PTR_GET(actor->parts, Re2PartsWork)[12].tint_color = ZOMBIE_TINT_ACID_LIGHT;
+    esp_spawn_basic(ZOMBIE_ESP_ACID_TORSO, actor->rot_y, RE2_PTR_GET(actor->parts, Re2PartsWork)[0].world_mtx, 0);
+    p = RE2_PTR_GET(actor->parts, Re2PartsWork);
     if (p[12].flags & BE_FLAG_ALIVE) {
         esp_spawn_basic(ZOMBIE_ESP_ACID_LIMB, actor->rot_y, p[12].world_mtx, 0);
     }
-    if (F5_PTR_GET(actor->parts, Re2PartsWork)[3].flags & BE_FLAG_ALIVE) {
-        esp_spawn_basic(ZOMBIE_ESP_ACID_LIMB, actor->rot_y, F5_PTR_GET(actor->parts, Re2PartsWork)[3].world_mtx, 0);
+    if (RE2_PTR_GET(actor->parts, Re2PartsWork)[3].flags & BE_FLAG_ALIVE) {
+        esp_spawn_basic(ZOMBIE_ESP_ACID_LIMB, actor->rot_y, RE2_PTR_GET(actor->parts, Re2PartsWork)[3].world_mtx, 0);
     }
 }
 
@@ -762,62 +762,62 @@ void zombie_apply_char_fx(ZombieDamageActor *actor) {
     sv.vx = 0;
     sv.vy = ZOMBIE_BURN_FX_Y_OFS;
     sv.vz = 0;
-    p0 = F5_PTR_GET(actor->parts, Re2PartsWork);
+    p0 = RE2_PTR_GET(actor->parts, Re2PartsWork);
     esp_spawn_basic(ZOMBIE_ESP_FIRE_TORSO, actor->rot_y, p0[0].world_mtx, &sv);
-    p = F5_PTR_GET(actor->parts, Re2PartsWork);
+    p = RE2_PTR_GET(actor->parts, Re2PartsWork);
     if (p[3].flags & BE_FLAG_ALIVE) {
         esp_spawn_basic(ZOMBIE_ESP_FIRE_LIMB, actor->rot_y, p[3].world_mtx, &sv);
     }
-    p0 = F5_PTR_GET(actor->parts, Re2PartsWork);
+    p0 = RE2_PTR_GET(actor->parts, Re2PartsWork);
     p0[0].tint_color = ZOMBIE_TINT_CHAR_DARK;
-    F5_PTR_GET(actor->parts, Re2PartsWork)[1].tint_color = ZOMBIE_TINT_CHAR_MID;
-    F5_PTR_GET(actor->parts, Re2PartsWork)[2].tint_color = ZOMBIE_TINT_CHAR_LIMB;
-    F5_PTR_GET(actor->parts, Re2PartsWork)[5].tint_color = ZOMBIE_TINT_CHAR_LIMB;
-    F5_PTR_GET(actor->parts, Re2PartsWork)[9].tint_color = ZOMBIE_TINT_CHAR_LIGHT;
-    F5_PTR_GET(actor->parts, Re2PartsWork)[10].tint_color = ZOMBIE_TINT_CHAR_MID;
-    F5_PTR_GET(actor->parts, Re2PartsWork)[11].tint_color = ZOMBIE_TINT_CHAR_DARK;
-    F5_PTR_GET(actor->parts, Re2PartsWork)[12].tint_color = ZOMBIE_TINT_CHAR_LIGHT;
-    F5_PTR_GET(actor->parts, Re2PartsWork)[13].tint_color = ZOMBIE_TINT_CHAR_DARK;
-    F5_PTR_GET(actor->parts, Re2PartsWork)[14].tint_color = ZOMBIE_TINT_CHAR_DARK;
+    RE2_PTR_GET(actor->parts, Re2PartsWork)[1].tint_color = ZOMBIE_TINT_CHAR_MID;
+    RE2_PTR_GET(actor->parts, Re2PartsWork)[2].tint_color = ZOMBIE_TINT_CHAR_LIMB;
+    RE2_PTR_GET(actor->parts, Re2PartsWork)[5].tint_color = ZOMBIE_TINT_CHAR_LIMB;
+    RE2_PTR_GET(actor->parts, Re2PartsWork)[9].tint_color = ZOMBIE_TINT_CHAR_LIGHT;
+    RE2_PTR_GET(actor->parts, Re2PartsWork)[10].tint_color = ZOMBIE_TINT_CHAR_MID;
+    RE2_PTR_GET(actor->parts, Re2PartsWork)[11].tint_color = ZOMBIE_TINT_CHAR_DARK;
+    RE2_PTR_GET(actor->parts, Re2PartsWork)[12].tint_color = ZOMBIE_TINT_CHAR_LIGHT;
+    RE2_PTR_GET(actor->parts, Re2PartsWork)[13].tint_color = ZOMBIE_TINT_CHAR_DARK;
+    RE2_PTR_GET(actor->parts, Re2PartsWork)[14].tint_color = ZOMBIE_TINT_CHAR_DARK;
 }
 
 void zombie_spawn_spark_fx(Re2Actor *actor) {
     Re2SVec fx_ofs;
     Re2PartsWork *p;
 
-    p = F5_PTR_GET(actor->parts, Re2PartsWork);
+    p = RE2_PTR_GET(actor->parts, Re2PartsWork);
     fx_ofs.vx = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
     fx_ofs.vy = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
     fx_ofs.vz = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
     esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 8) + ZOMBIE_ESP_BLOOD_STREAM) | ZOMBIE_ESP_SPARK_BANK, actor->rot_y.s, &p[0].world_mtx, &fx_ofs);
 
-    p = F5_PTR_GET(actor->parts, Re2PartsWork);
+    p = RE2_PTR_GET(actor->parts, Re2PartsWork);
     fx_ofs.vx = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
     fx_ofs.vy = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
     fx_ofs.vz = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
     esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 8) + ZOMBIE_ESP_SPARK_MED) | ZOMBIE_ESP_SPARK_BANK, actor->rot_y.s, &p[0].world_mtx, &fx_ofs);
 
-    p = F5_PTR_GET(actor->parts, Re2PartsWork);
+    p = RE2_PTR_GET(actor->parts, Re2PartsWork);
     fx_ofs.vx = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
     fx_ofs.vy = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
     fx_ofs.vz = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
     esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 8) + ZOMBIE_ESP_SPARK_MED) | ZOMBIE_ESP_SPARK_BANK, actor->rot_y.s, &p[0].world_mtx, &fx_ofs);
 
-    p = F5_PTR_GET(actor->parts, Re2PartsWork);
+    p = RE2_PTR_GET(actor->parts, Re2PartsWork);
     fx_ofs.vx = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
     fx_ofs.vy = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
     fx_ofs.vz = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
     esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 8) + ZOMBIE_ESP_SPARK_SMALL) | ZOMBIE_ESP_SPARK_BANK, actor->rot_y.s, &p[0].world_mtx, &fx_ofs);
 
-    p = F5_PTR_GET(actor->parts, Re2PartsWork);
+    p = RE2_PTR_GET(actor->parts, Re2PartsWork);
     esp_spawn_basic(((actor_rand_u8() & BYTE_MASK) * 8) | ZOMBIE_ESP_SPARK_FLASH, actor->rot_y.s, &p[0].world_mtx, NULL);
 
     {
         Re2PartsWork *p2;
-        p2 = F5_PTR_GET(actor->parts, Re2PartsWork);
+        p2 = RE2_PTR_GET(actor->parts, Re2PartsWork);
         esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 8) + ZOMBIE_ESP_SPARK_SMALL) | ZOMBIE_ESP_SPARK_BANK, actor->rot_y.s, &p2[9].world_mtx, &fx_ofs);
 
-        p2 = F5_PTR_GET(actor->parts, Re2PartsWork);
+        p2 = RE2_PTR_GET(actor->parts, Re2PartsWork);
         esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 8) + ZOMBIE_ESP_SPARK_SMALL) | ZOMBIE_ESP_SPARK_BANK, actor->rot_y.s, &p2[3].world_mtx, &fx_ofs);
     }
 }
@@ -879,7 +879,7 @@ void zombie_damage_bisect(ZombieDamageActor *actor, s32 skel_data, s32 anim_data
         actor->vel_x = spd[(actor->dmg_flags >> 5) & 1];
         actor->vel_z = 0;
         actor_apply_local_vel_xz(actor, 0);
-        p = F5_PTR_GET(actor->parts, Re2PartsWork);
+        p = RE2_PTR_GET(actor->parts, Re2PartsWork);
         ((ZombiePartFx *)&p->col_ofs_x)->words.param_a = ZOMBIE_BISECT_FX_PARAM_A;
         ((ZombiePartFx *)&p->col_ofs_x)->words.param_b = ZOMBIE_BISECT_FX_PARAM_B;
         p->flags |= ZOMBIE_PART_FLAG_BISECT_FX;
@@ -900,11 +900,11 @@ void zombie_damage_bisect(ZombieDamageActor *actor, s32 skel_data, s32 anim_data
         actor->stun_flags |= S8_SIGN_BIT;
         /* fallthrough */
     case ZOMBIE_BISECT_SPLIT:
-        actor_extract_anim_root_delta(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), 0);
-        actor->state.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), ZOMBIE_SKEL_STEP_ONCE);
+        actor_extract_anim_root_delta(actor, RE2_PTR(void, skel_data), RE2_PTR(void, anim_data), 0);
+        actor->state.bytes.routine_2 += skelanim_step_euler_keyframe(actor, RE2_PTR(void, skel_data), RE2_PTR(void, anim_data), ZOMBIE_SKEL_STEP_ONCE);
         actor_apply_local_vel_xz(actor, 0);
         if (actor->state.bytes.routine_2 == 2) {
-            p = F5_PTR_GET(actor->parts, Re2PartsWork);
+            p = RE2_PTR_GET(actor->parts, Re2PartsWork);
             gte_rot_matrix_yxz(&actor->tilt_x, &m1.mtx);
             gte_mul_matrix_asm(p->local_mtx, &m1.mtx);
             p++;
@@ -912,12 +912,12 @@ void zombie_damage_bisect(ZombieDamageActor *actor, s32 skel_data, s32 anim_data
             gte_mtx_mul_inplace(&m2, p->local_mtx);
         }
         if (actor->anim.bytes.routine_1 != 0 && !(actor->anim.bytes.routine_1 & 3)) {
-            p = F5_PTR_GET(actor->parts, Re2PartsWork);
+            p = RE2_PTR_GET(actor->parts, Re2PartsWork);
             esp_spawn_basic(((actor_rand_u8() & BYTE_MASK) * 8) + ZOMBIE_ESP_BLOOD_BURST, (actor_rand_u8() & BYTE_MASK) * ZOMBIE_ESP_RAND_YAW_STEP, p->world_mtx, &actor->vel_x);
         }
         break;
     case ZOMBIE_BISECT_FINISH:
-        p = F5_PTR_GET(actor->parts, Re2PartsWork);
+        p = RE2_PTR_GET(actor->parts, Re2PartsWork);
         actor->status_bits &= ZOMBIE_STATUS_CLEAR_STAND_BIT;
         actor->stun_flags &= BIT_MASK_7;
         p->scatter_pitch = -ZOMBIE_BISECT_PELVIS_Y_OFS;
@@ -939,12 +939,12 @@ void zombie_damage_bisect(ZombieDamageActor *actor, s32 skel_data, s32 anim_data
         actor->state.word = RE2_RTN_MOVE_0;
         actor->flags = (actor->flags & ZOMBIE_FLAG_COLLIDE_LAYER_CLEAR) | ZOMBIE_FLAG_CRAWL_COLLIDE;
         actor->anim.s_word = ZOMBIE_ANIM_CRAWL_IDLE;
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), ZOMBIE_SKEL_STEP_SLOW);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, skel_data), RE2_PTR(void, anim_data), ZOMBIE_SKEL_STEP_SLOW);
         return;
     }
 
     if (actor->state.bytes.routine_2 < 2) {
-        p = F5_PTR_GET(actor->parts, Re2PartsWork);
+        p = RE2_PTR_GET(actor->parts, Re2PartsWork);
         if (actor->anim.bytes.routine_1 < ZOMBIE_BISECT_TILT_A_END) {
             actor->tilt_y = 0;
             actor->tilt_x -= actor->work_cnt_b * ZOMBIE_BISECT_TILT_X_STEP;
@@ -974,21 +974,21 @@ void zombie_damage_bisect(ZombieDamageActor *actor, s32 skel_data, s32 anim_data
         }
     }
     if (actor->anim.bytes.routine_1 == ZOMBIE_BISECT_DETACH_FRAME && actor->state.bytes.routine_2 == 1) {
-        Re2PartsWork *q = F5_PTR_GET(actor->parts, Re2PartsWork);
-        F5_PTR_SET(q[1].parent_mtx, void, &actor->detach_mtx);
+        Re2PartsWork *q = RE2_PTR_GET(actor->parts, Re2PartsWork);
+        RE2_PTR_SET(q[1].parent_mtx, void, &actor->detach_mtx);
         actor->detach_mtx.chunk = *(Chunk32 *)q[0].world_mtx;
         actor->timer_b = ZOMBIE_BISECT_FALL_INIT_VEL;
         actor->work_cnt_a = 2;
         actor->detach_mtx.words[5] = actor->transform.pos.x.w;
         actor->detach_mtx.words[7] = actor->transform.pos.z.w;
         {
-            Re2PartsWork *r = F5_PTR_GET(actor->parts, Re2PartsWork);
+            Re2PartsWork *r = RE2_PTR_GET(actor->parts, Re2PartsWork);
             esp_spawn_basic(ZOMBIE_ESP_BISECT_SPLASH, (actor_rand_u8() & BYTE_MASK) * ZOMBIE_ESP_RAND_YAW_STEP, r[1].world_mtx, NULL);
         }
         sndmgr_queue_actor_sfx(9, actor);
     }
     if (actor->anim.bytes.routine_1 >= ZOMBIE_BISECT_DETACH_FRAME && actor->state.bytes.routine_2 == 1) {
-        p = F5_PTR_GET(actor->parts, Re2PartsWork);
+        p = RE2_PTR_GET(actor->parts, Re2PartsWork);
         p[1].flags |= ZOMBIE_PART_FLAG_DETACHED_LOWER;
         p[2].flags |= ZOMBIE_PART_FLAG_DETACHED_LOWER;
         p[3].flags |= ZOMBIE_PART_FLAG_DETACHED_LOWER;
@@ -1036,8 +1036,8 @@ void zombie_damage_stagger(ZombieDamageActor *actor, s32 skel_data, s32 anim_dat
         actor->anim.s_word = ((4 - is_nz(actor->dmg_flags & ZOMBIE_DMG_FLAG_FROM_BACK)) << ZOMBIE_ANIM_ID_SHIFT) + ZOMBIE_ANIM_FLAGS_BLEND_3;
         actor->timer_b = ZOMBIE_KNOCK_BLOOD_TICKS;
     case ZOMBIE_STAGGER_PLAY:
-        actor_extract_anim_root_delta(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), 0);
-        actor->state.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), ZOMBIE_SKEL_STEP_ONCE);
+        actor_extract_anim_root_delta(actor, RE2_PTR(void, skel_data), RE2_PTR(void, anim_data), 0);
+        actor->state.bytes.routine_2 += skelanim_step_euler_keyframe(actor, RE2_PTR(void, skel_data), RE2_PTR(void, anim_data), ZOMBIE_SKEL_STEP_ONCE);
         actor_apply_local_vel_xz(actor, 0);
         return;
     case ZOMBIE_STAGGER_FINISH:
@@ -1054,14 +1054,14 @@ void zombie_damage_wall_slam(ZombieDamageActor *actor) {
     switch (actor->state.bytes.routine_2) {
     case ZOMBIE_WALL_SLAM_INIT: {
         s32 ang;
-        p = F5_PTR_GET(actor->wall_hit, Re2PartsWork);
+        p = RE2_PTR_GET(actor->wall_hit, Re2PartsWork);
         actor->work_cnt_a = ((ZombiePartFx *)&p->col_ofs_x)->slam.hit_part_idx;
         if (((ZombiePartFx *)&p->col_ofs_x)->slam.hit_part_idx == 3 || ((ZombiePartFx *)&p->col_ofs_x)->slam.hit_part_idx == 6) {
             actor->hit_zone = 3;
             return;
         }
         actor->timer_a = ((ZombiePartFx *)&p->col_ofs_x)->slam.knock_yaw;
-        p = F5_PTR_GET(actor->parts, Re2PartsWork);
+        p = RE2_PTR_GET(actor->parts, Re2PartsWork);
         actor->state.bytes.routine_2 = 1;
         actor->anim.s_word = (actor->gait_anim_id << ZOMBIE_ANIM_ID_SHIFT) + ZOMBIE_ANIM_FLAGS_BLEND_15;
         p->flags &= ~ZOMBIE_PART_FLAG_WALL_SLAM;
@@ -1075,7 +1075,7 @@ void zombie_damage_wall_slam(ZombieDamageActor *actor) {
         actor->vel_z = 0;
         actor->timer_b = 0;
         ang = actor_atan2_xz(actor->transform.pos.x.s.lo, actor->transform.pos.z.s.lo, (s16)((Re2GameState *)g_game_state)->player_pos_x.w, (s16)((Re2GameState *)g_game_state)->player_pos_z.w);
-        p = &F5_PTR_GET(actor->parts, Re2PartsWork)[actor->work_cnt_a];
+        p = &RE2_PTR_GET(actor->parts, Re2PartsWork)[actor->work_cnt_a];
         esp_spawn_basic(((actor_rand_u8() & BYTE_MASK) * 8) + ZOMBIE_ESP_BLOOD_BURST, (s16)ang, p->world_mtx, 0);
     }
     case ZOMBIE_WALL_SLAM_SLIDE:
@@ -1084,7 +1084,7 @@ void zombie_damage_wall_slam(ZombieDamageActor *actor) {
         work_vec.vz = 0;
         gte_rot_matrix_yxz(&work_vec, &work_mtx);
         gte_apply_matrix_sv_asm(&work_mtx, &actor->vel_x, &work_vec);
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->skel_data), F5_PTR(void, actor->anim_data), ZOMBIE_SKEL_STEP_SLOW);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, actor->skel_data), RE2_PTR(void, actor->anim_data), ZOMBIE_SKEL_STEP_SLOW);
         actor->transform.pos.x.w += work_vec.vx;
         actor->transform.pos.z.w += work_vec.vz;
         actor->vel_x -= actor->timer_b;
@@ -1094,7 +1094,7 @@ void zombie_damage_wall_slam(ZombieDamageActor *actor) {
         }
         break;
     case ZOMBIE_WALL_SLAM_HOLD_INIT:
-        p = F5_PTR_GET(actor->parts, Re2PartsWork);
+        p = RE2_PTR_GET(actor->parts, Re2PartsWork);
         actor->state.bytes.routine_2 = 3;
         actor->work_cnt_b = (actor_rand_u8() & BIT_MASK_6) + ZOMBIE_WALL_SLAM_HOLD_BASE;
         actor->timer_b = ((Re2Split32 *)&p->local_ty)->u.lo;
@@ -1104,8 +1104,8 @@ void zombie_damage_wall_slam(ZombieDamageActor *actor) {
         if (actor->work_cnt_b == -1) {
             actor->state.bytes.routine_2 = 4;
         }
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->skel_data), F5_PTR(void, actor->anim_data), ZOMBIE_SKEL_STEP_SLOW);
-        p = F5_PTR_GET(actor->parts, Re2PartsWork);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, actor->skel_data), RE2_PTR(void, actor->anim_data), ZOMBIE_SKEL_STEP_SLOW);
+        p = RE2_PTR_GET(actor->parts, Re2PartsWork);
         work_mtx = *(Re2Matrix *)p->local_mtx;
         skelanim_lerp_rot_matrix(&k_gte_identity_mtx, &work_mtx, p->local_mtx, actor->timer_a);
         p->local_ty = actor->timer_b;
@@ -1121,15 +1121,15 @@ void zombie_damage_wall_slam(ZombieDamageActor *actor) {
         if (actor->work_cnt_b == -1) {
             actor->state.bytes.routine_2 = 6;
         }
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->skel_data), F5_PTR(void, actor->anim_data), ZOMBIE_SKEL_STEP_SLOW);
-        p = F5_PTR_GET(actor->parts, Re2PartsWork);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, actor->skel_data), RE2_PTR(void, actor->anim_data), ZOMBIE_SKEL_STEP_SLOW);
+        p = RE2_PTR_GET(actor->parts, Re2PartsWork);
         work_mtx = *(Re2Matrix *)p->local_mtx;
         skelanim_lerp_rot_matrix(&k_gte_identity_mtx, &work_mtx, p->local_mtx, actor->timer_a);
         p->local_ty = actor->timer_b;
         actor->timer_a += ZOMBIE_WALL_SLAM_RISE_LERP;
         break;
     case ZOMBIE_WALL_SLAM_FINISH:
-        p = F5_PTR_GET(actor->parts, Re2PartsWork);
+        p = RE2_PTR_GET(actor->parts, Re2PartsWork);
         p->flags &= ~ZOMBIE_PART_FLAG_WALL_SLAM;
         actor->state.s_word = RE2_RTN_MOVE_1;
         if (actor_rand_u8() & 1) {
@@ -1147,15 +1147,15 @@ void zombie_damage_headshot(ZombieDamageActor *actor, s32 skel_data, s32 anim_da
     switch (actor->state.bytes.routine_2) {
     case ZOMBIE_HEADSHOT_INIT:
         actor->anim.s_word = ZOMBIE_ANIM_HEADSHOT_FALL;
-        actor_extract_anim_root_delta(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), 0);
+        actor_extract_anim_root_delta(actor, RE2_PTR(void, skel_data), RE2_PTR(void, anim_data), 0);
         actor->anim.bytes.routine_1 = actor_rand_u8() & 7;
-        actor_extract_anim_root_delta(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), 0);
+        actor_extract_anim_root_delta(actor, RE2_PTR(void, skel_data), RE2_PTR(void, anim_data), 0);
         actor->state.bytes.routine_2 = 1;
         actor->stun_flags |= S8_SIGN_BIT;
         if (actor->state.bytes.routine_1 != WPN_BOWGUN) {
             if ((actor->work_cnt_b = actor_rand_u8() & 1) != 0) {
                 {
-                    Re2PartsWork *p = F5_PTR_GET(actor->parts, Re2PartsWork);
+                    Re2PartsWork *p = RE2_PTR_GET(actor->parts, Re2PartsWork);
                     u32 flg = p[3].flags;
                     u16 rot;
                     q = &p[3];
@@ -1173,11 +1173,11 @@ void zombie_damage_headshot(ZombieDamageActor *actor, s32 skel_data, s32 anim_da
                     ((ZombiePartFx *)&q->col_ofs_x)->fly.yaw = rot + ANGLE_180;
                     esp_kill_by_bank_id(5, 3, p[3].world_mtx);
                 }
-                F5_PTR_GET(actor->parts, Re2PartsWork)[4].flags = 0;
+                RE2_PTR_GET(actor->parts, Re2PartsWork)[4].flags = 0;
                 sndmgr_queue_actor_sfx(2, actor);
                 if (actor_rand_u8() & 1) {
                     {
-                        Re2PartsWork *p = F5_PTR_GET(actor->parts, Re2PartsWork);
+                        Re2PartsWork *p = RE2_PTR_GET(actor->parts, Re2PartsWork);
                         u32 flg = p[5].flags;
                         u16 rot;
                         q = &p[5];
@@ -1198,7 +1198,7 @@ void zombie_damage_headshot(ZombieDamageActor *actor, s32 skel_data, s32 anim_da
                         esp_kill_by_bank_id(5, 3, p[5].world_mtx);
                     }
                     {
-                        Re2PartsWork *p = F5_PTR_GET(actor->parts, Re2PartsWork);
+                        Re2PartsWork *p = RE2_PTR_GET(actor->parts, Re2PartsWork);
                         u32 flg = p[6].flags;
                         u16 rot;
                         q = &p[6];
@@ -1217,11 +1217,11 @@ void zombie_damage_headshot(ZombieDamageActor *actor, s32 skel_data, s32 anim_da
                         esp_spawn_basic(ZOMBIE_ESP_BLOOD_BURST, 0, p[6].world_mtx, 0);
                         esp_kill_by_bank_id(5, 3, p[6].world_mtx);
                     }
-                    F5_PTR_GET(actor->parts, Re2PartsWork)[7].flags = 0;
+                    RE2_PTR_GET(actor->parts, Re2PartsWork)[7].flags = 0;
                 }
             }
             {
-                void *s = F5_PTR_GET(actor->parts, Re2PartsWork)[3].world_mtx;
+                void *s = RE2_PTR_GET(actor->parts, Re2PartsWork)[3].world_mtx;
                 fx_ofs.vx = 0;
                 fx_ofs.vy = 0;
                 fx_ofs.vz = 0;
@@ -1239,8 +1239,8 @@ void zombie_damage_headshot(ZombieDamageActor *actor, s32 skel_data, s32 anim_da
         }
         actor_set_defeated_flag(actor);
     case ZOMBIE_HEADSHOT_PLAY:
-        actor_extract_anim_root_delta(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), 0);
-        actor->state.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), ZOMBIE_SKEL_STEP_SLOW);
+        actor_extract_anim_root_delta(actor, RE2_PTR(void, skel_data), RE2_PTR(void, anim_data), 0);
+        actor->state.bytes.routine_2 += skelanim_step_euler_keyframe(actor, RE2_PTR(void, skel_data), RE2_PTR(void, anim_data), ZOMBIE_SKEL_STEP_SLOW);
         actor_apply_local_vel_xz(actor, 0);
         break;
     case ZOMBIE_HEADSHOT_FINISH:
@@ -1284,7 +1284,7 @@ void zombie_crawl_damage(ZombieDamageActor *actor, s32 skel_data, s32 anim_data)
         {
             Re2PartsWork *p;
             actor->anim.s_word = ((actor_rand_u8() & 7) << 16) + ZOMBIE_ANIM_CRAWL_HIT;
-            p = F5_PTR_GET(actor->parts, Re2PartsWork);
+            p = RE2_PTR_GET(actor->parts, Re2PartsWork);
             actor->state.bytes.routine_2 = 1;
             sv.vx = 0;
             sv.vy = 0;
@@ -1313,7 +1313,7 @@ void zombie_crawl_damage(ZombieDamageActor *actor, s32 skel_data, s32 anim_data)
             actor->flame_hit_cnt++;
         }
     case ZOMBIE_CRAWL_DMG_PLAY:
-        actor->state.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), ZOMBIE_SKEL_STEP_ONCE);
+        actor->state.bytes.routine_2 += skelanim_step_euler_keyframe(actor, RE2_PTR(void, skel_data), RE2_PTR(void, anim_data), ZOMBIE_SKEL_STEP_ONCE);
         break;
     case ZOMBIE_CRAWL_DMG_FINISH:
         actor->spawn_flags = 1;
@@ -1342,7 +1342,7 @@ void zombie_down_damage(ZombieDamageActor *actor, s32 skel_data, s32 anim_data) 
             actor->timer_b = -1;
         }
         {
-            Re2PartsWork *q = F5_PTR_GET(actor->parts, Re2PartsWork);
+            Re2PartsWork *q = RE2_PTR_GET(actor->parts, Re2PartsWork);
             rot_vec.vy = ZOMBIE_BLOOD_OFS_Y;
             esp_spawn_basic(ZOMBIE_ESP_BLOOD_HIT, actor->rot_y, q[8].world_mtx, &rot_vec);
         }
@@ -1351,7 +1351,7 @@ void zombie_down_damage(ZombieDamageActor *actor, s32 skel_data, s32 anim_data) 
             actor->saved_state = actor->prev_state;
         }
         if (actor->hp < 0) {
-            Re2PartsWork *p = F5_PTR_GET(actor->parts, Re2PartsWork);
+            Re2PartsWork *p = RE2_PTR_GET(actor->parts, Re2PartsWork);
             actor->hp = 0;
             actor->work_cnt_a = 1;
             esp_spawn_basic(ZOMBIE_ESP_DOWN_FATAL_BLOOD, (actor_rand_u8() & BYTE_MASK) * ZOMBIE_ESP_RAND_YAW_STEP, p[8].world_mtx, &rot_vec);
@@ -1384,10 +1384,10 @@ void zombie_down_damage(ZombieDamageActor *actor, s32 skel_data, s32 anim_data) 
             zombie_spawn_spark_fx((Re2Actor *)actor);
         }
     case ZOMBIE_DOWN_DMG_BEND:
-        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), ZOMBIE_SKEL_STEP_SLOW) != 0) {
+        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, skel_data), RE2_PTR(void, anim_data), ZOMBIE_SKEL_STEP_SLOW) != 0) {
             goto done;
         }
-        p = F5_PTR_GET(actor->parts, Re2PartsWork);
+        p = RE2_PTR_GET(actor->parts, Re2PartsWork);
         rot_vec.vz = -(actor->timer_a * actor->work_cnt_b * 8) * actor->timer_b;
         gte_rot_matrix_yxz(&rot_vec, &rot_mtx);
         gte_mul_matrix_asm(p->local_mtx, &rot_mtx);
@@ -1400,10 +1400,10 @@ void zombie_down_damage(ZombieDamageActor *actor, s32 skel_data, s32 anim_data) 
         }
         break;
     case ZOMBIE_DOWN_DMG_RECOVER:
-        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), ZOMBIE_SKEL_STEP_SLOW) != 0) {
+        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, skel_data), RE2_PTR(void, anim_data), ZOMBIE_SKEL_STEP_SLOW) != 0) {
             goto done;
         }
-        p = F5_PTR_GET(actor->parts, Re2PartsWork);
+        p = RE2_PTR_GET(actor->parts, Re2PartsWork);
         rot_vec.vz = -(actor->timer_a * actor->work_cnt_b) * actor->timer_b;
         gte_rot_matrix_yxz(&rot_vec, &rot_mtx);
         gte_mul_matrix_asm(p->local_mtx, &rot_mtx);
@@ -1415,7 +1415,7 @@ void zombie_down_damage(ZombieDamageActor *actor, s32 skel_data, s32 anim_data) 
         }
         break;
     case ZOMBIE_DOWN_DMG_FINISH:
-        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), ZOMBIE_SKEL_STEP_SLOW) == 0) {
+        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, skel_data), RE2_PTR(void, anim_data), ZOMBIE_SKEL_STEP_SLOW) == 0) {
             break;
         }
     done:
@@ -1445,7 +1445,7 @@ void zombie_damage_spin_hit(ZombieDamageActor *actor, s32 skel_data, s32 anim_da
         actor->anim.s_word = (v << ZOMBIE_ANIM_ID_SHIFT) + ZOMBIE_ANIM_FLAGS_BLEND_7;
         actor->timer_a = actor_atan2_xz(actor->transform.pos.x.s.lo, actor->transform.pos.z.s.lo, ((Re2GameState *)g_game_state)->player_pos_x.s.lo, ((Re2GameState *)g_game_state)->player_pos_z.s.lo);
         if ((u8)(actor->hit_zone % 3U) != 0) {
-            Re2PartsWork *p = F5_PTR_GET(actor->parts, Re2PartsWork);
+            Re2PartsWork *p = RE2_PTR_GET(actor->parts, Re2PartsWork);
             u32 r;
             fx_ofs.vx = ZOMBIE_SPIN_BLOOD_SPREAD_XZ - ((actor_rand_u8() & BYTE_MASK) * 2);
             fx_ofs.vy = ZOMBIE_SPIN_BLOOD_OFS_Y_TORSO - ((actor_rand_u8() & BYTE_MASK) * 4);
@@ -1453,7 +1453,7 @@ void zombie_damage_spin_hit(ZombieDamageActor *actor, s32 skel_data, s32 anim_da
             r = actor_rand_u8();
             esp_spawn_basic(((r & 1) << 16) | (((actor_rand_u8() & BYTE_MASK) * 8) + ZOMBIE_ESP_SPIN_BLOOD), actor->timer_a, p[0].world_mtx, &fx_ofs);
         } else {
-            Re2PartsWork *p = F5_PTR_GET(actor->parts, Re2PartsWork);
+            Re2PartsWork *p = RE2_PTR_GET(actor->parts, Re2PartsWork);
             u32 r;
             fx_ofs.vx = BIT_MASK_7 - (actor_rand_u8() & BYTE_MASK);
             fx_ofs.vy = ZOMBIE_SPIN_BLOOD_OFS_Y_LEG - (actor_rand_u8() & BYTE_MASK);
@@ -1476,7 +1476,7 @@ void zombie_damage_spin_hit(ZombieDamageActor *actor, s32 skel_data, s32 anim_da
         actor_turn_toward_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, ZOMBIE_TURN_SPEED_SLOW);
     }
     case ZOMBIE_SPIN_HIT_PLAY:
-        actor->state.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, skel_data), F5_PTR(void, anim_data), ZOMBIE_SKEL_STEP_NORMAL);
+        actor->state.bytes.routine_2 += skelanim_step_euler_keyframe(actor, RE2_PTR(void, skel_data), RE2_PTR(void, anim_data), ZOMBIE_SKEL_STEP_NORMAL);
         break;
     case ZOMBIE_SPIN_HIT_FINISH: {
         s32 flag;
@@ -1502,7 +1502,7 @@ void zombie_die_dispatch(ZombieDamageActor *actor, s32 skel_data, s32 anim_data)
         actor->status_bits |= ZOMBIE_STATUS_KILL_COUNTED;
     }
     actor->status_bits &= ~ZOMBIE_STATUS_GRAB_LOCK;
-    if ((u8)((Re2GameState *)g_game_state)->pl_routine_0 == RE2_ROUTINE_EVENT && F5_PTR_GET(((Re2GameState *)g_game_state)->grabber_work, ZombieDamageActor) == actor) {
+    if ((u8)((Re2GameState *)g_game_state)->pl_routine_0 == RE2_ROUTINE_EVENT && RE2_PTR_GET(((Re2GameState *)g_game_state)->grabber_work, ZombieDamageActor) == actor) {
         ((Re2GameState *)g_game_state)->player_invuln_flg &= ~S8_SIGN_BIT;
         ((Re2GameState *)g_game_state)->pl_ik_flg &= ~ZOMBIE_PL_GRAPPLE_CLEAR_BITS;
         actor->flags &= ~ZOMBIE_FLAG_GRAPPLE_COLLIDE;
@@ -1510,14 +1510,14 @@ void zombie_die_dispatch(ZombieDamageActor *actor, s32 skel_data, s32 anim_data)
         ((Re2GameState *)g_game_state)->pl_be_flag &= ~ZOMBIE_FLAG_GRAPPLE_COLLIDE;
     }
     if (actor->state.bytes.routine_2 == 0) {
-        F5_PTR_GET(actor->parts, Re2PartsWork)[3].flags |= ZOMBIE_PART_FLAG_NO_HITBOX;
-        F5_PTR_GET(actor->parts, Re2PartsWork)[4].flags |= ZOMBIE_PART_FLAG_NO_HITBOX;
-        F5_PTR_GET(actor->parts, Re2PartsWork)[6].flags |= ZOMBIE_PART_FLAG_NO_HITBOX;
-        F5_PTR_GET(actor->parts, Re2PartsWork)[7].flags |= ZOMBIE_PART_FLAG_NO_HITBOX;
-        F5_PTR_GET(actor->parts, Re2PartsWork)[8].flags |= ZOMBIE_PART_FLAG_NO_HITBOX;
+        RE2_PTR_GET(actor->parts, Re2PartsWork)[3].flags |= ZOMBIE_PART_FLAG_NO_HITBOX;
+        RE2_PTR_GET(actor->parts, Re2PartsWork)[4].flags |= ZOMBIE_PART_FLAG_NO_HITBOX;
+        RE2_PTR_GET(actor->parts, Re2PartsWork)[6].flags |= ZOMBIE_PART_FLAG_NO_HITBOX;
+        RE2_PTR_GET(actor->parts, Re2PartsWork)[7].flags |= ZOMBIE_PART_FLAG_NO_HITBOX;
+        RE2_PTR_GET(actor->parts, Re2PartsWork)[8].flags |= ZOMBIE_PART_FLAG_NO_HITBOX;
     }
     if (actor->spawn_flags & 1) {
-        F5_FPTR_GET(k_zombie_die_posture_tbl[actor->state.bytes.routine_1 - 1], k_zombie_die_posture_tbl_PcFn)(actor, skel_data, anim_data);
+        RE2_FPTR_GET(k_zombie_die_posture_tbl[actor->state.bytes.routine_1 - 1], k_zombie_die_posture_tbl_PcFn)(actor, skel_data, anim_data);
         return;
     }
     if (actor->status_bits & ZOMBIE_STATUS_DOWN) {
@@ -1525,7 +1525,7 @@ void zombie_die_dispatch(ZombieDamageActor *actor, s32 skel_data, s32 anim_data)
         return;
     }
     if (actor->status_bits & 2) {
-        esp_spawn_basic(ZOMBIE_ESP_BLOOD_SPRAY, 0, &F5_PTR_GET(actor->parts, Re2PartsWork)[0].world_mtx, NULL);
+        esp_spawn_basic(ZOMBIE_ESP_BLOOD_SPRAY, 0, &RE2_PTR_GET(actor->parts, Re2PartsWork)[0].world_mtx, NULL);
         sndmgr_queue_actor_sfx((actor_rand_u8() & 1) ? ZOMBIE_SFX_GROAN_C : ZOMBIE_SFX_GROAN_A, actor);
         if (actor->state.bytes.routine_1 == WPN_GRENADE_FLAME && !(actor->spawn_flags & ZOMBIE_SPAWN_FLAG_BURNING)) {
             zombie_apply_burn_fx((Re2Actor *)actor);
@@ -1542,5 +1542,5 @@ void zombie_die_dispatch(ZombieDamageActor *actor, s32 skel_data, s32 anim_data)
         actor->state.word = ZOMBIE_RTN_CORPSE_INSTANT;
         return;
     }
-    F5_FPTR_GET(k_zombie_die_weapon_tbl[actor->state.bytes.routine_1 - 1][actor->hit_zone], k_zombie_die_weapon_tbl_PcFn)(actor, skel_data, anim_data);
+    RE2_FPTR_GET(k_zombie_die_weapon_tbl[actor->state.bytes.routine_1 - 1][actor->hit_zone], k_zombie_die_weapon_tbl_PcFn)(actor, skel_data, anim_data);
 }

@@ -37,7 +37,7 @@ void boot_load_main_overlay(void);
 
 void boot_main(void) {
     s32 *p = g_boot_bss_start;
-    s32 n = ((s32)F5_PTR_ADDR(k_rsp_boot_ucode_start) - (s32)F5_PTR_ADDR(g_boot_bss_start)) >> 2;
+    s32 n = ((s32)RE2_PTR_ADDR(k_rsp_boot_ucode_start) - (s32)RE2_PTR_ADDR(g_boot_bss_start)) >> 2;
     while (--n != -1) {
         *p++ = 0;
     }
@@ -50,7 +50,7 @@ void boot_main(void) {
 void boot_load_main_overlay(void) {
     u8 zctx[BOOT_ZLIB_CTX_SIZE];
     RomSegmentEntry *e = rom_get_segment_entry(BOOT_MAIN_OVL_SEG_IDX);
-    u32 buf = F5_PTR_ADDR(g_title_ovl_base);
+    u32 buf = RE2_PTR_ADDR(g_title_ovl_base);
     u32 dma_len;
     s32 *p;
     s32 n;
@@ -63,11 +63,11 @@ void boot_load_main_overlay(void) {
     osPiRawStartDma(0, e->rom & BOOT_CART_ROM_ADDR_MASK, buf, dma_len);
     while (osPiGetStatus() & BOOT_PI_BUSY_MASK) {}
     zlib_stream_open_at(zctx, (buf + dma_len + BOOT_DMA_ALIGN_MASK) & ~BOOT_DMA_ALIGN_MASK);
-    zlib_inflate_buffer(zctx, buf, F5_PTR(u8, e->dst), e->size);
+    zlib_inflate_buffer(zctx, buf, RE2_PTR(u8, e->dst), e->size);
     zlib_stream_close(zctx, BOOT_ZLIB_CLOSE_MODE);
 
     p = g_shadow_mtx_pool;
-    n = ((s32)F5_PTR_ADDR(g_title_ovl_base) - (s32)F5_PTR_ADDR(g_shadow_mtx_pool)) >> 2;
+    n = ((s32)RE2_PTR_ADDR(g_title_ovl_base) - (s32)RE2_PTR_ADDR(g_shadow_mtx_pool)) >> 2;
     while (--n != -1) {
         *p++ = 0;
     }

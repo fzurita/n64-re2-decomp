@@ -1153,7 +1153,7 @@ def _build_candidates_for_fn(entry: dict, db: RE2SymDB, rom_types: dict, name_to
         def _mk_hdr(kr: bool, extra_vars: set = None, body_ref: str = fn_body):
             hdr = list(ro_dir_lines) + list(COMMON_TYPEDEFS)
             if use_fpu_h:
-                hdr.append('#include "f5_fpu_intrinsics.h"')
+                hdr.append('#include "re2_fpu_intrinsics.h"')
             hdr.append("")
             if used_structs or used_gs_tds:
                 hdr.extend(used_structs)

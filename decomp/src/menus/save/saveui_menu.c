@@ -109,12 +109,12 @@ typedef struct {
 } PadSample;
 typedef struct {
     u32 capacity;
-    F5_PTR_CELL(PadSample) buf;
+    RE2_PTR_CELL(PadSample) buf;
     u32 head;
     u32 tail;
 } PadRing;
 typedef struct {
-    F5_PTR_CELL(PadRing) ring;
+    RE2_PTR_CELL(PadRing) ring;
 } PadHandle;
 typedef struct {
     u8 b[21];
@@ -214,7 +214,7 @@ extern s32 g_saveui_saved_bg_image_menu;
 extern u8 g_screen_overlay_mode;
 extern Re2ScreenFadeCtrl g_screen_fade_ctrl;
 extern Re2GameState g_game_state;
-extern F5_PTR_CELL(SaveUiWork) g_saveui_work_ptr;
+extern RE2_PTR_CELL(SaveUiWork) g_saveui_work_ptr;
 
 extern s32 gfx_get_video_mode_idx(void);
 extern void main_queue_video_mode(s32);
@@ -355,17 +355,17 @@ static __inline__ PadSample *ring_get_back(PadRing *r, u32 back) {
         } else {
             pos = r->tail - idx;
         }
-        return &F5_PTR_GET(r->buf, PadSample)[pos];
+        return &RE2_PTR_GET(r->buf, PadSample)[pos];
     }
 }
 
 static __inline__ u16 pad_btn_at_u16(PadHandle *p, u32 back, u16 mask) {
-    PadSample *s = ring_get_back(F5_PTR_GET(p->ring, PadRing), back);
+    PadSample *s = ring_get_back(RE2_PTR_GET(p->ring, PadRing), back);
     return (s == NULL) ? 0 : (s->buttons & mask);
 }
 
 static __inline__ u32 pad_btn_at_u32(PadHandle *p, u32 back, u32 mask) {
-    PadSample *s = ring_get_back(F5_PTR_GET(p->ring, PadRing), back);
+    PadSample *s = ring_get_back(RE2_PTR_GET(p->ring, PadRing), back);
     return (s == NULL) ? 0 : (s->buttons & mask);
 }
 
@@ -415,7 +415,7 @@ s32 saveui_check_cheat_codes(void) {
     PadHandle *pad;
     s32 any;
 
-    pad = pad_ring_get_port(F5_PTR(void, g_pad_ring_mgr), 0);
+    pad = pad_ring_get_port(RE2_PTR(void, g_pad_ring_mgr), 0);
     any = 0;
     if (any_btn_pressed(pad)) {
         any = 1;
@@ -461,7 +461,7 @@ s32 saveui_check_cheat_codes(void) {
         g_saveui_cheat_mode2_pos = 0;
     }
 
-    pad = pad_ring_get_port(F5_PTR(void, g_pad_ring_mgr), 3);
+    pad = pad_ring_get_port(RE2_PTR(void, g_pad_ring_mgr), 3);
     any = 0;
     if (pad != NULL && any_btn_pressed(pad)) {
         any = 1;
@@ -503,7 +503,7 @@ void saveui_run_menu(void) {
     u8 cur = 0;
     u8 max_cur;
     u8 err;
-    SaveUiWork *p = F5_PTR_GET(g_saveui_work_ptr, SaveUiWork);
+    SaveUiWork *p = RE2_PTR_GET(g_saveui_work_ptr, SaveUiWork);
 
     blink_cnt = 0;
     osCreateMesgQueue(g_saveui_reply_mesg_queue, g_saveui_reply_mesg_buf, SAVEUI_REPLY_MQ_LEN);
@@ -1040,7 +1040,7 @@ void saveui_fade_in(void) {
 
     fade_start_channel(SAVEUI_FADE_INIT_CH3, 0, 7, 1);
     fade_set_channel_rect(3, 0, 0, NULL);
-    camutil_zero_words(F5_PTR_GET(g_saveui_work_ptr, SaveUiWork), SAVEUI_WORK_CLEAR_WORDS);
+    camutil_zero_words(RE2_PTR_GET(g_saveui_work_ptr, SaveUiWork), SAVEUI_WORK_CLEAR_WORDS);
     g_screen_overlay_mode = 2;
     fade_set_bg_clear_mode(0, 1);
     fade_start_channel(SAVEUI_FADE_TARGET, SAVEUI_FADE_RATE_IN, 7, 1);
@@ -1049,15 +1049,15 @@ void saveui_fade_in(void) {
     }
     r.x = (SAVEUI_TITLE_BASE_X - (s16)saveui_get_text_width(SAVEUI_MSG_TITLE_ID)) / 2;
     r.w = RE2_SCREEN_WIDTH - ((SAVEUI_TITLE_BASE_X - (s16)saveui_get_text_width(SAVEUI_MSG_TITLE_ID)) / 2) * 2;
-    F5_PTR_GET(g_saveui_work_ptr, SaveUiWork)->scroll_x = 0;
-    F5_PTR_GET(g_saveui_work_ptr, SaveUiWork)->box_x = ((SAVEUI_TITLE_BASE_X - (s16)saveui_get_text_width(SAVEUI_MSG_TITLE_ID)) / 2) - 4;
-    F5_PTR_GET(g_saveui_work_ptr, SaveUiWork)->box_y = SAVEUI_BOX_Y;
-    F5_PTR_GET(g_saveui_work_ptr, SaveUiWork)->box_w = (s16)saveui_get_text_width(SAVEUI_MSG_TITLE_ID) + SAVEUI_BOX_W_PAD;
-    F5_PTR_GET(g_saveui_work_ptr, SaveUiWork)->box_h = SAVEUI_BOX_H;
-    F5_PTR_GET(g_saveui_work_ptr, SaveUiWork)->scroll_top = 0;
-    F5_PTR_GET(g_saveui_work_ptr, SaveUiWork)->scroll_y_off = 0;
-    F5_PTR_GET(g_saveui_work_ptr, SaveUiWork)->scroll_dir = 0;
-    F5_PTR_GET(g_saveui_work_ptr, SaveUiWork)->input_locked = 0;
+    RE2_PTR_GET(g_saveui_work_ptr, SaveUiWork)->scroll_x = 0;
+    RE2_PTR_GET(g_saveui_work_ptr, SaveUiWork)->box_x = ((SAVEUI_TITLE_BASE_X - (s16)saveui_get_text_width(SAVEUI_MSG_TITLE_ID)) / 2) - 4;
+    RE2_PTR_GET(g_saveui_work_ptr, SaveUiWork)->box_y = SAVEUI_BOX_Y;
+    RE2_PTR_GET(g_saveui_work_ptr, SaveUiWork)->box_w = (s16)saveui_get_text_width(SAVEUI_MSG_TITLE_ID) + SAVEUI_BOX_W_PAD;
+    RE2_PTR_GET(g_saveui_work_ptr, SaveUiWork)->box_h = SAVEUI_BOX_H;
+    RE2_PTR_GET(g_saveui_work_ptr, SaveUiWork)->scroll_top = 0;
+    RE2_PTR_GET(g_saveui_work_ptr, SaveUiWork)->scroll_y_off = 0;
+    RE2_PTR_GET(g_saveui_work_ptr, SaveUiWork)->scroll_dir = 0;
+    RE2_PTR_GET(g_saveui_work_ptr, SaveUiWork)->input_locked = 0;
     task_sleep(2);
 }
 

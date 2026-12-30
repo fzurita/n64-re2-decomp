@@ -26,12 +26,12 @@ typedef struct VoiceBankHeader {
 } VoiceBankHeader;
 
 typedef struct VoiceMesgQueue {
-    F5_PTR_CELL(void) mtqueue;
-    F5_PTR_CELL(void) fullqueue;
+    RE2_PTR_CELL(void) mtqueue;
+    RE2_PTR_CELL(void) fullqueue;
     s32 validCount;
     s32 first;
     s32 msgCount;
-    F5_PTR_CELL(void) msg;
+    RE2_PTR_CELL(void) msg;
 } VoiceMesgQueue;
 
 typedef struct VoiceStreamSlot {
@@ -43,7 +43,7 @@ typedef struct VoiceStreamSlot {
     s16 j;
     s16 runActive;
     s16 runSilence;
-    F5_PTR_CELL(void) decodeSubmitFn;
+    RE2_PTR_CELL(void) decodeSubmitFn;
     s32 srcBufPtr;
     u32 frameBufPtr;
     u32 bufSize;
@@ -53,7 +53,7 @@ typedef struct VoiceStreamSlot {
     u32 bytesLeft;
     u32 reloadSize;
     VoiceMesgQueue decodeMq;
-    F5_PTR_CELL(void) decodeMsgSlot;
+    RE2_PTR_CELL(void) decodeMsgSlot;
     u32 bitsTotal;
     u32 decodedBytes;
     u32 recvPos;
@@ -63,7 +63,7 @@ typedef struct VoiceStreamSlot {
     u8 decState;
     u8 pumpFrameCount;
     VoiceMesgQueue dmaQueue;
-    F5_PTR_CELL(void) dmaMesgBuf[2];
+    RE2_PTR_CELL(void) dmaMesgBuf[2];
     volatile u8 state;
     u8 vol;
     u8 pan;
@@ -71,7 +71,7 @@ typedef struct VoiceStreamSlot {
     u8 prio;
     u32 rate;
     s32 streamId;
-    F5_PTR_CELL(s16) buffer;
+    RE2_PTR_CELL(s16) buffer;
     u32 bufferSamples;
     u8 stopCountdown;
     u8 auxVol;
@@ -85,14 +85,14 @@ typedef void *(*VoiceSalAllocFn)(u32, u32);
 typedef void (*VoiceSalFreeFn)(void *);
 
 typedef struct VoiceSalHooks {
-    F5_PTR_CELL(void) startTask;
-    F5_PTR_CELL(void) waitTask;
-    F5_PTR_CELL(void) registerMixer;
-    F5_PTR_CELL(void) frameCb;
-    F5_PTR_CELL(void) dmaCb;
-    F5_FPTR_CELL(VoiceSalMapRomFn) mapRom;
-    F5_FPTR_CELL(VoiceSalAllocFn) alloc;
-    F5_FPTR_CELL(VoiceSalFreeFn) free;
+    RE2_PTR_CELL(void) startTask;
+    RE2_PTR_CELL(void) waitTask;
+    RE2_PTR_CELL(void) registerMixer;
+    RE2_PTR_CELL(void) frameCb;
+    RE2_PTR_CELL(void) dmaCb;
+    RE2_FPTR_CELL(VoiceSalMapRomFn) mapRom;
+    RE2_FPTR_CELL(VoiceSalAllocFn) alloc;
+    RE2_FPTR_CELL(VoiceSalFreeFn) free;
 } VoiceSalHooks;
 
 extern VoiceStreamSlot g_speechSlots[2];
@@ -100,16 +100,16 @@ extern u8 g_speechOwnsBank;
 extern volatile u8 g_speechActive;
 extern u32 g_speechNextId;
 extern VoiceMesgQueue g_speechSem;
-extern F5_PTR_CELL(void) g_speechSemBuf[1];
+extern RE2_PTR_CELL(void) g_speechSemBuf[1];
 extern u32 g_speechBankCount;
-extern F5_PTR_CELL(s16) g_speechBuffers[2];
-extern F5_PTR_CELL(u32) g_speechBankEntries;
+extern RE2_PTR_CELL(s16) g_speechBuffers[2];
+extern RE2_PTR_CELL(u32) g_speechBankEntries;
 extern u32 g_speechBankRomBase;
 extern u32 g_speechBankRawBase;
 extern u32 g_speechFlags;
 extern VoiceSalHooks g_speechSalHooks;
 typedef void (*g_speechTimerHook_PcFn)(void);
-extern F5_FPTR_CELL(g_speechTimerHook_PcFn) g_speechTimerHook;
+extern RE2_FPTR_CELL(g_speechTimerHook_PcFn) g_speechTimerHook;
 extern u8 g_speechPalMode;
 
 extern void osInvalDCache(void *, u32);
@@ -161,7 +161,7 @@ s32 speech_player_play(u32 index, u32 rate, u8 prio, u8 vol, u8 pan, u8 span, u8
                 VoiceStreamSlot *s = &g_speechSlots[i];
                 osCreateMesgQueue(&s->dmaQueue, s->dmaMesgBuf, 2);
                 if (rate == 0) {
-                    if ((F5_PTR_GET(g_speechBankEntries, u32)[index] >> 24) == 0) {
+                    if ((RE2_PTR_GET(g_speechBankEntries, u32)[index] >> 24) == 0) {
                         rate = SPEECH_RATE_8KHZ;
                     } else {
                         rate = SPEECH_RATE_16KHZ;
@@ -175,19 +175,19 @@ s32 speech_player_play(u32 index, u32 rate, u8 prio, u8 vol, u8 pan, u8 span, u8
                 s->auxVol = auxVol;
                 s->bufferSamples = (((rate * 8) / RE2_FPS + (SPEECH_FRAME_SAMPLES - 1)) / SPEECH_FRAME_SAMPLES) * SPEECH_FRAME_SAMPLES;
                 if (g_speechFlags & SPEECH_FLAG_PREALLOC) {
-                    F5_PTR_SET(s->buffer, s16, F5_PTR_GET(g_speechBuffers[i], s16));
+                    RE2_PTR_SET(s->buffer, s16, RE2_PTR_GET(g_speechBuffers[i], s16));
                 } else {
                     u32 len = sndStreamAllocLength(s->bufferSamples);
-                    s16 *buf = (s16 *)F5_FPTR_GET(g_speechSalHooks.alloc, VoiceSalAllocFn)(len, 0);
-                    F5_PTR_SET(s->buffer, s16, buf);
+                    s16 *buf = (s16 *)RE2_FPTR_GET(g_speechSalHooks.alloc, VoiceSalAllocFn)(len, 0);
+                    RE2_PTR_SET(s->buffer, s16, buf);
                     osInvalDCache(buf, len);
                 }
-                if (F5_PTR_GET(s->buffer, s16) != NULL) {
+                if (RE2_PTR_GET(s->buffer, s16) != NULL) {
                     osRecvMesg(&g_speechSem, NULL, 1);
                     audio_stream_slot_init(
                         s,
-                        (F5_PTR_GET(g_speechBankEntries, u32)[index] & SPEECH_BANK_OFFSET_MASK) + g_speechBankRomBase,
-                        F5_PTR_GET(s->buffer, s16),
+                        (RE2_PTR_GET(g_speechBankEntries, u32)[index] & SPEECH_BANK_OFFSET_MASK) + g_speechBankRomBase,
+                        RE2_PTR_GET(s->buffer, s16),
                         s->bufferSamples,
                         (void *)speech_player_dma_callback
                     );
@@ -210,7 +210,7 @@ void speech_player_stop_slot(u32 slot) {
     case SPEECH_STATE_STARTING:
         g_speechSlots[slot].state = SPEECH_STATE_IDLE;
         if ((g_speechFlags & 1) == 0) {
-            F5_FPTR_GET(g_speechSalHooks.free, VoiceSalFreeFn)(F5_PTR_GET(g_speechSlots[slot].buffer, s16));
+            RE2_FPTR_GET(g_speechSalHooks.free, VoiceSalFreeFn)(RE2_PTR_GET(g_speechSlots[slot].buffer, s16));
         }
         break;
     case SPEECH_STATE_PLAYING:
@@ -259,7 +259,7 @@ void speech_player_timer_tick(void) {
                     audio_stream_slot_activate_decode(&g_speechSlots[i]);
                     if ((g_speechSlots[i].streamId = sndStreamAlloc(
                         g_speechSlots[i].prio,
-                        F5_PTR_GET(g_speechSlots[i].buffer, s16),
+                        RE2_PTR_GET(g_speechSlots[i].buffer, s16),
                         g_speechSlots[i].bufferSamples,
                         g_speechSlots[i].rate,
                         g_speechSlots[i].vol,
@@ -271,7 +271,7 @@ void speech_player_timer_tick(void) {
                     )) == -1) {
                         audio_stream_slot_stop_decode(&g_speechSlots[i]);
                         if ((g_speechFlags & 1) == 0) {
-                            F5_FPTR_GET(g_speechSalHooks.free, VoiceSalFreeFn)(F5_PTR_GET(g_speechSlots[i].buffer, s16));
+                            RE2_FPTR_GET(g_speechSalHooks.free, VoiceSalFreeFn)(RE2_PTR_GET(g_speechSlots[i].buffer, s16));
                         }
                         g_speechSlots[i].state = SPEECH_STATE_IDLE;
                     }
@@ -286,7 +286,7 @@ void speech_player_timer_tick(void) {
             case SPEECH_STATE_STOPPING:
                 if (g_speechSlots[i].stopCountdown == 0) {
                     if ((g_speechFlags & 1) == 0) {
-                        F5_FPTR_GET(g_speechSalHooks.free, VoiceSalFreeFn)(F5_PTR_GET(g_speechSlots[i].buffer, s16));
+                        RE2_FPTR_GET(g_speechSalHooks.free, VoiceSalFreeFn)(RE2_PTR_GET(g_speechSlots[i].buffer, s16));
                     }
                     g_speechSlots[i].state = SPEECH_STATE_IDLE;
                 } else {
@@ -323,30 +323,30 @@ f32 speech_player_get_progress(s32 id, f32 *durationSec) {
 
 u8 speech_player_set_bank(void *bank, void *romHandle) {
     if (g_speechActive != 0) {
-        if (F5_PTR_GET(g_speechBankEntries, u32) != NULL && g_speechOwnsBank != 0) {
-            F5_FPTR_GET(g_speechSalHooks.free, VoiceSalFreeFn)(F5_PTR_GET(g_speechBankEntries, u32));
+        if (RE2_PTR_GET(g_speechBankEntries, u32) != NULL && g_speechOwnsBank != 0) {
+            RE2_FPTR_GET(g_speechSalHooks.free, VoiceSalFreeFn)(RE2_PTR_GET(g_speechBankEntries, u32));
         }
-        if ((F5_PTR_ADDR(bank) & MIPS_SEG_HI_NIBBLE_MASK) != KSEG0_U) {
+        if ((RE2_PTR_ADDR(bank) & MIPS_SEG_HI_NIBBLE_MASK) != KSEG0_U) {
             u32 *countBuf;
-            g_speechBankRomBase = g_speechBankRawBase = F5_FPTR_GET(g_speechSalHooks.mapRom, VoiceSalMapRomFn)(bank);
-            countBuf = (u32 *)F5_FPTR_GET(g_speechSalHooks.alloc, VoiceSalAllocFn)(4, 0);
+            g_speechBankRomBase = g_speechBankRawBase = RE2_FPTR_GET(g_speechSalHooks.mapRom, VoiceSalMapRomFn)(bank);
+            countBuf = (u32 *)RE2_FPTR_GET(g_speechSalHooks.alloc, VoiceSalAllocFn)(4, 0);
             if (countBuf == NULL) {
                 return 0;
             }
             speech_dma_read(countBuf, g_speechBankRawBase, 4);
             g_speechBankCount = *countBuf;
-            F5_FPTR_GET(g_speechSalHooks.free, VoiceSalFreeFn)(countBuf);
-            F5_PTR_SET(g_speechBankEntries, u32, (u32 *)F5_FPTR_GET(g_speechSalHooks.alloc, VoiceSalAllocFn)(g_speechBankCount * 4, 0));
-            if (F5_PTR_GET(g_speechBankEntries, u32) == NULL) {
+            RE2_FPTR_GET(g_speechSalHooks.free, VoiceSalFreeFn)(countBuf);
+            RE2_PTR_SET(g_speechBankEntries, u32, (u32 *)RE2_FPTR_GET(g_speechSalHooks.alloc, VoiceSalAllocFn)(g_speechBankCount * 4, 0));
+            if (RE2_PTR_GET(g_speechBankEntries, u32) == NULL) {
                 return 0;
             }
-            speech_dma_read(F5_PTR_GET(g_speechBankEntries, u32), g_speechBankRawBase + 4, g_speechBankCount * 4);
+            speech_dma_read(RE2_PTR_GET(g_speechBankEntries, u32), g_speechBankRawBase + 4, g_speechBankCount * 4);
             g_speechOwnsBank = 1;
         } else {
             VoiceBankHeader *hdr = (VoiceBankHeader *)bank;
-            g_speechBankRawBase = F5_PTR_ADDR(bank);
-            g_speechBankRomBase = F5_FPTR_GET(g_speechSalHooks.mapRom, VoiceSalMapRomFn)(romHandle);
-            F5_PTR_SET(g_speechBankEntries, u32, hdr->entries);
+            g_speechBankRawBase = RE2_PTR_ADDR(bank);
+            g_speechBankRomBase = RE2_FPTR_GET(g_speechSalHooks.mapRom, VoiceSalMapRomFn)(romHandle);
+            RE2_PTR_SET(g_speechBankEntries, u32, hdr->entries);
             g_speechBankCount = hdr->count;
             g_speechOwnsBank = 0;
         }
@@ -358,7 +358,7 @@ u8 speech_player_set_bank(void *bank, void *romHandle) {
 void speech_player_init(u32 flags) {
     s32 i;
     g_speechFlags = flags;
-    F5_PTR_SET(g_speechBankEntries, u32, NULL);
+    RE2_PTR_SET(g_speechBankEntries, u32, NULL);
     for (i = 0; i < 2; i++) {
         audio_stream_slot_init(&g_speechSlots[i], 0, NULL, 0, NULL);
         if (g_speechPalMode != 0) {
@@ -371,12 +371,12 @@ void speech_player_init(u32 flags) {
     if (g_speechFlags & SPEECH_FLAG_PREALLOC) {
         u32 len = sndStreamAllocLength(SPEECH_PREALLOC_SAMPLES);
         for (i = 0; i < 2; i++) {
-            s16 *buf = (s16 *)F5_FPTR_GET(g_speechSalHooks.alloc, VoiceSalAllocFn)(len, 0);
-            F5_PTR_SET(g_speechBuffers[i], s16, buf);
+            s16 *buf = (s16 *)RE2_FPTR_GET(g_speechSalHooks.alloc, VoiceSalAllocFn)(len, 0);
+            RE2_PTR_SET(g_speechBuffers[i], s16, buf);
             osInvalDCache(buf, len);
         }
     }
-    F5_FPTR_SET(g_speechTimerHook, g_speechTimerHook_PcFn, speech_player_timer_tick);
+    RE2_FPTR_SET(g_speechTimerHook, g_speechTimerHook_PcFn, speech_player_timer_tick);
     g_speechActive = 1;
     g_speechNextId = 0;
 }
@@ -398,15 +398,15 @@ void speech_player_exit(void) {
     }
     g_speechActive = 0;
     sal_lock_dsp();
-    F5_FPTR_SET(g_speechTimerHook, g_speechTimerHook_PcFn, NULL);
+    RE2_FPTR_SET(g_speechTimerHook, g_speechTimerHook_PcFn, NULL);
     speech_dma_wait_idle();
     sal_unlock_dsp();
-    if (F5_PTR_GET(g_speechBankEntries, u32) != NULL && g_speechOwnsBank != 0) {
-        F5_FPTR_GET(g_speechSalHooks.free, VoiceSalFreeFn)(F5_PTR_GET(g_speechBankEntries, u32));
+    if (RE2_PTR_GET(g_speechBankEntries, u32) != NULL && g_speechOwnsBank != 0) {
+        RE2_FPTR_GET(g_speechSalHooks.free, VoiceSalFreeFn)(RE2_PTR_GET(g_speechBankEntries, u32));
     }
     if (g_speechFlags & 1) {
         for (i = 0; i < 2; i++) {
-            F5_FPTR_GET(g_speechSalHooks.free, VoiceSalFreeFn)(F5_PTR_GET(g_speechBuffers[i], s16));
+            RE2_FPTR_GET(g_speechSalHooks.free, VoiceSalFreeFn)(RE2_PTR_GET(g_speechBuffers[i], s16));
         }
     }
 }

@@ -31,7 +31,7 @@ typedef struct {
     u8 pad1AC[0x3C];
     s32 anim_seq_cmd;
     u8 pad1EC[0x1C];
-    F5_PTR_CELL(Re2ShadowSlot) shadow_slot;
+    RE2_PTR_CELL(Re2ShadowSlot) shadow_slot;
     u8 pad20C[0xC];
     s32 skel_data_ptr;
     u8 pad21C[0x41];
@@ -46,14 +46,14 @@ typedef struct {
 
 extern Re2GameState g_game_state;
 typedef void (*k_cutscene_ent_main_state_tbl_PcFn)(void *, s32, s32);
-extern F5_FPTR_CELL(k_cutscene_ent_main_state_tbl_PcFn) k_cutscene_ent_main_state_tbl[];
+extern RE2_FPTR_CELL(k_cutscene_ent_main_state_tbl_PcFn) k_cutscene_ent_main_state_tbl[];
 
 extern void shadow_alloc_slot(void *, u32, u32, s32, void *);
 extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 
 void cutscene_ent_main(CutsceneEntWork *ent) {
     if (!(g_game_state.scenario_flags & CUTSCENE_SYS_FLAG_PAUSED)) {
-        F5_FPTR_GET(k_cutscene_ent_main_state_tbl[ent->state.b.routine_0], k_cutscene_ent_main_state_tbl_PcFn)(ent, ent->anim_data_ptr, ent->skel_data_ptr);
+        RE2_FPTR_GET(k_cutscene_ent_main_state_tbl[ent->state.b.routine_0], k_cutscene_ent_main_state_tbl_PcFn)(ent, ent->anim_data_ptr, ent->skel_data_ptr);
     }
 }
 
@@ -62,11 +62,11 @@ s32 cutscene_ent_init(CutsceneEntWork *ent) {
 
     ent->state.word = RE2_RTN_DAMAGE_0;
     ent->anim_seq_cmd = 0;
-    skelanim_step_euler_keyframe(ent, F5_PTR(void, ent->anim_data_ptr), F5_PTR(void, ent->skel_data_ptr), 0);
+    skelanim_step_euler_keyframe(ent, RE2_PTR(void, ent->anim_data_ptr), RE2_PTR(void, ent->skel_data_ptr), 0);
     ent->invuln_flag = 0;
     ent->hit_state = 0;
     shadow_alloc_slot(&ent->shadow_slot, 0, 0, 0, &ent->pos_x);
-    F5_PTR_GET(ent->shadow_slot, Re2ShadowSlot)->active = 0;
+    RE2_PTR_GET(ent->shadow_slot, Re2ShadowSlot)->active = 0;
     ent->anim_slot_idx = 0;
     ent->next_anim_bank = 0;
     ent->work_ext[0] = 0;
@@ -105,14 +105,14 @@ void cutscene_ent_play_anim(CutsceneEntWork *ent, s32 anim_data, s32 skel_data) 
         ent->state.b.routine_1 = CUTSCENE_ANIM_PLAY_FIRST;
     case CUTSCENE_ANIM_PLAY_FIRST:
     c12:
-        if (skelanim_step_euler_keyframe(ent, F5_PTR(void, anim_data), F5_PTR(void, skel_data), (ent->anim_slot_idx << 16) | CUTSCENE_ANIM_STEP_FLAG) == 0) {
+        if (skelanim_step_euler_keyframe(ent, RE2_PTR(void, anim_data), RE2_PTR(void, skel_data), (ent->anim_slot_idx << 16) | CUTSCENE_ANIM_STEP_FLAG) == 0) {
             break;
         }
         ent->state.b.routine_1 = CUTSCENE_ANIM_PLAY_FINAL;
         ent->anim_seq_cmd = (ent->next_anim_bank << 24) + CUTSCENE_ANIM_CMD_BASE;
     case CUTSCENE_ANIM_PLAY_FINAL:
     c13:
-        if (skelanim_step_euler_keyframe(ent, F5_PTR(void, anim_data), F5_PTR(void, skel_data), (ent->anim_slot_idx << 16) | CUTSCENE_ANIM_STEP_FLAG) != 0) {
+        if (skelanim_step_euler_keyframe(ent, RE2_PTR(void, anim_data), RE2_PTR(void, skel_data), (ent->anim_slot_idx << 16) | CUTSCENE_ANIM_STEP_FLAG) != 0) {
             ent->state.b.routine_0 = RE2_ROUTINE_DAMAGE;
         }
         break;

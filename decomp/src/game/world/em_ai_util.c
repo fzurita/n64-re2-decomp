@@ -30,7 +30,7 @@ typedef struct {
     u16 ry;
     u16 rz;
 } EmEulerU16;
-typedef F5_PTR_CELL(Re2Actor) EmActorPtrCell;
+typedef RE2_PTR_CELL(Re2Actor) EmActorPtrCell;
 typedef struct {
     Re2Split32 pos_x;
     Re2Split32 pos_y;
@@ -38,7 +38,7 @@ typedef struct {
 } EmTargetPosLo;
 
 extern Re2GameState g_game_state;
-extern F5_PTR_CELL(Re2Actor) g_actor_ptr_list[];
+extern RE2_PTR_CELL(Re2Actor) g_actor_ptr_list[];
 extern Re2SVec k_em_util_forward_vec;
 
 extern void camutil_rotate_vec_y(s16, SVECTOR *, SVECTOR *);
@@ -93,7 +93,7 @@ s32 em_util_step_anim_primary(Re2Actor *actor, s32 anim_idx, s32 blend_frames, s
         actor->anim_state.sbytes.routine_1 = 0;
         actor->anim_state.sbytes.routine_2 = (s8) blend_frames;
     }
-    return skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->anim_chunk_ptr), F5_PTR(void, actor->anim_delta_ptr), (EM_ANIM_BLEND_ONE_U / (u32) (blend_frames + 1)) | (flags << EM_ANIM_FLAGS_SHIFT)) != 0;
+    return skelanim_step_euler_keyframe(actor, RE2_PTR(void, actor->anim_chunk_ptr), RE2_PTR(void, actor->anim_delta_ptr), (EM_ANIM_BLEND_ONE_U / (u32) (blend_frames + 1)) | (flags << EM_ANIM_FLAGS_SHIFT)) != 0;
 }
 
 s32 em_util_step_anim_secondary(Re2Actor *actor, s32 anim_idx, s32 blend_frames, s32 flags) {
@@ -102,7 +102,7 @@ s32 em_util_step_anim_secondary(Re2Actor *actor, s32 anim_idx, s32 blend_frames,
         actor->anim_state.sbytes.routine_1 = 0;
         actor->anim_state.sbytes.routine_2 = (s8) blend_frames;
     }
-    return skelanim_step_mtx_keyframe(actor, F5_PTR(void, actor->anim_chunk_ptr), F5_PTR(void, actor->anim_delta_ptr), (EM_ANIM_BLEND_ONE_U / (u32) (blend_frames + 1)) | (flags << EM_ANIM_FLAGS_SHIFT)) != 0;
+    return skelanim_step_mtx_keyframe(actor, RE2_PTR(void, actor->anim_chunk_ptr), RE2_PTR(void, actor->anim_delta_ptr), (EM_ANIM_BLEND_ONE_U / (u32) (blend_frames + 1)) | (flags << EM_ANIM_FLAGS_SHIFT)) != 0;
 }
 
 void em_util_reset_anim_on_state(Re2Actor *actor, s32 target_state) {
@@ -117,8 +117,8 @@ s32 em_util_step_anim_move_xz(Re2Actor *actor, s32 anim_idx, s32 blend_frames, s
         actor->anim_state.sbytes.routine_1 = 0;
         actor->anim_state.sbytes.routine_2 = blend_frames;
     }
-    actor_extract_anim_root_delta(actor, F5_PTR(void, actor->anim_chunk_ptr), F5_PTR(void, actor->anim_delta_ptr), 0);
-    if (skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->anim_chunk_ptr), F5_PTR(void, actor->anim_delta_ptr), (EM_ANIM_BLEND_ONE_U / (u32)(blend_frames + 1)) | (flags << EM_ANIM_FLAGS_SHIFT)) == 0) {
+    actor_extract_anim_root_delta(actor, RE2_PTR(void, actor->anim_chunk_ptr), RE2_PTR(void, actor->anim_delta_ptr), 0);
+    if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, actor->anim_chunk_ptr), RE2_PTR(void, actor->anim_delta_ptr), (EM_ANIM_BLEND_ONE_U / (u32)(blend_frames + 1)) | (flags << EM_ANIM_FLAGS_SHIFT)) == 0) {
         actor_apply_local_vel_xz(actor, 0);
         return 0;
     }
@@ -131,8 +131,8 @@ s32 em_util_step_anim_move_surface(Re2Actor *actor, s32 anim_idx, s32 blend_fram
         actor->anim_state.sbytes.routine_1 = 0;
         actor->anim_state.sbytes.routine_2 = blend_frames;
     }
-    actor_extract_anim_root_delta(actor, F5_PTR(void, actor->anim_chunk_ptr), F5_PTR(void, actor->anim_delta_ptr), 0);
-    if (skelanim_step_mtx_keyframe(actor, F5_PTR(void, actor->anim_chunk_ptr), F5_PTR(void, actor->anim_delta_ptr), (EM_ANIM_BLEND_ONE_U / (u32)(blend_frames + 1)) | (flags << EM_ANIM_FLAGS_SHIFT)) == 0) {
+    actor_extract_anim_root_delta(actor, RE2_PTR(void, actor->anim_chunk_ptr), RE2_PTR(void, actor->anim_delta_ptr), 0);
+    if (skelanim_step_mtx_keyframe(actor, RE2_PTR(void, actor->anim_chunk_ptr), RE2_PTR(void, actor->anim_delta_ptr), (EM_ANIM_BLEND_ONE_U / (u32)(blend_frames + 1)) | (flags << EM_ANIM_FLAGS_SHIFT)) == 0) {
         actor_apply_surface_vel(actor, 0, 0);
         return 0;
     }
@@ -145,8 +145,8 @@ s32 em_util_step_anim_sec_move_xz(Re2Actor *actor, s32 anim_idx, s32 blend_frame
         actor->anim_state.sbytes.routine_1 = 0;
         actor->anim_state.sbytes.routine_2 = blend_frames;
     }
-    actor_extract_anim_root_delta(actor, F5_PTR(void, actor->anim_chunk_ptr), F5_PTR(void, actor->anim_delta_ptr), 0);
-    if (skelanim_step_mtx_keyframe(actor, F5_PTR(void, actor->anim_chunk_ptr), F5_PTR(void, actor->anim_delta_ptr), (EM_ANIM_BLEND_ONE_U / (u32)(blend_frames + 1)) | (flags << EM_ANIM_FLAGS_SHIFT)) != 0) {
+    actor_extract_anim_root_delta(actor, RE2_PTR(void, actor->anim_chunk_ptr), RE2_PTR(void, actor->anim_delta_ptr), 0);
+    if (skelanim_step_mtx_keyframe(actor, RE2_PTR(void, actor->anim_chunk_ptr), RE2_PTR(void, actor->anim_delta_ptr), (EM_ANIM_BLEND_ONE_U / (u32)(blend_frames + 1)) | (flags << EM_ANIM_FLAGS_SHIFT)) != 0) {
         return 1;
     }
     actor_apply_local_vel_xz(actor, 0);
@@ -177,8 +177,8 @@ s32 em_util_find_active_by_type(Re2Actor *exclude_actor, Re2Actor **out_list, s3
     EmActorPtrCell *p;
     s32 count = 0;
 
-    for (p = g_actor_ptr_list; p != F5_PTR_GET(g_game_state.enemy_list_end, EmActorPtrCell); p++) {
-        Re2Actor *e = F5_PTR_GET(*p, Re2Actor);
+    for (p = g_actor_ptr_list; p != RE2_PTR_GET(g_game_state.enemy_list_end, EmActorPtrCell); p++) {
+        Re2Actor *e = RE2_PTR_GET(*p, Re2Actor);
         if ((e->be_flg & BE_FLAG_ALIVE) && e->id == target_id && e != exclude_actor) {
             count++;
             if (out_list != NULL && max_count != 0) {
@@ -196,8 +196,8 @@ void em_util_turn_surface_to_pos(Re2Actor *actor, EmTargetPosLo *target_pos, s16
     s32 ang;
 
     sv = k_em_util_forward_vec;
-    camutil_rotate_vec_y_mtx(actor->rot_y.s, F5_PTR(void, actor->surface_mtx), &sv, &sv);
-    switch (sca_get_dominant_face(F5_PTR(void, actor->surface_mtx))) {
+    camutil_rotate_vec_y_mtx(actor->rot_y.s, RE2_PTR(void, actor->surface_mtx), &sv, &sv);
+    switch (sca_get_dominant_face(RE2_PTR(void, actor->surface_mtx))) {
     case SCA_FACE_FLOOR_POS_Y:
         diff = actor_atan2_xz(actor->pos_x.s.lo, actor->pos_z.s.lo, target_pos->pos_x.s.lo, target_pos->pos_z.s.lo);
         diff -= actor_atan2_xz(0, 0, sv.vx, sv.vz);
@@ -238,8 +238,8 @@ void em_util_turn_surface_to_yaw(Re2Actor *actor, s32 target_yaw, s16 turn_step)
     s32 diff;
 
     vec = k_em_util_forward_vec;
-    camutil_rotate_vec_y_mtx(actor->rot_y.s, F5_PTR(void, actor->surface_mtx), &vec, &vec);
-    switch (sca_get_dominant_face(F5_PTR(void, actor->surface_mtx))) {
+    camutil_rotate_vec_y_mtx(actor->rot_y.s, RE2_PTR(void, actor->surface_mtx), &vec, &vec);
+    switch (sca_get_dominant_face(RE2_PTR(void, actor->surface_mtx))) {
     case SCA_FACE_FLOOR_POS_Y:
         target_yaw -= actor_atan2_xz(0, 0, vec.vx, vec.vz);
         break;
@@ -280,9 +280,9 @@ void em_util_sum_bone_chain_rot(Re2Actor *actor, Re2PartsWork *start_part, EmEul
         out_rot->rx += (u16)cur->rot_x;
         out_rot->ry += (u16)cur->rot_y_5a;
         out_rot->rz += (u16)cur->rot_z;
-        if (cur == F5_PTR_GET(actor->parts, Re2PartsWork)) {
+        if (cur == RE2_PTR_GET(actor->parts, Re2PartsWork)) {
             break;
         }
-        cur = F5_PTR_GET(cur->parent_part, Re2PartsWork);
+        cur = RE2_PTR_GET(cur->parent_part, Re2PartsWork);
     } while (1);
 }

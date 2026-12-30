@@ -21,7 +21,7 @@ extern MAC_SUBTAB msx_st_dataGetMacro_key;
 extern u32 msx_st_dataGetMacro_result;
 extern SDIR_DATA msx_st_dataGetSample_key;
 extern u32 msx_st_dataGetSample_result;
-extern F5Ptr32 msx_st_dataGetSample_sheader;
+extern Re2Ptr32 msx_st_dataGetSample_sheader;
 extern FX_GROUP dataFXGroups[128];
 extern s32 dataFXGroupNum;
 extern DATA_TAB msx_st_dataGetCurve_key;
@@ -259,10 +259,10 @@ bool dataRemoveSDir(u16 sid) {
   found = 0;
   for (i = 0; i < dataSmpSDirNum; ++i) {
     any_ref = 0;
-    for (sdir = F5_PTR(SDIR_DATA, dataSmpSDirs[i].data); sdir->id != INVALID_IDX_U16; ++sdir) {
+    for (sdir = RE2_PTR(SDIR_DATA, dataSmpSDirs[i].data); sdir->id != INVALID_IDX_U16; ++sdir) {
       if (sdir->id == sid) {
         if (--sdir->ref_cnt == 0) {
-          hwRemoveSample(&sdir->header, F5_PTR(void, sdir->offset));
+          hwRemoveSample(&sdir->header, RE2_PTR(void, sdir->offset));
         }
         found = 1;
       }
@@ -272,7 +272,7 @@ bool dataRemoveSDir(u16 sid) {
     }
     if (found) {
       if (!any_ref) {
-        _dataRemoveSDirTable(F5_PTR(SDIR_DATA, dataSmpSDirs[i].data));
+        _dataRemoveSDirTable(RE2_PTR(SDIR_DATA, dataSmpSDirs[i].data));
       }
       return 1;
     }
@@ -362,7 +362,7 @@ MSTEP *dataGetMacro(u16 mid) {
     msx_st_dataGetMacro_key.id = mid;
     if ((msx_st_dataGetMacro_result = (u32)(MAC_SUBTAB *)sndBSearch(&msx_st_dataGetMacro_key, &dataMacSubTabmem[msx_st_dataGetMacro_base], dataMacMainTab[msx_st_dataGetMacro_main].num,
                                            sizeof(MAC_SUBTAB), maccmp)) != 0) {
-      return (MSTEP *)F5_PTR(void, F5_PTR(MAC_SUBTAB, msx_st_dataGetMacro_result)->data);
+      return (MSTEP *)RE2_PTR(void, RE2_PTR(MAC_SUBTAB, msx_st_dataGetMacro_result)->data);
     }
   }
   return NULL;
@@ -372,12 +372,12 @@ s32 dataGetSample(u16 sid, SAMPLE_INFO *newsmp) {
   long i;
   msx_st_dataGetSample_key.id = sid;
   for (i = 0; i < dataSmpSDirNum; ++i) {
-    if ((msx_st_dataGetSample_result = (u32)(SDIR_DATA *)sndBSearch(&msx_st_dataGetSample_key, F5_PTR(SDIR_DATA, dataSmpSDirs[i].data), dataSmpSDirs[i].numSmp,
+    if ((msx_st_dataGetSample_result = (u32)(SDIR_DATA *)sndBSearch(&msx_st_dataGetSample_key, RE2_PTR(SDIR_DATA, dataSmpSDirs[i].data), dataSmpSDirs[i].numSmp,
                                           sizeof(SDIR_DATA), smpcmp)) != 0) {
       newsmp->info = ((SDIR_DATA *)msx_st_dataGetSample_result)->header.info;
       newsmp->addr = ((SDIR_DATA *)msx_st_dataGetSample_result)->addr;
       newsmp->offset = 0;
-      msx_st_dataGetSample_sheader = (F5Ptr32)(u32)&((SDIR_DATA *)msx_st_dataGetSample_result)->header;
+      msx_st_dataGetSample_sheader = (Re2Ptr32)(u32)&((SDIR_DATA *)msx_st_dataGetSample_result)->header;
       newsmp->loop = ((SAMPLE_HEADER *)msx_st_dataGetSample_sheader)->loopOffset;
       newsmp->length = ((SAMPLE_HEADER *)msx_st_dataGetSample_sheader)->length & 0xffffff;
       newsmp->loopLength = ((SAMPLE_HEADER *)msx_st_dataGetSample_sheader)->loopLength;
@@ -430,14 +430,14 @@ bool dataAddSampleReference(u16 sid, SDIR_DATA *sdir) {
   u32 i;
   void *sheader;
   for (i = 0; i < dataSmpSDirNum; ++i) {
-    if (F5_PTR(SDIR_DATA, dataSmpSDirs[i].data) == sdir) {
+    if (RE2_PTR(SDIR_DATA, dataSmpSDirs[i].data) == sdir) {
       break;
     }
   }
   while (sdir->id != INVALID_IDX_U16) {
     if (sdir->id == sid) {
       if (sdir->ref_cnt == 0) {
-        sdir->addr = (u32)((size_t)sdir->offset + (size_t)F5_PTR(void, dataSmpSDirs[i].base));
+        sdir->addr = (u32)((size_t)sdir->offset + (size_t)RE2_PTR(void, dataSmpSDirs[i].base));
         sheader = &sdir->header;
         hwPrepareSample(&sheader, (void **)&sdir->addr);
       }
@@ -470,7 +470,7 @@ void *dataGetCurve(u16 cid) {
   msx_st_dataGetCurve_key.id = cid;
   if ((msx_st_dataGetCurve_result =
            (u32)(DATA_TAB *)sndBSearch(&msx_st_dataGetCurve_key, dataCurveTab, dataCurveNum, sizeof(DATA_TAB), curvecmp))) {
-    return F5_PTR(void, F5_PTR(DATA_TAB, msx_st_dataGetCurve_result)->data);
+    return RE2_PTR(void, RE2_PTR(DATA_TAB, msx_st_dataGetCurve_result)->data);
   }
   return NULL;
 }
@@ -479,7 +479,7 @@ void *dataGetKeymap(u16 cid) {
   msx_st_dataGetKeymap_key.id = cid;
   if ((msx_st_dataGetKeymap_result =
            (u32)(DATA_TAB *)sndBSearch(&msx_st_dataGetKeymap_key, dataKeymapTab, msx_dataKeymapNum, sizeof(DATA_TAB), curvecmp))) {
-    return F5_PTR(void, F5_PTR(DATA_TAB, msx_st_dataGetKeymap_result)->data);
+    return RE2_PTR(void, RE2_PTR(DATA_TAB, msx_st_dataGetKeymap_result)->data);
   }
   return NULL;
 }
@@ -488,8 +488,8 @@ void *dataGetLayer(u16 cid, u16 *n) {
   msx_st_dataGetLayer_key.id = cid;
   if ((msx_st_dataGetLayer_result = (u32)(LAYER_TAB *)sndBSearch(&msx_st_dataGetLayer_key, dataLayerTab, dataLayerNum, sizeof(LAYER_TAB),
                                         layercmp))) {
-    *n = F5_PTR(LAYER_TAB, msx_st_dataGetLayer_result)->num;
-    return F5_PTR(void, F5_PTR(LAYER_TAB, msx_st_dataGetLayer_result)->data);
+    *n = RE2_PTR(LAYER_TAB, msx_st_dataGetLayer_result)->num;
+    return RE2_PTR(void, RE2_PTR(LAYER_TAB, msx_st_dataGetLayer_result)->data);
   }
   return NULL;
 }
@@ -499,7 +499,7 @@ FX_TAB *dataGetFX(u16 fid) {
   long i;
   msx_st_dataGetFX_key.id = fid;
   for (i = 0; i < dataFXGroupNum; ++i) {
-    if ((ret = (FX_TAB *)sndBSearch(&msx_st_dataGetFX_key, F5_PTR(FX_TAB, dataFXGroups[i].fxTab), dataFXGroups[i].fxNum,
+    if ((ret = (FX_TAB *)sndBSearch(&msx_st_dataGetFX_key, RE2_PTR(FX_TAB, dataFXGroups[i].fxTab), dataFXGroups[i].fxNum,
                                     sizeof(FX_TAB), fxcmp))) {
       return ret;
     }

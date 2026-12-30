@@ -71,7 +71,7 @@ void se_bank_apply_master_volume(u16 save_shadow) {
 s32 se_bank_load_sample_slot(SeBankSampleDesc desc, void *dst_ptr) {
     s32 j = 0;
     s32 i = 0;
-    u32 dst_addr = F5_PTR_ADDR(dst_ptr);
+    u32 dst_addr = RE2_PTR_ADDR(dst_ptr);
     u32 cur = dst_addr;
 
     while (g_bgmseq_slots[i].used != 0) {
@@ -91,7 +91,7 @@ s32 se_bank_load_sample_slot(SeBankSampleDesc desc, void *dst_ptr) {
             dst_addr = (dst_addr + SEBANK_ALIGN_MASK) & ~SEBANK_ALIGN_MASK;
         }
         if (desc.entry_ids[j] != INVALID_IDX_U16) {
-            cur += rom_archive_load_entry(desc.rom_ids[j], F5_PTR(void, dst_addr), 0, &k_tag_song);
+            cur += rom_archive_load_entry(desc.rom_ids[j], RE2_PTR(void, dst_addr), 0, &k_tag_song);
             g_bgmseq_slots[i].ptrs[j] = dst_addr;
             dst_addr = cur;
         } else {
@@ -128,7 +128,7 @@ u16 se_bank_push_group(u16 group_id, u16 priority_id, u16 yield_flag) {
         g_sebank_group_stack[g_sebank_group_stack_top].group_id = group_id;
         g_sebank_group_stack[g_sebank_group_stack_top].priority_id = priority_id;
         g_sebank_group_stack_top++;
-        sndPushGroup(F5_PTR(void, g_snd_musyx_proj_ptr), group_id, F5_PTR(void, g_snd_musyx_samp_rom_addr), F5_PTR(void, g_snd_musyx_sdir_ptr), F5_PTR(void, g_snd_musyx_pool_ptr));
+        sndPushGroup(RE2_PTR(void, g_snd_musyx_proj_ptr), group_id, RE2_PTR(void, g_snd_musyx_samp_rom_addr), RE2_PTR(void, g_snd_musyx_sdir_ptr), RE2_PTR(void, g_snd_musyx_pool_ptr));
         while (count != 0) {
             SeBankGroupEntry *src;
             SeBankGroupEntry *dst;
@@ -154,7 +154,7 @@ u16 se_bank_push_group(u16 group_id, u16 priority_id, u16 yield_flag) {
                     }
                 }
             }
-            sndPushGroup(F5_PTR(void, g_snd_musyx_proj_ptr), group_id, F5_PTR(void, g_snd_musyx_samp_rom_addr), F5_PTR(void, g_snd_musyx_sdir_ptr), F5_PTR(void, g_snd_musyx_pool_ptr));
+            sndPushGroup(RE2_PTR(void, g_snd_musyx_proj_ptr), group_id, RE2_PTR(void, g_snd_musyx_samp_rom_addr), RE2_PTR(void, g_snd_musyx_sdir_ptr), RE2_PTR(void, g_snd_musyx_pool_ptr));
         }
         if (saved != 0) {
             os_enable_interrupts(saved);
@@ -166,7 +166,7 @@ u16 se_bank_push_group(u16 group_id, u16 priority_id, u16 yield_flag) {
         g_sebank_group_stack[g_sebank_group_stack_top].group_id = group_id;
         g_sebank_group_stack[g_sebank_group_stack_top].priority_id = priority_id;
         g_sebank_group_stack_top++;
-        sndPushGroup(F5_PTR(void, g_snd_musyx_proj_ptr), group_id, F5_PTR(void, g_snd_musyx_samp_rom_addr), F5_PTR(void, g_snd_musyx_sdir_ptr), F5_PTR(void, g_snd_musyx_pool_ptr));
+        sndPushGroup(RE2_PTR(void, g_snd_musyx_proj_ptr), group_id, RE2_PTR(void, g_snd_musyx_samp_rom_addr), RE2_PTR(void, g_snd_musyx_sdir_ptr), RE2_PTR(void, g_snd_musyx_pool_ptr));
         return g_sebank_group_stack_top;
     } else {
         return 0;
@@ -236,7 +236,7 @@ u16 se_bank_remove_group(u16 priority_id, u16 yield_flag) {
                     }
                 }
             }
-            sndPushGroup(F5_PTR(void, g_snd_musyx_proj_ptr), val, F5_PTR(void, g_snd_musyx_samp_rom_addr), F5_PTR(void, g_snd_musyx_sdir_ptr), F5_PTR(void, g_snd_musyx_pool_ptr));
+            sndPushGroup(RE2_PTR(void, g_snd_musyx_proj_ptr), val, RE2_PTR(void, g_snd_musyx_samp_rom_addr), RE2_PTR(void, g_snd_musyx_sdir_ptr), RE2_PTR(void, g_snd_musyx_pool_ptr));
         }
         if (saved != 0) {
             os_enable_interrupts(saved);

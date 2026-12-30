@@ -35,12 +35,12 @@
 typedef void (*GsmDecodeSubmitFn)(s32, u32, s32, void *);
 
 typedef struct GsmMesgQueue {
-    F5_PTR_CELL(void) mtqueue;
-    F5_PTR_CELL(void) fullqueue;
+    RE2_PTR_CELL(void) mtqueue;
+    RE2_PTR_CELL(void) fullqueue;
     s32 validCount;
     s32 first;
     s32 msgCount;
-    F5_PTR_CELL(void) msg;
+    RE2_PTR_CELL(void) msg;
 } GsmMesgQueue;
 
 typedef struct GsmAudioStream {
@@ -52,7 +52,7 @@ typedef struct GsmAudioStream {
     s16 j;
     s16 frame_bits_a_s16;
     s16 frame_bits_b_s16;
-    F5_FPTR_CELL(GsmDecodeSubmitFn) decode_submit_fn;
+    RE2_FPTR_CELL(GsmDecodeSubmitFn) decode_submit_fn;
     s32 src_buf_ptr_s32;
     u32 frame_buf_ptr_u32;
     u32 buf_size_u32;
@@ -62,7 +62,7 @@ typedef struct GsmAudioStream {
     u32 bytes_left_u32;
     u32 reload_size_u32;
     GsmMesgQueue mesg_queue;
-    F5_PTR_CELL(void) mesg_slot;
+    RE2_PTR_CELL(void) mesg_slot;
     s32 bit_pos_s32;
     u32 decoded_bytes_u32;
     u32 recv_pos_u32;
@@ -107,15 +107,15 @@ void Gsm_Decoder(s32 S, s32 LARcr, s16 *Ncr, s16 *bcr, s16 *Mcr, s16 *xmaxcr, s3
     s32 j;
 
     for (j = 0; j < 4; j++) {
-        Gsm_RPE_Decoding(*xmaxcr, *Mcr, F5_PTR(s16, xMcr), erp);
-        Gsm_Long_Term_Synthesis_Filtering(F5_PTR(void, S), *Ncr, *bcr, erp);
+        Gsm_RPE_Decoding(*xmaxcr, *Mcr, RE2_PTR(s16, xMcr), erp);
+        Gsm_Long_Term_Synthesis_Filtering(RE2_PTR(void, S), *Ncr, *bcr, erp);
         xmaxcr++;
         bcr++;
         Ncr++;
         Mcr++;
         xMcr += GSM_SUBFRAME_XMC_BYTES;
     }
-    Gsm_Short_Term_Synthesis_Filter(F5_PTR(struct gsm_state, S), F5_PTR(const s16, LARcr), S, s);
+    Gsm_Short_Term_Synthesis_Filter(RE2_PTR(struct gsm_state, S), RE2_PTR(const s16, LARcr), S, s);
 }
 
 static inline void Gsm_Decoder_inline(
@@ -136,7 +136,7 @@ static inline void Gsm_Decoder_inline(
         Gsm_Long_Term_Synthesis_Filtering(S, *Ncr, *bcr, erp);
     }
 
-    Gsm_Short_Term_Synthesis_Filter((struct gsm_state *)S, LARcr, (s32)F5_PTR_ADDR(S), (s32)F5_PTR_ADDR(s));
+    Gsm_Short_Term_Synthesis_Filter((struct gsm_state *)S, LARcr, (s32)RE2_PTR_ADDR(S), (s32)RE2_PTR_ADDR(s));
 }
 
 s32 gsm_decode(void *S, u8 *c, void *target) {
@@ -190,10 +190,10 @@ static __inline__ void decode_subframes(GsmAudioStream *S, s16 *LARcr, s16 *Ncr,
         Mcr++;
         xMcr += GSM_SUBFRAME_PULSES;
     }
-    Gsm_Short_Term_Synthesis_Filter((struct gsm_state *)S, LARcr, (s32)F5_PTR_ADDR(S), (s32)F5_PTR_ADDR(s));
+    Gsm_Short_Term_Synthesis_Filter((struct gsm_state *)S, LARcr, (s32)RE2_PTR_ADDR(S), (s32)RE2_PTR_ADDR(s));
 }
 
-#define GSM_RING_WORD(w) F5_BE32(w)
+#define GSM_RING_WORD(w) RE2_BE32(w)
 
 #define READ_BITS(dst, n) \
     if (rem > (n)) { \

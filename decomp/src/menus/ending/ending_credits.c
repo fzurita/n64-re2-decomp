@@ -109,8 +109,8 @@ extern EndingFadeChannel g_fade_channels[];
 extern s32 g_gfx_zbuf_addr;
 extern u8 g_gfx_cur_fb_idx;
 extern CreditsPauseEntry k_ending_credits_pause_lines[];
-extern F5_PTR_CELL(u16) g_gfx_fb_addr_0;
-extern F5_PTR_CELL(u16) g_gfx_fb_addr_1;
+extern RE2_PTR_CELL(u16) g_gfx_fb_addr_0;
+extern RE2_PTR_CELL(u16) g_gfx_fb_addr_1;
 extern s32 g_n64_sched_vi_width;
 extern s32 g_n64_sched_vi_height;
 extern u8 g_game_state[];
@@ -341,7 +341,7 @@ void ending_load_scenario_template(void) {
     Copy6EC *buf;
     Re2GameState *g = (Re2GameState *)g_game_state;
 
-    buf = F5_PTR(Copy6EC, (g_arena_room_scratch_buf + 7) & ENDING_DMA_ALIGN_MASK);
+    buf = RE2_PTR(Copy6EC, (g_arena_room_scratch_buf + 7) & ENDING_DMA_ALIGN_MASK);
     g->morph_pool_ptr = g_arena_room_scratch_buf;
     rom_archive_load_entry(ENDING_TPL_ARCHIVE_ID, buf, 0, &g_ending_scenario_tpl_load_ctx);
 
@@ -456,7 +456,7 @@ u32 ending_credits_get_line_type(u32 line_idx) {
                     }
                     do { p = &g_ending_credits_chunk_buf; } while (0);
                     *p = dst;
-                    rom_archive_load_entry(k_ending_credits_chunks[i].rom_entry_id, F5_PTR(void, g_ending_credits_chunk_buf), 0, 0);
+                    rom_archive_load_entry(k_ending_credits_chunks[i].rom_entry_id, RE2_PTR(void, g_ending_credits_chunk_buf), 0, 0);
                     g_ending_credits_loaded_chunk = i;
                 }
             }
@@ -514,14 +514,14 @@ void ending_run_credits_scroll(void) {
     while (1) {
         if (i < total) {
         if (g_gfx_cur_fb_idx == 0) {
-            src = F5_PTR_GET(g_gfx_fb_addr_0, u16);
+            src = RE2_PTR_GET(g_gfx_fb_addr_0, u16);
         } else {
-            src = F5_PTR_GET(g_gfx_fb_addr_1, u16);
+            src = RE2_PTR_GET(g_gfx_fb_addr_1, u16);
         }
         if (g_gfx_cur_fb_idx == 0) {
-            dst = F5_PTR_GET(g_gfx_fb_addr_1, u16);
+            dst = RE2_PTR_GET(g_gfx_fb_addr_1, u16);
         } else {
-            dst = F5_PTR_GET(g_gfx_fb_addr_0, u16);
+            dst = RE2_PTR_GET(g_gfx_fb_addr_0, u16);
         }
         s = (u64 *)(src + g_n64_sched_vi_width);
         d = (u64 *)dst;
@@ -550,6 +550,6 @@ void ending_run_credits_scroll(void) {
             break;
         }
     }
-    F5_PTR_SET(((Re2GameState *)g_game_state)->gfx_dl_ptr, void, gfx_clear_framebuffers(F5_PTR_GET(((Re2GameState *)g_game_state)->gfx_dl_ptr, void)));
+    RE2_PTR_SET(((Re2GameState *)g_game_state)->gfx_dl_ptr, void, gfx_clear_framebuffers(RE2_PTR_GET(((Re2GameState *)g_game_state)->gfx_dl_ptr, void)));
     task_sleep(1);
 }

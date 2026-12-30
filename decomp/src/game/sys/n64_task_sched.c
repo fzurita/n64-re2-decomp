@@ -81,15 +81,15 @@ typedef struct {
     u32 d[20];
 } SchedViModeBlock;
 typedef struct {
-    F5_PTR_CELL(void) next;
+    RE2_PTR_CELL(void) next;
     s32 priority;
-    F5_PTR_CELL(void) queue;
-    F5_PTR_CELL(void) tlnext;
+    RE2_PTR_CELL(void) queue;
+    RE2_PTR_CELL(void) tlnext;
     u16 state;
     u16 flags;
     s32 id;
     s32 fp;
-    F5_PTR_CELL(void) thprof;
+    RE2_PTR_CELL(void) thprof;
     u64 gpr[29];
     u64 lo;
     u64 hi;
@@ -102,7 +102,7 @@ typedef struct {
 } OSThread;
 typedef struct {
     u32 f_0;
-    F5_PTR_CELL(void) f_4;
+    RE2_PTR_CELL(void) f_4;
 } Pair8;
 typedef struct {
     u32 ctrl;
@@ -208,12 +208,12 @@ extern s32 g_n64_sched_vi_crop_right;
 extern s32 g_n64_sched_vi_crop_bottom;
 extern TimerSlot g_n64_sched_prof_slots[16][3];
 extern u32 g_n64_sched_prof_sample_limit;
-extern F5_PTR_CELL(void) g_n64_sched_custom_sp_task;
+extern RE2_PTR_CELL(void) g_n64_sched_custom_sp_task;
 extern Task64 g_n64_sched_rsp_tasks[];
 extern u8 g_n64_sched_task_states[8];
-extern F5_PTR_CELL(void) g_n64_sched_audio_sp_task;
+extern RE2_PTR_CELL(void) g_n64_sched_audio_sp_task;
 extern OSThread g_n64_sched_game_thread;
-extern F5_FPTR_CELL(N64SchedAudioStepCb) g_n64_sched_audio_step_cb;
+extern RE2_FPTR_CELL(N64SchedAudioStepCb) g_n64_sched_audio_step_cb;
 extern volatile s32 g_n64_sched_retrace_count;
 extern volatile s32 g_n64_sched_frame_submit_cnt;
 extern OSViMode g_n64_sched_vi_mode_pending;
@@ -370,16 +370,16 @@ void n64_sched_dispatch_rsp_task(void) {
         {
             s32 id = s3;
             if (id == N64_SCHED_TASK_CUSTOM) {
-                osSpTaskLoad(F5_PTR_GET(g_n64_sched_custom_sp_task, void));
-                osSpTaskStartGo(F5_PTR_GET(g_n64_sched_custom_sp_task, void));
+                osSpTaskLoad(RE2_PTR_GET(g_n64_sched_custom_sp_task, void));
+                osSpTaskStartGo(RE2_PTR_GET(g_n64_sched_custom_sp_task, void));
                 g_n64_sched_custom_task_state = 6;
                 g_n64_sched_active_sp_task_id = id;
             } else if (a0 != N64_SCHED_TASK_NONE) {
                 g_n64_sched_task_states[4] = 6;
                 g_n64_sched_active_sp_task_id = 4;
                 osWritebackDCacheAll();
-                osSpTaskLoad(F5_PTR_GET(g_n64_sched_audio_sp_task, void));
-                osSpTaskStartGo(F5_PTR_GET(g_n64_sched_audio_sp_task, void));
+                osSpTaskLoad(RE2_PTR_GET(g_n64_sched_audio_sp_task, void));
+                osSpTaskStartGo(RE2_PTR_GET(g_n64_sched_audio_sp_task, void));
                 n64_sched_prof_mark(a0, 1, 1);
             } else if (s3 != N64_SCHED_TASK_NONE && (g_n64_sched_active_dp_task_id == N64_SCHED_TASK_NONE || s3 == g_n64_sched_active_dp_task_id)) {
                 Task64 *t;
@@ -423,15 +423,15 @@ void n64_sched_update_thread_prios(void) {
 }
 
 void n64_sched_set_audio_cb(s32 audio_cb) {
-    F5_FPTR_SET(g_n64_sched_audio_step_cb, N64SchedAudioStepCb, (N64SchedAudioStepCb)F5_PTR(void, audio_cb));
+    RE2_FPTR_SET(g_n64_sched_audio_step_cb, N64SchedAudioStepCb, (N64SchedAudioStepCb)RE2_PTR(void, audio_cb));
 }
 
 void n64_sched_clear_audio_cb(void) {
-    F5_FPTR_SET(g_n64_sched_audio_step_cb, N64SchedAudioStepCb, NULL);
+    RE2_FPTR_SET(g_n64_sched_audio_step_cb, N64SchedAudioStepCb, NULL);
 }
 
 void n64_sched_submit_audio_task(s32 sp_task) {
-    F5_PTR_SET(g_n64_sched_audio_sp_task, void, F5_PTR(void, sp_task));
+    RE2_PTR_SET(g_n64_sched_audio_sp_task, void, RE2_PTR(void, sp_task));
     g_n64_sched_audio_task_submitted = 1;
 }
 
@@ -452,8 +452,8 @@ void n64_sched_run_audio_step(void) {
         n64_sched_prof_mark(4, 0, 1);
         g_n64_sched_audio_step_state = 4;
         g_n64_sched_task_states[4] = 1;
-        if (F5_FPTR_GET(g_n64_sched_audio_step_cb, N64SchedAudioStepCb) != NULL) {
-            F5_FPTR_GET(g_n64_sched_audio_step_cb, N64SchedAudioStepCb)();
+        if (RE2_FPTR_GET(g_n64_sched_audio_step_cb, N64SchedAudioStepCb) != NULL) {
+            RE2_FPTR_GET(g_n64_sched_audio_step_cb, N64SchedAudioStepCb)();
         }
         g_n64_sched_task_states[4] = 4;
         if (g_n64_sched_audio_task_submitted == 0) {
@@ -630,7 +630,7 @@ void n64_sched_signal_fb_swap(void) {
 }
 
 void n64_sched_submit_custom_task(void *sp_task, s32 defer_until_audio) {
-    F5_PTR_SET(g_n64_sched_custom_sp_task, void, sp_task);
+    RE2_PTR_SET(g_n64_sched_custom_sp_task, void, sp_task);
     if (defer_until_audio != 0) {
         g_n64_sched_custom_task_state = 5;
         return;
@@ -683,9 +683,9 @@ void n64_sched_main_thread_entry(void) {
     osCreateThread(&g_n64_sched_sipak_thread, 8, sipak_thread_main, 0, &g_sipak_thread_stack, N64_SCHED_PRIO_SIPAK);
     osStartThread(&g_n64_sched_sipak_thread);
     g_n64_sched_sipak_poll_req.f_0 = 1;
-    F5_PTR_SET(g_n64_sched_sipak_poll_req.f_4, void, &g_n64_sched_sipak_poll_reply);
+    RE2_PTR_SET(g_n64_sched_sipak_poll_req.f_4, void, &g_n64_sched_sipak_poll_reply);
     g_n64_sched_sipak_poll_reply.f_0 = 4;
-    F5_PTR_SET(g_n64_sched_sipak_poll_reply.f_4, void, &g_n64sched_event_mq);
+    RE2_PTR_SET(g_n64_sched_sipak_poll_reply.f_4, void, &g_n64sched_event_mq);
 
     while (1) {
         osRecvMesg(&g_n64sched_event_mq, &msg, 1);
@@ -924,10 +924,10 @@ void n64_sched_vi_adjust_vstart(OSViMode *vi_mode, s32 delta_y) {
 
 void n64_sched_vi_shift_screen(s32 vi_mode, s32 delta_x, s32 delta_y) {
     if (delta_x != 0) {
-        n64_sched_vi_adjust_hstart(F5_PTR(OSViMode, vi_mode), delta_x);
+        n64_sched_vi_adjust_hstart(RE2_PTR(OSViMode, vi_mode), delta_x);
     }
     if (delta_y != 0) {
-        n64_sched_vi_adjust_vstart(F5_PTR(OSViMode, vi_mode), delta_y);
+        n64_sched_vi_adjust_vstart(RE2_PTR(OSViMode, vi_mode), delta_y);
     }
 }
 

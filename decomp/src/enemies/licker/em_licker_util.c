@@ -205,9 +205,9 @@ struct LickerUtilActor {
     u8 pad_1f8[0xe];
     s8 wall_dst_dir; /* 0x206 */
     u8 wall_src_dir; /* 0x207 */
-    F5_PTR_CELL(void) shadow_slot; /* 0x208 */
+    RE2_PTR_CELL(void) shadow_slot; /* 0x208 */
     u8 pad_20c[0x28];
-    F5_PTR_CELL(Re2PartsWork) parts; /* 0x234 */
+    RE2_PTR_CELL(Re2PartsWork) parts; /* 0x234 */
     u8 pad_238[0x26];
     s16 floor_y; /* 0x25e */
     u8 pad_260[0x24];
@@ -232,7 +232,7 @@ struct LickerUtilActor {
     s16 climb_target_y; /* 0x2d2 */
     Re2I16 climb_target_z; /* 0x2d4 */
     u8 pad_2d6[0x2];
-    F5_FPTR_CELL(LickerSparkCb) spark_fx_cb; /* 0x2d8 */
+    RE2_FPTR_CELL(LickerSparkCb) spark_fx_cb; /* 0x2d8 */
     u8 tongue_step; /* 0x2dc */
 };
 
@@ -243,12 +243,12 @@ extern Re2SVec k_licker_climb_probe_vec;
 extern Re2SVec k_licker_snap_surface_vec;
 extern SVec3 k_licker_climb_rot_tbl[][4];
 extern SVec3 g_licker_surface_rot_delta;
-extern F5_PTR_CELL(ScaData) g_sca_hit_list[];
+extern RE2_PTR_CELL(ScaData) g_sca_hit_list[];
 extern s32 g_licker_active_tongue_id;
 extern s32 g_player_actor;
 extern LickerDamageFxEntry k_licker_damage_fx_tbl[];
 extern LickerSparkFxEntry k_licker_spark_fx_tbl[];
-extern F5_PTR_CELL(LickerSparkFxEntry) g_licker_spark_fx_cursor;
+extern RE2_PTR_CELL(LickerSparkFxEntry) g_licker_spark_fx_cursor;
 extern Re2SVec k_licker_wall_avoid_vec;
 extern u8 g_game_state[];
 
@@ -283,11 +283,11 @@ s32 licker_probe_surface_ahead(LickerUtilActor *work, void *probe_ofs) {
     Re2SVec sv;
     s16 y;
 
-    camutil_rotate_vec_y_mtx(work->rot.s.y, F5_PTR(void, work->local_rot_mtx), probe_ofs, &sv);
+    camutil_rotate_vec_y_mtx(work->rot.s.y, RE2_PTR(void, work->local_rot_mtx), probe_ofs, &sv);
     pos.vx = work->world.pos.x.l + sv.vx;
     pos.vy = work->world.pos.y.l + sv.vy;
     pos.vz = work->world.pos.z.l + sv.vz;
-    if (sca_get_dominant_axis(F5_PTR(void, work->local_rot_mtx)) == 0) {
+    if (sca_get_dominant_axis(RE2_PTR(void, work->local_rot_mtx)) == 0) {
         sca_check_actor_collision(&pos, LICKER_PROBE_COL_RADIUS, 1 << work->floor_level, LICKER_PROBE_WALL_MASK);
         return ((Re2GameState *)g_game_state)->sca_hit_box != 0;
     }
@@ -320,8 +320,8 @@ void licker_calc_climb_target(LickerUtilActor *work) {
         pos.vx.l = work->world.pos.x.l;
         pos.vy.l = work->world.pos.y.l;
         pos.vz.l = work->world.pos.z.l;
-        sca_clamp_pos_to_box_surface(&work->world.pos.x.l, F5_PTR(void, work->wall_sca_box.s), F5_PTR(void, work->local_rot_mtx), &pos);
-        dir = sca_get_box_hit_face(&work->world.pos.x.l, F5_PTR(void, work->wall_sca_box.s), F5_PTR(void, work->local_rot_mtx), 0);
+        sca_clamp_pos_to_box_surface(&work->world.pos.x.l, RE2_PTR(void, work->wall_sca_box.s), RE2_PTR(void, work->local_rot_mtx), &pos);
+        dir = sca_get_box_hit_face(&work->world.pos.x.l, RE2_PTR(void, work->wall_sca_box.s), RE2_PTR(void, work->local_rot_mtx), 0);
         camutil_rotate_vec_y(dir << LICKER_CLIMB_DIR_SHIFT, &sv, &sv);
         work->climb_target_x.u = pos.vx.s.lo + sv.vx;
         work->climb_target_z.u = pos.vz.s.lo + sv.vz;
@@ -329,7 +329,7 @@ void licker_calc_climb_target(LickerUtilActor *work) {
     } else {
         work->climb_target_x.u = work->world.pos.x.s.lo;
         work->climb_target_z.u = work->world.pos.z.s.lo;
-        switch (sca_get_dominant_axis(F5_PTR(void, work->local_rot_mtx))) {
+        switch (sca_get_dominant_axis(RE2_PTR(void, work->local_rot_mtx))) {
         case LICKER_CLIMB_AXIS_Y:
             if (work->world.pos.y.l < work->climb_target_y) {
                 dir = DIR_SOUTH;
@@ -373,11 +373,11 @@ void licker_snap_to_climb_surface(LickerUtilActor *work) {
     Re2SVec vec = k_licker_snap_surface_vec;
     s32 idx;
 
-    camutil_rotate_vec_y_mtx(work->rot.s.y, F5_PTR(void, work->local_rot_mtx), &vec, &vec);
+    camutil_rotate_vec_y_mtx(work->rot.s.y, RE2_PTR(void, work->local_rot_mtx), &vec, &vec);
     work->world.pos.x.l = work->climb_target_x.s + vec.vx;
     work->world.pos.y.l += vec.vy;
     work->world.pos.z.l = work->climb_target_z.s + vec.vz;
-    idx = sca_get_dominant_face(F5_PTR(void, work->local_rot_mtx));
+    idx = sca_get_dominant_face(RE2_PTR(void, work->local_rot_mtx));
     g_licker_surface_rot_delta.x = k_licker_climb_rot_tbl[idx][work->climb_face_dir.u].x;
     g_licker_surface_rot_delta.y = k_licker_climb_rot_tbl[idx][work->climb_face_dir.u].y;
     g_licker_surface_rot_delta.z = k_licker_climb_rot_tbl[idx][work->climb_face_dir.u].z;
@@ -387,12 +387,12 @@ void licker_snap_to_climb_surface(LickerUtilActor *work) {
 u32 licker_check_wall_edge(LickerUtilActor *work, void *probe_ofs) {
     SVec3 sv;
     Vec3 v;
-    F5_PTR_CELL(ScaData) *p;
+    RE2_PTR_CELL(ScaData) *p;
     u32 ret;
     s32 floor;
     s32 dir;
 
-    camutil_rotate_vec_y_mtx(work->rot.s.y, F5_PTR(void, work->local_rot_mtx), probe_ofs, &sv);
+    camutil_rotate_vec_y_mtx(work->rot.s.y, RE2_PTR(void, work->local_rot_mtx), probe_ofs, &sv);
     work->wall_dst_dir = ((actor_atan2_xz(0, 0, sv.x, sv.z) + ANGLE_22_5) & ANGLE_270) >> LICKER_CLIMB_DIR_SHIFT;
     v.vx = sv.x + work->world.pos.x.l;
     v.vy = sv.y;
@@ -401,24 +401,24 @@ u32 licker_check_wall_edge(LickerUtilActor *work, void *probe_ofs) {
     floor = 1 << (work->world.pos.y.l / -LICKER_WALL_FLOOR_HEIGHT);
     sca_check_actor_collision(&v, LICKER_PROBE_COL_RADIUS, floor, LICKER_PROBE_WALL_MASK);
     p = g_sca_hit_list;
-    if (F5_PTR_GET(*p, ScaData) == 0) {
+    if (RE2_PTR_GET(*p, ScaData) == 0) {
         return LICKER_WALL_EDGE_DROP;
     }
     sca_check_actor_collision(&v, LICKER_PROBE_COL_RADIUS, floor, LICKER_PROBE_WALL_ALL_MASK);
     do {
-        if (F5_PTR_GET(*p, ScaData)->attr & LICKER_PROBE_WALL_MASK) {
-            dir = sca_get_box_edge_dir(&v, F5_PTR_GET(*p, ScaData));
-            if (F5_PTR_GET(*p, ScaData) != F5_PTR_GET(work->wall_sca_box.p, ScaData)) {
-                F5_PTR_SET(work->wall_sca_box.p, ScaData, F5_PTR_GET(*p, ScaData));
+        if (RE2_PTR_GET(*p, ScaData)->attr & LICKER_PROBE_WALL_MASK) {
+            dir = sca_get_box_edge_dir(&v, RE2_PTR_GET(*p, ScaData));
+            if (RE2_PTR_GET(*p, ScaData) != RE2_PTR_GET(work->wall_sca_box.p, ScaData)) {
+                RE2_PTR_SET(work->wall_sca_box.p, ScaData, RE2_PTR_GET(*p, ScaData));
                 if ((dir ^ work->wall_src_dir) & 1) {
-                    F5_PTR_SET(work->wall_sca_box.p, ScaData, F5_PTR_GET(*p, ScaData));
+                    RE2_PTR_SET(work->wall_sca_box.p, ScaData, RE2_PTR_GET(*p, ScaData));
                     return dir & BYTE_MASK;
                 }
             } else {
                 if (work->wall_src_dir & 1) {
-                    work->world.pos.z.l = sca_get_box_side_coord(work->wall_src_dir, F5_PTR_GET(*p++, ScaData));
+                    work->world.pos.z.l = sca_get_box_side_coord(work->wall_src_dir, RE2_PTR_GET(*p++, ScaData));
                 } else {
-                    work->world.pos.x.l = sca_get_box_side_coord(work->wall_src_dir, F5_PTR_GET(*p++, ScaData));
+                    work->world.pos.x.l = sca_get_box_side_coord(work->wall_src_dir, RE2_PTR_GET(*p++, ScaData));
                 }
                 continue;
             }
@@ -426,12 +426,12 @@ u32 licker_check_wall_edge(LickerUtilActor *work, void *probe_ofs) {
             ret |= LICKER_WALL_EDGE_BLOCKED;
         }
         p++;
-    } while (F5_PTR_GET(*p, ScaData) != 0);
+    } while (RE2_PTR_GET(*p, ScaData) != 0);
     return ret;
 }
 
 s32 licker_update_tongue_parts(LickerUtilActor *work) {
-    Re2PartsWork *p = &F5_PTR_GET(work->parts, Re2PartsWork)[LICKER_TONGUE_PART_IDX];
+    Re2PartsWork *p = &RE2_PTR_GET(work->parts, Re2PartsWork)[LICKER_TONGUE_PART_IDX];
 
     switch (work->tongue_state) {
     case LICKER_TONGUE_IDLE:
@@ -446,41 +446,41 @@ s32 licker_update_tongue_parts(LickerUtilActor *work) {
         break;
     case LICKER_TONGUE_EXTEND_BASE:
         p->flags = 1;
-        F5_PTR_GET(p->morph_weights, LickerMorphWeight)[3].val += FX_HALF;
+        RE2_PTR_GET(p->morph_weights, LickerMorphWeight)[3].val += FX_HALF;
         morph_anim_eval_part_and_bones(work, p);
-        if (F5_PTR_GET(p->morph_weights, LickerMorphWeight)[3].val >= FX_ONE) {
+        if (RE2_PTR_GET(p->morph_weights, LickerMorphWeight)[3].val >= FX_ONE) {
             work->tongue_state++;
         }
         break;
     case LICKER_TONGUE_EXTEND_MID:
-        F5_PTR_GET(p->morph_weights, LickerMorphWeight)[4].val += FX_QUARTER;
+        RE2_PTR_GET(p->morph_weights, LickerMorphWeight)[4].val += FX_QUARTER;
         morph_anim_eval_part_and_bones(work, p);
-        if (F5_PTR_GET(p->morph_weights, LickerMorphWeight)[4].val >= FX_ONE) {
+        if (RE2_PTR_GET(p->morph_weights, LickerMorphWeight)[4].val >= FX_ONE) {
             work->tongue_step = 4;
             work->tongue_state++;
         }
         break;
     case LICKER_TONGUE_EXTEND_CHAIN:
-        F5_PTR_GET(p->morph_weights, LickerMorphWeight)[work->tongue_step + 1].val += FX_ONE;
+        RE2_PTR_GET(p->morph_weights, LickerMorphWeight)[work->tongue_step + 1].val += FX_ONE;
         morph_anim_eval_part_and_bones(work, p);
-        if (F5_PTR_GET(p->morph_weights, LickerMorphWeight)[work->tongue_step + 1].val >= FX_ONE) {
+        if (RE2_PTR_GET(p->morph_weights, LickerMorphWeight)[work->tongue_step + 1].val >= FX_ONE) {
             if (++work->tongue_step == LICKER_TONGUE_CHAIN_END) {
                 work->tongue_state++;
-                F5_PTR_GET(p->morph_weights, LickerMorphWeight)[3].val = 0;
-                F5_PTR_GET(p->morph_weights, LickerMorphWeight)[4].val = 0;
-                F5_PTR_GET(p->morph_weights, LickerMorphWeight)[5].val = 0;
-                F5_PTR_GET(p->morph_weights, LickerMorphWeight)[6].val = 0;
-                F5_PTR_GET(p->morph_weights, LickerMorphWeight)[7].val = 0;
-                F5_PTR_GET(p->morph_weights, LickerMorphWeight)[8].val = 0;
-                F5_PTR_GET(p->morph_weights, LickerMorphWeight)[9].val = 0;
-                F5_PTR_GET(p->morph_weights, LickerMorphWeight)[10].val = 0;
+                RE2_PTR_GET(p->morph_weights, LickerMorphWeight)[3].val = 0;
+                RE2_PTR_GET(p->morph_weights, LickerMorphWeight)[4].val = 0;
+                RE2_PTR_GET(p->morph_weights, LickerMorphWeight)[5].val = 0;
+                RE2_PTR_GET(p->morph_weights, LickerMorphWeight)[6].val = 0;
+                RE2_PTR_GET(p->morph_weights, LickerMorphWeight)[7].val = 0;
+                RE2_PTR_GET(p->morph_weights, LickerMorphWeight)[8].val = 0;
+                RE2_PTR_GET(p->morph_weights, LickerMorphWeight)[9].val = 0;
+                RE2_PTR_GET(p->morph_weights, LickerMorphWeight)[10].val = 0;
             }
         }
         break;
     case LICKER_TONGUE_RETRACT:
-        F5_PTR_GET(p->morph_weights, LickerMorphWeight)[11].val -= FX_ONE;
+        RE2_PTR_GET(p->morph_weights, LickerMorphWeight)[11].val -= FX_ONE;
         morph_anim_eval_part_and_bones(work, p);
-        if (F5_PTR_GET(p->morph_weights, LickerMorphWeight)[11].val <= 0) {
+        if (RE2_PTR_GET(p->morph_weights, LickerMorphWeight)[11].val <= 0) {
             work->tongue_state = 0;
             g_licker_active_tongue_id = 0;
             p->flags = 0;
@@ -496,8 +496,8 @@ void licker_update_shadow_and_blood(LickerUtilActor *work) {
     Re2ShadowSlot *s0;
     Re2PartsWork *s2;
 
-    s0 = F5_PTR_GET(work->shadow_slot, Re2ShadowSlot);
-    s2 = F5_PTR_GET(work->parts, Re2PartsWork);
+    s0 = RE2_PTR_GET(work->shadow_slot, Re2ShadowSlot);
+    s2 = RE2_PTR_GET(work->parts, Re2PartsWork);
     re2_memset(&fx_ofs, 0, sizeof(fx_ofs));
     switch (work->blood_pool_state) {
     case LICKER_BLOOD_SHADOW_SCALE:
@@ -509,7 +509,7 @@ void licker_update_shadow_and_blood(LickerUtilActor *work) {
         s0->radius_z = (work->shadow_base_rz * a1) / LICKER_SHADOW_MAX_DIST;
         break;
     case LICKER_BLOOD_POOL_INIT:
-        F5_PTR_SET(s0->follow_pos, void, &s2[2].world_x.w);
+        RE2_PTR_SET(s0->follow_pos, void, &s2[2].world_x.w);
         work->blood_pool_timer = 0;
         work->flags.s |= LICKER_BLOOD_POOL_FLAGS;
         work->blood_pool_state += 1;
@@ -544,7 +544,7 @@ s32 *licker_sense_target_floor(Re2Actor *work) {
     }
     if (work->last_hit_actor < 2) {
         work->action_timer = 1;
-        return F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[work->last_hit_actor], s32);
+        return RE2_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[work->last_hit_actor], s32);
     }
     switch (em_util_classify_range_4(work->dist_to_player, LICKER_SENSE_FLOOR_R0, LICKER_SENSE_FLOOR_R1, LICKER_SENSE_FLOOR_R2)) {
     case LICKER_RANGE_CLOSE:
@@ -584,7 +584,7 @@ void *licker_sense_target_alert(Re2Actor *work) {
         }
         if (work->last_hit_actor < 2) {
             work->action_timer = 2;
-            return F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[work->last_hit_actor], void);
+            return RE2_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[work->last_hit_actor], void);
         }
         switch (em_util_classify_range_4(work->dist_to_player, LICKER_SENSE_ALERT_R0, LICKER_SENSE_ALERT_R1, LICKER_SENSE_ALERT_R2)) {
         case LICKER_RANGE_CLOSE:
@@ -662,7 +662,7 @@ void licker_sync_foot_anchor(LickerUtilActor *work, s32 foot_idx) {
     Re2Matrix m;
     Re2PartsWork *p;
 
-    p = F5_PTR_GET(work->parts, Re2PartsWork);
+    p = RE2_PTR_GET(work->parts, Re2PartsWork);
     gte_rot_matrix_yxz(work->rot.arr, &work->world.mtx);
     gte_comp_matrix_asm(&work->world.mtx, p->local_mtx, &m);
     p += foot_idx * 4 + LICKER_FOOT_BONE_BASE;
@@ -681,7 +681,7 @@ s32 licker_spawn_damage_fx(LickerUtilActor *work, LickerDamageFxDesc *desc, s32 
     LickerDamageFxEntry *entry;
 
     spawn_cnt = desc->b0;
-    parts = F5_PTR_GET(work->parts, Re2PartsWork);
+    parts = RE2_PTR_GET(work->parts, Re2PartsWork);
     rand_range = desc->b3;
     if (use_alt_tbl != 0) {
         base_idx = desc->b2;
@@ -724,21 +724,21 @@ void licker_update_spark_fx(LickerUtilActor *work) {
     void *part_mtx;
     Re2PartsWork *parts;
 
-    parts = F5_PTR_GET(work->parts, Re2PartsWork);
+    parts = RE2_PTR_GET(work->parts, Re2PartsWork);
     if (work->spark_fx_step.u == 0) {
-        F5_PTR_SET(g_licker_spark_fx_cursor, LickerSparkFxEntry, k_licker_spark_fx_tbl);
-        F5_FPTR_SET(work->spark_fx_cb, LickerSparkCb, licker_update_spark_fx);
+        RE2_PTR_SET(g_licker_spark_fx_cursor, LickerSparkFxEntry, k_licker_spark_fx_tbl);
+        RE2_FPTR_SET(work->spark_fx_cb, LickerSparkCb, licker_update_spark_fx);
         work->spark_fx_step.u = (u8) (work->spark_fx_step.u + 1);
         return;
     }
     do {
-        if (!(F5_PTR_GET(g_licker_spark_fx_cursor, LickerSparkFxEntry)->flags & 2)) {
-            part_mtx = parts[F5_PTR_GET(g_licker_spark_fx_cursor, LickerSparkFxEntry)->part_idx].world_mtx;
-            esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 2) + FX_ONE) | LICKER_SPARK_FX_BASE, 0, part_mtx, F5_PTR_GET(g_licker_spark_fx_cursor, LickerSparkFxEntry));
+        if (!(RE2_PTR_GET(g_licker_spark_fx_cursor, LickerSparkFxEntry)->flags & 2)) {
+            part_mtx = parts[RE2_PTR_GET(g_licker_spark_fx_cursor, LickerSparkFxEntry)->part_idx].world_mtx;
+            esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 2) + FX_ONE) | LICKER_SPARK_FX_BASE, 0, part_mtx, RE2_PTR_GET(g_licker_spark_fx_cursor, LickerSparkFxEntry));
         }
-    } while (F5_PTR_POSTINC(g_licker_spark_fx_cursor, LickerSparkFxEntry)->flags & 1);
+    } while (RE2_PTR_POSTINC(g_licker_spark_fx_cursor, LickerSparkFxEntry)->flags & 1);
     if (work->spark_fx_step.u == LICKER_SPARK_FX_STEPS) {
-        F5_FPTR_SET(work->spark_fx_cb, LickerSparkCb, NULL);
+        RE2_FPTR_SET(work->spark_fx_cb, LickerSparkCb, NULL);
     }
     work->spark_fx_step.u = (u8) (work->spark_fx_step.u + 1);
 }
@@ -772,7 +772,7 @@ void licker_set_height_aim_flags(u32 *flags, s32 height_zone) {
 
 void licker_tint_body_parts(Re2Actor *work, u32 part_count, s32 r, s32 g, s32 b) {
     u32 i;
-    Re2PartsWork *p = F5_PTR_GET(work->parts, Re2PartsWork);
+    Re2PartsWork *p = RE2_PTR_GET(work->parts, Re2PartsWork);
     for (i = 0; i < part_count; i++) {
         p[i].tint_color = (p[i].tint_color & LICKER_TINT_ALPHA_MASK) | ((b << 16) | (g << 8) | r);
     }
@@ -784,13 +784,13 @@ s32 licker_avoid_wall_obstacle(Re2Actor *work, s16 turn_step, s32 invert_dir) {
     s32 diff;
     s32 abs_diff;
 
-    camutil_rotate_vec_y_mtx(work->rot_y.s, F5_PTR(void, work->surface_mtx), &sv, &sv);
+    camutil_rotate_vec_y_mtx(work->rot_y.s, RE2_PTR(void, work->surface_mtx), &sv, &sv);
     pos.vx = work->pos_x.w + sv.vx;
     pos.vz = work->pos_z.w + sv.vz;
     sca_check_actor_collision(&pos, LICKER_AVOID_COL_RADIUS, 1 << work->floor_no, LICKER_AVOID_COL_MASK);
     if (((Re2GameState *)g_game_state)->sca_hit_box != 0) {
         if (work->hit_weapon_id == 0) {
-            s32 ang = ((((u16)sca_get_box_edge_dir(&work->pos_x.w, F5_PTR(void, ((Re2GameState *)g_game_state)->sca_hit_box))) << LICKER_CLIMB_DIR_SHIFT) + ANGLE_180) & ANGLE_MASK;
+            s32 ang = ((((u16)sca_get_box_edge_dir(&work->pos_x.w, RE2_PTR(void, ((Re2GameState *)g_game_state)->sca_hit_box))) << LICKER_CLIMB_DIR_SHIFT) + ANGLE_180) & ANGLE_MASK;
             diff = (work->rot_y.s & ANGLE_MASK) - ang;
             abs_diff = diff < 0 ? -diff : diff;
             if (abs_diff > ANGLE_180) {
@@ -817,7 +817,7 @@ void licker_disable_part_hitboxes(LickerUtilActor *work) {
     u32 idx;
 
     idx = 0;
-    part = F5_PTR_GET(work->parts, Re2PartsWork);
+    part = RE2_PTR_GET(work->parts, Re2PartsWork);
     do {
         idx += 1;
         part->flags |= LICKER_PART_NO_HITBOX;

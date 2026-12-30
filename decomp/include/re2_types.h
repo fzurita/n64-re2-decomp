@@ -5,7 +5,7 @@
 
 /*
  * Canonical shared data structures for Resident Evil 2 (USA, Rev A, N64).
- * Every guest-memory pointer field uses F5_PTR_CELL / F5_FPTR_CELL so struct
+ * Every guest-memory pointer field uses RE2_PTR_CELL / RE2_FPTR_CELL so struct
  * layouts remain byte-identical on both N64 MIPS32 (ILP32) and 64-bit hosts
  * (LP64 / LLP64).
  */
@@ -87,7 +87,7 @@ typedef union Re2I8 {
 typedef union Re2Word32 {
     s32 s;
     u32 u;
-    F5_PTR_CELL(void) p;
+    RE2_PTR_CELL(void) p;
 } Re2Word32;
 
 /*
@@ -97,17 +97,17 @@ typedef union Re2Word32 {
  */
 typedef struct Re2ZlibStream {
     /* Standard zlib 1.0.4 z_stream (0x00..0x37) */
-    F5_PTR_CELL(u8)   next_in;       /* 0x00 */
+    RE2_PTR_CELL(u8)   next_in;       /* 0x00 */
     u32               avail_in;      /* 0x04 */
     u32               total_in;      /* 0x08 */
-    F5_PTR_CELL(u8)   next_out;      /* 0x0C */
+    RE2_PTR_CELL(u8)   next_out;      /* 0x0C */
     u32               avail_out;     /* 0x10 */
     u32               total_out;     /* 0x14 */
-    F5_PTR_CELL(char) msg;           /* 0x18 */
-    F5_PTR_CELL(void) state;         /* 0x1C */
-    F5_PTR_CELL(void) zalloc;        /* 0x20 */
-    F5_PTR_CELL(void) zfree;         /* 0x24 */
-    F5_PTR_CELL(void) opaque;        /* 0x28 */
+    RE2_PTR_CELL(char) msg;           /* 0x18 */
+    RE2_PTR_CELL(void) state;         /* 0x1C */
+    RE2_PTR_CELL(void) zalloc;        /* 0x20 */
+    RE2_PTR_CELL(void) zfree;         /* 0x24 */
+    RE2_PTR_CELL(void) opaque;        /* 0x28 */
     s32               data_type;     /* 0x2C */
     u32               adler;         /* 0x30 */
     u32               reserved;      /* 0x34 */
@@ -117,8 +117,8 @@ typedef struct Re2ZlibStream {
     u32               z_status;      /* 0x40 */
     u32               src_addr;      /* 0x44 */
     u32               src_rem;       /* 0x48 */
-    F5_PTR_CELL(void) in_buf;        /* 0x4C */
-    F5_PTR_CELL(u8)   out_cursor;    /* 0x50 */
+    RE2_PTR_CELL(void) in_buf;        /* 0x4C */
+    RE2_PTR_CELL(u8)   out_cursor;    /* 0x50 */
 } Re2ZlibStream;
 
 /* === CANONICAL_RE2_STRUCTS_BEGIN === */
@@ -128,9 +128,9 @@ typedef struct Re2GameState {
     s32 blood_mode_hi; /* 0x0 */
     s32 blood_mode_lo; /* 0x4 */
     u8 pad_8[0x181f8];
-    F5_PTR_CELL(void) gfx_dl_ptr; /* 0x18200 */
+    RE2_PTR_CELL(void) gfx_dl_ptr; /* 0x18200 */
     s32 ot_cur; /* 0x18204 */
-    F5_PTR_CELL(void) dl_ovl_b_head; /* 0x18208 */
+    RE2_PTR_CELL(void) dl_ovl_b_head; /* 0x18208 */
     s32 pad_cur; /* 0x1820c */
     s8 stick_x; /* 0x18210 */
     s8 stick_y; /* 0x18211 */
@@ -149,45 +149,45 @@ typedef struct Re2GameState {
     s32 gib_timer_flag; /* 0x18270 */
     s32 pl_parts_end; /* 0x18274 */
     s32 pl_skel_end; /* 0x18278 */
-    F5_PTR_CELL(void) rdt_hdr; /* 0x1827c */
+    RE2_PTR_CELL(void) rdt_hdr; /* 0x1827c */
     s32 rdt_base; /* 0x18280 */
     s32 morph_pool_ptr; /* 0x18284 */
-    F5_PTR_CELL(void) cur_actor_ptr; /* 0x18288 */
-    F5_PTR_CELL(void) enemy_list_end; /* 0x1828c */
+    RE2_PTR_CELL(void) cur_actor_ptr; /* 0x18288 */
+    RE2_PTR_CELL(void) enemy_list_end; /* 0x1828c */
     s32 room_light_ptr; /* 0x18290 */
-    F5_PTR_CELL(void) cur_cut_info; /* 0x18294 */
-    F5_PTR_CELL(void) pl_hit_cb_tbl[17]; /* 0x18298 */
-    F5_PTR_CELL(void) em_pl_crow_cb; /* 0x182dc */
-    F5_PTR_CELL(void) pl_attack_cb; /* 0x182e0 */
-    F5_PTR_CELL(void) boss_hook_cb; /* 0x182e4 */
-    F5_PTR_CELL(void) pl_attack_cb_182e8; /* 0x182e8 */
+    RE2_PTR_CELL(void) cur_cut_info; /* 0x18294 */
+    RE2_PTR_CELL(void) pl_hit_cb_tbl[17]; /* 0x18298 */
+    RE2_PTR_CELL(void) em_pl_crow_cb; /* 0x182dc */
+    RE2_PTR_CELL(void) pl_attack_cb; /* 0x182e0 */
+    RE2_PTR_CELL(void) boss_hook_cb; /* 0x182e4 */
+    RE2_PTR_CELL(void) pl_attack_cb_182e8; /* 0x182e8 */
     u8 pad_182ec[0x10];
-    F5_PTR_CELL(void) pl_grab_cb; /* 0x182fc */
-    F5_PTR_CELL(void) pl_grab_cb_18300; /* 0x18300 */
-    F5_PTR_CELL(void) pl_grab_cb_18304; /* 0x18304 */
+    RE2_PTR_CELL(void) pl_grab_cb; /* 0x182fc */
+    RE2_PTR_CELL(void) pl_grab_cb_18300; /* 0x18300 */
+    RE2_PTR_CELL(void) pl_grab_cb_18304; /* 0x18304 */
     u8 pad_18308[0x4];
-    F5_PTR_CELL(void) player_grab_cb; /* 0x1830c */
-    F5_PTR_CELL(void) grab_cb_normal; /* 0x18310 */
+    RE2_PTR_CELL(void) player_grab_cb; /* 0x1830c */
+    RE2_PTR_CELL(void) grab_cb_normal; /* 0x18310 */
     u8 pad_18314[0x10];
-    F5_PTR_CELL(void) pl_hit_cb; /* 0x18324 */
+    RE2_PTR_CELL(void) pl_hit_cb; /* 0x18324 */
     u8 pad_18328[0x14];
-    F5_PTR_CELL(void) grab_cb_poison; /* 0x1833c */
-    F5_PTR_CELL(void) player_grab_cb_18340; /* 0x18340 */
+    RE2_PTR_CELL(void) grab_cb_poison; /* 0x1833c */
+    RE2_PTR_CELL(void) player_grab_cb_18340; /* 0x18340 */
     u8 pad_18344[0x54];
-    F5_PTR_CELL(void) em_pl_death_tbl[16]; /* 0x18398 */
-    F5_PTR_CELL(void) rdt_em_ptr; /* 0x183d8 */
+    RE2_PTR_CELL(void) em_pl_death_tbl[16]; /* 0x18398 */
+    RE2_PTR_CELL(void) rdt_em_ptr; /* 0x183d8 */
     u8 pad_183dc[0x34];
-    F5_PTR_CELL(void) death_cb_normal; /* 0x18410 */
+    RE2_PTR_CELL(void) death_cb_normal; /* 0x18410 */
     u8 pad_18414[0x10];
-    F5_PTR_CELL(void) pl_dead_cb; /* 0x18424 */
+    RE2_PTR_CELL(void) pl_dead_cb; /* 0x18424 */
     u8 pad_18428[0x14];
-    F5_PTR_CELL(void) death_cb_poison; /* 0x1843c */
+    RE2_PTR_CELL(void) death_cb_poison; /* 0x1843c */
     u8 pad_18440[0x58];
     s32 sram_slot_flags; /* 0x18498 */
     u8 pad_1849c[0xc];
-    F5_PTR_CELL(void) active_door; /* 0x184a8 */
+    RE2_PTR_CELL(void) active_door; /* 0x184a8 */
     u8 pad_184ac[0x4];
-    F5_PTR_CELL(void) aot_ptrs[33]; /* 0x184b0 */
+    RE2_PTR_CELL(void) aot_ptrs[33]; /* 0x184b0 */
     s32 start_frame; /* 0x18534 */
     u8 frame_toggle; /* 0x18538 */
     u8 sound_mode; /* 0x18539 */
@@ -273,11 +273,11 @@ typedef struct Re2GameState {
     u8 pad_19c87[0x1d];
     s32 player_grapple_anim_a; /* 0x19ca4 */
     s32 player_grapple_anim_b; /* 0x19ca8 */
-    F5_PTR_CELL(void) evt_anim_tbl; /* 0x19cac */
-    F5_PTR_CELL(void) evt_anim_data; /* 0x19cb0 */
-    F5_PTR_CELL(void) player_parts; /* 0x19cb4 */
+    RE2_PTR_CELL(void) evt_anim_tbl; /* 0x19cac */
+    RE2_PTR_CELL(void) evt_anim_data; /* 0x19cb0 */
+    RE2_PTR_CELL(void) player_parts; /* 0x19cb4 */
     u8 pad_gap[24]; /* 0x19cb8 */
-    F5_PTR_CELL(void) grabber_work; /* 0x19cd0 */
+    RE2_PTR_CELL(void) grabber_work; /* 0x19cd0 */
     u8 pad_19cd4[0x8];
     u8 pl_ik_flg; /* 0x19cdc */
     u8 player_los_part_idx; /* 0x19cdd */
@@ -289,17 +289,17 @@ typedef struct Re2GameState {
     u8 pad_19d04[0x30];
     u16 poison_flg; /* 0x19d34 */
     s8 player_poison_tick; /* 0x19d36 */
-    F5_PTR_CELL(void) target_actor_ptrs[2]; /* 0x19d38 */
-    F5_PTR_CELL(void) boss_actor; /* 0x19d40 */
-    F5_PTR_CELL(void) tentacle_0; /* 0x19d44 */
-    F5_PTR_CELL(void) tentacle_1; /* 0x19d48 */
-    F5_PTR_CELL(void) tentacle_2; /* 0x19d4c */
-    F5_PTR_CELL(void) tentacle_3; /* 0x19d50 */
+    RE2_PTR_CELL(void) target_actor_ptrs[2]; /* 0x19d38 */
+    RE2_PTR_CELL(void) boss_actor; /* 0x19d40 */
+    RE2_PTR_CELL(void) tentacle_0; /* 0x19d44 */
+    RE2_PTR_CELL(void) tentacle_1; /* 0x19d48 */
+    RE2_PTR_CELL(void) tentacle_2; /* 0x19d4c */
+    RE2_PTR_CELL(void) tentacle_3; /* 0x19d50 */
     u8 pad_19d54[0x12c];
-    F5_PTR_CELL(void) npc_handler_ptrs[28]; /* 0x19e80 */
+    RE2_PTR_CELL(void) npc_handler_ptrs[28]; /* 0x19e80 */
     u8 pad_19ef0[0x50];
-    F5_PTR_CELL(void) tbl1[96]; /* 0x19f40 */
-    F5_PTR_CELL(void) tbl2[96]; /* 0x1a0c0 */
+    RE2_PTR_CELL(void) tbl1[96]; /* 0x19f40 */
+    RE2_PTR_CELL(void) tbl2[96]; /* 0x1a0c0 */
     s16 ovl_slot0_id; /* 0x1a240 */
     u8 pad_1a242[0x2];
     s16 ovl_slot1_id; /* 0x1a244 */
@@ -308,7 +308,7 @@ typedef struct Re2GameState {
     u8 pad_1a5b4[0x2c];
     s32 chase_trigger_flag; /* 0x1a5e0 */
     u8 pad_1a5e4[0x6964];
-    F5_PTR_CELL(void) omodel_end; /* 0x20f48 */
+    RE2_PTR_CELL(void) omodel_end; /* 0x20f48 */
     u8 pad_20f4c[0x8];
     u8 aot_count; /* 0x20f54 */
     u8 pickup_item_id; /* 0x20f55 */
@@ -325,8 +325,8 @@ typedef struct Re2GameState {
     u8 enemy_se_idx; /* 0x20f6f */
     u8 pad_20f70[0x300];
     s16 bg_scroll_y; /* 0x21270 */
-    F5_PTR_CELL(void) aot_sub_task; /* 0x21274 */
-    F5_PTR_CELL(void) sub_task_fn; /* 0x21278 */
+    RE2_PTR_CELL(void) aot_sub_task; /* 0x21274 */
+    RE2_PTR_CELL(void) sub_task_fn; /* 0x21278 */
     u8 pad_2127c[0x204];
     s32 accum_frames; /* 0x21480 */
     u8 pad_21484[0x4];
@@ -396,7 +396,7 @@ typedef struct Re2GameState {
 /* Canonical RE2 Global Game State High Window (g_game_state_hi @ 0x800DF6B0, +0x18000) */
 typedef struct Re2GameStateHi {
     u8 pad_0[0x200];
-    F5_PTR_CELL(void) gdl; /* 0x200 */
+    RE2_PTR_CELL(void) gdl; /* 0x200 */
     s32 ot_cur; /* 0x204 */
     s32 dl_cursor; /* 0x208 */
     u8 pad_20c[0x4c];
@@ -406,7 +406,7 @@ typedef struct Re2GameStateHi {
     u8 pad_260[0x8];
     u32 pad_trg; /* 0x268 */
     u8 pad_26c[0x24];
-    F5_PTR_CELL(void) cur_cam_quad; /* 0x290 */
+    RE2_PTR_CELL(void) cur_cam_quad; /* 0x290 */
     u8 pad_294[0x2a4];
     u8 buf_idx; /* 0x538 */
     u8 stereo_mode; /* 0x539 */
@@ -422,13 +422,13 @@ typedef struct Re2GameStateHi {
     u8 pad_1aac[0x4];
     s32 pl_pos_z; /* 0x1ab0 */
     u8 pad_1ab4[0x288];
-    F5_PTR_CELL(s32) partner_actor; /* 0x1d3c */
+    RE2_PTR_CELL(s32) partner_actor; /* 0x1d3c */
 } Re2GameStateHi;
 
 /* Canonical RE2 Global Game State Save Window (g_game_state_save_hi @ 0x800E76B0, +0x20000) */
 typedef struct Re2GameStateSaveHi {
     u8 pad_0[0xf48];
-    F5_PTR_CELL(void) omodel_tail; /* 0xf48 */
+    RE2_PTR_CELL(void) omodel_tail; /* 0xf48 */
     u8 pad_f4c[0x53c];
     u8 max_inv_slots; /* 0x1488 */
     u8 pad_1489[0x15d];
@@ -463,7 +463,7 @@ typedef struct Re2Actor {
     s16 prev_col_z; /* 0x3e */
     u8 pad_40[0x8];
     s32 vtx_buf_addr; /* 0x48 */
-    F5_PTR_CELL(void) mesh_hdr; /* 0x4c */
+    RE2_PTR_CELL(void) mesh_hdr; /* 0x4c */
     u8 pad_50[0x14];
     s16 rot_x; /* 0x64 */
     Re2I16 rot_y; /* 0x66 */
@@ -474,8 +474,8 @@ typedef struct Re2Actor {
     u8 pad_74[0x4];
     u8 actor_work_buf; /* 0x78 */
     u8 pad_79[0x4b];
-    F5_PTR_CELL(void) part_hdr; /* 0xc4 */
-    F5_PTR_CELL(void) model; /* 0xc8 */
+    RE2_PTR_CELL(void) part_hdr; /* 0xc4 */
+    RE2_PTR_CELL(void) model; /* 0xc8 */
     u8 pad_cc[0x44];
     u8 part_idx; /* 0x110 */
     u8 pad_111[0xf];
@@ -510,7 +510,7 @@ typedef struct Re2Actor {
     s16 water_y; /* 0x1a8 */
     u16 status_flags; /* 0x1aa */
     u32 move_flags_1ac; /* 0x1ac */
-    F5_PTR_CELL(void) avoid_rect; /* 0x1b0 */
+    RE2_PTR_CELL(void) avoid_rect; /* 0x1b0 */
     s16 prev_x; /* 0x1b4 */
     s16 prev_z; /* 0x1b6 */
     u8 pad_1b8[0x20];
@@ -540,11 +540,11 @@ typedef struct Re2Actor {
     u16 grapple_ofs_z; /* 0x204 */
     s8 swing_mode; /* 0x206 */
     s8 swing_hit_flg; /* 0x207 */
-    F5_PTR_CELL(void) shadow_slot; /* 0x208 */
+    RE2_PTR_CELL(void) shadow_slot; /* 0x208 */
     s16 neck_x; /* 0x20c */
     s16 neck_y; /* 0x20e */
     s16 neck_z; /* 0x210 */
-    F5_PTR_CELL(void) keyframe_flg_ptr; /* 0x214 */
+    RE2_PTR_CELL(void) keyframe_flg_ptr; /* 0x214 */
     s32 anim_delta_ptr; /* 0x218 */
     s32 anim_tbl; /* 0x21c */
     s32 anim_data; /* 0x220 */
@@ -552,13 +552,13 @@ typedef struct Re2Actor {
     s32 sec_anim_data; /* 0x228 */
     s32 extra_anim_hdr; /* 0x22c */
     s32 extra_anim_bank; /* 0x230 */
-    F5_PTR_CELL(void) parts; /* 0x234 */
+    RE2_PTR_CELL(void) parts; /* 0x234 */
     u8 pad_238[0x8];
-    F5_PTR_CELL(void) skin_buf_ptr; /* 0x240 */
+    RE2_PTR_CELL(void) skin_buf_ptr; /* 0x240 */
     u8 pad_244[0xc];
-    F5_PTR_CELL(void) target_actor; /* 0x250 */
-    F5_PTR_CELL(void) hit_col_ptr; /* 0x254 */
-    F5_PTR_CELL(void) morph_data; /* 0x258 */
+    RE2_PTR_CELL(void) target_actor; /* 0x250 */
+    RE2_PTR_CELL(void) hit_col_ptr; /* 0x254 */
+    RE2_PTR_CELL(void) morph_data; /* 0x258 */
     u8 ik_flg; /* 0x25c */
     u8 head_part_idx; /* 0x25d */
     s16 ground_y; /* 0x25e */
@@ -580,7 +580,7 @@ typedef struct Re2Actor {
     u8 pad_278[0x2];
     s16 anim_mask_flg; /* 0x27a */
     u8 pad_27c[0x4];
-    F5_PTR_CELL(void) standing_omodel; /* 0x280 */
+    RE2_PTR_CELL(void) standing_omodel; /* 0x280 */
     s32 active_flg; /* 0x284 */
     u8 atk_seq_timer; /* 0x288 */
     u8 atk_seq_idx; /* 0x289 */
@@ -590,8 +590,8 @@ typedef struct Re2Actor {
     s16 partner_yaw; /* 0x294 */
     s32 saved_state; /* 0x298 */
     u8 pad_29c[0x4];
-    F5_PTR_CELL(void) pre_render_cb; /* 0x2a0 */
-    F5_PTR_CELL(void) morph_cb; /* 0x2a4 */
+    RE2_PTR_CELL(void) pre_render_cb; /* 0x2a0 */
+    RE2_PTR_CELL(void) morph_cb; /* 0x2a4 */
     u8 pad_2a8[0x8];
     u16 climb_yaw; /* 0x2b0 */
     u8 pad_2b2[0x2];
@@ -655,7 +655,7 @@ typedef struct Re2PartsWork {
     s16 rot_y_5a; /* 0x5a */
     s16 rot_z; /* 0x5c */
     s32 tint_color; /* 0x60 */
-    F5_PTR_CELL(void) parent_mtx; /* 0x64 */
+    RE2_PTR_CELL(void) parent_mtx; /* 0x64 */
     u8 pad_68[0x40];
     s32 tex_param_0; /* 0xa8 */
     s32 tex_param_1; /* 0xac */
@@ -674,11 +674,11 @@ typedef struct Re2PartsWork {
     u8 pad_113[0x9];
     s16 organ_weight; /* 0x11c */
     s16 detach_state; /* 0x11e */
-    F5_PTR_CELL(void) morph_weights; /* 0x120 */
+    RE2_PTR_CELL(void) morph_weights; /* 0x120 */
     s16 scale_x; /* 0x124 */
     s16 scale_y; /* 0x126 */
     s16 scale_z; /* 0x128 */
-    F5_PTR_CELL(void) parent_part; /* 0x12c */
+    RE2_PTR_CELL(void) parent_part; /* 0x12c */
     s16 col_ofs_x; /* 0x130 */
     s16 vel_y; /* 0x132 */
     s16 cur_rot_z; /* 0x134 */
@@ -776,14 +776,14 @@ typedef struct Re2ScdThread {
     u8 if_sp[4]; /* 0x4 */
     s8 loop_sp[4]; /* 0x8 */
     u8 saved_if_sp[16]; /* 0xc */
-    F5_PTR_CELL(u8) pc; /* 0x1c */
+    RE2_PTR_CELL(u8) pc; /* 0x1c */
     s32 loop_start[16]; /* 0x20 */
     s32 loop_end[16]; /* 0x60 */
     u16 loop_cnt[16]; /* 0xa0 */
     u8 if_stack[128]; /* 0xc0 */
-    F5_PTR_CELL(void) if_sp_ptr; /* 0x140 */
+    RE2_PTR_CELL(void) if_sp_ptr; /* 0x140 */
     s32 ret_pc[4]; /* 0x144 */
-    F5_PTR_CELL(void) target_actor; /* 0x154 */
+    RE2_PTR_CELL(void) target_actor; /* 0x154 */
     u16 spd_x; /* 0x158 */
     u16 spd_y; /* 0x15a */
     u16 spd_z; /* 0x15c */
@@ -812,7 +812,7 @@ typedef struct Re2ScdVmWork {
     u8 pad_e8a[0x5ce];
     u32 prng_state; /* 0x1458 */
     s32 script_base_ptr; /* 0x145c */
-    F5_PTR_CELL(void) last_em_actor; /* 0x1460 */
+    RE2_PTR_CELL(void) last_em_actor; /* 0x1460 */
     s8 sub_mode; /* 0x1464 */
     u8 pad_1465[0x1];
     u8 last_em_id; /* 0x1466 */
@@ -874,9 +874,9 @@ typedef struct Re2EspWork {
     s32 world_mtx_origin; /* 0x4c */
     u8 pad_50[0x1c];
     s32 parent_mtx; /* 0x6c */
-    F5_PTR_CELL(void) keyframe_tbl; /* 0x70 */
-    F5_PTR_CELL(u8) uv_table; /* 0x74 */
-    F5_PTR_CELL(void) script_frames; /* 0x78 */
+    RE2_PTR_CELL(void) keyframe_tbl; /* 0x70 */
+    RE2_PTR_CELL(u8) uv_table; /* 0x74 */
+    RE2_PTR_CELL(void) script_frames; /* 0x78 */
 } Re2EspWork;
 
 /* Canonical RE2 Screen Fade & Pause Control (g_screen_fade_ctrl @ 0x800E9174) */
@@ -981,17 +981,17 @@ typedef struct Re2OmodelWork {
     u16 yaw; /* 0x66 */
     u16 rot_z; /* 0x68 */
     u32 tint_color; /* 0x6c */
-    F5_PTR_CELL(void) model_data; /* 0x70 */
+    RE2_PTR_CELL(void) model_data; /* 0x70 */
     u8 pad_74[0x4];
     u8 part_work[64]; /* 0x78 */
     s32 tex_handle_a; /* 0xb8 */
     s32 tex_handle_b; /* 0xbc */
     s32 vtx_buf; /* 0xc0 */
-    F5_PTR_CELL(void) model_hdr; /* 0xc4 */
+    RE2_PTR_CELL(void) model_hdr; /* 0xc4 */
     u8 pad_c8[0xc];
     u16 mesh_id_a; /* 0xd4 */
     u16 mesh_id_b; /* 0xd6 */
-    F5_PTR_CELL(void) mesh_ptr; /* 0xd8 */
+    RE2_PTR_CELL(void) mesh_ptr; /* 0xd8 */
     s32 mesh_flags; /* 0xdc */
     u8 pad_e0[0x40];
     s32 col_pos_x; /* 0x120 */
@@ -1012,19 +1012,19 @@ typedef struct Re2OmodelWork {
     u8 pad_1a3[0x3e];
     u8 item_glint_flags; /* 0x1e1 */
     u8 pad_1e2[0x9e];
-    F5_PTR_CELL(void) standing_omodel; /* 0x280 */
+    RE2_PTR_CELL(void) standing_omodel; /* 0x280 */
     u8 pad_284[0xc];
     s32 part_tex_a; /* 0x290 */
     s32 part_tex_b; /* 0x294 */
     s32 part_vtx_buf; /* 0x298 */
-    F5_PTR_CELL(void) part_model_hdr; /* 0x29c */
+    RE2_PTR_CELL(void) part_model_hdr; /* 0x29c */
     u8 pad_2a0[0xc];
     u16 part_mesh_id_a; /* 0x2ac */
     u16 part_mesh_id_b; /* 0x2ae */
     u16 climb_yaw; /* 0x2b0 */
     s32 part_mesh_flags; /* 0x2b4 */
     u8 pad_2b8[0xac];
-    F5_PTR_CELL(s16) uv_scroll_cfg; /* 0x364 */
+    RE2_PTR_CELL(s16) uv_scroll_cfg; /* 0x364 */
 } Re2OmodelWork;
 
 /* Canonical RE2 Title Screen Work State (g_title_work @ 0x80160C1C) */
@@ -1072,13 +1072,13 @@ typedef struct Re2TitleWork {
 /* Canonical RE2 Message / Text Box Work State (g_msg_work @ 0x800FE288) */
 typedef struct Re2MsgWork {
     u8 pad_0[0xd008];
-    F5_PTR_CELL(void) printf_cursor; /* 0xd008 */
+    RE2_PTR_CELL(void) printf_cursor; /* 0xd008 */
     u8 msg_status; /* 0xd00c */
     u8 demo_flag1; /* 0xd00d */
     u8 demo_flag2; /* 0xd00e */
     u8 msg_item_id; /* 0xd00f */
     u8 pad_d010[0x4];
-    F5_PTR_CELL(u8) text_ptr; /* 0xd014 */
+    RE2_PTR_CELL(u8) text_ptr; /* 0xd014 */
     u8 pad_d018[0xc];
     u16 pos_x; /* 0xd024 */
     u16 pos_y; /* 0xd026 */
@@ -1100,7 +1100,7 @@ typedef struct Re2GameOverWork {
     u8 sfx_loaded; /* 0x35 */
     s16 cam_y_accel; /* 0x36 */
     u16 kill_delay; /* 0x38 */
-    F5_PTR_CELL(void) cam_cut; /* 0x3c */
+    RE2_PTR_CELL(void) cam_cut; /* 0x3c */
 } Re2GameOverWork;
 
 /* Canonical RE2 Main Game Loop Control (g_gameloop_ctrl @ 0x80131780) */
@@ -1133,15 +1133,15 @@ typedef struct Re2TaskSchedCtx {
     u8 thread[432]; /* 0x8 */
     s32 entry_addr; /* 0x1b8 */
     s32 slot0_id; /* 0x1bc */
-    F5_PTR_CELL(void) slot0_stack; /* 0x1c0 */
+    RE2_PTR_CELL(void) slot0_stack; /* 0x1c0 */
     s16 slot0_flag; /* 0x1c4 */
     u8 pad_1c6[0x2];
     s16 slot1_state; /* 0x1c8 */
     u8 pad_1ca[0x1ba];
     s32 slot1_id; /* 0x384 */
-    F5_PTR_CELL(void) slot1_stack; /* 0x388 */
+    RE2_PTR_CELL(void) slot1_stack; /* 0x388 */
     s16 slot1_flag; /* 0x38c */
-    F5_PTR_CELL(void) cur_slot; /* 0x390 */
+    RE2_PTR_CELL(void) cur_slot; /* 0x390 */
 } Re2TaskSchedCtx;
 
 /* Canonical RE2 Sound SFX Channel Queue (g_snd_sfx_chan_queue) */
@@ -1168,17 +1168,17 @@ typedef struct Re2RdtHeader {
     u8 reverb_level; /* 0x6 */
     s32 room_edh_ptr; /* 0x8 */
     u8 pad_c[0x14];
-    F5_PTR_CELL(void) sca_table; /* 0x20 */
-    F5_PTR_CELL(void) cam_list; /* 0x24 */
-    F5_PTR_CELL(void) cam_switches; /* 0x28 */
-    F5_PTR_CELL(void) light_cuts; /* 0x2c */
-    F5_PTR_CELL(void) omodel_table; /* 0x30 */
-    F5_PTR_CELL(void) floor_table; /* 0x34 */
-    F5_PTR_CELL(s16) floor_data; /* 0x38 */
+    RE2_PTR_CELL(void) sca_table; /* 0x20 */
+    RE2_PTR_CELL(void) cam_list; /* 0x24 */
+    RE2_PTR_CELL(void) cam_switches; /* 0x28 */
+    RE2_PTR_CELL(void) light_cuts; /* 0x2c */
+    RE2_PTR_CELL(void) omodel_table; /* 0x30 */
+    RE2_PTR_CELL(void) floor_table; /* 0x34 */
+    RE2_PTR_CELL(s16) floor_data; /* 0x38 */
     u8 pad_3c[0xc];
     s32 init_script_ptr; /* 0x48 */
     s32 main_script_ptr; /* 0x4c */
-    F5_PTR_CELL(s32) esp_bank_ids; /* 0x50 */
+    RE2_PTR_CELL(s32) esp_bank_ids; /* 0x50 */
     u8 pad_54[0x4];
     s32 esp_eff_ptr; /* 0x58 */
     s32 esp_tim_ptr; /* 0x5c */
@@ -1192,7 +1192,7 @@ typedef struct Re2ShadowSlot {
     u8 pad_8[0x6];
     s8 active; /* 0xe */
     u8 pad_f[0x5];
-    F5_PTR_CELL(void) follow_pos; /* 0x14 */
+    RE2_PTR_CELL(void) follow_pos; /* 0x14 */
     u8 color_r; /* 0x18 */
     u8 color_g; /* 0x19 */
     u8 color_b; /* 0x1a */

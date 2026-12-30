@@ -305,7 +305,7 @@
 @@ -1086,9 +1086,9 @@
      Re2PartsWork *part;
  
-     part = &F5_PTR_GET(actor->parts, Re2PartsWork)[part_idx];
+     part = &RE2_PTR_GET(actor->parts, Re2PartsWork)[part_idx];
 -    out_pos->vx = part->world_x.u.lo;
 -    out_pos->vy = part->world_y.u.lo;
 -    out_pos->vz = part->world_z.u.lo;
@@ -985,10 +985,10 @@
              sndmgr_play_footstep_sfx(0, (((flags & EVTACT_KF_RIGHT_FOOT_BIT) >> 13) * 3) + 4, actor);
              g_game_state.hud_flg |= 2;
          }
--        actor_extract_anim_root_delta(actor, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), ((u8 *)actor)[EVTACT_CTRL_FLG_LO_OFFS] >> 7);
--        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), ((((u8 *)actor)[EVTACT_CTRL_FLG_LO_OFFS] >> 7) << 16) | EVTACT_SKEL_STEP_DEFAULT) != 0) {
-+        actor_extract_anim_root_delta(actor, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), ((u8)(actor->ctrl_flg) >> 7));
-+        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), ((((u8)(actor->ctrl_flg) >> 7)) << 16) | EVTACT_SKEL_STEP_DEFAULT) != 0) {
+-        actor_extract_anim_root_delta(actor, RE2_PTR(void, anim_tbl), RE2_PTR(void, anim_data), ((u8 *)actor)[EVTACT_CTRL_FLG_LO_OFFS] >> 7);
+-        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_tbl), RE2_PTR(void, anim_data), ((((u8 *)actor)[EVTACT_CTRL_FLG_LO_OFFS] >> 7) << 16) | EVTACT_SKEL_STEP_DEFAULT) != 0) {
++        actor_extract_anim_root_delta(actor, RE2_PTR(void, anim_tbl), RE2_PTR(void, anim_data), ((u8)(actor->ctrl_flg) >> 7));
++        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_tbl), RE2_PTR(void, anim_data), ((((u8)(actor->ctrl_flg) >> 7)) << 16) | EVTACT_SKEL_STEP_DEFAULT) != 0) {
              actor->routine.bytes.routine_2 = EVTACT_ANIM_DONE;
              if (actor->ctrl_flg & EVTACT_CTRL_LOOP) {
                  actor->routine.bytes.routine_2 = EVTACT_ANIM_ACTIVE;

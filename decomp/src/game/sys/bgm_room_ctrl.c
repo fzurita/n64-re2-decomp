@@ -114,9 +114,9 @@ typedef struct {
 } SoundSlot;
 
 extern u8 g_game_state[];
-extern F5_PTR_CELL(u8) g_arena_asset_work_buf;
+extern RE2_PTR_CELL(u8) g_arena_asset_work_buf;
 extern u8 g_bgm_cur_room_track_pair[];
-extern F5_PTR_CELL(BgmPair) g_bgm_room_track_pair_ptr;
+extern RE2_PTR_CELL(BgmPair) g_bgm_room_track_pair_ptr;
 extern BgmSeqSlot g_bgmseq_slots[15];
 extern BgmPair g_room_bgm_table[];
 extern SoundSlot g_snd_bgm_slot_states[3];
@@ -162,13 +162,13 @@ extern u8 k_tag_arms_edt[];
 extern u16 k_bgm_wpn_se_group_ids[];
 extern s32 k_bgm_wpn_se_sfx_table_ptrs[];
 extern u16 k_bgm_wpn_se_edh_rom_ids[];
-extern F5_PTR_CELL(s32) k_bgm_stage_voice_table_ptrs[];
+extern RE2_PTR_CELL(s32) k_bgm_stage_voice_table_ptrs[];
 extern volatile s32 g_bgm_stage_voice_ready_flag;
 extern s32 g_bgm_stage_voice_table_ptr;
-extern F5_PTR_CELL(s32) k_bgm_room_se_sfx_table_ptrs[];
-extern F5_PTR_CELL(s32) k_bgm_room_se_sfx_table_extra_ptr;
-extern F5_PTR_CELL(u16) k_bgm_room_se_group_id_ptrs[];
-extern F5_PTR_CELL(u16) k_bgm_room_se_group_id_extra_ptr;
+extern RE2_PTR_CELL(s32) k_bgm_room_se_sfx_table_ptrs[];
+extern RE2_PTR_CELL(s32) k_bgm_room_se_sfx_table_extra_ptr;
+extern RE2_PTR_CELL(u16) k_bgm_room_se_group_id_ptrs[];
+extern RE2_PTR_CELL(u16) k_bgm_room_se_group_id_extra_ptr;
 extern s32 g_snd_sfx_id_table_room_ptr[1];
 extern s32 k_tag_enem_edt;
 extern u16 k_bgm_em_se_group_ids[];
@@ -238,27 +238,27 @@ void bgm_ctrl_init_sound_engine(void) {
     g_bgm_studio_reverb_cfg.delay_l = BGM_REVERB_DELAY_DEFAULT;
     g_bgm_studio_reverb_cfg.delay_r = BGM_REVERB_DELAY_DEFAULT;
     sndAddStudioInput(&g_bgm_studio_reverb_cfg);
-    g_bgm_musyx_arena_cursor = F5_PTR_ADDR(arena_alloc_top_down(rom_archive_get_unpacked_size(BGM_ROM_ID_MUSYX_PROJ) + rom_archive_get_unpacked_size(BGM_ROM_ID_MUSYX_POOL) + rom_archive_get_unpacked_size(BGM_ROM_ID_MUSYX_SDIR) + BGM_ARENA_ALIGN_PAD));
+    g_bgm_musyx_arena_cursor = RE2_PTR_ADDR(arena_alloc_top_down(rom_archive_get_unpacked_size(BGM_ROM_ID_MUSYX_PROJ) + rom_archive_get_unpacked_size(BGM_ROM_ID_MUSYX_POOL) + rom_archive_get_unpacked_size(BGM_ROM_ID_MUSYX_SDIR) + BGM_ARENA_ALIGN_PAD));
     if (g_bgm_musyx_arena_cursor & BGM_ALIGN_16_MASK) {
         g_bgm_musyx_arena_cursor = (g_bgm_musyx_arena_cursor + BGM_ALIGN_16_MASK) & ~BGM_ALIGN_16_MASK;
     }
     g_snd_musyx_proj_ptr = g_bgm_musyx_arena_cursor;
-    g_bgm_musyx_arena_cursor += rom_archive_load_entry(BGM_ROM_ID_MUSYX_PROJ, F5_PTR(void, g_bgm_musyx_arena_cursor), 0, &k_tag_snd_proj);
+    g_bgm_musyx_arena_cursor += rom_archive_load_entry(BGM_ROM_ID_MUSYX_PROJ, RE2_PTR(void, g_bgm_musyx_arena_cursor), 0, &k_tag_snd_proj);
     if (g_bgm_musyx_arena_cursor & BGM_ALIGN_16_MASK) {
         g_bgm_musyx_arena_cursor = (g_bgm_musyx_arena_cursor + BGM_ALIGN_16_MASK) & ~BGM_ALIGN_16_MASK;
     }
     g_snd_musyx_pool_ptr = g_bgm_musyx_arena_cursor;
-    g_bgm_musyx_arena_cursor += rom_archive_load_entry(BGM_ROM_ID_MUSYX_POOL, F5_PTR(void, g_bgm_musyx_arena_cursor), 0, &k_tag_snd_pool);
+    g_bgm_musyx_arena_cursor += rom_archive_load_entry(BGM_ROM_ID_MUSYX_POOL, RE2_PTR(void, g_bgm_musyx_arena_cursor), 0, &k_tag_snd_pool);
     if (g_bgm_musyx_arena_cursor & BGM_ALIGN_16_MASK) {
         g_bgm_musyx_arena_cursor = (g_bgm_musyx_arena_cursor + BGM_ALIGN_16_MASK) & ~BGM_ALIGN_16_MASK;
     }
     g_snd_musyx_sdir_ptr = g_bgm_musyx_arena_cursor;
-    g_bgm_musyx_arena_cursor += rom_archive_load_entry(BGM_ROM_ID_MUSYX_SDIR, F5_PTR(void, g_bgm_musyx_arena_cursor), 0, &k_tag_snd_smpdir);
+    g_bgm_musyx_arena_cursor += rom_archive_load_entry(BGM_ROM_ID_MUSYX_SDIR, RE2_PTR(void, g_bgm_musyx_arena_cursor), 0, &k_tag_snd_smpdir);
     if (g_bgm_musyx_arena_cursor & BGM_ALIGN_16_MASK) {
         g_bgm_musyx_arena_cursor = (g_bgm_musyx_arena_cursor + BGM_ALIGN_16_MASK) & ~BGM_ALIGN_16_MASK;
     }
     g_snd_musyx_samp_rom_addr = rom_archive_get_entry_addr(BGM_ROM_ID_MUSYX_SAMP);
-    speech_player_set_bank(F5_PTR(void, rom_archive_get_entry_addr(BGM_ROM_ID_SPEECH_BANK)), NULL);
+    speech_player_set_bank(RE2_PTR(void, rom_archive_get_entry_addr(BGM_ROM_ID_SPEECH_BANK)), NULL);
     sndAddListener(&g_sebank_3d_listener, &g_snd_listener_pos, &g_snd_listener_dir, &g_snd_listener_heading, &k_snd_listener_up_vec, BGM_LISTENER_MIN_DIST_F, BGM_LISTENER_MAX_DIST_F, BGM_LISTENER_MAX_DIST_F, 0, BGM_VOL_MAX);
     bgm_ctrl_reset_channels_and_mode();
 }
@@ -342,8 +342,8 @@ void bgm_ctrl_reset_se_channels(void) {
     g_snd_edh_bank_ptrs.room_dup_ptr = 0;
     g_snd_edh_bank_ptrs.enemy_ptr = 0;
     g_snd_edh_bank_ptrs.room_ptr = 0;
-    g_snd_edh_bank_ptrs.core_ptr = (s32)F5_PTR_ADDR(F5_PTR_GET(g_arena_asset_work_buf, u8) + BGM_ARENA_CORE_EDH_OFS);
-    g_snd_edh_bank_ptrs.weapon_ptr = (s32)F5_PTR_ADDR(F5_PTR_GET(g_arena_asset_work_buf, u8) + BGM_ARENA_WPN_EDH_OFS);
+    g_snd_edh_bank_ptrs.core_ptr = (s32)RE2_PTR_ADDR(RE2_PTR_GET(g_arena_asset_work_buf, u8) + BGM_ARENA_CORE_EDH_OFS);
+    g_snd_edh_bank_ptrs.weapon_ptr = (s32)RE2_PTR_ADDR(RE2_PTR_GET(g_arena_asset_work_buf, u8) + BGM_ARENA_WPN_EDH_OFS);
 }
 
 void bgm_ctrl_clear_non_looping_se(void) {
@@ -419,10 +419,10 @@ void bgm_ctrl_load_player_se_bank(u8 player_id, s32 unused_mode) {
         se_bank_remove_group(4, 1);
         g_snd_se_group_handles[4] = -1;
     }
-    buf = ((s32)F5_PTR_ADDR(F5_PTR_GET(g_arena_asset_work_buf, u8)) + BGM_ARENA_PL_EDH_OFS) & ~BGM_ALIGN_16_MASK;
+    buf = ((s32)RE2_PTR_ADDR(RE2_PTR_GET(g_arena_asset_work_buf, u8)) + BGM_ARENA_PL_EDH_OFS) & ~BGM_ALIGN_16_MASK;
     g_snd_edh_bank_player_ptr = buf;
     do {
-        rom_archive_load_entry(k_bgm_pl_se_edh_rom_ids[player_id], F5_PTR(void, buf), 1, &k_tag_core_edh);
+        rom_archive_load_entry(k_bgm_pl_se_edh_rom_ids[player_id], RE2_PTR(void, buf), 1, &k_tag_core_edh);
         g_snd_se_group_handles[4] = se_bank_push_group(k_bgm_pl_se_group_ids[player_id], 4, 1);
         g_snd_sfx_id_table_ptrs[4] = k_bgm_pl_se_sfx_table_ptrs[player_id];
         task_sleep(1);
@@ -430,7 +430,7 @@ void bgm_ctrl_load_player_se_bank(u8 player_id, s32 unused_mode) {
 }
 
 void bgm_ctrl_load_weapon_se_bank(u8 weapon_id) {
-    u8 *buf = F5_PTR_GET(g_arena_asset_work_buf, u8) + BGM_ARENA_WPN_EDH_OFS;
+    u8 *buf = RE2_PTR_GET(g_arena_asset_work_buf, u8) + BGM_ARENA_WPN_EDH_OFS;
     if (g_snd_se_group_handles[1] >= 0) {
         se_bank_remove_group(5, 1);
         g_snd_se_group_handles[1] = -1;
@@ -445,12 +445,12 @@ void bgm_ctrl_load_weapon_se_bank(u8 weapon_id) {
 void bgm_ctrl_select_stage_bgm_table(void) {
     g_bgm_stage_voice_ready_flag = 0;
     g_bgm_stage_voice_ready_flag = 1;
-    g_bgm_stage_voice_table_ptr = F5_PTR_GET(k_bgm_stage_voice_table_ptrs[(((Re2GameState *)g_game_state)->status_flg & S32_SIGN_BIT) != 0], s32)[((Re2GameState *)g_game_state)->stage_no + 1];
+    g_bgm_stage_voice_table_ptr = RE2_PTR_GET(k_bgm_stage_voice_table_ptrs[(((Re2GameState *)g_game_state)->status_flg & S32_SIGN_BIT) != 0], s32)[((Re2GameState *)g_game_state)->stage_no + 1];
 }
 
 void bgm_ctrl_load_room_se_bank(void) {
     bgm_ctrl_select_stage_bgm_table();
-    g_snd_edh_bank_ptrs.room_ptr = g_snd_edh_bank_ptrs.room_dup_ptr = F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->room_edh_ptr;
+    g_snd_edh_bank_ptrs.room_ptr = g_snd_edh_bank_ptrs.room_dup_ptr = RE2_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->room_edh_ptr;
     bgm_ctrl_clear_non_looping_se();
     task_sleep(1);
     if (g_snd_se_group_handles[2] >= 0) {
@@ -462,21 +462,21 @@ void bgm_ctrl_load_room_se_bank(void) {
         g_snd_se_group_handles[3] = -1;
     }
     if (((Re2GameState *)g_game_state)->sys_flags & BGM_SYS_FLAG_EXTRA_ROOM_SE) {
-        g_snd_sfx_id_table_room_ptr[0] = *F5_PTR_GET(k_bgm_room_se_sfx_table_extra_ptr, s32);
-        g_snd_se_group_handles[2] = se_bank_push_group(*F5_PTR_GET(k_bgm_room_se_group_id_extra_ptr, u16), 6, 1);
+        g_snd_sfx_id_table_room_ptr[0] = *RE2_PTR_GET(k_bgm_room_se_sfx_table_extra_ptr, s32);
+        g_snd_se_group_handles[2] = se_bank_push_group(*RE2_PTR_GET(k_bgm_room_se_group_id_extra_ptr, u16), 6, 1);
     } else {
-        g_snd_sfx_id_table_room_ptr[0] = F5_PTR_GET(k_bgm_room_se_sfx_table_ptrs[((Re2GameState *)g_game_state)->stage_no], s32)[((Re2GameState *)g_game_state)->room_no];
-        g_snd_se_group_handles[2] = se_bank_push_group(F5_PTR_GET(k_bgm_room_se_group_id_ptrs[((Re2GameState *)g_game_state)->stage_no], u16)[((Re2GameState *)g_game_state)->room_no], 6, 1);
+        g_snd_sfx_id_table_room_ptr[0] = RE2_PTR_GET(k_bgm_room_se_sfx_table_ptrs[((Re2GameState *)g_game_state)->stage_no], s32)[((Re2GameState *)g_game_state)->room_no];
+        g_snd_se_group_handles[2] = se_bank_push_group(RE2_PTR_GET(k_bgm_room_se_group_id_ptrs[((Re2GameState *)g_game_state)->stage_no], u16)[((Re2GameState *)g_game_state)->room_no], 6, 1);
     }
-    g_snd_room_reverb_amount = F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->reverb_level << 2;
+    g_snd_room_reverb_amount = RE2_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->reverb_level << 2;
 }
 
 void bgm_ctrl_load_enemy_se_bank(void) {
     u8 idx = ((Re2GameState *)g_game_state)->enemy_se_idx;
 
     if (idx != INVALID_IDX_U8) {
-        g_snd_edh_bank_enemy_ptr[0] = ((s32)F5_PTR_ADDR(F5_PTR_GET(g_arena_asset_work_buf, u8)) + BGM_ARENA_EM_EDH_OFS) & ~BGM_ALIGN_16_MASK;
-        rom_archive_load_entry(k_bgm_em_se_edh_rom_ids[idx], F5_PTR(void, g_snd_edh_bank_enemy_ptr[0]), 1, &k_tag_enem_edt);
+        g_snd_edh_bank_enemy_ptr[0] = ((s32)RE2_PTR_ADDR(RE2_PTR_GET(g_arena_asset_work_buf, u8)) + BGM_ARENA_EM_EDH_OFS) & ~BGM_ALIGN_16_MASK;
+        rom_archive_load_entry(k_bgm_em_se_edh_rom_ids[idx], RE2_PTR(void, g_snd_edh_bank_enemy_ptr[0]), 1, &k_tag_enem_edt);
         task_sleep(1);
         if (g_snd_se_group_handles[3] >= 0) {
             se_bank_remove_group(7, 1);
@@ -511,10 +511,10 @@ void bgm_ctrl_room_prepare_bgm(void) {
         return;
     }
     g_rdt_load_step_counters[g_rdt_load_step_depth]++;
-    F5_PTR_SET(g_bgm_room_track_pair_ptr, BgmPair, &g_room_bgm_table[k_bgm_stage_room_base_offsets[((Re2GameState *)g_game_state)->stage_no]]);
-    F5_PTR_ADD(g_bgm_room_track_pair_ptr, BgmPair, ((Re2GameState *)g_game_state)->room_no);
-    b0 = F5_PTR_GET(g_bgm_room_track_pair_ptr, BgmPair)->main_track;
-    b1 = F5_PTR_GET(g_bgm_room_track_pair_ptr, BgmPair)->sub_track;
+    RE2_PTR_SET(g_bgm_room_track_pair_ptr, BgmPair, &g_room_bgm_table[k_bgm_stage_room_base_offsets[((Re2GameState *)g_game_state)->stage_no]]);
+    RE2_PTR_ADD(g_bgm_room_track_pair_ptr, BgmPair, ((Re2GameState *)g_game_state)->room_no);
+    b0 = RE2_PTR_GET(g_bgm_room_track_pair_ptr, BgmPair)->main_track;
+    b1 = RE2_PTR_GET(g_bgm_room_track_pair_ptr, BgmPair)->sub_track;
     g_rdt_load_step_counters[g_rdt_load_step_depth]++;
     while (g_snd_bgm_fade_state != 0) {
         task_sleep(1);
@@ -577,7 +577,7 @@ void bgm_ctrl_room_prepare_bgm(void) {
         }
     }
     g_rdt_load_step_depth--;
-    *(BgmPair *)g_bgm_cur_room_track_pair = *F5_PTR_GET(g_bgm_room_track_pair_ptr, BgmPair);
+    *(BgmPair *)g_bgm_cur_room_track_pair = *RE2_PTR_GET(g_bgm_room_track_pair_ptr, BgmPair);
 }
 
 void bgm_ctrl_room_fadeout_bgm(void) {
@@ -587,9 +587,9 @@ void bgm_ctrl_room_fadeout_bgm(void) {
     if (((Re2GameState *)g_game_state)->sys_flags & BGM_SYS_FLAG_MUTE_ROOM_BGM) {
         return;
     }
-    F5_PTR_SET(g_bgm_room_track_pair_ptr, BgmPair, &g_room_bgm_table[k_bgm_stage_room_base_offsets[((Re2GameState *)g_game_state)->stage_no]]);
-    p = F5_PTR_GET(g_bgm_room_track_pair_ptr, u8) + ((Re2GameState *)g_game_state)->room_no * 2;
-    F5_PTR_SET(g_bgm_room_track_pair_ptr, BgmPair, (BgmPair *)p);
+    RE2_PTR_SET(g_bgm_room_track_pair_ptr, BgmPair, &g_room_bgm_table[k_bgm_stage_room_base_offsets[((Re2GameState *)g_game_state)->stage_no]]);
+    p = RE2_PTR_GET(g_bgm_room_track_pair_ptr, u8) + ((Re2GameState *)g_game_state)->room_no * 2;
+    RE2_PTR_SET(g_bgm_room_track_pair_ptr, BgmPair, (BgmPair *)p);
     if ((p[0] & BIT_MASK_6) != (g_bgm_cur_room_track_pair[0] & BIT_MASK_6)) {
         sndmgr_fade_out_bgm(BGM_FADE_DURATION_FRAMES, BGM_FADE_MAIN_RATE);
         return;

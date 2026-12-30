@@ -371,17 +371,17 @@ struct MothWork {
     u8 pad_1f8[0x0E];
     Re2I8 phase_a; /* 0x206 */
     Re2I8 phase_b; /* 0x207 */
-    F5_PTR_CELL(Re2ShadowSlot) shadow_slot; /* 0x208 */
+    RE2_PTR_CELL(Re2ShadowSlot) shadow_slot; /* 0x208 */
     u8 pad_20c[8];
-    F5_PTR_CELL(s32) anim_event_flags; /* 0x214 */
+    RE2_PTR_CELL(s32) anim_event_flags; /* 0x214 */
     s32 anim_bank_b; /* 0x218 */
     u8 pad_21c[8];
     s32 grab_anim_bank_a; /* 0x224 */
     s32 grab_anim_bank_b; /* 0x228 */
     u8 pad_22c[8];
-    F5_PTR_CELL(Re2PartsWork) parts; /* 0x234 */
+    RE2_PTR_CELL(Re2PartsWork) parts; /* 0x234 */
     u8 pad_238[0x18];
-    F5_PTR_CELL(MothWork) target_actor; /* 0x250 */
+    RE2_PTR_CELL(MothWork) target_actor; /* 0x250 */
     u8 pad_254[8];
     Re2I8 move_flags; /* 0x25c */
     s8 move_sub_flg; /* 0x25d */
@@ -412,33 +412,33 @@ typedef void (*MothDeathFn)(void *, s32, s32);
 typedef s32 (*MothWingStateFn)(void *, void *);
 
 typedef void (*k_moth_main_state_tbl_PcFn)(MothWork *, s32, s32);
-extern F5_FPTR_CELL(k_moth_main_state_tbl_PcFn) k_moth_main_state_tbl[];
+extern RE2_FPTR_CELL(k_moth_main_state_tbl_PcFn) k_moth_main_state_tbl[];
 typedef void (*k_moth_ai_state_tbl_PcFn)(void *, s32, s32);
-extern F5_FPTR_CELL(k_moth_ai_state_tbl_PcFn) k_moth_ai_state_tbl[];
+extern RE2_FPTR_CELL(k_moth_ai_state_tbl_PcFn) k_moth_ai_state_tbl[];
 extern u8 k_moth_far_action_tbl[];
 extern u8 k_moth_close_action_tbl[];
-extern F5_FPTR_CELL(MothStateFn) k_moth_swoop_state_tbl;
+extern RE2_FPTR_CELL(MothStateFn) k_moth_swoop_state_tbl;
 extern s16 k_moth_takeoff_param_tbl[];
-extern F5_FPTR_CELL(MothFn0) k_moth_grab_state_tbl;
+extern RE2_FPTR_CELL(MothFn0) k_moth_grab_state_tbl;
 extern u8 k_moth_grab_drain_part_tbl[];
 extern u16 k_moth_crawl_wobble_pitch_tbl[];
-extern F5_FPTR_CELL(MothFn0) k_moth_wall_perch_state_tbl;
+extern RE2_FPTR_CELL(MothFn0) k_moth_wall_perch_state_tbl;
 extern u8 k_moth_wall_perch_jitter_tbl[];
-extern F5_FPTR_CELL(MothFn0) k_moth_wall_ambush_state_tbl;
+extern RE2_FPTR_CELL(MothFn0) k_moth_wall_ambush_state_tbl;
 typedef void (*k_moth_arc_fly_state_tbl_PcFn)(void *, s32, s32);
-extern F5_FPTR_CELL(k_moth_arc_fly_state_tbl_PcFn) k_moth_arc_fly_state_tbl[];
-extern F5_FPTR_CELL(MothFn0) k_moth_damage_weapon_tbl[];
+extern RE2_FPTR_CELL(k_moth_arc_fly_state_tbl_PcFn) k_moth_arc_fly_state_tbl[];
+extern RE2_FPTR_CELL(MothFn0) k_moth_damage_weapon_tbl[];
 extern u8 k_moth_weapon_fx_id_tbl[];
 extern u8 k_moth_weapon_wing_fx_tbl[];
-extern F5_FPTR_CELL(MothStateFn) k_moth_knockdown_state_tbl;
+extern RE2_FPTR_CELL(MothStateFn) k_moth_knockdown_state_tbl;
 typedef void (*k_moth_flame_dmg_state_tbl_PcFn)(void *, s32, s32);
-extern F5_FPTR_CELL(k_moth_flame_dmg_state_tbl_PcFn) k_moth_flame_dmg_state_tbl[];
+extern RE2_FPTR_CELL(k_moth_flame_dmg_state_tbl_PcFn) k_moth_flame_dmg_state_tbl[];
 extern s32 k_moth_scorch_tint_tbl[];
-extern F5_FPTR_CELL(MothStateFn) k_moth_flamethrower_state_tbl;
-extern F5_FPTR_CELL(MothFn0) k_moth_death_weapon_tbl[];
-extern F5_FPTR_CELL(MothFn0) k_moth_death_flame_state_tbl;
+extern RE2_FPTR_CELL(MothStateFn) k_moth_flamethrower_state_tbl;
+extern RE2_FPTR_CELL(MothFn0) k_moth_death_weapon_tbl[];
+extern RE2_FPTR_CELL(MothFn0) k_moth_death_flame_state_tbl;
 extern u8 k_moth_pl_grab_fx_part_tbl[];
-extern F5_FPTR_CELL(MothWingStateFn) k_moth_wing_state_tbl;
+extern RE2_FPTR_CELL(MothWingStateFn) k_moth_wing_state_tbl;
 extern s32 k_gte_identity_mtx;
 extern s16 k_moth_wing_fx_ofs_tbl[];
 
@@ -476,7 +476,7 @@ void moth_set_hitbox_mode(void *work_ptr, s32 perched);
 extern u8 g_game_state[];
 extern u8 g_player_actor[];
 extern u8 k_moth_esp_def_tbl[];
-extern F5_FPTR_CELL(MothDeathFn) k_moth_death_std_state_tbl;
+extern RE2_FPTR_CELL(MothDeathFn) k_moth_death_std_state_tbl;
 
 extern void actor_apply_local_vel_xz(void *, s32);
 extern void actor_apply_local_vel_yz(void *, s32, s32);
@@ -508,7 +508,7 @@ void moth_main(MothWork *work) {
     if (sub->sfx_cooldown != 0) {
         sub->sfx_cooldown--;
     }
-    F5_FPTR_GET(k_moth_main_state_tbl[work->state.b.main], k_moth_main_state_tbl_PcFn)(work, work->anim_bank_a, work->anim_bank_b);
+    RE2_FPTR_GET(k_moth_main_state_tbl[work->state.b.main], k_moth_main_state_tbl_PcFn)(work, work->anim_bank_a, work->anim_bank_b);
     moth_update_wings(work);
     if (sub->spark_timer.u != 0) {
         u8 r = actor_rand_u8() & 3;
@@ -555,9 +555,9 @@ void moth_init(MothWork *work, s32 anim_bank, s32 anim_data) {
     work->hp_thresh_b = third;
     work->hp_thresh_c = third;
     shadow_alloc_slot(&work->shadow_slot, 0, MOTH_SHADOW_PACKED_SIZE, 0, &work->pos_x.w);
-    F5_PTR_SET(work->target_actor, MothWork, (MothWork *)g_player_actor);
+    RE2_PTR_SET(work->target_actor, MothWork, (MothWork *)g_player_actor);
     work->move_flags.s = 1;
-    p = F5_PTR_GET(work->parts, Re2PartsWork);
+    p = RE2_PTR_GET(work->parts, Re2PartsWork);
     work->move_sub_flg = 0;
     p->cur_rot_z = 8;
     p->ik_limit_c = MOTH_WING_AMP_INIT;
@@ -576,7 +576,7 @@ void moth_init(MothWork *work, s32 anim_bank, s32 anim_data) {
     work->col_h = MOTH_COL_HEIGHT;
     work->detect_range = MOTH_DETECT_RANGE;
     moth_set_hitbox_mode(work, 0);
-    p = &F5_PTR_GET(work->parts, Re2PartsWork)[13];
+    p = &RE2_PTR_GET(work->parts, Re2PartsWork)[13];
     for (i = 0; i < 4; i++) {
         p->flags |= MOTH_PART_WING_BACKUP_FLG;
         p++;
@@ -587,15 +587,15 @@ void moth_init(MothWork *work, s32 anim_bank, s32 anim_data) {
     if (work->attr_flags & MOTH_ATTR_PERCH_START_FLG) {
         work->state.b.sub = MOTH_AI_STATE_PERCHED;
         work->anim_state = MOTH_ANIM_PERCHED_IDLE;
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
         work->extra.perched_flag.s = 1;
         work->extra.airborne_flag.s = 1;
         work->ai_timer = 0;
     } else {
         work->anim_state = 0;
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
     }
-    F5_PTR_SET(((Re2GameState *)g_game_state)->player_grab_cb_18340, void, moth_player_grabbed_cb);
+    RE2_PTR_SET(((Re2GameState *)g_game_state)->player_grab_cb_18340, void, moth_player_grabbed_cb);
 }
 
 void moth_ai_dispatch(MothWork *work, s32 anim_bank, s32 anim_data) {
@@ -605,7 +605,7 @@ void moth_ai_dispatch(MothWork *work, s32 anim_bank, s32 anim_data) {
     if (extra->attack_cooldown.u != 0) {
         extra->attack_cooldown.u--;
     }
-    F5_FPTR_GET(k_moth_ai_state_tbl[work->state.b.sub], k_moth_ai_state_tbl_PcFn)(work, anim_bank, anim_data);
+    RE2_FPTR_GET(k_moth_ai_state_tbl[work->state.b.sub], k_moth_ai_state_tbl_PcFn)(work, anim_bank, anim_data);
     extra->saved_r1 = work->state.b.sub;
     extra->saved_r2 = work->state.b.step;
     extra->saved_r3 = work->state.b.sub_step;
@@ -633,7 +633,7 @@ void moth_idle_wait(MothWork *work, s32 anim_bank, s32 anim_data) {
         work->extra.quick_idle_flag.u = 0U;
         work->anim_state = MOTH_ANIM_IDLE;
     }
-    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
+    skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
     rem_timer = work->timer.u - 1;
     work->timer.u = rem_timer;
     if ((rem_timer << MOTH_TIMER_U16_SHIFT) == 0) {
@@ -681,7 +681,7 @@ void moth_choose_action(MothWork *work, s32 anim_bank, s32 anim_data) {
     work->state.h.lo.s = 0;
     work->rot_x.s = 0;
     moth_check_wall_flee(work);
-    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
+    skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
 }
 
 void moth_check_wall_flee(void *work_ptr) {
@@ -693,8 +693,8 @@ void moth_check_wall_flee(void *work_ptr) {
 
 void moth_swoop_dispatch(MothWork *work, s32 anim_bank, s32 anim_data) {
 
-    F5_FPTR_GET((&k_moth_swoop_state_tbl)[work->state.b.step], MothStateFn)(work, anim_bank, anim_data);
-    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
+    RE2_FPTR_GET((&k_moth_swoop_state_tbl)[work->state.b.step], MothStateFn)(work, anim_bank, anim_data);
+    skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
     actor_trigger_anim_sfx(work);
 }
 
@@ -744,7 +744,7 @@ void moth_swoop_glide(Re2Actor *work) {
     s32 v;
 
     if (work->target_partner != 0) {
-        pl = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], Re2Actor);
+        pl = RE2_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], Re2Actor);
     } else {
         pl = (Re2Actor *)g_player_actor;
     }
@@ -828,7 +828,7 @@ void moth_land_recover(MothWork *work) {
 }
 
 void moth_grab_dispatch(MothWork *work) {
-    F5_FPTR_GET((&k_moth_grab_state_tbl)[work->state.b.step], MothFn0)();
+    RE2_FPTR_GET((&k_moth_grab_state_tbl)[work->state.b.step], MothFn0)();
 }
 
 void moth_grab_start(MothWork *work) {
@@ -840,7 +840,7 @@ void moth_grab_start(MothWork *work) {
     work->state.h.lo.s = MOTH_SUB_STEP_1;
     work->be_flg |= 2;
     work->invuln_flags |= MOTH_INVULN_GRAB_FLG;
-    F5_PTR_SET(((MothWork *)g_player_actor)->target_actor, MothWork, work);
+    RE2_PTR_SET(((MothWork *)g_player_actor)->target_actor, MothWork, work);
     ((MothWork *)g_player_actor)->grab_anim_bank_a = work->grab_anim_bank_a;
     ((MothWork *)g_player_actor)->state.uw = MOTH_RTN_PLAYER_GRAB;
     ((MothWork *)g_player_actor)->grab_anim_bank_b = work->grab_anim_bank_b;
@@ -865,13 +865,13 @@ void moth_grab_latch_drain(MothWork *work, s32 anim_bank, s32 anim_data) {
 
 
     if (work->state.b.sub_step == 0) {
-        if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X) != 0) {
+        if (skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X) != 0) {
             work->state.b.sub_step = 1;
             work->timer.s = MOTH_GRAB_LATCH_TIMER;
             work->phase_b.s = MOTH_GRAB_LATCH_TIMER;
             work->phase_a.u = 0;
             work->anim_state = MOTH_ANIM_GRAB_DRAIN;
-            skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
+            skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
             ((Re2GameState *)g_game_state)->player_routine_2 = 1;
         }
         actor_apply_local_vel_xz(work, 0);
@@ -890,7 +890,7 @@ void moth_grab_latch_drain(MothWork *work, s32 anim_bank, s32 anim_data) {
     if (!(actor_rand_u8() & 7)) {
         moth_spawn_part_fx(work, k_moth_grab_drain_part_tbl[actor_rand_u8() & 3], 2);
     }
-    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
+    skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
     actor_trigger_anim_sfx(work);
     work->pos_y.w += (work->phase_a.u++ & 2) ? MOTH_GRAB_WOBBLE_Y : -MOTH_GRAB_WOBBLE_Y;
     if (!(work->phase_a.u & 3)) {
@@ -938,7 +938,7 @@ void moth_grab_release_fall(MothWork *work, s32 anim_bank, s32 anim_data) {
                 }
             }
         }
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
         break;
     case MOTH_GRAB_FALL_RECOVER:
         if (--work->timer.s == 0) {
@@ -946,7 +946,7 @@ void moth_grab_release_fall(MothWork *work, s32 anim_bank, s32 anim_data) {
             work->state.h.lo.u = 0;
             work->extra.attack_cooldown.u = MOTH_ATTACK_COOLDOWN_STD;
         }
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
         break;
     }
 }
@@ -957,7 +957,7 @@ void moth_turn_in_place(MothWork *work, s32 anim_bank, s32 anim_data) {
     s16 turn;
 
     if (work->extra.target_partner.u != 0) {
-        target = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], MothWork);
+        target = RE2_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], MothWork);
     } else {
         target = (MothWork *)g_player_actor;
     }
@@ -1008,7 +1008,7 @@ void moth_turn_in_place(MothWork *work, s32 anim_bank, s32 anim_data) {
         work->state.h.lo.s = 0;
     }
     moth_check_wall_flee(work);
-    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
+    skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
     actor_trigger_anim_sfx(work);
 }
 
@@ -1030,7 +1030,7 @@ void moth_crawl_step(MothWork *work, s32 anim_bank, s32 anim_data) {
     work->rot_x.u = k_moth_crawl_wobble_pitch_tbl[(work->timer.u & MOTH_CRAWL_WOBBLE_MASK) >> 1];
     spd = (sub->wing_state & 1) ? MOTH_CRAWL_SPD_WINGLESS : MOTH_CRAWL_SPD_WINGED;
     work->vel_x.u = spd;
-    if (!(*F5_PTR_GET(work->anim_event_flags, s32) & MOTH_ANIM_EVENT_STEP_BIT)) {
+    if (!(*RE2_PTR_GET(work->anim_event_flags, s32) & MOTH_ANIM_EVENT_STEP_BIT)) {
         work->vel_x.u = spd >> 1;
     }
     actor_apply_local_vel_xz(work, 0);
@@ -1079,7 +1079,7 @@ void moth_crawl_approach(MothWork *work, s32 anim_bank, s32 anim_data) {
         work->state.h.lo.u = 0;
     }
     moth_check_wall_flee(work);
-    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
+    skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
     actor_trigger_anim_sfx(work);
 }
 
@@ -1092,7 +1092,7 @@ void moth_turn_toward_wall(MothWork *work, s32 anim_bank, s32 anim_data) {
     u8 idx;
 
     if (work->extra.target_partner.u != 0) {
-        a3 = (MothWork *)F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], void);
+        a3 = (MothWork *)RE2_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], void);
     } else {
         a3 = (MothWork *)g_player_actor;
     }
@@ -1132,11 +1132,11 @@ void moth_turn_toward_wall(MothWork *work, s32 anim_bank, s32 anim_data) {
         work->extra.approach_stage.s = 1;
         work->rot_y.s = work->timer.s;
     }
-    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
+    skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
 }
 
 void moth_wall_perch_dispatch(MothWork *work) {
-    F5_FPTR_GET((&k_moth_wall_perch_state_tbl)[work->state.b.step], MothFn0)();
+    RE2_FPTR_GET((&k_moth_wall_perch_state_tbl)[work->state.b.step], MothFn0)();
 }
 
 s32 moth_wall_perch_cling(MothWork *work, s32 anim_bank, s32 anim_data) {
@@ -1150,7 +1150,7 @@ s32 moth_wall_perch_cling(MothWork *work, s32 anim_bank, s32 anim_data) {
         work->extra.perched_flag.s = 1;
         work->rot_x.s = 0;
     }
-    anim_done = skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
+    anim_done = skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
     if (anim_done != 0) {
         work->state.h.lo.s = MOTH_SUB_STEP_1;
         work->be_flg |= 4;
@@ -1159,7 +1159,7 @@ s32 moth_wall_perch_cling(MothWork *work, s32 anim_bank, s32 anim_data) {
         actor_apply_local_vel_xz(work, 0);
         work->anim_state = MOTH_ANIM_PERCHED_IDLE;
         work->rot_z.u -= ANGLE_90;
-        anim_done = skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
+        anim_done = skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
     }
     return anim_done;
 }
@@ -1182,7 +1182,7 @@ void moth_wall_perch_wait(MothWork *work, s32 anim_bank, s32 anim_data) {
     if (((rem_timer << MOTH_TIMER_U16_SHIFT) == 0) || (work->extra.flee_trigger != 0)) {
         work->state.h.lo.s = MOTH_SUB_STEP_2;
     }
-    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
+    skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
 }
 
 void moth_wall_perch_drop(MothWork *work, s32 anim_bank, s32 anim_data) {
@@ -1230,7 +1230,7 @@ void moth_wall_perch_drop(MothWork *work, s32 anim_bank, s32 anim_data) {
             work->pos_y.w = work->floor_y;
         }
     }
-    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
+    skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
     actor_trigger_anim_sfx(work);
 }
 
@@ -1274,7 +1274,7 @@ void moth_hover_poison_dust(MothWork *work, s32 anim_bank, s32 anim_data) {
                 }
             }
         }
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
         if (work->aux_timer.s < 6) {
             sv1.vx = work->pos_x.h.lo;
             sv1.vy = work->pos_y.h.lo;
@@ -1292,7 +1292,7 @@ void moth_hover_poison_dust(MothWork *work, s32 anim_bank, s32 anim_data) {
         if (work->pos_y.w < work->floor_y) {
             work->pos_y.w += MOTH_HOVER_VERT_STEP;
         }
-        if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X) != 0) {
+        if (skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X) != 0) {
             work->extra.airborne_flag.s = 0;
             work->state.sb.ssub = 1;
             work->state.h.lo.s = 0;
@@ -1334,7 +1334,7 @@ void moth_crawl_pursue(MothWork *work, s32 anim_bank, s32 anim_data) {
             work->rot_y.u += turn;
             work->rot_x.u = k_moth_crawl_wobble_pitch_tbl[(work->timer.s >> 1) & 7];
             work->vel_x.s = MOTH_CRAWL_SPD_WINGED;
-            if (!(*F5_PTR_GET(work->anim_event_flags, u32) & MOTH_ANIM_EVENT_STEP_BIT)) {
+            if (!(*RE2_PTR_GET(work->anim_event_flags, u32) & MOTH_ANIM_EVENT_STEP_BIT)) {
                 work->vel_x.s = MOTH_CRAWL_SPD_SLOW;
             }
             actor_apply_local_vel_xz(work, 0);
@@ -1366,12 +1366,12 @@ void moth_crawl_pursue(MothWork *work, s32 anim_bank, s32 anim_data) {
             ((Re2GameState *)g_game_state)->ivy_global_flg |= MOTH_GLOBAL_GRAB_LOCK_FLG;
         }
     }
-    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
+    skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
     actor_trigger_anim_sfx(work);
 }
 
 void moth_wall_ambush_dispatch(MothWork *work) {
-    F5_FPTR_GET((&k_moth_wall_ambush_state_tbl)[work->state.b.step], MothFn0)();
+    RE2_FPTR_GET((&k_moth_wall_ambush_state_tbl)[work->state.b.step], MothFn0)();
 }
 
 s32 moth_wall_ambush_setup(MothWork *work, s32 anim_bank, s32 anim_data) {
@@ -1385,7 +1385,7 @@ s32 moth_wall_ambush_setup(MothWork *work, s32 anim_bank, s32 anim_data) {
     actor_apply_local_vel_xz(work, 0);
     work->rot_z.s = -ANGLE_90;
     work->anim_state = MOTH_ANIM_PERCHED_IDLE;
-    return skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
+    return skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
 }
 
 s32 moth_wall_ambush_wait(MothWork *work, s32 anim_bank, s32 anim_data) {
@@ -1397,13 +1397,13 @@ s32 moth_wall_ambush_wait(MothWork *work, s32 anim_bank, s32 anim_data) {
     if ((work->ai_timer != 0) || (work->extra.flee_trigger != 0)) {
         work->state.h.lo.s = MOTH_SUB_STEP_2;
     }
-    return skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
+    return skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
 }
 
 void moth_arc_fly_dispatch(MothWork *work, s32 anim_bank, s32 anim_data) {
 
-    F5_FPTR_GET(k_moth_arc_fly_state_tbl[work->state.b.step], k_moth_arc_fly_state_tbl_PcFn)(work, anim_bank, anim_data);
-    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_2X);
+    RE2_FPTR_GET(k_moth_arc_fly_state_tbl[work->state.b.step], k_moth_arc_fly_state_tbl_PcFn)(work, anim_bank, anim_data);
+    skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_2X);
     actor_trigger_anim_sfx(work);
 }
 
@@ -1413,7 +1413,7 @@ void moth_arc_fly_glide(MothWork *work) {
     s32 vy;
 
     if (work->extra.target_partner.u != 0) {
-        target = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], MothWork);
+        target = RE2_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], MothWork);
     } else {
         target = (MothWork *)g_player_actor;
     }
@@ -1517,7 +1517,7 @@ void moth_arc_fly_recover(MothWork *work) {
         }
     case MOTH_ARC_REC_STEP:
         work->vel_x.s = MOTH_CRAWL_SPD_WINGED;
-        if (!(*F5_PTR_GET(work->anim_event_flags, s32) & MOTH_ANIM_EVENT_STEP_BIT)) {
+        if (!(*RE2_PTR_GET(work->anim_event_flags, s32) & MOTH_ANIM_EVENT_STEP_BIT)) {
             work->vel_x.s = MOTH_CRAWL_SPD_SLOW;
         }
         actor_apply_local_vel_xz(work, 0);
@@ -1571,13 +1571,13 @@ void moth_crawl_chase_long(MothWork *work, s32 anim_bank, s32 anim_data) {
         work->state.h.lo.u = 0;
     }
     moth_check_wall_flee(work);
-    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
+    skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
     actor_trigger_anim_sfx(work);
 }
 
 void moth_damage_dispatch(MothWork *work) {
     work->rot_x.s = 0;
-    F5_FPTR_GET(k_moth_damage_weapon_tbl[work->state.b.sub - 1], MothFn0)();
+    RE2_FPTR_GET(k_moth_damage_weapon_tbl[work->state.b.sub - 1], MothFn0)();
 }
 
 void moth_damage_light(void *work_ptr, s32 anim_bank, s32 anim_data) {
@@ -1601,7 +1601,7 @@ void moth_damage_light(void *work_ptr, s32 anim_bank, s32 anim_data) {
     ((MothWork *)work_ptr)->vel_x.u = p->saved_vel_x.u;
     ((MothWork *)work_ptr)->vel_y.u = p->saved_vel_y.u;
     ((MothWork *)work_ptr)->vel_z.u = p->saved_vel_z;
-    F5_FPTR_GET(k_moth_ai_state_tbl[((MothWork *)work_ptr)->state.b.sub], k_moth_ai_state_tbl_PcFn)(work_ptr, anim_bank, anim_data);
+    RE2_FPTR_GET(k_moth_ai_state_tbl[((MothWork *)work_ptr)->state.b.sub], k_moth_ai_state_tbl_PcFn)(work_ptr, anim_bank, anim_data);
     p->saved_r1 = ((MothWork *)work_ptr)->state.b.sub;
     p->saved_r2 = ((MothWork *)work_ptr)->state.b.step;
     p->saved_r3 = ((MothWork *)work_ptr)->state.b.sub_step;
@@ -1635,9 +1635,9 @@ void moth_damage_knockdown_dispatch(MothWork *work, s32 anim_bank, s32 anim_data
     MothAiExtra *extra;
 
     extra = &work->extra;
-    ((MothFn0)F5_FPTR_GET((&k_moth_knockdown_state_tbl)[work->state.b.step], MothStateFn))();
+    ((MothFn0)RE2_FPTR_GET((&k_moth_knockdown_state_tbl)[work->state.b.step], MothStateFn))();
     if (work->state.b.step != 0) {
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
     }
     extra->saved_vel_x.u = work->vel_x.u;
     extra->saved_vel_y.u = work->vel_y.u;
@@ -1656,7 +1656,7 @@ void moth_damage_knockdown_start(MothWork *work, s32 anim_bank, s32 anim_data) {
         work->extra.wing_step.s = 0;
         work->anim_state = MOTH_ANIM_KNOCKDOWN;
         work->extra.wing_state |= MOTH_WING_STATE_FLAP_FLG;
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
         work->state.w = RE2_RTN_MOVE_0;
         extra->quick_idle_flag.s = 1;
         extra->attack_cooldown.s = 0;
@@ -1685,7 +1685,7 @@ void moth_damage_fall_setup(MothWork *work, s32 anim_bank, s32 anim_data) {
     MothAiExtra *s;
 
     if (work->extra.target_partner.u != 0) {
-        target = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], MothWork);
+        target = RE2_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], MothWork);
     } else {
         target = (MothWork *)g_player_actor;
     }
@@ -1706,7 +1706,7 @@ void moth_damage_fall_setup(MothWork *work, s32 anim_bank, s32 anim_data) {
     if (((u8 *)&work->anim_state)[0] != 4) {
         work->anim_state = MOTH_ANIM_AIR_HOVER;
     }
-    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
+    skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
     work->extra.sfx_suppress = 0;
 }
 
@@ -1723,15 +1723,15 @@ void moth_damage_heavy_hit(MothWork *work, s32 anim_bank, s32 anim_data) {
         moth_damage_knockdown_start(work, anim_bank, anim_data);
         return;
     }
-    F5_FPTR_GET((&k_moth_knockdown_state_tbl)[work->state.b.step], MothStateFn)(work, anim_bank, anim_data);
-    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
+    RE2_FPTR_GET((&k_moth_knockdown_state_tbl)[work->state.b.step], MothStateFn)(work, anim_bank, anim_data);
+    skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
 }
 
 void moth_damage_flame_dispatch(MothWork *work, s32 anim_bank, s32 anim_data) {
 
-    F5_FPTR_GET(k_moth_flame_dmg_state_tbl[work->state.b.step], k_moth_flame_dmg_state_tbl_PcFn)(work, anim_bank, anim_data);
+    RE2_FPTR_GET(k_moth_flame_dmg_state_tbl[work->state.b.step], k_moth_flame_dmg_state_tbl_PcFn)(work, anim_bank, anim_data);
     if (work->state.b.step != 3) {
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
     }
     work->extra.saved_vel_x.u = work->vel_x.u;
     work->extra.saved_vel_y.u = work->vel_y.u;
@@ -1757,7 +1757,7 @@ void moth_damage_flame_scorch(MothWork *work, s32 anim_bank, s32 anim_data) {
     }
     if (work->extra.scorch_hp == 0) {
         for (part_idx = 3; part_idx < 7U; part_idx++) {
-            u8 *p = F5_PTR_GET(work->parts, u8) + MOTH_PART_TINT_OFS;
+            u8 *p = RE2_PTR_GET(work->parts, u8) + MOTH_PART_TINT_OFS;
             (*(s32 *)(p + (part_idx * MOTH_PART_STRIDE))) = k_moth_scorch_tint_tbl[(s8)(work->extra.scorch_hp / MOTH_SCORCH_STAGE_DIV)];
         }
     }
@@ -1794,7 +1794,7 @@ void moth_damage_burn_wings_off(MothWork *work) {
         t0->wing_state |= MOTH_WING_STATE_FLAP_FLG;
         if (t0->scorch_hp == 0) {
             for (i = 3; i < 7; i++) {
-                p = &F5_PTR_GET(work->parts, Re2PartsWork)[i];
+                p = &RE2_PTR_GET(work->parts, Re2PartsWork)[i];
                 p->scale_z = MOTH_BURN_SCALE_INIT;
                 p->scale_y = MOTH_BURN_SCALE_INIT;
                 p->scale_x = MOTH_BURN_SCALE_INIT;
@@ -1804,7 +1804,7 @@ void moth_damage_burn_wings_off(MothWork *work) {
         }
     case MOTH_BURN_WINGS_SHRINK:
         for (i = 3; i < 7; i++) {
-            p = &F5_PTR_GET(work->parts, Re2PartsWork)[i];
+            p = &RE2_PTR_GET(work->parts, Re2PartsWork)[i];
             p->scale_x -= MOTH_BURN_SCALE_STEP;
             p->scale_y -= MOTH_BURN_SCALE_STEP;
             p->scale_z -= MOTH_BURN_SCALE_STEP;
@@ -1815,8 +1815,8 @@ void moth_damage_burn_wings_off(MothWork *work) {
         break;
     case MOTH_BURN_WINGS_SWAP:
         if (work->extra.scorch_hp == 0) {
-            Re2PartsWork *src = &F5_PTR_GET(work->parts, Re2PartsWork)[13];
-            Re2PartsWork *dst = &F5_PTR_GET(work->parts, Re2PartsWork)[3];
+            Re2PartsWork *src = &RE2_PTR_GET(work->parts, Re2PartsWork)[13];
+            Re2PartsWork *dst = &RE2_PTR_GET(work->parts, Re2PartsWork)[3];
             for (i = 0; i < 4; i++, src++, dst++) {
                 dst->flags &= ~MOTH_PART_SCALE_ENABLE_FLG;
                 dst->tex_param_3 = src->tex_param_3;
@@ -1855,8 +1855,8 @@ void moth_damage_acid_hit(MothWork *work, s32 anim_bank, s32 anim_data) {
         moth_damage_knockdown_start(work, anim_bank, anim_data);
         return;
     }
-    F5_FPTR_GET((&k_moth_knockdown_state_tbl)[work->state.b.step], MothStateFn)(work, anim_bank, anim_data);
-    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
+    RE2_FPTR_GET((&k_moth_knockdown_state_tbl)[work->state.b.step], MothStateFn)(work, anim_bank, anim_data);
+    skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
 }
 
 void moth_damage_spark_hit(MothWork *work, s32 anim_bank, s32 anim_data) {
@@ -1866,15 +1866,15 @@ void moth_damage_spark_hit(MothWork *work, s32 anim_bank, s32 anim_data) {
         work->extra.spark_timer.s = MOTH_SPARK_TIMER_HIT;
         return;
     }
-    F5_FPTR_GET((&k_moth_knockdown_state_tbl)[work->state.b.step], MothStateFn)(work, anim_bank, anim_data);
-    skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
+    RE2_FPTR_GET((&k_moth_knockdown_state_tbl)[work->state.b.step], MothStateFn)(work, anim_bank, anim_data);
+    skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
 }
 
 void moth_damage_flamethrower_dispatch(MothWork *work, s32 anim_bank, s32 anim_data) {
 
-    F5_FPTR_GET((&k_moth_flamethrower_state_tbl)[work->state.b.step], MothStateFn)(work, anim_bank, anim_data);
+    RE2_FPTR_GET((&k_moth_flamethrower_state_tbl)[work->state.b.step], MothStateFn)(work, anim_bank, anim_data);
     if (work->state.b.step != 3) {
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
     }
     work->extra.saved_vel_x.u = work->vel_x.u;
     work->extra.saved_vel_y.u = work->vel_y.u;
@@ -1906,7 +1906,7 @@ void moth_damage_flamethrower_burn(MothWork *work, s32 anim_bank, s32 anim_data)
     work->extra.prev_weapon_id = work->state.b.sub;
     if (work->extra.scorch_hp == 0) {
         for (i = 3; i < 7; i++) {
-            p = (Re2PartsWork *)((u8 *)F5_PTR_GET(work->parts, Re2PartsWork) + (u32)(i * sizeof(Re2PartsWork)));
+            p = (Re2PartsWork *)((u8 *)RE2_PTR_GET(work->parts, Re2PartsWork) + (u32)(i * sizeof(Re2PartsWork)));
             p->tint_color = k_moth_scorch_tint_tbl[(s8)(work->extra.scorch_hp / MOTH_SCORCH_STAGE_DIV)];
         }
     }
@@ -1928,13 +1928,13 @@ void moth_damage_flamethrower_burn(MothWork *work, s32 anim_bank, s32 anim_data)
 
 void moth_death_dispatch(MothWork *work) {
     work->rot_x.s = 0;
-    F5_FPTR_GET(k_moth_death_weapon_tbl[work->state.b.sub - 1], MothFn0)();
+    RE2_FPTR_GET(k_moth_death_weapon_tbl[work->state.b.sub - 1], MothFn0)();
     actor_set_defeated_flag(work);
 }
 
 void moth_death_standard_dispatch(MothWork *work) {
 
-    ((MothFn0)F5_FPTR_GET((&k_moth_death_std_state_tbl)[work->state.b.step], MothDeathFn))();
+    ((MothFn0)RE2_FPTR_GET((&k_moth_death_std_state_tbl)[work->state.b.step], MothDeathFn))();
 }
 
 void moth_death_start(void *work_ptr, s32 anim_bank, s32 anim_data) {
@@ -1958,7 +1958,7 @@ void moth_death_start(void *work_ptr, s32 anim_bank, s32 anim_data) {
 void moth_death_air_fall(void *work_ptr, s32 anim_bank, s32 anim_data) {
 
     moth_swoop_glide((void *)work_ptr);
-    skelanim_step_euler_keyframe(work_ptr, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
+    skelanim_step_euler_keyframe(work_ptr, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
 }
 
 void moth_death_ground_collapse(void *work_ptr, s32 anim_bank, s32 anim_data) {
@@ -1969,7 +1969,7 @@ void moth_death_ground_collapse(void *work_ptr, s32 anim_bank, s32 anim_data) {
         work->anim_state = MOTH_ANIM_DEATH_COLLAPSE;
         work->pos_y.w = (s32) work->floor_y;
     }
-    if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X) != 0) {
+    if (skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X) != 0) {
         work->state.w = MOTH_RTN_CORPSE;
     }
 }
@@ -1989,12 +1989,12 @@ void moth_death_explosive(Re2Actor *work, s32 anim_bank, s32 anim_data) {
         if (work->hit_zone < 3 || id != 9) {
             if (id == WPN_GRENADE_EXPL || id == WPN_ROCKET_LAUNCHER || id == WPN_BERETTA) {
                 for (i = 0; i < MOTH_PART_COUNT_BODY; i++) {
-                    p = &F5_PTR_GET(work->parts, Re2PartsWork)[i];
+                    p = &RE2_PTR_GET(work->parts, Re2PartsWork)[i];
                     p->tint_color = MOTH_TINT_EXPLOSIVE;
                 }
                 moth_spawn_part_fx(work, 0, MOTH_FX_EXPLOSIVE_FLASH_ID);
             }
-            base = F5_PTR_GET(work->parts, Re2PartsWork);
+            base = RE2_PTR_GET(work->parts, Re2PartsWork);
             p = &base[2];
             if (((Re2GameState *)g_game_state)->opt_flags & 8) {
                 u16 rot_y;
@@ -2019,11 +2019,11 @@ void moth_death_explosive(Re2Actor *work, s32 anim_bank, s32 anim_data) {
         moth_death_start(work, anim_bank, anim_data);
         return;
     }
-    F5_FPTR_GET((&k_moth_death_std_state_tbl)[work->routine.bytes.routine_2], MothDeathFn)(work, anim_bank, anim_data);
+    RE2_FPTR_GET((&k_moth_death_std_state_tbl)[work->routine.bytes.routine_2], MothDeathFn)(work, anim_bank, anim_data);
 }
 
 void moth_death_flame_dispatch(MothWork *work) {
-    F5_FPTR_GET((&k_moth_death_flame_state_tbl)[work->state.b.step], MothFn0)();
+    RE2_FPTR_GET((&k_moth_death_flame_state_tbl)[work->state.b.step], MothFn0)();
 }
 
 void moth_death_flame_char(MothWork *work, s32 anim_bank, s32 anim_data) {
@@ -2045,7 +2045,7 @@ void moth_death_flame_char(MothWork *work, s32 anim_bank, s32 anim_data) {
         idx += 1;
     } while (idx < 4U);
     for (idx = 0; idx < MOTH_PART_COUNT_BODY; idx++) {
-        p = &F5_PTR_GET(work->parts, Re2PartsWork)[idx];
+        p = &RE2_PTR_GET(work->parts, Re2PartsWork)[idx];
         p->tint_color = MOTH_TINT_FLAME_CHAR;
     }
     moth_death_start(work, anim_bank, anim_data);
@@ -2062,14 +2062,14 @@ void moth_death_acid_melt(MothWork *work, s32 anim_bank, s32 anim_data) {
         moth_spawn_wing_fx(work, 9, actor_rand_u8() & 3);
         moth_spawn_wing_fx(work, 9, (actor_rand_u8() & 3) | 4);
         for (i = 0; i < MOTH_PART_COUNT_BODY; i++) {
-            p = &F5_PTR_GET(work->parts, Re2PartsWork)[i];
+            p = &RE2_PTR_GET(work->parts, Re2PartsWork)[i];
             p->tint_color = MOTH_TINT_ACID_MELT;
             p->scale_x = FX_ONE;
             p->scale_y = FX_ONE;
             p->scale_z = FX_ONE;
             p->flags |= MOTH_PART_SCALE_ENABLE_FLG;
         }
-        p = &F5_PTR_GET(work->parts, Re2PartsWork)[1];
+        p = &RE2_PTR_GET(work->parts, Re2PartsWork)[1];
         p->flags |= MOTH_PART_MELT_ENABLE_FLG;
         p->col_ofs_x = 0;
         p->vel_y = 0;
@@ -2078,11 +2078,11 @@ void moth_death_acid_melt(MothWork *work, s32 anim_bank, s32 anim_data) {
         ((s8 *)&p->cur_rot_z)[1] = MOTH_MELT_RATE;
         moth_death_start(work, anim_bank, anim_data);
     } else {
-        F5_FPTR_GET((&k_moth_death_std_state_tbl)[work->state.b.step], MothDeathFn)(work, anim_bank, anim_data);
+        RE2_FPTR_GET((&k_moth_death_std_state_tbl)[work->state.b.step], MothDeathFn)(work, anim_bank, anim_data);
     }
     if (work->extra.wing_state != 0) {
         for (i = 3; i < 7; i++) {
-            p = &F5_PTR_GET(work->parts, Re2PartsWork)[i];
+            p = &RE2_PTR_GET(work->parts, Re2PartsWork)[i];
             if (p->scale_x >= MOTH_MELT_SCALE_MIN_EX) {
                 p->scale_x -= MOTH_MELT_SCALE_STEP;
                 p->scale_y -= MOTH_MELT_SCALE_STEP;
@@ -2101,13 +2101,13 @@ void moth_death_spark_char(MothWork *work, s32 anim_bank, s32 anim_data) {
         moth_spawn_part_fx(work, 2, MOTH_FX_SPARK_DEATH_ID);
         work->extra.spark_timer.s = MOTH_SPARK_TIMER_DEATH;
         for (part_idx = 0; part_idx < MOTH_PART_COUNT_BODY; part_idx++) {
-            p = &F5_PTR_GET(work->parts, Re2PartsWork)[part_idx];
+            p = &RE2_PTR_GET(work->parts, Re2PartsWork)[part_idx];
             p->tint_color = MOTH_TINT_SPARK_CHAR;
         }
         moth_death_start(work, anim_bank, anim_data);
         return;
     }
-    F5_FPTR_GET((&k_moth_death_std_state_tbl)[work->state.b.step], MothDeathFn)(work, anim_bank, anim_data);
+    RE2_FPTR_GET((&k_moth_death_std_state_tbl)[work->state.b.step], MothDeathFn)(work, anim_bank, anim_data);
 }
 
 void moth_attack_noop(void) {
@@ -2125,7 +2125,7 @@ void moth_corpse_idle(Re2Actor *work) {
 }
 
 void moth_corpse_blood_pool(void *work_ptr) {
-    Re2ShadowSlot *slot = F5_PTR_GET(((MothWork *)work_ptr)->shadow_slot, Re2ShadowSlot);
+    Re2ShadowSlot *slot = RE2_PTR_GET(((MothWork *)work_ptr)->shadow_slot, Re2ShadowSlot);
     switch (((MothWork *)work_ptr)->extra.blood_pool_step) {
     case MOTH_BLOOD_INIT:
         ((MothWork *)work_ptr)->extra.blood_pool_step = 1;
@@ -2155,13 +2155,13 @@ void moth_player_grabbed_cb(MothWork *player, s32 anim_bank, s32 anim_data) {
         pad_rumble_add_small(MOTH_RUMBLE_GRAB_SMALL_DUR, 0);
         pad_rumble_add_large(MOTH_RUMBLE_GRAB_LARGE_DUR, MOTH_RUMBLE_GRAB_START, 0);
     case MOTH_PLGRAB_LOCKIN:
-        if (skelanim_step_euler_keyframe(player, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X) != 0) {
+        if (skelanim_step_euler_keyframe(player, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X) != 0) {
             player->state.b.sub = 2;
             player->anim_state = MOTH_ANIM_CRAWL_APPROACH;
         }
         break;
     case MOTH_PLGRAB_DRAIN:
-        skelanim_step_euler_keyframe(player, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
+        skelanim_step_euler_keyframe(player, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
         if ((actor_rand_u8() & 7) == 0) {
             moth_spawn_part_fx(player, k_moth_pl_grab_fx_part_tbl[actor_rand_u8() & 3], 2);
             pad_rumble_add_small((actor_rand_u8() & 3) + 3, actor_rand_u8() & 3);
@@ -2176,7 +2176,7 @@ void moth_player_grabbed_cb(MothWork *player, s32 anim_bank, s32 anim_data) {
         pad_rumble_add_large(3, MOTH_RUMBLE_GRAB_RELEASE, 0);
         pad_rumble_add_large(MOTH_RUMBLE_RELEASE_DUR, MOTH_RUMBLE_GRAB_RELEASE, 0);
     case MOTH_PLGRAB_RELEASE_END:
-        if (skelanim_step_euler_keyframe(player, F5_PTR(void, anim_bank), F5_PTR(void, anim_data), MOTH_ANIM_SPD_1X) != 0) {
+        if (skelanim_step_euler_keyframe(player, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X) != 0) {
             player->state.w = RE2_RTN_MOVE_0;
             player->move_flags.u &= MOTH_MOVE_FLG_GRAB_CLR;
             player->invuln_flags &= MOTH_INVULN_CLEAR_MASK;
@@ -2193,7 +2193,7 @@ void moth_player_grabbed_cb(MothWork *player, s32 anim_bank, s32 anim_data) {
 void moth_set_wing_rot(MothWork *work, s32 wing_mask, s16 rot_x, s16 rot_y) {
     Re2PartsWork *part;
 
-    part = &F5_PTR_GET(work->parts, Re2PartsWork)[wing_mask & BIT_MASK_6];
+    part = &RE2_PTR_GET(work->parts, Re2PartsWork)[wing_mask & BIT_MASK_6];
     if (!(wing_mask & MOTH_WING_MASK_NO_X_FLG)) {
         part->rot_x = (s16) -rot_x;
         part->rot_y_5a = (s16) -rot_y;
@@ -2220,7 +2220,7 @@ void moth_update_wings(void *work_ptr) {
         }
     }
     if (extra->wing_state & MOTH_WING_STATE_FLAP_FLG) {
-        F5_FPTR_GET((&k_moth_wing_state_tbl)[extra->wing_mode.u], MothWingStateFn)(work, extra);
+        RE2_FPTR_GET((&k_moth_wing_state_tbl)[extra->wing_mode.u], MothWingStateFn)(work, extra);
     }
 }
 
@@ -2301,7 +2301,7 @@ s32 *moth_select_target(void *work_ptr) {
     if (((Re2GameState *)g_game_state)->status_flg & MOTH_GAME_PARTNER_ACTIVE_FLG) {
         partner_dist = work->dist_to_partner;
         if (((partner_dist & MOTH_DIST_FLAG_MASK) == MOTH_DIST_PARTNER_VALID) && ((u32) (partner_dist & MOTH_DIST_MASK) < work->dist_to_player.u)) {
-            target_actor = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], s32);
+            target_actor = RE2_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], s32);
             work->extra.target_partner.s = 1;
         }
     }
@@ -2316,7 +2316,7 @@ s32 moth_check_target_in_cone(void *work_ptr, s32 use_partner, s32 max_dist, s16
     s32 res;
 
     if (use_partner != 0) {
-        target = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], Re2Actor);
+        target = RE2_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], Re2Actor);
         dist = ((MothWork *)work_ptr)->dist_to_partner & MOTH_DIST_MASK;
     } else {
         target = (Re2Actor *)g_player_actor;
@@ -2350,8 +2350,8 @@ s32 moth_apply_swoop_hit(void *work_ptr) {
     }
     if ((((Re2GameState *)g_game_state)->status_flg & MOTH_GAME_PARTNER_ACTIVE_FLG) && (moth_check_target_in_cone(work_ptr, 1, MOTH_GRAB_CONE_DIST, MOTH_GRAB_CONE_ANGLE) != 0)) {
         sndmgr_queue_actor_sfx(4, work_ptr);
-        if (partner_ai_apply_damage(F5_PTR(void, MOTH_SWOOP_DAMAGE), 0, 0) != 2) {
-            moth_set_target_damage(1, actor_same_facing_hemi(work_ptr, F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], void)) & BYTE_MASK);
+        if (partner_ai_apply_damage(RE2_PTR(void, MOTH_SWOOP_DAMAGE), 0, 0) != 2) {
+            moth_set_target_damage(1, actor_same_facing_hemi(work_ptr, RE2_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], void)) & BYTE_MASK);
             return 1;
         }
         moth_set_target_dead(1);
@@ -2365,7 +2365,7 @@ void moth_set_target_damage(s32 use_partner, s32 hit_hemi) {
     MothWork *target;
 
     if (use_partner != 0) {
-        target = (MothWork *)F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], s32);
+        target = (MothWork *)RE2_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], s32);
     } else {
         target = (MothWork *)g_player_actor;
     }
@@ -2380,7 +2380,7 @@ void moth_set_target_dead(s32 use_partner) {
 
     u8 *target_actor;
     if (use_partner != 0) {
-        target_actor = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], u8);
+        target_actor = RE2_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], u8);
     } else {
         target_actor = g_player_actor;
     }
@@ -2402,9 +2402,9 @@ void moth_spawn_part_fx(void *work_ptr, s32 part_idx, u8 fx_idx) {
 
     MothWork *p;
     s0 = &((MothPartFxEntry *)k_moth_esp_def_tbl)[fx_idx];
-    p = F5_PTR(MothWork, F5_PTR_ADDR(work_ptr) | ((F5_PTR_ADDR(work_ptr) << 1) & 1U));
+    p = RE2_PTR(MothWork, RE2_PTR_ADDR(work_ptr) | ((RE2_PTR_ADDR(work_ptr) << 1) & 1U));
     if (p->extra.target_partner.u != 0) {
-        v0 = (MothWork *)F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], void);
+        v0 = (MothWork *)RE2_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], void);
     } else {
         v0 = (MothWork *)g_player_actor;
     }
@@ -2413,7 +2413,7 @@ void moth_spawn_part_fx(void *work_ptr, s32 part_idx, u8 fx_idx) {
         ((MothWork *)work_ptr)->pos_z.h.lo,
         v0->pos_x.h.lo,
         v0->pos_z.h.lo);
-    part = &F5_PTR_GET(p->parts, Re2PartsWork)[part_idx & BYTE_MASK];
+    part = &RE2_PTR_GET(p->parts, Re2PartsWork)[part_idx & BYTE_MASK];
     flag = s0->world_space_flg;
     id = flag & BIT_MASK_7;
     if (!(flag & MOTH_FX_WORLD_SPACE_FLG)) {
@@ -2444,7 +2444,7 @@ void moth_spawn_wing_fx(void *work_ptr, s32 fx_id, s32 ofs_idx) {
     idx = *q++;
     id = fx_id & BIT_MASK_7;
     t1 = &((MothWingFxEntry *)k_moth_esp_def_tbl)[id];
-    p = &F5_PTR_GET(work->parts, Re2PartsWork)[idx];
+    p = &RE2_PTR_GET(work->parts, Re2PartsWork)[idx];
     if (!(fx_id & MOTH_FX_WORLD_SPACE_FLG)) {
         sv1.vx = *q++;
         sv1.vy = *q++;

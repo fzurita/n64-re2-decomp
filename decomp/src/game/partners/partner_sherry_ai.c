@@ -244,14 +244,14 @@ typedef struct PartnerSherryAiActor {
     s8 stair_dir;
     s8 idle_loop_done;
     u8 pad_208[0xC];
-    F5_PTR_CELL(u32) anim_ctrl_ptr;
+    RE2_PTR_CELL(u32) anim_ctrl_ptr;
     u8 pad_218[0x4];
     s32 main_anim_chunk;
     s32 main_anim_delta;
     u8 pad_224[0x8];
     s32 sub_anim_chunk;
     s32 sub_anim_delta;
-    F5_PTR_CELL(void) parts;
+    RE2_PTR_CELL(void) parts;
     u8 pad_238[0x24];
     u8 shadow_flags;
     u8 aim_part_idx;
@@ -284,24 +284,24 @@ extern u16 k_omodel_em_climb_dist_table[];
 extern u16 k_omodel_em_drop_dist_table[];
 extern u8 g_partner_ai_tactic_eval_timer;
 typedef void (*SherryTacticDispatchFn)(PartnerSherryAiActor *, s32, s32);
-extern F5_FPTR_CELL(SherryTacticDispatchFn) k_sherryai_tactic_dispatch_table[];
+extern RE2_FPTR_CELL(SherryTacticDispatchFn) k_sherryai_tactic_dispatch_table[];
 extern u8 k_sherryai_tactic_flags_table[];
 typedef void (*PartnerAiStateFn)(void *, s32, s32);
 
-extern F5_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_no_enemy_table[];
-extern F5_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_one_near_front_table[];
-extern F5_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_one_far_pl_front_table[];
-extern F5_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_one_near_back_table[];
-extern F5_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_one_far_pl_back_table[];
-extern F5_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_multi_near_front_table[];
-extern F5_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_multi_far_pl_front_table[];
-extern F5_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_multi_near_back_table[];
-extern F5_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_multi_far_pl_back_table[];
-extern F5_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_multi_near_both_table[];
-extern F5_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_multi_far_pl_both_table[];
+extern RE2_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_no_enemy_table[];
+extern RE2_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_one_near_front_table[];
+extern RE2_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_one_far_pl_front_table[];
+extern RE2_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_one_near_back_table[];
+extern RE2_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_one_far_pl_back_table[];
+extern RE2_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_multi_near_front_table[];
+extern RE2_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_multi_far_pl_front_table[];
+extern RE2_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_multi_near_back_table[];
+extern RE2_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_multi_far_pl_back_table[];
+extern RE2_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_multi_near_both_table[];
+extern RE2_FPTR_CELL(PartnerAiStateFn) k_sherryai_act_multi_far_pl_both_table[];
 extern PartnerIdleAnimTable k_partner_idle_anim_ids;
 extern s32 g_player_actor;
-extern F5_PTR_CELL(PartnerSherryAiActor) g_enemy_ptr_list[];
+extern RE2_PTR_CELL(PartnerSherryAiActor) g_enemy_ptr_list[];
 extern u16 g_partner_ai_nearest_angles[3];
 
 extern void actor_apply_local_vel_yz(PartnerSherryAiActor *, s32, s32);
@@ -322,10 +322,10 @@ void sherryai_anim_idle_or_crouch(PartnerSherryAiActor *actor, s32 anim_chunk, s
 void partner_ai_scan_nearest_enemies(PartnerSherryAiActor *actor);
 s32 partner_ai_classify_threat_state(s32 *actor, u32 threat_dist);
 
-extern F5_FPTR_CELL(PartnerAiStateFn) k_partner_ai_anim_state_table[];
+extern RE2_FPTR_CELL(PartnerAiStateFn) k_partner_ai_anim_state_table[];
 extern u8 g_game_state[];
 extern u16 g_partner_ai_nearest_dists[3];
-extern F5_PTR_CELL(void) g_partner_ai_nearest_enemies[3];
+extern RE2_PTR_CELL(void) g_partner_ai_nearest_enemies[3];
 
 extern void actor_apply_local_vel_xz(void *, s32);
 extern s16 actor_atan2_xz(s16, s16, s16, s16);
@@ -347,7 +347,7 @@ void partner_ai_anim_crouch_cycle(PartnerSherryAiActor *actor, s32 anim_chunk, s
         actor->state.bytes.routine_2 = 1;
         actor->vel_x.w = 0;
     case PARTNER_CROUCH_DOWN_ANIM:
-        actor->state.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), PARTNER_SKEL_STEP_LOOP);
+        actor->state.bytes.routine_2 += skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_chunk), RE2_PTR(void, anim_delta), PARTNER_SKEL_STEP_LOOP);
         break;
     case PARTNER_CROUCH_HOLD:
         actor->state.bytes.routine_2 = 4;
@@ -356,7 +356,7 @@ void partner_ai_anim_crouch_cycle(PartnerSherryAiActor *actor, s32 anim_chunk, s
         actor->anim_state.s_word = PARTNER_ANIM_CROUCH;
         actor->state.bytes.routine_2 = 5;
     case PARTNER_CROUCH_STAND_ANIM:
-        actor->state.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), PARTNER_SKEL_STEP_REVERSE);
+        actor->state.bytes.routine_2 += skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_chunk), RE2_PTR(void, anim_delta), PARTNER_SKEL_STEP_REVERSE);
         break;
     case PARTNER_CROUCH_DONE:
         actor->state.s_word = RE2_RTN_MOVE_0;
@@ -387,7 +387,7 @@ void partner_ai_climb_stairs(PartnerSherryAiActor *actor) {
             actor->state.bytes.routine_2 = 2;
             actor_turn_toward_yaw(actor, actor->timer, PARTNER_TURN_SPEED_MED);
         }
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->main_anim_chunk), F5_PTR(void, actor->main_anim_delta), PARTNER_SKEL_STEP_LOOP);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, actor->main_anim_chunk), RE2_PTR(void, actor->main_anim_delta), PARTNER_SKEL_STEP_LOOP);
         break;
     case PARTNER_STAIR_ENTER_INIT:
         {
@@ -404,12 +404,12 @@ void partner_ai_climb_stairs(PartnerSherryAiActor *actor) {
                 do { do { v = a0; } while (0); } while (0);
                 if (((u32)a0 << 1) & 1U) { v = 0; }
                 actor->floor_no = a1 - (v << 1);
-                if ((F5_PTR_ADDR(actor) << 1) & 1U) { tmp = actor->flags; actor->anim_state.s_word = tmp; }
+                if ((RE2_PTR_ADDR(actor) << 1) & 1U) { tmp = actor->flags; actor->anim_state.s_word = tmp; }
             }
         }
     case PARTNER_STAIR_ENTER_ANIM:
-        actor_extract_anim_root_delta(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), 0);
-        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_ONCE) != 0) {
+        actor_extract_anim_root_delta(actor, RE2_PTR(void, actor->sub_anim_chunk), RE2_PTR(void, actor->sub_anim_delta), 0);
+        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, actor->sub_anim_chunk), RE2_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_ONCE) != 0) {
             actor->state.bytes.routine_2 = 4;
             actor->anim_state.s_word = (tbl[actor->stair_dir] + 1) << 24;
             if (--actor->u1F6.step_cnt == 0) {
@@ -420,8 +420,8 @@ void partner_ai_climb_stairs(PartnerSherryAiActor *actor) {
         actor_apply_local_vel_yz(actor, 0, 0);
         break;
     case PARTNER_STAIR_CLIMB_LOOP:
-        actor_extract_anim_root_delta(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), 0);
-        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_LOOP) != 0) {
+        actor_extract_anim_root_delta(actor, RE2_PTR(void, actor->sub_anim_chunk), RE2_PTR(void, actor->sub_anim_delta), 0);
+        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, actor->sub_anim_chunk), RE2_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_LOOP) != 0) {
             if (--actor->u1F6.step_cnt == 0) {
                 actor->state.bytes.routine_2 = 5;
                 actor->anim_state.s_word = (tbl[actor->stair_dir] + 2) << 24;
@@ -430,8 +430,8 @@ void partner_ai_climb_stairs(PartnerSherryAiActor *actor) {
         actor_apply_local_vel_yz(actor, 0, 0);
         break;
     case PARTNER_STAIR_EXIT_ANIM:
-        actor_extract_anim_root_delta(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), 0);
-        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_LOOP) != 0) {
+        actor_extract_anim_root_delta(actor, RE2_PTR(void, actor->sub_anim_chunk), RE2_PTR(void, actor->sub_anim_delta), 0);
+        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, actor->sub_anim_chunk), RE2_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_LOOP) != 0) {
             actor->flags &= ~BE_FLAG_DAMAGEABLE;
             actor->damage_cnt &= BIT_MASK_7;
             bitflag_set(&g_room_flags, actor->stair_flag_id);
@@ -441,7 +441,7 @@ void partner_ai_climb_stairs(PartnerSherryAiActor *actor) {
         actor_apply_local_vel_yz(actor, 0, 0);
         break;
     }
-    v1 = *F5_PTR_GET(actor->anim_ctrl_ptr, s32);
+    v1 = *RE2_PTR_GET(actor->anim_ctrl_ptr, s32);
     if (v1 & PARTNER_ANIM_CTRL_FOOTSTEP_HIT) {
         sndmgr_play_footstep_sfx(1, (((u32)(v1 & PARTNER_ANIM_CTRL_FOOTSTEP_SIDE) >> 13) * 3) + 4, actor);
         ((Re2GameState *)g_game_state)->hud_flg |= 4;
@@ -470,7 +470,7 @@ void partner_ai_climb_up_ledge(PartnerSherryAiActor *actor) {
             actor->yaw = actor->climb_yaw;
             actor->flags |= BE_FLAG_COLLIDE;
         case PARTNER_CLIMB_ALIGN_YAW:
-            skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->main_anim_chunk), F5_PTR(void, actor->main_anim_delta), PARTNER_SKEL_STEP_LOOP);
+            skelanim_step_euler_keyframe(actor, RE2_PTR(void, actor->main_anim_chunk), RE2_PTR(void, actor->main_anim_delta), PARTNER_SKEL_STEP_LOOP);
             if (actor->yaw & ANGLE_45) {
                 actor->yaw += (actor->yaw >> 2) & BYTE_MASK;
             } else {
@@ -533,10 +533,10 @@ void partner_ai_climb_up_ledge(PartnerSherryAiActor *actor) {
                     actor->flags &= ~BE_FLAG_COLLIDE;
                 }
             }
-            actor->state.bytes.routine_3 += skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_ONCE);
+            actor->state.bytes.routine_3 += skelanim_step_euler_keyframe(actor, RE2_PTR(void, actor->sub_anim_chunk), RE2_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_ONCE);
             break;
         case PARTNER_CLIMB_DONE:
-            if (!(((Re2GameState *)g_game_state)->status_flg & PARTNER_SYS_FLAG_FOLLOW) || (actor != F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], void))) {
+            if (!(((Re2GameState *)g_game_state)->status_flg & PARTNER_SYS_FLAG_FOLLOW) || (actor != RE2_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], void))) {
                 if (actor->state.bytes.routine_1 == PARTNER_SUBSTATE_CLIMB_RUN) {
                     actor->state.bytes.routine_1 = 4;
                 } else {
@@ -552,7 +552,7 @@ void partner_ai_climb_up_ledge(PartnerSherryAiActor *actor) {
             return;
     }
 
-    tmp = *F5_PTR_GET(actor->anim_ctrl_ptr, u32);
+    tmp = *RE2_PTR_GET(actor->anim_ctrl_ptr, u32);
     if (tmp & PARTNER_ANIM_CTRL_FOOTSTEP_HIT) {
         sndmgr_play_footstep_sfx(1, (((tmp & PARTNER_ANIM_CTRL_FOOTSTEP_SIDE) >> 13) * 3) + 4, actor);
         ((Re2GameState *)g_game_state)->hud_flg |= 4;
@@ -574,7 +574,7 @@ void partner_ai_drop_down_ledge(PartnerSherryAiActor *actor) {
         actor->anim_state.bytes.routine_1 = 0;
         actor->flags |= BE_FLAG_COLLIDE;
     case PARTNER_DROP_EDGE_ANIM:
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_LOOP);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, actor->sub_anim_chunk), RE2_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_LOOP);
         if (actor->char_id == PARTNER_CHAR_SHERRY_A || actor->char_id == PARTNER_CHAR_SHERRY_B) {
             if (actor->anim_state.bytes.routine_1 == PARTNER_DROP_SHERRY_LAUNCH_FRAME) {
                 actor->state.bytes.routine_3 = 2;
@@ -629,7 +629,7 @@ void partner_ai_drop_down_ledge(PartnerSherryAiActor *actor) {
         }
         actor->floor_no = actor->pos.w.y / PARTNER_FLOOR_HEIGHT_NEG;
         sca_check_actor_collision(&actor->pos, PARTNER_COL_RADIUS, 1 << (actor->pos.w.y / PARTNER_FLOOR_HEIGHT_NEG), PARTNER_SCA_COL_MASK);
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_LOOP);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, actor->sub_anim_chunk), RE2_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_LOOP);
         if (actor->floor_y - PARTNER_DROP_LAND_MARGIN < actor->pos.w.y) {
             actor->state.bytes.routine_3 = 4;
         }
@@ -655,10 +655,10 @@ void partner_ai_drop_down_ledge(PartnerSherryAiActor *actor) {
         ((Re2GameState *)g_game_state)->hud_flg |= 4;
     case PARTNER_DROP_LAND_ANIM:
         actor->floor_no = actor->pos.w.y / PARTNER_FLOOR_HEIGHT_NEG;
-        actor->state.bytes.routine_3 += skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_LOOP);
+        actor->state.bytes.routine_3 += skelanim_step_euler_keyframe(actor, RE2_PTR(void, actor->sub_anim_chunk), RE2_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_LOOP);
         break;
     case PARTNER_DROP_DONE:
-        if (!(((Re2GameState *)g_game_state)->status_flg & PARTNER_SYS_FLAG_FOLLOW) || (actor != F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], PartnerSherryAiActor))) {
+        if (!(((Re2GameState *)g_game_state)->status_flg & PARTNER_SYS_FLAG_FOLLOW) || (actor != RE2_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], PartnerSherryAiActor))) {
             if (actor->state.bytes.routine_1 == PARTNER_SUBSTATE_DROP_RUN) {
                 actor->state.bytes.routine_1 = 4;
             } else {
@@ -671,7 +671,7 @@ void partner_ai_drop_down_ledge(PartnerSherryAiActor *actor) {
         actor->state.bytes.routine_1 = 0;
         actor->state.bytes.routine_2 = 0;
         actor->state.bytes.routine_3 = 0;
-        if ((F5_PTR_ADDR(actor) << 1) & 1U) { y = actor->flags; actor->flags = y; }
+        if ((RE2_PTR_ADDR(actor) << 1) & 1U) { y = actor->flags; actor->flags = y; }
         break;
     }
 }
@@ -709,7 +709,7 @@ void partner_ai_noop_f(void) {
 void partner_ai_backstep_evade(Re2Actor *actor) {
 
 
-    Re2Actor *p = F5_PTR_GET(g_partner_ai_nearest_enemies[0], Re2Actor);
+    Re2Actor *p = RE2_PTR_GET(g_partner_ai_nearest_enemies[0], Re2Actor);
     u32 d = g_partner_ai_nearest_dists[0];
 
     if (actor->routine.bytes.routine_2 == 0) {
@@ -791,123 +791,123 @@ void sherryai_eval_tactics_and_run(PartnerSherryAiActor *actor, s32 anim_chunk, 
     } else {
         g_partner_ai_tactic_eval_timer--;
     }
-    F5_FPTR_GET(k_sherryai_tactic_dispatch_table[actor->tactic_flags.h & BIT_MASK_4], SherryTacticDispatchFn)(actor, anim_chunk, anim_delta);
+    RE2_FPTR_GET(k_sherryai_tactic_dispatch_table[actor->tactic_flags.h & BIT_MASK_4], SherryTacticDispatchFn)(actor, anim_chunk, anim_delta);
 }
 
 void sherryai_tactic_no_enemy(Re2Actor *actor, s32 anim_chunk, s32 anim_delta) {
 
-    F5_FPTR_GET(k_sherryai_act_no_enemy_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
+    RE2_FPTR_GET(k_sherryai_act_no_enemy_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
     if (actor->routine.bytes.routine_1 == 0) {
         sherryai_anim_idle_or_crouch((PartnerSherryAiActor *)actor, anim_chunk, anim_delta);
         return;
     }
-    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
+    RE2_FPTR_GET(k_partner_ai_anim_state_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
 }
 
 void sherryai_tactic_one_near_front(Re2Actor *actor, s32 anim_chunk, s32 anim_delta) {
 
-    F5_FPTR_GET(k_sherryai_act_one_near_front_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
+    RE2_FPTR_GET(k_sherryai_act_one_near_front_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
     if (actor->routine.bytes.routine_1 == 0) {
         sherryai_anim_idle_or_crouch((PartnerSherryAiActor *)actor, anim_chunk, anim_delta);
         return;
     }
-    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
+    RE2_FPTR_GET(k_partner_ai_anim_state_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
 }
 
 void sherryai_tactic_one_far_pl_front(Re2Actor *actor, s32 anim_chunk, s32 anim_delta) {
 
-    F5_FPTR_GET(k_sherryai_act_one_far_pl_front_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
+    RE2_FPTR_GET(k_sherryai_act_one_far_pl_front_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
     if (actor->routine.bytes.routine_1 == 0) {
         sherryai_anim_idle_or_crouch((PartnerSherryAiActor *)actor, anim_chunk, anim_delta);
         return;
     }
-    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
+    RE2_FPTR_GET(k_partner_ai_anim_state_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
 }
 
 void sherryai_tactic_one_near_back(Re2Actor *actor, s32 anim_chunk, s32 anim_delta) {
 
-    F5_FPTR_GET(k_sherryai_act_one_near_back_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
+    RE2_FPTR_GET(k_sherryai_act_one_near_back_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
     if (actor->routine.bytes.routine_1 == 0) {
         sherryai_anim_idle_or_crouch((PartnerSherryAiActor *)actor, anim_chunk, anim_delta);
         return;
     }
-    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
+    RE2_FPTR_GET(k_partner_ai_anim_state_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
 }
 
 void sherryai_tactic_one_far_pl_back(Re2Actor *actor, s32 anim_chunk, s32 anim_delta) {
 
-    F5_FPTR_GET(k_sherryai_act_one_far_pl_back_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
+    RE2_FPTR_GET(k_sherryai_act_one_far_pl_back_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
     if (actor->routine.bytes.routine_1 == 0) {
         sherryai_anim_idle_or_crouch((PartnerSherryAiActor *)actor, anim_chunk, anim_delta);
         return;
     }
-    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
+    RE2_FPTR_GET(k_partner_ai_anim_state_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
 }
 
 void sherryai_tactic_multi_near_front(Re2Actor *actor, s32 anim_chunk, s32 anim_delta) {
 
-    F5_FPTR_GET(k_sherryai_act_multi_near_front_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
+    RE2_FPTR_GET(k_sherryai_act_multi_near_front_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
     if (actor->routine.bytes.routine_1 == 0) {
         sherryai_anim_idle_or_crouch((PartnerSherryAiActor *)actor, anim_chunk, anim_delta);
         return;
     }
-    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
+    RE2_FPTR_GET(k_partner_ai_anim_state_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
 }
 
 void sherryai_tactic_multi_far_pl_front(Re2Actor *actor, s32 anim_chunk, s32 anim_delta) {
 
-    F5_FPTR_GET(k_sherryai_act_multi_far_pl_front_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
+    RE2_FPTR_GET(k_sherryai_act_multi_far_pl_front_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
     if (actor->routine.bytes.routine_1 == 0) {
         sherryai_anim_idle_or_crouch((PartnerSherryAiActor *)actor, anim_chunk, anim_delta);
         return;
     }
-    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
+    RE2_FPTR_GET(k_partner_ai_anim_state_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
 }
 
 void sherryai_tactic_multi_near_back(Re2Actor *actor, s32 anim_chunk, s32 anim_delta) {
 
-    F5_FPTR_GET(k_sherryai_act_multi_near_back_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
+    RE2_FPTR_GET(k_sherryai_act_multi_near_back_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
     if (actor->routine.bytes.routine_1 == 0) {
         sherryai_anim_idle_or_crouch((PartnerSherryAiActor *)actor, anim_chunk, anim_delta);
         return;
     }
-    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
+    RE2_FPTR_GET(k_partner_ai_anim_state_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
 }
 
 void sherryai_tactic_multi_far_pl_back(Re2Actor *actor, s32 anim_chunk, s32 anim_delta) {
 
-    F5_FPTR_GET(k_sherryai_act_multi_far_pl_back_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
+    RE2_FPTR_GET(k_sherryai_act_multi_far_pl_back_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
     if (actor->routine.bytes.routine_1 == 0) {
         sherryai_anim_idle_or_crouch((PartnerSherryAiActor *)actor, anim_chunk, anim_delta);
         return;
     }
-    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
+    RE2_FPTR_GET(k_partner_ai_anim_state_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
 }
 
 void sherryai_tactic_multi_near_both(Re2Actor *actor, s32 anim_chunk, s32 anim_delta) {
 
-    F5_FPTR_GET(k_sherryai_act_multi_near_both_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
+    RE2_FPTR_GET(k_sherryai_act_multi_near_both_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
     if (actor->routine.bytes.routine_1 == 0) {
         sherryai_anim_idle_or_crouch((PartnerSherryAiActor *)actor, anim_chunk, anim_delta);
         return;
     }
-    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
+    RE2_FPTR_GET(k_partner_ai_anim_state_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
 }
 
 void sherryai_tactic_multi_far_pl_both(Re2Actor *actor, s32 anim_chunk, s32 anim_delta) {
 
-    F5_FPTR_GET(k_sherryai_act_multi_far_pl_both_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
+    RE2_FPTR_GET(k_sherryai_act_multi_far_pl_both_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
     if (actor->routine.bytes.routine_1 == 0) {
         sherryai_anim_idle_or_crouch((PartnerSherryAiActor *)actor, anim_chunk, anim_delta);
         return;
     }
-    F5_FPTR_GET(k_partner_ai_anim_state_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
+    RE2_FPTR_GET(k_partner_ai_anim_state_table[actor->routine.bytes.routine_1], PartnerAiStateFn)(actor, anim_chunk, anim_delta);
 }
 
 void sherryai_decide_idle_or_hide(PartnerSherryAiActor *actor) {
 
 
-    s32 g1 = (s32)F5_PTR_ADDR(F5_PTR_GET(g_partner_ai_nearest_enemies[0], void));
+    s32 g1 = (s32)RE2_PTR_ADDR(RE2_PTR_GET(g_partner_ai_nearest_enemies[0], void));
     u32 g2 = g_partner_ai_nearest_dists[0];
     s32 res;
 
@@ -997,7 +997,7 @@ void sherryai_anim_idle_or_crouch(PartnerSherryAiActor *actor, s32 anim_chunk, s
             break;
         }
     case SHERRY_IDLE_STAND_LOOP:
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->main_anim_chunk), F5_PTR(void, actor->main_anim_delta), PARTNER_SKEL_STEP_LOOP);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, actor->main_anim_chunk), RE2_PTR(void, actor->main_anim_delta), PARTNER_SKEL_STEP_LOOP);
         break;
     case SHERRY_IDLE_TURN_INIT:
         {
@@ -1010,7 +1010,7 @@ void sherryai_anim_idle_or_crouch(PartnerSherryAiActor *actor, s32 anim_chunk, s
         ((Re2Actor *)actor)->routine.bytes.routine_2 = 3;
         actor->idle_loop_done = 0;
     case SHERRY_IDLE_TURN_ANIM:
-        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->main_anim_chunk), F5_PTR(void, actor->main_anim_delta), PARTNER_SKEL_STEP_LOOP) != 0) {
+        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, actor->main_anim_chunk), RE2_PTR(void, actor->main_anim_delta), PARTNER_SKEL_STEP_LOOP) != 0) {
             if (actor->idle_loop_done == 0) {
                 actor->idle_loop_done = 1;
                 ((Re2Actor *)actor)->anim_state.bytes.routine_0++;
@@ -1018,7 +1018,7 @@ void sherryai_anim_idle_or_crouch(PartnerSherryAiActor *actor, s32 anim_chunk, s
         }
         break;
     case SHERRY_IDLE_CROUCH_DOWN:
-        ((Re2Actor *)actor)->routine.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), PARTNER_SKEL_STEP_LOOP);
+        ((Re2Actor *)actor)->routine.bytes.routine_2 += skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_chunk), RE2_PTR(void, anim_delta), PARTNER_SKEL_STEP_LOOP);
         break;
     case SHERRY_IDLE_CROUCH_HOLD:
         actor->shadow_flags &= PARTNER_SHADOW_CROUCH_CLEAR;
@@ -1028,7 +1028,7 @@ void sherryai_anim_idle_or_crouch(PartnerSherryAiActor *actor, s32 anim_chunk, s
         actor->anim_state.word = PARTNER_ANIM_CROUCH;
         break;
     case SHERRY_IDLE_CROUCH_STAND:
-        ((Re2Actor *)actor)->routine.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), PARTNER_SKEL_STEP_REVERSE);
+        ((Re2Actor *)actor)->routine.bytes.routine_2 += skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_chunk), RE2_PTR(void, anim_delta), PARTNER_SKEL_STEP_REVERSE);
         break;
     case SHERRY_IDLE_CROUCH_DONE:
         ((Re2Actor *)actor)->routine.bytes.routine_2 = 0;
@@ -1048,7 +1048,7 @@ static __inline__ void split_cse2(Re2Actor *actor, s32 flag) {
 void sherryai_decide_walk_or_flee(Re2Actor *actor) {
 
 
-    Re2Actor *target = F5_PTR_GET(g_partner_ai_nearest_enemies[0], Re2Actor);
+    Re2Actor *target = RE2_PTR_GET(g_partner_ai_nearest_enemies[0], Re2Actor);
     u32 dist = g_partner_ai_nearest_dists[0];
     u16 v;
 
@@ -1132,7 +1132,7 @@ void sherryai_decide_run_or_flee(Re2Actor *actor) {
     u16 fl;
     u32 res;
 
-    tgt = F5_PTR_GET(g_partner_ai_nearest_enemies[0], Re2Actor);
+    tgt = RE2_PTR_GET(g_partner_ai_nearest_enemies[0], Re2Actor);
     dist = g_partner_ai_nearest_dists[0];
     if ((actor->move_flags_1ac & 1) && !(actor->ai_flags_2b8 & PARTNER_AI_FLAG_EVADING)) {
         actor->combat_timer++;
@@ -1192,7 +1192,7 @@ void sherryai_decide_run_or_flee(Re2Actor *actor) {
     } else {
         actor_turn_toward_xz(actor, actor->aim_yaw_lo, actor->aim_yaw_hi, PARTNER_TURN_SPEED_RUN);
     }
-    if ((F5_PTR_ADDR(actor) << 1) & 1U) {
+    if ((RE2_PTR_ADDR(actor) << 1) & 1U) {
         u32 t = actor->routine.word;
         fl = actor->ai_flags_2b8;
         res = fl & PARTNER_AI_FLAG_EVADING_CLEAR;
@@ -1216,7 +1216,7 @@ void sherryai_anim_crouch_alt(PartnerSherryAiActor *actor) {
         actor->state.bytes.routine_2 = 1;
         actor->vel_x.w = 0;
     case PARTNER_CROUCH_DOWN_ANIM:
-        actor->state.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, dummy1), F5_PTR(void, dummy2), PARTNER_SKEL_STEP_LOOP);
+        actor->state.bytes.routine_2 += skelanim_step_euler_keyframe(actor, RE2_PTR(void, dummy1), RE2_PTR(void, dummy2), PARTNER_SKEL_STEP_LOOP);
         break;
     case PARTNER_CROUCH_HOLD:
         actor->state.bytes.routine_2 = 4;
@@ -1225,7 +1225,7 @@ void sherryai_anim_crouch_alt(PartnerSherryAiActor *actor) {
         actor->anim_state.s_word = PARTNER_ANIM_CROUCH;
         actor->state.bytes.routine_2 = 5;
     case PARTNER_CROUCH_STAND_ANIM:
-        actor->state.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, dummy1), F5_PTR(void, dummy2), PARTNER_SKEL_STEP_REVERSE);
+        actor->state.bytes.routine_2 += skelanim_step_euler_keyframe(actor, RE2_PTR(void, dummy1), RE2_PTR(void, dummy2), PARTNER_SKEL_STEP_REVERSE);
         break;
     case PARTNER_CROUCH_DONE:
         actor->state.s_word = RE2_RTN_MOVE_0;
@@ -1245,7 +1245,7 @@ void sherryai_align_player_yaw(Re2Actor *actor) {
 void sherryai_backstep_evade(Re2Actor *actor) {
 
 
-    Re2Actor *other = F5_PTR_GET(g_partner_ai_nearest_enemies[0], Re2Actor);
+    Re2Actor *other = RE2_PTR_GET(g_partner_ai_nearest_enemies[0], Re2Actor);
     u32 dist = g_partner_ai_nearest_dists[0];
 
     if (actor->routine.bytes.routine_2 == 0) {
@@ -1287,7 +1287,7 @@ void partner_ai_damage_stagger(PartnerSherryAiActor *actor, s32 anim_chunk, s32 
         sndmgr_queue_actor_sfx(0, actor);
         actor->flags &= ~BE_FLAG_COLLIDE;
     case PARTNER_DMG_ANIM:
-        actor->state.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), PARTNER_SKEL_STEP_ONCE);
+        actor->state.bytes.routine_2 += skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_chunk), RE2_PTR(void, anim_delta), PARTNER_SKEL_STEP_ONCE);
         break;
     case PARTNER_DMG_DONE:
         actor->state.s_word = RE2_RTN_MOVE_0;
@@ -1314,7 +1314,7 @@ void partner_ai_damage_knockback(Re2Actor *actor, s32 anim_chunk, s32 anim_delta
         if (actor->anim_state.bytes.routine_2 != 0) {
             actor_apply_local_vel_xz(actor, 0);
         }
-        actor->routine.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), PARTNER_SKEL_STEP_ONCE);
+        actor->routine.bytes.routine_2 += skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_chunk), RE2_PTR(void, anim_delta), PARTNER_SKEL_STEP_ONCE);
         break;
     case PARTNER_DMG_DONE:
         actor->routine.s_word = RE2_RTN_MOVE_0;
@@ -1337,7 +1337,7 @@ void partner_ai_death_sequence(PartnerSherryAiActor *actor, s32 anim_chunk, s32 
         sndmgr_queue_actor_sfx(3, actor);
         ((Re2GameState *)g_game_state)->sys_flags |= PARTNER_PLAYER_FLAG_DEAD;
     case PARTNER_DEATH_FALL:
-        actor->state.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), PARTNER_SKEL_STEP_LOOP);
+        actor->state.bytes.routine_2 += skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_chunk), RE2_PTR(void, anim_delta), PARTNER_SKEL_STEP_LOOP);
         break;
     case PARTNER_DEATH_DONE:
         actor->state.s_word = PARTNER_RTN_DEAD_DONE;
@@ -1374,15 +1374,15 @@ u32 partner_ai_pick_closer_offset(s16 radius, s32 yaw_ofs_a, s32 yaw_ofs_b, Re2S
     in.vz = 0;
     in.vy = 0;
     gte_apply_matrix_sv_asm(&mtx, &in, &out1);
-    dx = F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, Re2Actor)->pos_x.s.lo - (((Re2GameState *)g_game_state)->player_pos_x.s.lo + out1.vx);
-    dz = F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, Re2Actor)->pos_z.s.lo - (((Re2GameState *)g_game_state)->player_pos_z.s.lo + out1.vz);
+    dx = RE2_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, Re2Actor)->pos_x.s.lo - (((Re2GameState *)g_game_state)->player_pos_x.s.lo + out1.vx);
+    dz = RE2_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, Re2Actor)->pos_z.s.lo - (((Re2GameState *)g_game_state)->player_pos_z.s.lo + out1.vz);
     d1 = gte_sqrt_u32(dx * dx + dz * dz);
 
     rot.vy = ((Re2GameState *)g_game_state)->pl_rot_y + yaw_ofs_b;
     gte_rot_matrix_yxz(&rot, &mtx);
     gte_apply_matrix_sv_asm(&mtx, &in, &out2);
-    dx = F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, Re2Actor)->pos_x.s.lo - (((Re2GameState *)g_game_state)->player_pos_x.s.lo + out2.vx);
-    dz = F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, Re2Actor)->pos_z.s.lo - (((Re2GameState *)g_game_state)->player_pos_z.s.lo + out2.vz);
+    dx = RE2_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, Re2Actor)->pos_x.s.lo - (((Re2GameState *)g_game_state)->player_pos_x.s.lo + out2.vx);
+    dz = RE2_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, Re2Actor)->pos_z.s.lo - (((Re2GameState *)g_game_state)->player_pos_z.s.lo + out2.vz);
     d2 = gte_sqrt_u32(dx * dx + dz * dz);
 
     out_pos->vx = ((Re2GameState *)g_game_state)->player_pos_x.s.lo + out1.vx;
@@ -1399,7 +1399,7 @@ void partner_ai_scan_nearest_enemies(PartnerSherryAiActor *actor) {
 
 
     PartnerSherryAiActor *best[3];
-    F5_PTR_CELL(PartnerSherryAiActor) *pp;
+    RE2_PTR_CELL(PartnerSherryAiActor) *pp;
     PartnerSherryAiActor *obj;
     Re2GameState *g = (Re2GameState *)g_game_state;
     u32 d0 = S32_MAX_VAL;
@@ -1410,9 +1410,9 @@ void partner_ai_scan_nearest_enemies(PartnerSherryAiActor *actor) {
     u32 dist;
 
     re2_memset(best, 0, sizeof(best));
-    F5_PTR_SET(g_partner_ai_nearest_enemies[0], void, NULL);
-    F5_PTR_SET(g_partner_ai_nearest_enemies[1], void, NULL);
-    F5_PTR_SET(g_partner_ai_nearest_enemies[2], void, NULL);
+    RE2_PTR_SET(g_partner_ai_nearest_enemies[0], void, NULL);
+    RE2_PTR_SET(g_partner_ai_nearest_enemies[1], void, NULL);
+    RE2_PTR_SET(g_partner_ai_nearest_enemies[2], void, NULL);
 
     if (g->enemy_count == 0) {
         return;
@@ -1420,7 +1420,7 @@ void partner_ai_scan_nearest_enemies(PartnerSherryAiActor *actor) {
 
     pp = g_enemy_ptr_list;
     do {
-        obj = F5_PTR_GET(*pp, PartnerSherryAiActor);
+        obj = RE2_PTR_GET(*pp, PartnerSherryAiActor);
         if (!(obj->flags & BE_FLAG_ALIVE)) {
             pp++;
             continue;
@@ -1431,7 +1431,7 @@ void partner_ai_scan_nearest_enemies(PartnerSherryAiActor *actor) {
             dz = obj->pos.w.z - actor->pos.w.z;
             dist = gte_sqrt_u32(dx * dx + dz * dz);
             obj->dist_to_partner = dist;
-            if (sca_raycast_los(&F5_PTR_GET(actor->parts, Re2PartsWork)[actor->aim_part_idx].world_x.w, &F5_PTR_GET(obj->parts, Re2PartsWork)[obj->aim_part_idx].world_x.w, PARTNER_SCA_LOS_MASK, 1) == 0 && obj->life >= 0) {
+            if (sca_raycast_los(&RE2_PTR_GET(actor->parts, Re2PartsWork)[actor->aim_part_idx].world_x.w, &RE2_PTR_GET(obj->parts, Re2PartsWork)[obj->aim_part_idx].world_x.w, PARTNER_SCA_LOS_MASK, 1) == 0 && obj->life >= 0) {
                 if (dist < d0) {
                     d2 = d1;
                     d1 = d0;
@@ -1459,14 +1459,14 @@ void partner_ai_scan_nearest_enemies(PartnerSherryAiActor *actor) {
             }
         }
         pp++;
-    } while (pp != F5_PTR_GET(g->enemy_list_end, F5_PTR_CELL(PartnerSherryAiActor)));
+    } while (pp != RE2_PTR_GET(g->enemy_list_end, RE2_PTR_CELL(PartnerSherryAiActor)));
 
     g_partner_ai_nearest_dists[0] = d0;
     g_partner_ai_nearest_dists[1] = d1;
     g_partner_ai_nearest_dists[2] = d2;
-    F5_PTR_SET(g_partner_ai_nearest_enemies[0], void, best[0]);
-    F5_PTR_SET(g_partner_ai_nearest_enemies[1], void, best[1]);
-    F5_PTR_SET(g_partner_ai_nearest_enemies[2], void, best[2]);
+    RE2_PTR_SET(g_partner_ai_nearest_enemies[0], void, best[0]);
+    RE2_PTR_SET(g_partner_ai_nearest_enemies[1], void, best[1]);
+    RE2_PTR_SET(g_partner_ai_nearest_enemies[2], void, best[2]);
 
     if (best[0] != 0) {
         g_partner_ai_nearest_angles[0] = actor_atan2_xz(actor->pos.w.x, actor->pos.w.z, best[0]->pos.w.x, best[0]->pos.w.z);
@@ -1497,7 +1497,7 @@ s32 partner_ai_classify_threat_state(s32 *actor, u32 threat_dist) {
 
     do {
         s32 next = i - 1;
-        if (F5_PTR_GET(g_partner_ai_nearest_enemies[next], void) != NULL) {
+        if (RE2_PTR_GET(g_partner_ai_nearest_enemies[next], void) != NULL) {
             count++;
         }
         i = next;
@@ -1505,7 +1505,7 @@ s32 partner_ai_classify_threat_state(s32 *actor, u32 threat_dist) {
     hits = 0;
     idx = 0;
     for (i = count - 1; i != -1; i--) {
-        Re2Actor *o = F5_PTR_GET(g_partner_ai_nearest_enemies[idx], Re2Actor);
+        Re2Actor *o = RE2_PTR_GET(g_partner_ai_nearest_enemies[idx], Re2Actor);
         if (g_partner_ai_nearest_dists[idx] < threat_dist) {
             if (actor_calc_turn_step_xz(actor, o->pos_x.w, o->pos_z.w, ANGLE_90) == 0) {
                 flags |= PARTNER_THREAT_NEAR_FRONT;
@@ -1547,7 +1547,7 @@ Re2Actor *partner_ai_pick_best_front_enemy(void *actor) {
     s32 idx = 0;
 
     for (cnt = 2; cnt != -1; cnt--) {
-        Re2Actor *o = F5_PTR_GET(g_partner_ai_nearest_enemies[idx], Re2Actor);
+        Re2Actor *o = RE2_PTR_GET(g_partner_ai_nearest_enemies[idx], Re2Actor);
         if (o == NULL) {
             break;
         }
@@ -1577,12 +1577,12 @@ void *partner_ai_pick_alternate_enemy(void *actor, void *exclude_enemy) {
     s32 cnt;
 
     for (cnt = 2; cnt != -1; cnt--) {
-        void *v = F5_PTR_GET(g_partner_ai_nearest_enemies[i], void);
+        void *v = RE2_PTR_GET(g_partner_ai_nearest_enemies[i], void);
         if (v == NULL) {
             i++;
             continue;
         }
-        if (F5_PTR_GET(((Re2GameState *)g_game_state)->grabber_work, void) == v) {
+        if (RE2_PTR_GET(((Re2GameState *)g_game_state)->grabber_work, void) == v) {
             i++;
             found_cur = 1;
             continue;
@@ -1596,14 +1596,14 @@ void *partner_ai_pick_alternate_enemy(void *actor, void *exclude_enemy) {
         return other;
     }
     if (found_cur != 0) {
-        return F5_PTR_GET(((Re2GameState *)g_game_state)->grabber_work, void);
+        return RE2_PTR_GET(((Re2GameState *)g_game_state)->grabber_work, void);
     }
     return NULL;
 }
 
 s32 partner_ai_apply_damage(void *attacker, s32 damage, s32 dmg_flags) {
 
-    Re2Actor *p = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], Re2Actor);
+    Re2Actor *p = RE2_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], Re2Actor);
 
     if (p->invuln_timer != 0) {
         return 0;

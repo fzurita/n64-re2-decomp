@@ -120,7 +120,7 @@ extern BgMaskQuadPrim g_bg_mask_overlay_quad;
 extern f32 k_bg_mask_depth_scale;
 extern f32 g_gfx_cam_z_proj_a;
 extern f32 g_gfx_cam_z_proj_b;
-extern F5_PTR_CELL(u16) g_gfx_bg_zbuf_scratch_addr;
+extern RE2_PTR_CELL(u16) g_gfx_bg_zbuf_scratch_addr;
 extern u32 g_n64_sched_vi_width;
 extern u32 g_n64_sched_vi_height;
 extern u16 g_bgmask_src_width;
@@ -129,7 +129,7 @@ extern f32 g_bgmask_scale_x;
 extern f32 g_bgmask_scale_y;
 extern u8 g_game_state[];
 extern BgMaskFlagBits g_bg_mask_cam_flags[];
-extern F5_PTR_CELL(BgMaskOverlayItem) g_bgmask_overlay_ptrs[];
+extern RE2_PTR_CELL(BgMaskOverlayItem) g_bgmask_overlay_ptrs[];
 extern s32 g_bgmask_overlay_count;
 extern BgMaskRenderCtx g_bgmask_render_state;
 
@@ -152,7 +152,7 @@ void bg_mask_draw_alpha_overlays(void) {
     prim_reset_rdp_cache();
     if (g_bgmask_render_state.pal_addr != 0 && (((Re2GameState *)g_game_state)->sys_flags & BGMASK_SYS_FLAG_ENABLED)) {
         s16 cam = ((Re2GameState *)g_game_state)->cam_id;
-        aligned = F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->cam_list, RdtCamEntry)[cam].mask_ptr.s;
+        aligned = RE2_PTR_GET(RE2_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->cam_list, RdtCamEntry)[cam].mask_ptr.s;
         if (aligned != (u32)-1) {
             flags = &g_bg_mask_cam_flags[cam];
             i = 0;
@@ -162,9 +162,9 @@ void bg_mask_draw_alpha_overlays(void) {
                 if (i >= g_bgmask_overlay_count) {
                     return;
                 }
-                p = F5_PTR_GET(g_bgmask_overlay_ptrs[i], BgMaskOverlayItem);
+                p = RE2_PTR_GET(g_bgmask_overlay_ptrs[i], BgMaskOverlayItem);
                 if (p != NULL) {
-                    aligned = (F5_PTR_ADDR(p) + BGMASK_HDR_ALIGN_PAD) & ~7;
+                    aligned = (RE2_PTR_ADDR(p) + BGMASK_HDR_ALIGN_PAD) & ~7;
                     if (bitflag_test(flags, p->id_flags & S16_MAX_VAL) != 0) {
                         r->tex_addr = aligned;
                         w = p->width;
@@ -188,7 +188,7 @@ void bg_mask_draw_alpha_overlays(void) {
                         y1 = (u32)((f32)p->y * scale);
                         q->y1 = y1;
                         q->y0 = y1;
-                        ((Re2GameState *)g_game_state)->ot_cur = F5_PTR_ADDR(prim_draw_poly_ft4_quad(F5_PTR(void, ((Re2GameState *)g_game_state)->ot_cur), &g_bg_mask_overlay_quad, 1));
+                        ((Re2GameState *)g_game_state)->ot_cur = RE2_PTR_ADDR(prim_draw_poly_ft4_quad(RE2_PTR(void, ((Re2GameState *)g_game_state)->ot_cur), &g_bg_mask_overlay_quad, 1));
                     }
                 }
                 i++;
@@ -276,7 +276,7 @@ void bg_mask_rasterize_zbuf(u8 write_zbuf) {
     }
 
     cam = ((Re2GameState *)g_game_state)->cam_id;
-    ptr = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->cam_list, RdtCamEntry)[cam].mask_ptr.p, u8);
+    ptr = RE2_PTR_GET(RE2_PTR_GET(RE2_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->cam_list, RdtCamEntry)[cam].mask_ptr.p, u8);
     if (ptr == (u8 *)-1) {
         return;
     }
@@ -304,12 +304,12 @@ void bg_mask_rasterize_zbuf(u8 write_zbuf) {
             active = bitflag_test(flag_tbl, (*(u16 *)ptr) & S16_MAX_VAL);
             ptr += sizeof(MaskHdr);
             if (hdr->id_flags & BGMASK_FLAG_ALPHA_OVERLAY) {
-                ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
+                ptr = RE2_PTR(u8, (RE2_PTR_ADDR(ptr) + 7) & ~7);
                 ptr += (u32)hdr->width * (u32)hdr->height;
             } else {
                 u16 z;
 
-                F5_PTR_SET(g_bgmask_overlay_ptrs[count], BgMaskOverlayItem, 0);
+                RE2_PTR_SET(g_bgmask_overlay_ptrs[count], BgMaskOverlayItem, 0);
                 x0 = hdr->x;
                 if (hdr->x < 0) {
                     x0 = 0;
@@ -355,7 +355,7 @@ void bg_mask_rasterize_zbuf(u8 write_zbuf) {
                             cy = sy0;
 
                             while (cy++ < sy1) {
-                                u16 *dst = F5_PTR_GET(g_gfx_bg_zbuf_scratch_addr, u16) + cx + cy * g_n64_sched_vi_width;
+                                u16 *dst = RE2_PTR_GET(g_gfx_bg_zbuf_scratch_addr, u16) + cx + cy * g_n64_sched_vi_width;
                                 do {
                                     if (z < *dst) {
                                         *dst = z;
@@ -372,7 +372,7 @@ void bg_mask_rasterize_zbuf(u8 write_zbuf) {
                     y++;
                 }
             }
-            if (F5_PTR_ADDR(ptr) & 1) {
+            if (RE2_PTR_ADDR(ptr) & 1) {
                 ptr++;
             }
         }
@@ -384,14 +384,14 @@ void bg_mask_rasterize_zbuf(u8 write_zbuf) {
 
         while (count-- != 0) {
             hdr = (MaskHdr *)ptr;
-            F5_PTR_SET(g_bgmask_overlay_ptrs[count], BgMaskOverlayItem, (BgMaskOverlayItem *)ptr);
+            RE2_PTR_SET(g_bgmask_overlay_ptrs[count], BgMaskOverlayItem, (BgMaskOverlayItem *)ptr);
             ptr += sizeof(MaskHdr);
             if (hdr->id_flags & BGMASK_FLAG_ALPHA_OVERLAY) {
                 g_bgmask_render_state.pal_addr = 1;
-                ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
+                ptr = RE2_PTR(u8, (RE2_PTR_ADDR(ptr) + 7) & ~7);
                 ptr += (u32)hdr->width * (u32)hdr->height;
             } else {
-                F5_PTR_SET(g_bgmask_overlay_ptrs[count], BgMaskOverlayItem, 0);
+                RE2_PTR_SET(g_bgmask_overlay_ptrs[count], BgMaskOverlayItem, 0);
                 x0 = hdr->x;
                 if (hdr->x < 0) {
                     x0 = 0;
@@ -417,14 +417,14 @@ void bg_mask_rasterize_zbuf(u8 write_zbuf) {
                     y++;
                 }
             }
-            if (F5_PTR_ADDR(ptr) & 1) {
+            if (RE2_PTR_ADDR(ptr) & 1) {
                 ptr++;
             }
         }
 
-        ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
+        ptr = RE2_PTR(u8, (RE2_PTR_ADDR(ptr) + 7) & ~7);
         if (g_bgmask_render_state.pal_addr != 0) {
-            g_bgmask_render_state.pal_addr = F5_PTR_ADDR(ptr);
+            g_bgmask_render_state.pal_addr = RE2_PTR_ADDR(ptr);
         }
     }
 }
@@ -443,7 +443,7 @@ s32 bg_mask_unpack_pr2(u8 *buf, s32 src_size) {
 
     has_pal = 0;
     src = buf;
-    dst = F5_PTR(u8, (F5_PTR_ADDR(src + src_size + 7)) & ~7);
+    dst = RE2_PTR(u8, (RE2_PTR_ADDR(src + src_size + 7)) & ~7);
     dst_start = dst;
 
     *(u16 *)dst = *(u16 *)src;
@@ -493,7 +493,7 @@ s32 bg_mask_unpack_pr2(u8 *buf, s32 src_size) {
                 zv = BGMASK_DEPTH_NEAR_MIN;
             }
             zv = -zv;
-            dst = F5_PTR(u8, (F5_PTR_ADDR(dst + 7)) & ~7);
+            dst = RE2_PTR(u8, (RE2_PTR_ADDR(dst + 7)) & ~7);
             out_hdr->depth = (s32)(((((f32)zv * g_gfx_cam_z_proj_a) + g_gfx_cam_z_proj_b) / (f32)(-zv)) * BGMASK_PROJ_Z_SCALE_F + BGMASK_PROJ_Z_SCALE_F);
             while (y < y_end) {
                 while (x != x_end) {
@@ -515,7 +515,7 @@ s32 bg_mask_unpack_pr2(u8 *buf, s32 src_size) {
                 x = x0;
             }
         }
-        if (F5_PTR_ADDR(src) & 1) {
+        if (RE2_PTR_ADDR(src) & 1) {
             src++;
             dst++;
         }
@@ -523,7 +523,7 @@ s32 bg_mask_unpack_pr2(u8 *buf, s32 src_size) {
 
     if (has_pal != 0) {
         has_pal = BGMASK_PALETTE_ENTRIES;
-        dst = F5_PTR(u8, (F5_PTR_ADDR(dst + 7)) & ~7);
+        dst = RE2_PTR(u8, (RE2_PTR_ADDR(dst + 7)) & ~7);
         do {
             *(u16 *)dst = *(u16 *)src;
             src += 2;

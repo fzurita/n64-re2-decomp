@@ -4,7 +4,7 @@
 #include "re2_constants.h"
 
 extern s16 g_mpeg_idct_clip_buf[];
-extern F5_PTR_CELL(s16) g_mpeg_idct_clip_ptr;
+extern RE2_PTR_CELL(s16) g_mpeg_idct_clip_ptr;
 
 #define W1 2841 /* 2048*sqrt(2)*cos(1*pi/16) */
 #define W2 2676 /* 2048*sqrt(2)*cos(2*pi/16) */
@@ -135,7 +135,7 @@ void Fast_IDCT(s16 *block) {
 void Initialize_Fast_IDCT(void) {
     s32 i;
 
-    F5_PTR_SET(g_mpeg_idct_clip_ptr, s16, g_mpeg_idct_clip_buf);
+    RE2_PTR_SET(g_mpeg_idct_clip_ptr, s16, g_mpeg_idct_clip_buf);
     for (i = -IDCT_CLIP_HALF_RANGE; i < IDCT_CLIP_HALF_RANGE; i++) {
         g_mpeg_idct_clip_buf[i] = (i < IDCT_CLIP_MIN) ? IDCT_CLIP_MIN : (i >= IDCT_CLIP_MAX_EXCL) ? IDCT_CLIP_MAX : i;
     }

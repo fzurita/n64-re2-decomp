@@ -56,10 +56,10 @@
 typedef struct {
     u8 a[0x2800];
     u8 b[0xA000];
-    F5_PTR_CELL(u8) p0;
-    F5_PTR_CELL(u8) p1;
+    RE2_PTR_CELL(u8) p0;
+    RE2_PTR_CELL(u8) p1;
     u8 buf[0x800];
-    F5_PTR_CELL(u8) p2;
+    RE2_PTR_CELL(u8) p2;
     u8 status_flags;
     u8 script_state;
     u8 fast_skip_flag;
@@ -68,9 +68,9 @@ typedef struct {
     s8 char_timer;
     u8 base_color;
     u8 cur_color;
-    F5_PTR_CELL(u8) text_start;
-    F5_PTR_CELL(u8) text_cur;
-    F5_PTR_CELL(u8) item_ret_ptr;
+    RE2_PTR_CELL(u8) text_start;
+    RE2_PTR_CELL(u8) text_cur;
+    RE2_PTR_CELL(u8) item_ret_ptr;
     u16 custom_x;
     u16 custom_y;
     u16 pos_x;
@@ -94,7 +94,7 @@ typedef struct {
     u8 examine_flag;
     u8 attr_flags;
     u8 combine_cnt;
-    F5_PTR_CELL(void) combine_pairs;
+    RE2_PTR_CELL(void) combine_pairs;
 } StatItemAttr;
 
 extern u8 k_msg_hex_digits[];
@@ -162,11 +162,11 @@ s32 msg_vprintf_queue(s32 pos_x, s32 pos_y, s32 style_flags, u32 *va_args) {
     s32 t_ch;
     u8 c;
 
-    fmt = F5_PTR(u8, va_args[0]);
+    fmt = RE2_PTR(u8, va_args[0]);
     if (*fmt == 0) {
         return 0;
     }
-    out = F5_PTR_GET(((Re2MsgWork *)g_msg_work)->printf_cursor, u8);
+    out = RE2_PTR_GET(((Re2MsgWork *)g_msg_work)->printf_cursor, u8);
     if (out >= g_msg_printf_queue_end) {
         return 0;
     }
@@ -178,10 +178,10 @@ s32 msg_vprintf_queue(s32 pos_x, s32 pos_y, s32 style_flags, u32 *va_args) {
     do {
         if (*fmt == '%') {
             u8 *fmt_p;
-            a2v = (s32)F5_PTR_ADDR(fmt);
+            a2v = (s32)RE2_PTR_ADDR(fmt);
             arg_cnt++;
             ap++;
-            fmt_p = F5_PTR(u8, a2v);
+            fmt_p = RE2_PTR(u8, a2v);
             fmt = fmt_p + 1;
             c = fmt_p[1];
             val = ap[-1];
@@ -199,8 +199,8 @@ s32 msg_vprintf_queue(s32 pos_x, s32 pos_y, s32 style_flags, u32 *va_args) {
             }
             switch (*fmt++) {
             case 's':
-                while (*F5_PTR(u8, val) != 0) {
-                    *out++ = *F5_PTR(u8, val);
+                while (*RE2_PTR(u8, val) != 0) {
+                    *out++ = *RE2_PTR(u8, val);
                     val++;
                 }
                 break;
@@ -271,7 +271,7 @@ s32 msg_vprintf_queue(s32 pos_x, s32 pos_y, s32 style_flags, u32 *va_args) {
                 for (a2v = 0; a2v < arg_cnt; a2v++) {
                     ap++;
                 }
-                fmt = F5_PTR(u8, a2v);
+                fmt = RE2_PTR(u8, a2v);
                 goto copy_ch;
             }
             }
@@ -280,33 +280,33 @@ s32 msg_vprintf_queue(s32 pos_x, s32 pos_y, s32 style_flags, u32 *va_args) {
             *out++ = *fmt++;
         }
     } while (*fmt != 0);
-    if ((F5_PTR_ADDR(va_args) << 1) & 1U) {
-            val = (s32)F5_PTR_ADDR(va_args);
+    if ((RE2_PTR_ADDR(va_args) << 1) & 1U) {
+            val = (s32)RE2_PTR_ADDR(va_args);
             do {
-                val = (val ^ (s32)F5_PTR_ADDR(out)) + (val ^ 1);
-            val = (val ^ (s32)F5_PTR_ADDR(out)) + (val ^ 2);
-            val = (val ^ (s32)F5_PTR_ADDR(out)) + (val ^ 3);
-            val = (val ^ (s32)F5_PTR_ADDR(out)) + (val ^ 4);
-            val = (val ^ (s32)F5_PTR_ADDR(out)) + (val ^ 5);
-            val = (val ^ (s32)F5_PTR_ADDR(out)) + (val ^ 6);
-            val = (val ^ (s32)F5_PTR_ADDR(out)) + (val ^ 7);
-            val = (val ^ (s32)F5_PTR_ADDR(out)) + (val ^ 8);
-            val = (val ^ (s32)F5_PTR_ADDR(out)) + (val ^ 9);
-            val = (val ^ (s32)F5_PTR_ADDR(out)) + (val ^ MSG_VPRINTF_GUARD_SALT_LAST);
+                val = (val ^ (s32)RE2_PTR_ADDR(out)) + (val ^ 1);
+            val = (val ^ (s32)RE2_PTR_ADDR(out)) + (val ^ 2);
+            val = (val ^ (s32)RE2_PTR_ADDR(out)) + (val ^ 3);
+            val = (val ^ (s32)RE2_PTR_ADDR(out)) + (val ^ 4);
+            val = (val ^ (s32)RE2_PTR_ADDR(out)) + (val ^ 5);
+            val = (val ^ (s32)RE2_PTR_ADDR(out)) + (val ^ 6);
+            val = (val ^ (s32)RE2_PTR_ADDR(out)) + (val ^ 7);
+            val = (val ^ (s32)RE2_PTR_ADDR(out)) + (val ^ 8);
+            val = (val ^ (s32)RE2_PTR_ADDR(out)) + (val ^ 9);
+            val = (val ^ (s32)RE2_PTR_ADDR(out)) + (val ^ MSG_VPRINTF_GUARD_SALT_LAST);
             } while (0);
             width = val;
             width = width ^ 1;
             c = (u8)width;
-            c = (u8)((c ^ (s32)F5_PTR_ADDR(out)) + 1); c = (u8)((c ^ (s32)F5_PTR_ADDR(out)) + 2); c = (u8)((c ^ (s32)F5_PTR_ADDR(out)) + 3);
+            c = (u8)((c ^ (s32)RE2_PTR_ADDR(out)) + 1); c = (u8)((c ^ (s32)RE2_PTR_ADDR(out)) + 2); c = (u8)((c ^ (s32)RE2_PTR_ADDR(out)) + 3);
             t_w = width + 1;
-            t_w = (t_w ^ (s32)F5_PTR_ADDR(out)) + 1;
+            t_w = (t_w ^ (s32)RE2_PTR_ADDR(out)) + 1;
             t_ch = width + 2;
             a2v = width + 3;
             *out = (u8)(width ^ t_w ^ t_ch ^ c ^ a2v);
         }
     *out++ = 0;
-    start = F5_PTR_GET(((Re2MsgWork *)g_msg_work)->printf_cursor, u8);
-    F5_PTR_SET(((Re2MsgWork *)g_msg_work)->printf_cursor, u8, F5_PTR(u8, (F5_PTR_ADDR(out + 1) >> 1) << 1));
+    start = RE2_PTR_GET(((Re2MsgWork *)g_msg_work)->printf_cursor, u8);
+    RE2_PTR_SET(((Re2MsgWork *)g_msg_work)->printf_cursor, u8, RE2_PTR(u8, (RE2_PTR_ADDR(out + 1) >> 1) << 1));
     return (s32)(out - start) - 7;
 }
 
@@ -384,9 +384,9 @@ s32 msg_open_dialogue(u32 pos_xy, u16 open_flags, s32 msg_id, s32 lock_mask) {
         fe->draw_flags = MSG_DRAW_SYS_JP;
         if (g->sys_flags & MSG_SYS_FLAG_ENGLISH) {
             fe->draw_flags = MSG_DRAW_SYS_EN;
-            F5_PTR_SET(fe->text_ptr, u8, k_msg_sys_text_en + k_msg_sys_offsets_en[msg_id]);
+            RE2_PTR_SET(fe->text_ptr, u8, k_msg_sys_text_en + k_msg_sys_offsets_en[msg_id]);
         } else {
-            F5_PTR_SET(fe->text_ptr, u8, k_msg_sys_text_jp + k_msg_sys_offsets_jp[msg_id]);
+            RE2_PTR_SET(fe->text_ptr, u8, k_msg_sys_text_jp + k_msg_sys_offsets_jp[msg_id]);
         }
         break;
     case MSG_PRESET_COMMON:
@@ -396,9 +396,9 @@ s32 msg_open_dialogue(u32 pos_xy, u16 open_flags, s32 msg_id, s32 lock_mask) {
         fe->draw_flags = MSG_DRAW_COMMON_JP;
         if (g->sys_flags & MSG_SYS_FLAG_ENGLISH) {
             fe->draw_flags = MSG_DRAW_COMMON_EN;
-            F5_PTR_SET(fe->text_ptr, u8, k_msg_common_text_en + k_msg_common_offsets_en[msg_id]);
+            RE2_PTR_SET(fe->text_ptr, u8, k_msg_common_text_en + k_msg_common_offsets_en[msg_id]);
         } else {
-            F5_PTR_SET(fe->text_ptr, u8, k_msg_common_text_jp + k_msg_common_offsets_jp[msg_id]);
+            RE2_PTR_SET(fe->text_ptr, u8, k_msg_common_text_jp + k_msg_common_offsets_jp[msg_id]);
         }
         break;
     case MSG_PRESET_ROOM:
@@ -411,9 +411,9 @@ s32 msg_open_dialogue(u32 pos_xy, u16 open_flags, s32 msg_id, s32 lock_mask) {
         }
         if (g->sys_flags & MSG_SYS_FLAG_ENGLISH) {
             fe->draw_flags |= MSG_DRAW_FLAG_ENGLISH;
-            F5_PTR_SET(fe->text_ptr, u8, F5_PTR_LOAD(F5_PTR_GET(g->rdt_hdr, Re2RdtHeader)->pad_3c, u8));
+            RE2_PTR_SET(fe->text_ptr, u8, RE2_PTR_LOAD(RE2_PTR_GET(g->rdt_hdr, Re2RdtHeader)->pad_3c, u8));
         } else {
-            F5_PTR_SET(fe->text_ptr, u8, F5_PTR_LOAD(F5_PTR_GET(g->rdt_hdr, Re2RdtHeader)->pad_3c, u8));
+            RE2_PTR_SET(fe->text_ptr, u8, RE2_PTR_LOAD(RE2_PTR_GET(g->rdt_hdr, Re2RdtHeader)->pad_3c, u8));
         }
         goto do_sub;
     default:
@@ -425,17 +425,17 @@ s32 msg_open_dialogue(u32 pos_xy, u16 open_flags, s32 msg_id, s32 lock_mask) {
         case MSG_BANK_SYS:
             if (((Re2GameState *)g_game_state)->sys_flags & MSG_SYS_FLAG_ENGLISH) {
                 fe->draw_flags = open_flags | MSG_DRAW_FLAG_ENGLISH;
-                F5_PTR_SET(fe->text_ptr, u8, k_msg_sys_text_en + k_msg_sys_offsets_en[msg_id]);
+                RE2_PTR_SET(fe->text_ptr, u8, k_msg_sys_text_en + k_msg_sys_offsets_en[msg_id]);
             } else {
-                F5_PTR_SET(fe->text_ptr, u8, k_msg_sys_text_jp + k_msg_sys_offsets_jp[msg_id]);
+                RE2_PTR_SET(fe->text_ptr, u8, k_msg_sys_text_jp + k_msg_sys_offsets_jp[msg_id]);
             }
             break;
         case MSG_BANK_COMMON:
             if (((Re2GameState *)g_game_state)->sys_flags & MSG_SYS_FLAG_ENGLISH) {
                 fe->draw_flags = open_flags | MSG_DRAW_FLAG_ENGLISH;
-                F5_PTR_SET(fe->text_ptr, u8, k_msg_common_text_en + k_msg_common_offsets_en[msg_id]);
+                RE2_PTR_SET(fe->text_ptr, u8, k_msg_common_text_en + k_msg_common_offsets_en[msg_id]);
             } else {
-                F5_PTR_SET(fe->text_ptr, u8, k_msg_common_text_jp + k_msg_common_offsets_jp[msg_id]);
+                RE2_PTR_SET(fe->text_ptr, u8, k_msg_common_text_jp + k_msg_common_offsets_jp[msg_id]);
             }
             break;
         case MSG_BANK_ROOM:
@@ -443,17 +443,17 @@ s32 msg_open_dialogue(u32 pos_xy, u16 open_flags, s32 msg_id, s32 lock_mask) {
                 fe->draw_flags = open_flags | MSG_DRAW_FLAG_ENGLISH;
             }
             do {
-                F5_PTR_SET(fe->text_ptr, u8, F5_PTR_LOAD(F5_PTR_GET(g->rdt_hdr, Re2RdtHeader)->pad_3c, u8));
+                RE2_PTR_SET(fe->text_ptr, u8, RE2_PTR_LOAD(RE2_PTR_GET(g->rdt_hdr, Re2RdtHeader)->pad_3c, u8));
             } while (0);
 do_sub:
             {
                 u32 off = (u32)msg_id * 2;
-                u32 base = F5_PTR_ADDR(F5_PTR_GET(fe->text_ptr, u8));
-                F5_PTR_ADD(fe->text_ptr, u8, camutil_bswap16(*F5_PTR(s16, base + off)));
+                u32 base = RE2_PTR_ADDR(RE2_PTR_GET(fe->text_ptr, u8));
+                RE2_PTR_ADD(fe->text_ptr, u8, camutil_bswap16(*RE2_PTR(s16, base + off)));
             }
             break;
         case MSG_BANK_PTR:
-            F5_PTR_SET(fe->text_ptr, u8, F5_PTR(u8, msg_id));
+            RE2_PTR_SET(fe->text_ptr, u8, RE2_PTR(u8, msg_id));
             break;
         }
         break;
@@ -475,19 +475,19 @@ void msg_update_all(void) {
     font_flush_printf_queue(w);
     sz = MSG_SPR_ENTRY_SIZE;
     p = w->a;
-    end = F5_PTR_GET(w->p0, u8);
+    end = RE2_PTR_GET(w->p0, u8);
     cnt = (u32)(end - p) / sz;
     if (g_msg_spr_pool_a_high_water < cnt) {
         g_msg_spr_pool_a_high_water = cnt;
     }
     p = w->b;
-    end = F5_PTR_GET(w->p1, u8);
+    end = RE2_PTR_GET(w->p1, u8);
     cnt = (u32)(end - p) / sz;
     if (g_msg_spr_pool_b_high_water < cnt) {
         g_msg_spr_pool_b_high_water = cnt;
     }
     p = w->buf;
-    end = F5_PTR_GET(w->p2, u8);
+    end = RE2_PTR_GET(w->p2, u8);
     cnt = (u32)(end - p);
     if (g_msg_printf_buf_high_water < cnt) {
         g_msg_printf_buf_high_water = cnt;
@@ -496,7 +496,7 @@ void msg_update_all(void) {
 }
 
 void msg_tick_script(MsgWork *msg) {
-    u8 *s0 = F5_PTR_GET(msg->text_cur, u8);
+    u8 *s0 = RE2_PTR_GET(msg->text_cur, u8);
     s32 s3 = (g_screen_overlay_mode == 0);
     s32 s2;
 
@@ -506,7 +506,7 @@ void msg_tick_script(MsgWork *msg) {
         msg->char_speed = msg->char_timer = 1 << s3;
         msg->base_color = 0;
         msg->cur_color = 0;
-        s0 = F5_PTR_GET(msg->text_start, u8);
+        s0 = RE2_PTR_GET(msg->text_start, u8);
         ((Re2GameState *)g_game_state)->status_flg &= ~MSG_SCENARIO_FLAG_OPEN;
         ((Re2GameState *)g_game_state)->scenario_flags |= msg->lock_mask;
 
@@ -603,13 +603,13 @@ void msg_tick_script(MsgWork *msg) {
                     break;
 
                 case MSG_CTRL_ITEM_NAME:
-                    F5_PTR_SET(msg->item_ret_ptr, u8, s0);
+                    RE2_PTR_SET(msg->item_ret_ptr, u8, s0);
                     s0++;
                     s0 = msg_get_item_name_ptr((*s0 != 0) ? *s0 : msg->default_item_id);
                     break;
 
                 case MSG_CTRL_ITEM_END:
-                    s0 = F5_PTR_GET(msg->item_ret_ptr, u8) + 2;
+                    s0 = RE2_PTR_GET(msg->item_ret_ptr, u8) + 2;
                     break;
 
                 case MSG_CTRL_SKIP_BYTE:
@@ -643,7 +643,7 @@ void msg_tick_script(MsgWork *msg) {
         if (((Re2GameState *)g_game_state)->pad_trig_18268 & MSG_PAD_CONFIRM) {
             ((Re2GameState *)g_game_state)->key_held = HALFWORD_MASK;
             msg->script_state = MSG_STATE_PRINT;
-            F5_PTR_SET(msg->text_start, u8, s0);
+            RE2_PTR_SET(msg->text_start, u8, s0);
             msg->char_timer = 1 << s3;
             msg->base_color = msg->cur_color;
         } else {
@@ -661,7 +661,7 @@ void msg_tick_script(MsgWork *msg) {
     case MSG_STATE_WAIT_PAGE_TIME:
         if (--msg->char_timer == 0) {
             msg->script_state = MSG_STATE_PRINT;
-            F5_PTR_SET(msg->text_start, u8, s0);
+            RE2_PTR_SET(msg->text_start, u8, s0);
             msg->char_timer = msg->char_speed << s3;
             msg->base_color = msg->cur_color;
         }
@@ -699,7 +699,7 @@ void msg_tick_script(MsgWork *msg) {
     }
 
 done:
-    F5_PTR_SET(msg->text_cur, u8, s0);
+    RE2_PTR_SET(msg->text_cur, u8, s0);
     font_draw_msg_body(msg);
 }
 

@@ -139,11 +139,11 @@ typedef struct {
     u8 pad1F6[0x10];
     s8 turn_timer;
     u8 pad207[1];
-    F5_PTR_CELL(Re2ShadowSlot) shadow_slot;
+    RE2_PTR_CELL(Re2ShadowSlot) shadow_slot;
     u8 pad20C[0x28];
-    F5_PTR_CELL(Re2PartsWork) parts;
+    RE2_PTR_CELL(Re2PartsWork) parts;
     u8 pad238[0x18];
-    F5_PTR_CELL(s32) target_actor;
+    RE2_PTR_CELL(s32) target_actor;
     u8 pad254[8];
     s8 col_flag_a;
     s8 col_flag_b;
@@ -176,15 +176,15 @@ typedef struct {
 typedef s32 (*LarvaSpawnerStateFn)();
 
 typedef void (*k_larva_main_state_tbl_PcFn)();
-extern F5_FPTR_CELL(k_larva_main_state_tbl_PcFn) k_larva_main_state_tbl[];
+extern RE2_FPTR_CELL(k_larva_main_state_tbl_PcFn) k_larva_main_state_tbl[];
 extern u8 k_larva_init_substate_tbl[];
 extern u8 k_larva_spawn_limit_tbl[];
 typedef void (*k_larva_ai_state_tbl_PcFn)();
-extern F5_FPTR_CELL(k_larva_ai_state_tbl_PcFn) k_larva_ai_state_tbl[];
+extern RE2_FPTR_CELL(k_larva_ai_state_tbl_PcFn) k_larva_ai_state_tbl[];
 extern s32 g_room_flags;
-extern F5_FPTR_CELL(LarvaSpawnerStateFn) k_larva_spawner_ceil_tbl[];
+extern RE2_FPTR_CELL(LarvaSpawnerStateFn) k_larva_spawner_ceil_tbl[];
 extern u8 k_larva_emit_delay_tbl[];
-extern F5_FPTR_CELL(LarvaSpawnerStateFn) k_larva_spawner_trig_tbl[];
+extern RE2_FPTR_CELL(LarvaSpawnerStateFn) k_larva_spawner_trig_tbl[];
 extern u8 k_larva_squash_fx_id_tbl[];
 extern u8 k_larva_corpse_fade_delay_tbl[];
 extern s32 k_gte_identity_mtx;
@@ -227,7 +227,7 @@ void larva_main(Re2Actor *actor) {
         if (invuln_timer & BIT_MASK_7) {
             actor->invuln_timer = (u8) (invuln_timer - 1);
         }
-        F5_FPTR_GET(k_larva_main_state_tbl[actor->routine.bytes.routine_0], k_larva_main_state_tbl_PcFn)(actor, actor->anim_chunk_ptr, actor->anim_delta_ptr);
+        RE2_FPTR_GET(k_larva_main_state_tbl[actor->routine.bytes.routine_0], k_larva_main_state_tbl_PcFn)(actor, actor->anim_chunk_ptr, actor->anim_delta_ptr);
         col_resolve_actor_all(actor);
         col_check_actor_bg(actor, LARVA_BG_COL_RADIUS);
     }
@@ -251,7 +251,7 @@ void larva_init(LarvaActor *actor, s32 anim_tbl, s32 anim_data) {
     actor->hit_zone_c = LARVA_HIT_ZONE_DEFAULT;
     actor->flags |= LARVA_BE_FLAGS_INIT;
     shadow_alloc_slot(&actor->shadow_slot, 0, LARVA_SHADOW_SIZE_PACKED, 0, &actor->pos_x.w);
-    F5_PTR_SET(actor->target_actor, s32, (s32 *)g_player_actor);
+    RE2_PTR_SET(actor->target_actor, s32, (s32 *)g_player_actor);
     actor->col_layer = 1;
     actor->col_y_min = -LARVA_COL_SIZE_DEFAULT;
     actor->col_rad_a = LARVA_COL_RAD_HALF;
@@ -269,11 +269,11 @@ void larva_init(LarvaActor *actor, s32 anim_tbl, s32 anim_data) {
     p->fields.recount_timer.s = LARVA_RECOUNT_INTERVAL;
     p->fields.spit_cooldown.s = 0;
     actor->anim_state.s_word = (actor_rand_u8() & BIT_MASK_4) << 16;
-    skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), LARVA_ANIM_STEP_NORMAL);
+    skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_tbl), RE2_PTR(void, anim_data), LARVA_ANIM_STEP_NORMAL);
     {
         u32 flags = actor->flags | LARVA_BE_FLAG_SPAWN_BASE;
         s32 sw_id;
-        if ((F5_PTR_ADDR(actor) << 1) & 1U) {
+        if ((RE2_PTR_ADDR(actor) << 1) & 1U) {
             s32 t0 = actor->mtx_words[0];
             s32 t1 = actor->mtx_words[1];
             s32 t2 = actor->mtx_words[2];
@@ -296,7 +296,7 @@ void larva_init(LarvaActor *actor, s32 anim_tbl, s32 anim_data) {
             actor->rot_x = 0;
             actor->rot_save_x = a;
             actor->rot_save_z = b;
-            if ((F5_PTR_ADDR(actor) << 2) & 1U) actor->rot_save_z = b;
+            if ((RE2_PTR_ADDR(actor) << 2) & 1U) actor->rot_save_z = b;
         }
         goto set_y;
     case LARVA_SPAWN_CEILING_SPAWNER:
@@ -354,7 +354,7 @@ void larva_ai_dispatch(LarvaActor *actor, s32 anim_tbl, s32 anim_data) {
     if (p->fields.ai_timer != 0) {
         p->fields.ai_timer--;
     }
-    F5_FPTR_GET(k_larva_ai_state_tbl[actor->routine.bytes.routine_1], k_larva_ai_state_tbl_PcFn)(actor, anim_tbl, anim_data);
+    RE2_FPTR_GET(k_larva_ai_state_tbl[actor->routine.bytes.routine_1], k_larva_ai_state_tbl_PcFn)(actor, anim_tbl, anim_data);
 }
 
 void larva_crawl_or_spit(LarvaActor *actor, s32 anim_tbl, s32 anim_data) {
@@ -416,7 +416,7 @@ void larva_crawl_chase(LarvaActor *actor, s32 anim_tbl, s32 anim_data) {
             }
         }
     }
-    skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), LARVA_ANIM_STEP_NORMAL);
+    skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_tbl), RE2_PTR(void, anim_data), LARVA_ANIM_STEP_NORMAL);
 }
 
 enum LarvaSpitStep {
@@ -441,7 +441,7 @@ void larva_spit_acid(LarvaActor *actor, s32 anim_tbl, s32 anim_data) {
         actor->timer.u = LARVA_SPIT_WINDUP_FRAMES;
 
     case LARVA_SPIT_WINDUP_WAIT:
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), LARVA_ANIM_STEP_SPIT);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_tbl), RE2_PTR(void, anim_data), LARVA_ANIM_STEP_SPIT);
         rem_timer = actor->timer.u - 1;
         actor->timer.u = rem_timer;
         if ((rem_timer << 16) == 0) {
@@ -450,7 +450,7 @@ void larva_spit_acid(LarvaActor *actor, s32 anim_tbl, s32 anim_data) {
         }
         return;
     case LARVA_SPIT_EMIT_PROJECTILE:
-        p = F5_PTR_GET(actor->parts, Re2PartsWork);
+        p = RE2_PTR_GET(actor->parts, Re2PartsWork);
         actor->routine.bytes.routine_3 = 3U;
         sv1.vx = 0;
         sv1.vy = 0;
@@ -463,7 +463,7 @@ void larva_spit_acid(LarvaActor *actor, s32 anim_tbl, s32 anim_data) {
         sndmgr_queue_actor_sfx(0, actor);
 
     case LARVA_SPIT_RECOVER:
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), LARVA_ANIM_STEP_SPIT);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_tbl), RE2_PTR(void, anim_data), LARVA_ANIM_STEP_SPIT);
         if (actor->anim_state.bytes.routine_2 == 0) {
             actor->routine.s16s.lo = 0;
         }
@@ -497,12 +497,12 @@ void larva_drop_from_ceiling(LarvaActor *actor, s32 anim_tbl, s32 anim_data) {
             actor->invuln_timer = (u8) (actor->invuln_timer & BIT_MASK_7);
             sndmgr_queue_actor_sfx(1, actor);
         }
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), LARVA_ANIM_STEP_NORMAL);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_tbl), RE2_PTR(void, anim_data), LARVA_ANIM_STEP_NORMAL);
     }
 }
 
 void larva_spawner_ceiling(LarvaActor *actor) {
-    F5_FPTR_GET(k_larva_spawner_ceil_tbl[actor->routine.bytes.routine_2], LarvaSpawnerStateFn)();
+    RE2_FPTR_GET(k_larva_spawner_ceil_tbl[actor->routine.bytes.routine_2], LarvaSpawnerStateFn)();
     larva_count_active(actor);
 }
 
@@ -578,7 +578,7 @@ void larva_count_active(LarvaActor *actor) {
 }
 
 void larva_idle_wriggle(void *actor, s32 anim_tbl, s32 anim_data) {
-    skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), LARVA_ANIM_STEP_NORMAL);
+    skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_tbl), RE2_PTR(void, anim_data), LARVA_ANIM_STEP_NORMAL);
 }
 
 void larva_circle_patrol(LarvaActor *actor, s32 anim_tbl, s32 anim_data) {
@@ -594,7 +594,7 @@ void larva_circle_patrol(LarvaActor *actor, s32 anim_tbl, s32 anim_data) {
     }
     actor->rot_y.u += s1->fields.target_x.s;
     actor_apply_local_vel_xz(actor, 0);
-    skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), LARVA_ANIM_STEP_NORMAL);
+    skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_tbl), RE2_PTR(void, anim_data), LARVA_ANIM_STEP_NORMAL);
     actor->timer.s -= 2;
     if (actor->timer.s < 0) {
         s1->fields.target_x.s *= -1;
@@ -610,7 +610,7 @@ void larva_circle_patrol(LarvaActor *actor, s32 anim_tbl, s32 anim_data) {
 }
 
 void larva_spawner_trigger(LarvaActor *actor) {
-    F5_FPTR_GET(k_larva_spawner_trig_tbl[actor->routine.bytes.routine_2], LarvaSpawnerStateFn)();
+    RE2_FPTR_GET(k_larva_spawner_trig_tbl[actor->routine.bytes.routine_2], LarvaSpawnerStateFn)();
     larva_count_active(actor);
 }
 
@@ -636,14 +636,14 @@ void larva_damage_noop(void) {
 }
 
 void larva_death_squash(LarvaActor *actor, s32 anim_tbl, s32 anim_data) {
-    Re2ShadowSlot *p208 = F5_PTR_GET(actor->shadow_slot, Re2ShadowSlot);
+    Re2ShadowSlot *p208 = RE2_PTR_GET(actor->shadow_slot, Re2ShadowSlot);
     u32 i;
     Re2PartsWork *p;
 
     if (actor->routine.bytes.routine_2 == 0) {
         actor->routine.bytes.routine_2 = 1;
         actor->anim_state.s_word = 0;
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_tbl), F5_PTR(void, anim_data), LARVA_ANIM_STEP_NORMAL);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_tbl), RE2_PTR(void, anim_data), LARVA_ANIM_STEP_NORMAL);
         larva_spawn_splatter_fx(actor, 0, k_larva_squash_fx_id_tbl[actor->routine.bytes.routine_1 - 1]);
         shadow_set_slot_color(p208, LARVA_SQUASH_SHADOW_COLOR);
         if (actor->sub.fields.wall_mode.u != 0) {
@@ -651,7 +651,7 @@ void larva_death_squash(LarvaActor *actor, s32 anim_tbl, s32 anim_data) {
         }
         actor->timer.s = FX_ONE;
         for (i = 0; i < 3; i++) {
-            p = &F5_PTR_GET(actor->parts, Re2PartsWork)[i];
+            p = &RE2_PTR_GET(actor->parts, Re2PartsWork)[i];
             p->scale_x = FX_ONE;
             p->scale_y = FX_ONE;
             p->scale_z = FX_ONE;
@@ -661,7 +661,7 @@ void larva_death_squash(LarvaActor *actor, s32 anim_tbl, s32 anim_data) {
         }
     } else {
         for (i = 0; i < 3; i++) {
-            p = &F5_PTR_GET(actor->parts, Re2PartsWork)[i];
+            p = &RE2_PTR_GET(actor->parts, Re2PartsWork)[i];
             p->scale_y = actor->timer.s;
         }
         actor->timer.s -= LARVA_SQUASH_SCALE_STEP;
@@ -685,7 +685,7 @@ enum LarvaCorpseFadeStep {
 };
 
 void larva_corpse_fade(LarvaActor *actor) {
-    Re2ShadowSlot *p208 = F5_PTR_GET(actor->shadow_slot, Re2ShadowSlot);
+    Re2ShadowSlot *p208 = RE2_PTR_GET(actor->shadow_slot, Re2ShadowSlot);
     u32 i;
 
     switch (actor->routine.bytes.routine_2) {
@@ -703,7 +703,7 @@ void larva_corpse_fade(LarvaActor *actor) {
     case LARVA_FADE_SHRINK_FREE:
         if (((Re2GameState *)g_game_state)->scenario_flags >= 0) {
             for (i = 0; i < 3; i++) {
-                Re2PartsWork *p = &F5_PTR_GET(actor->parts, Re2PartsWork)[i];
+                Re2PartsWork *p = &RE2_PTR_GET(actor->parts, Re2PartsWork)[i];
                 s16 v = actor->timer.s;
                 p->scale_z = v;
                 p->scale_x = v;
@@ -743,7 +743,7 @@ void larva_spawn_splatter_fx(void *actor_ptr, u8 part_idx, u8 fx_idx) {
 
     tbl = &k_larva_splatter_esp_tbl[fx_idx];
     ang = actor_atan2_xz(actor->pos_x.s.lo, actor->pos_z.s.lo, ((Re2Actor *)g_player_actor)->pos_x.s.lo, ((Re2Actor *)g_player_actor)->pos_z.s.lo);
-    p = &F5_PTR_GET(actor->parts, Re2PartsWork)[part_idx];
+    p = &RE2_PTR_GET(actor->parts, Re2PartsWork)[part_idx];
     id = (tbl->b0 & BIT_MASK_7) << 24;
     sv.vx = p->world_x.s.lo;
     sv.vy = p->world_y.s.lo;
@@ -757,7 +757,7 @@ void larva_set_target_damage(s32 is_partner, s32 dmg_sub) {
     Re2Actor *target;
 
     if (is_partner != 0) {
-        target = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], Re2Actor);
+        target = RE2_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], Re2Actor);
     } else {
         target = (Re2Actor *)g_player_actor;
     }

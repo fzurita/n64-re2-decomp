@@ -252,7 +252,7 @@ void title_init_game_session(void) {
     esp_system_init();
     em_mgr_init_overlay_tables();
     rdt_room_reset_heap();
-    F5_PTR_SET(pG->target_actor_ptrs[0], void, &pG->pl_be_flag);
+    RE2_PTR_SET(pG->target_actor_ptrs[0], void, &pG->pl_be_flag);
     pG->pl_be_flag = BE_FLAG_ALIVE;
     pG->morph_pool_ptr = pG->rdt_base;
     pl_init_model_and_state(&pG->pl_be_flag);

@@ -61,7 +61,7 @@
  }
  
 -void shadow_alloc_slot(ShadowSlot **out_slot, u32 packed_ofs, u32 packed_size, s32 color_rgb, void *anchor_ptr) {
-+void shadow_alloc_slot(F5_PTR_CELL(ShadowSlot) *out_slot, u32 packed_ofs, u32 packed_size, s32 color_rgb, void *anchor_ptr) {
++void shadow_alloc_slot(RE2_PTR_CELL(ShadowSlot) *out_slot, u32 packed_ofs, u32 packed_size, s32 color_rgb, void *anchor_ptr) {
  
      ShadowSlot *slot;
      s32 rem;
@@ -70,20 +70,20 @@
              slot++;
              if (rem == 0) {
 -                *out_slot = NULL;
-+                F5_PTR_SET(*out_slot, ShadowSlot, NULL);
++                RE2_PTR_SET(*out_slot, ShadowSlot, NULL);
                  return;
              }
          } while (slot->flags != 0);
      }
      if (rem == 0) {
 -        *out_slot = NULL;
-+        F5_PTR_SET(*out_slot, ShadowSlot, NULL);
++        RE2_PTR_SET(*out_slot, ShadowSlot, NULL);
          return;
      }
 -    *out_slot = slot;
-+    F5_PTR_SET(*out_slot, ShadowSlot, slot);
++    RE2_PTR_SET(*out_slot, ShadowSlot, slot);
      slot->flags = 5;
-     F5_PTR_SET(slot->anchor_ptr, void, anchor_ptr);
+     RE2_PTR_SET(slot->anchor_ptr, void, anchor_ptr);
      if (color_rgb != 0) {
 --- a/game/world/t64_render_queue.c
 +++ b/game/world/t64_render_queue.c
@@ -92,17 +92,17 @@
  }
  
 -void *t64rq_load_texture_set(void *alloc_addr, u32 *out_tex_addrs, s32 **out_tex_handles, s32 table_offset, T64RenderObj *out_dims) {
-+void *t64rq_load_texture_set(void *alloc_addr, u32 *out_tex_addrs, F5_PTR_CELL(s32) *out_tex_handles, s32 table_offset, T64RenderObj *out_dims) {
++void *t64rq_load_texture_set(void *alloc_addr, u32 *out_tex_addrs, RE2_PTR_CELL(s32) *out_tex_handles, s32 table_offset, T64RenderObj *out_dims) {
      u32 cur;
      u16 *p;
      u32 *out1;
 @@ -906,7 +906,7 @@
-     cur = (F5_PTR_ADDR(alloc_addr) + 3) & ~3;
+     cur = (RE2_PTR_ADDR(alloc_addr) + 3) & ~3;
      if (table_offset < 0) {
          *out_tex_addrs = 0;
 -        *out_tex_handles = NULL;
-+        F5_PTR_SET(*out_tex_handles, s32, NULL);
-         return F5_PTR(void, cur);
++        RE2_PTR_SET(*out_tex_handles, s32, NULL);
+         return RE2_PTR(void, cur);
      }
      p = &k_t64rq_tex_set_rom_id_table[table_offset];
 @@ -918,14 +918,14 @@
@@ -110,24 +110,24 @@
      if (cnt1 == 0) {
          *out_tex_addrs = 0;
 -        *out_tex_handles = NULL;
-+        F5_PTR_SET(*out_tex_handles, s32, NULL);
-         return F5_PTR(void, cur);
++        RE2_PTR_SET(*out_tex_handles, s32, NULL);
+         return RE2_PTR(void, cur);
      }
-     out1 = F5_PTR(u32, cur);
+     out1 = RE2_PTR(u32, cur);
      *out_tex_addrs = cur;
      cur += cnt1 * cnt2 * 4;
-     out2 = F5_PTR(s32, cur);
+     out2 = RE2_PTR(s32, cur);
 -    *out_tex_handles = out2;
-+    F5_PTR_SET(*out_tex_handles, s32, out2);
++    RE2_PTR_SET(*out_tex_handles, s32, out2);
      cur += cnt1 * cnt2 * 4;
      j = 0;
      while (1) {
 @@ -974,7 +974,7 @@
-     return F5_PTR(void, (cur + 7) & ~7);
+     return RE2_PTR(void, (cur + 7) & ~7);
  }
  
 -u32 t64rq_load_dual_texture_set(u32 alloc_addr, u32 *out_tex_addrs, s32 **out_tex_handles, s32 table_offset, T64RenderObj *out_dims) {
-+u32 t64rq_load_dual_texture_set(u32 alloc_addr, u32 *out_tex_addrs, F5_PTR_CELL(s32) *out_tex_handles, s32 table_offset, T64RenderObj *out_dims) {
++u32 t64rq_load_dual_texture_set(u32 alloc_addr, u32 *out_tex_addrs, RE2_PTR_CELL(s32) *out_tex_handles, s32 table_offset, T64RenderObj *out_dims) {
      u32 cur;
      u16 *p;
      u16 *p2;
@@ -136,7 +136,7 @@
      if (table_offset < 0) {
          *out_tex_addrs = 0;
 -        *out_tex_handles = NULL;
-+        F5_PTR_SET(*out_tex_handles, s32, NULL);
++        RE2_PTR_SET(*out_tex_handles, s32, NULL);
          return cur;
      }
      p = &k_t64rq_tex_set_rom_id_table[table_offset];
@@ -145,15 +145,15 @@
      if (cnt == 0) {
          *out_tex_addrs = 0;
 -        *out_tex_handles = NULL;
-+        F5_PTR_SET(*out_tex_handles, s32, NULL);
++        RE2_PTR_SET(*out_tex_handles, s32, NULL);
          return cur;
      }
-     out1 = F5_PTR(u32, cur);
+     out1 = RE2_PTR(u32, cur);
      *out_tex_addrs = cur;
      cur += cnt * 4;
-     out2 = F5_PTR(s32, cur);
+     out2 = RE2_PTR(s32, cur);
 -    *out_tex_handles = out2;
-+    F5_PTR_SET(*out_tex_handles, s32, out2);
++    RE2_PTR_SET(*out_tex_handles, s32, out2);
      cur += cnt * 4;
      p2 = p + cnt;
      i = 0;
@@ -164,7 +164,7 @@
  }
  
 -s32 em_util_find_active_by_type(Re2Actor *exclude_actor, Re2Actor **out_list, s32 target_id, s32 max_count) {
-+s32 em_util_find_active_by_type(Re2Actor *exclude_actor, F5_PTR_CELL(Re2Actor) *out_list, s32 target_id, s32 max_count) {
++s32 em_util_find_active_by_type(Re2Actor *exclude_actor, RE2_PTR_CELL(Re2Actor) *out_list, s32 target_id, s32 max_count) {
      EmActorPtrCell *p;
      s32 count = 0;
  
@@ -173,7 +173,7 @@
              count++;
              if (out_list != NULL && max_count != 0) {
 -                *out_list++ = e;
-+                F5_PTR_SET(*out_list, Re2Actor, e);
++                RE2_PTR_SET(*out_list, Re2Actor, e);
 +                out_list++;
                  max_count--;
              }

@@ -336,10 +336,10 @@ typedef struct {
 
 typedef s32 (*ScaPushoutHandlerFn)(Re2Actor *, s32, ScaCollEntry *);
 
-extern F5_FPTR_CELL(ScaPushoutHandlerFn) k_sca_pushout_handler_table[];
-extern F5_PTR_CELL(ScaCollEntry) g_sca_last_hit_col_ptr[1];
+extern RE2_FPTR_CELL(ScaPushoutHandlerFn) k_sca_pushout_handler_table[];
+extern RE2_PTR_CELL(ScaCollEntry) g_sca_last_hit_col_ptr[1];
 extern s16 g_sca_actor_hit_bits[1];
-extern F5_PTR_CELL(F5_PTR_CELL(ScaCollEntry)) g_sca_hit_list_cursor;
+extern RE2_PTR_CELL(RE2_PTR_CELL(ScaCollEntry)) g_sca_hit_list_cursor;
 extern s32 g_sca_saved_actor_x;
 extern s32 g_sca_saved_actor_z;
 extern s16 g_sca_object_hit_bits[];
@@ -395,19 +395,19 @@ s16 sca_check_actor_collision(ScaCheckPos3 *pos, s32 radius, s32 floor_mask, u32
     Re2GameState *sys;
 
     sys = (Re2GameState *)g_game_state;
-    F5_PTR_SET(g_sca_hit_list_cursor, F5_PTR_CELL(ScaCollEntry), (F5_PTR_CELL(ScaCollEntry) *)&sys->sca_hit_box);
-    F5_PTR_STORE(F5_PTR_GET(g_sca_hit_list_cursor, F5_PTR_CELL(ScaCollEntry)), ScaCollEntry, NULL);
+    RE2_PTR_SET(g_sca_hit_list_cursor, RE2_PTR_CELL(ScaCollEntry), (RE2_PTR_CELL(ScaCollEntry) *)&sys->sca_hit_box);
+    RE2_PTR_STORE(RE2_PTR_GET(g_sca_hit_list_cursor, RE2_PTR_CELL(ScaCollEntry)), ScaCollEntry, NULL);
     px = pos->x;
     pz = pos->z;
-    p = F5_PTR_GET(F5_PTR_GET(sys->rdt_hdr, Re2RdtHeader)->sca_table, ScaCollEntry);
+    p = RE2_PTR_GET(RE2_PTR_GET(sys->rdt_hdr, Re2RdtHeader)->sca_table, ScaCollEntry);
     end = p + ((ColHdr *)p)->count;
-    actor = F5_PTR_GET(sys->cur_actor_ptr, Re2Actor);
+    actor = RE2_PTR_GET(sys->cur_actor_ptr, Re2Actor);
     lo_mask = attr_mask & HALFWORD_MASK;
     attr_mask >>= SCA_ATTR_MASK_HI_SHIFT;
     area_mask = sca_calc_quadrant_mask(px, pz, p->x, p->z);
     px += radius;
     pz += radius;
-    if ((F5_PTR_ADDR(pos) << 1) & 1U) { g_sca_actor_hit_bits[0] = 1; }
+    if ((RE2_PTR_ADDR(pos) << 1) & 1U) { g_sca_actor_hit_bits[0] = 1; }
     g_sca_actor_hit_bits[0] = 0;
 
     goto loop_next;
@@ -439,13 +439,13 @@ loop_body:
                 ((u32)(pz - p->z) < (u32)(p->h + radius * 2))) {
                 u16 t = p->type;
                 if ((t & lo_mask) && !(t & attr_mask) && (p->flags & floor_mask)) {
-                    F5_PTR_STORE(F5_PTR_GET(g_sca_hit_list_cursor, F5_PTR_CELL(ScaCollEntry)), ScaCollEntry, p);
-                    F5_PTR_POSTINC(g_sca_hit_list_cursor, F5_PTR_CELL(ScaCollEntry));
-                    F5_PTR_STORE(F5_PTR_GET(g_sca_hit_list_cursor, F5_PTR_CELL(ScaCollEntry)), ScaCollEntry, NULL);
+                    RE2_PTR_STORE(RE2_PTR_GET(g_sca_hit_list_cursor, RE2_PTR_CELL(ScaCollEntry)), ScaCollEntry, p);
+                    RE2_PTR_POSTINC(g_sca_hit_list_cursor, RE2_PTR_CELL(ScaCollEntry));
+                    RE2_PTR_STORE(RE2_PTR_GET(g_sca_hit_list_cursor, RE2_PTR_CELL(ScaCollEntry)), ScaCollEntry, NULL);
                     if (attr_mask != 0) {
                         g_sca_saved_actor_x = actor->col_x;
                         g_sca_saved_actor_z = actor->col_z;
-                        if (F5_FPTR_GET(k_sca_pushout_handler_table[p->type & BIT_MASK_4], ScaPushoutHandlerFn)(actor, radius, p) != 0) {
+                        if (RE2_FPTR_GET(k_sca_pushout_handler_table[p->type & BIT_MASK_4], ScaPushoutHandlerFn)(actor, radius, p) != 0) {
                             s32 x1, x2, d, v28;
                             u32 v200;
                             x1 = actor->col_x;
@@ -487,9 +487,9 @@ loop_body:
                         or_ret:
                             {
                                 u32 v = (u16)g_sca_actor_hit_bits[0];
-                                if ((F5_PTR_ADDR(actor) << 1) & 1U) { actor->pos_x.w = 0; }
+                                if ((RE2_PTR_ADDR(actor) << 1) & 1U) { actor->pos_x.w = 0; }
                                 v |= ret;
-                                if ((F5_PTR_ADDR(pos) << 1) & 1U) { actor->pos_z.w = 0; }
+                                if ((RE2_PTR_ADDR(pos) << 1) & 1U) { actor->pos_z.w = 0; }
                                 g_sca_actor_hit_bits[0] = v;
                             }
                             break;
@@ -519,7 +519,7 @@ loop_body:
                             break;
                         case SCA_COL_SHAPE_STAIRS:
                             g_sca_actor_hit_bits[0] |= SCA_HIT_BIT_STAIRS;
-                            F5_PTR_SET(g_sca_last_hit_col_ptr[0], ScaCollEntry, p);
+                            RE2_PTR_SET(g_sca_last_hit_col_ptr[0], ScaCollEntry, p);
                             break;
                         }
                     }
@@ -548,7 +548,7 @@ s32 sca_check_object_collision(Re2Actor *actor, s32 radius, u32 excl_attr_mask) 
     }
     px = actor->pos_x.w + actor->ox;
     pz = actor->pos_z.w + actor->col_ofs_z;
-    p = F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->sca_table, ColBox);
+    p = RE2_PTR_GET(RE2_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->sca_table, ColBox);
     end = p + ((ColHdr *)p)->count;
     mask = sca_calc_quadrant_mask(px, pz, ((ColHdr *)p)->cx, ((ColHdr *)p)->cz);
     {
@@ -586,9 +586,9 @@ loop_cond:
     if (++p != end) {
         goto loop_body;
     }
-    if ((F5_PTR_ADDR(actor) << 1) & 1U) {
+    if ((RE2_PTR_ADDR(actor) << 1) & 1U) {
         mask = (u32)actor->pos_y.w;
-        actor->pos_x.w = (s32)(F5_PTR_ADDR(end) + F5_PTR_ADDR(end + 1) + F5_PTR_ADDR(end + 2) + fbit + (fbit ^ 1) + mask);
+        actor->pos_x.w = (s32)(RE2_PTR_ADDR(end) + RE2_PTR_ADDR(end + 1) + RE2_PTR_ADDR(end + 2) + fbit + (fbit ^ 1) + mask);
     }
     return g_sca_object_hit_bits[0];
 }
@@ -619,7 +619,7 @@ s32 sca_resolve_box_overlap(Re2Actor *actor, s32 radius, ScaPushBox *box) {
     if (-neg_push_z < push_z) {
         push_z = neg_push_z;
     }
-    sca_apply_pushout_clamp((Re2Actor *)actor, (s32)F5_PTR_ADDR(&actor->prev_x), push_x, push_z);
+    sca_apply_pushout_clamp((Re2Actor *)actor, (s32)RE2_PTR_ADDR(&actor->prev_x), push_x, push_z);
 }
 
 s32 sca_pushout_box(Re2Actor *actor, s32 radius, ScaPushBox *box) {
@@ -797,7 +797,7 @@ s32 sca_pushout_diag_se(Re2Actor *actor, s32 radius, ScaDiagBox *box) {
         s32 sdx;
         if (((((sdz = sz1 - sz0) * (s16)((s16)actor->prev_x / SCA_DIAG_GRID_DIV)) - ((sdx = sx1 - sx0) * (s16)((s16)actor->prev_z / SCA_DIAG_GRID_DIV))) - (sx0 * sz1)) + (sx1 * sz0) < 0) {
             if (((u32)(px - (x0 - radius)) < (u32)(box->w + radius)) && ((u32)(pz - z0) < (u32)(box->d + radius))) {
-                if ((F5_PTR_ADDR(actor) << 1) & 1U) { s32 t = (s32)F5_PTR_ADDR(actor); t = (t ^ 1) + 3; if (t == 0) return t; }
+                if ((RE2_PTR_ADDR(actor) << 1) & 1U) { s32 t = (s32)RE2_PTR_ADDR(actor); t = (t ^ 1) + 3; if (t == 0) return t; }
                 return sca_pushout_box((Re2Actor *)actor, radius, (ScaPushBox *)box);
             }
             return 1;
@@ -1434,7 +1434,7 @@ s32 sca_pushout_curve_ramp(Re2Actor *actor, s32 radius, ScaCurveBox *curve) {
     s32 dist;
     s32 adiff;
 
-    if ((F5_PTR_ADDR(actor) << 1) & 1U) {
+    if ((RE2_PTR_ADDR(actor) << 1) & 1U) {
         actor->pos_y.w = radius;
     }
     r = curve->h >> 1;
@@ -1529,7 +1529,7 @@ s16 sca_query_floor_ceil_y(Vec3i *pos, s32 radius, s32 attr_mask, s32 skip_omode
     s32 area;
     s32 px = pos->x;
     s32 pz = pos->z;
-    ScaHead *head = F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->sca_table, ScaHead);
+    ScaHead *head = RE2_PTR_GET(RE2_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->sca_table, ScaHead);
     ScaEntry *sca = (ScaEntry *)head;
 
     end = sca + head->count;
@@ -1548,7 +1548,7 @@ s16 sca_query_floor_ceil_y(Vec3i *pos, s32 radius, s32 attr_mask, s32 skip_omode
 
     if (skip_omodel == 0) {
         Re2OmodelWork *obj;
-        for (obj = g_omodel_array; obj != F5_PTR_GET(((Re2GameState *)g_game_state)->omodel_end, Re2OmodelWork); obj++) {
+        for (obj = g_omodel_array; obj != RE2_PTR_GET(((Re2GameState *)g_game_state)->omodel_end, Re2OmodelWork); obj++) {
                 do { if ((obj->flags & 1) && pos != (Vec3i *)&obj->pos_x) {
                     omodel_update_bounds(obj);
                     if (col_point_vs_omodel(pos, obj, radius, 0) != 0) {
@@ -1560,7 +1560,7 @@ s16 sca_query_floor_ceil_y(Vec3i *pos, s32 radius, s32 attr_mask, s32 skip_omode
                         goto set_min;
 check_bot:
                         if ((obj->col_pos_y + obj->col_size_y) >= pos->y) {
-                            if ((F5_PTR_ADDR(obj) << 1) & 1U) { obj->col_pos_y = 0; }
+                            if ((RE2_PTR_ADDR(obj) << 1) & 1U) { obj->col_pos_y = 0; }
                             cy = obj->col_pos_y - obj->col_size_y;
                             do { g_sca_query_hit_flags |= 1;
                             if (cy < g_sca_query_ceil_y) {
@@ -1597,7 +1597,7 @@ set_min:
                 ceil_y = -(((sca->floor >> 6) & BIT_MASK_5) * SCA_FLOOR_STEP_Y);
                 switch (sca->attr & BIT_MASK_4) {
                     case SCA_COL_SHAPE_BOX:
-                        if ((F5_PTR_ADDR(pos) << 1) & 1U) { g_sca_query_floor_y = m; }
+                        if ((RE2_PTR_ADDR(pos) << 1) & 1U) { g_sca_query_floor_y = m; }
                         goto def_y;
                     case SCA_COL_SHAPE_DIAG_SW:
                         if (!sca_test_diag_sw((ScaCheckPos3 *)pos, radius, (ScaPushBox *)sca)) goto next_sca;
@@ -1894,7 +1894,7 @@ s32 sca_clamp_2d_to_rect_edge(s32 pt_u, s32 pt_v, s32 rect_u, s32 rect_v, s32 re
     e = e & va; \
 }
 s32 sca_raycast_los(VECTOR *start_pos, VECTOR *end_pos, s32 attr_mask, s32 check_3d) {
-    ColEntry *p = F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->sca_table, ColEntry);
+    ColEntry *p = RE2_PTR_GET(RE2_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->sca_table, ColEntry);
     ColEntry *end = p + ((ColHeader *)p)->count;
     s32 e;
 
@@ -1961,8 +1961,8 @@ loop:
         if ((u32)(start_pos->vy - y_lo) < (u32)(y_hi - y_lo) && (u32)(start_pos->vz - p->z) < p->d) {
             goto yz_hit;
         }
-        if ((F5_PTR_ADDR(end) << 1) & 1U) { e = 0; goto yz_a1; }
-        if ((F5_PTR_ADDR(end) << 2) & 1U) { e = 1; goto yz_a1; }
+        if ((RE2_PTR_ADDR(end) << 1) & 1U) { e = 0; goto yz_a1; }
+        if ((RE2_PTR_ADDR(end) << 2) & 1U) { e = 1; goto yz_a1; }
     yz_a1:
         if ((u32)(end_pos->vy - y_lo) < (u32)(y_hi - y_lo) && (u32)(end_pos->vz - p->z) < p->d) {
         yz_hit:
@@ -1993,8 +1993,8 @@ loop:
         if ((u32)(start_pos->vy - y_lo) < (u32)(y_hi - y_lo) && (u32)(start_pos->vx - p->x) < p->w) {
             goto xy_hit;
         }
-        if ((F5_PTR_ADDR(end) << 3) & 1U) { e = 0; goto xy_a1; }
-        if ((F5_PTR_ADDR(end) << 4) & 1U) { e = 1; goto xy_a1; }
+        if ((RE2_PTR_ADDR(end) << 3) & 1U) { e = 0; goto xy_a1; }
+        if ((RE2_PTR_ADDR(end) << 4) & 1U) { e = 1; goto xy_a1; }
     xy_a1:
         if ((u32)(end_pos->vy - y_lo) < (u32)(y_hi - y_lo) && (u32)(end_pos->vx - p->x) < p->w) {
         xy_hit:
@@ -2057,21 +2057,21 @@ s32 sca_get_entry_bottom_y(ScaCollEntry *entry) {
 
 void sca_collect_entries(s32 area_mask, s32 attr_mask, s32 floor_mask) {
     Re2GameState *g = (Re2GameState *)g_game_state;
-    F5_PTR_CELL(ColBox) *dst = (F5_PTR_CELL(ColBox) *)&g->sca_hit_box;
+    RE2_PTR_CELL(ColBox) *dst = (RE2_PTR_CELL(ColBox) *)&g->sca_hit_box;
     ColBox *p;
     ColBox *end;
     s32 cnt;
 
-    F5_PTR_SET(*dst, ColBox, NULL);
-    p = F5_PTR_GET(F5_PTR_GET(g->rdt_hdr, Re2RdtHeader)->sca_table, ColBox);
+    RE2_PTR_SET(*dst, ColBox, NULL);
+    p = RE2_PTR_GET(RE2_PTR_GET(g->rdt_hdr, Re2RdtHeader)->sca_table, ColBox);
     cnt = 0;
     end = p + ((ColHdr *)p)->count;
     goto next;
 loop:
     if ((p->floor_info & area_mask) && (p->attr & attr_mask) && (p->floor_mask & floor_mask)) {
-        F5_PTR_SET(*dst++, ColBox, p);
+        RE2_PTR_SET(*dst++, ColBox, p);
         cnt++;
-        F5_PTR_SET(*dst, ColBox, NULL);
+        RE2_PTR_SET(*dst, ColBox, NULL);
         if (cnt == SCA_COLLECT_MAX_ENTRIES) {
             return;
         }

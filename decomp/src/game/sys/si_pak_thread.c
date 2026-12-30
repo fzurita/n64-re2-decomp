@@ -45,11 +45,11 @@ typedef struct {
     u32 on_time;
     u32 off_time;
     s32 remaining_steps;
-    F5_PTR_CELL(void) reply_mq;
+    RE2_PTR_CELL(void) reply_mq;
 } SiRumbleStepParam;
 typedef struct {
     s32 type;
-    F5_PTR_CELL(SiRumbleStepParam) param;
+    RE2_PTR_CELL(SiRumbleStepParam) param;
 } SiRumbleStepMsg;
 typedef struct {
     u8 raw[0x68];
@@ -60,11 +60,11 @@ typedef struct {
 } SiRumbleStartParam;
 typedef struct {
     s32 type;
-    F5_PTR_CELL(SiRumbleStartParam) param;
+    RE2_PTR_CELL(SiRumbleStartParam) param;
 } SiRumbleStartMsg;
 typedef struct {
     s32 port;
-    F5_PTR_CELL(u32) result_ptr;
+    RE2_PTR_CELL(u32) result_ptr;
     u32 file_errors[16];
     u8 file_states[16][0x20];
     s32 reply_mq;
@@ -75,12 +75,12 @@ typedef struct {
 } SiReadContParam;
 typedef struct {
     s32 port;
-    F5_PTR_CELL(s32) result_ptr;
+    RE2_PTR_CELL(s32) result_ptr;
     s32 reply_mq;
 } SiPfsInitParam;
 typedef struct {
     s32 port;
-    F5_PTR_CELL(u32) result_ptr;
+    RE2_PTR_CELL(u32) result_ptr;
     s32 offset;
     union {
         s32 word;
@@ -103,12 +103,12 @@ typedef struct {
     s32 arg;
 } SiPakThreadMsg;
 typedef struct { s32 port, init_delay, on_time, off_time, step_count, reply_mq; } SiRumbleReqParam;
-typedef struct { s32 port; F5_PTR_CELL(s32) result_ptr; s32 reply_mq; } SiMotorProbeParam;
+typedef struct { s32 port; RE2_PTR_CELL(s32) result_ptr; s32 reply_mq; } SiMotorProbeParam;
 typedef struct {
     s32 type;
     union {
-        F5_PTR_CELL(SiRumbleReqParam) rumble;
-        F5_PTR_CELL(SiMotorProbeParam) probe;
+        RE2_PTR_CELL(SiRumbleReqParam) rumble;
+        RE2_PTR_CELL(SiMotorProbeParam) probe;
         s32 port;
     } arg;
 } SiPortReqMsg;
@@ -156,7 +156,7 @@ void sipak_send_request_msg(void *msg) {
 void sipak_handle_read_controllers(SiReadContParam *param) {
     osContStartReadData(&g_sipak_si_event_mq);
     osRecvMesg(&g_sipak_si_event_mq, 0, 1);
-    osSendMesg(F5_PTR(void, param->reply_mq), F5_PTR(void, param->reply_msg), 0);
+    osSendMesg(RE2_PTR(void, param->reply_mq), RE2_PTR(void, param->reply_msg), 0);
 }
 
 void sipak_handle_motor_init(SiMotorProbeParam *param) {
@@ -165,20 +165,20 @@ void sipak_handle_motor_init(SiMotorProbeParam *param) {
 
     osContInit(&g_sipak_si_event_mq, &g_sipak_cont_pattern, &g_sipak_cont_status);
     port = param->port;
-    *F5_PTR_GET(param->result_ptr, s32) = osMotorInit(&g_sipak_si_event_mq, &g_sipak_pfs_handles[port], port);
-    if (*F5_PTR_GET(param->result_ptr, s32) == 0) {
+    *RE2_PTR_GET(param->result_ptr, s32) = osMotorInit(&g_sipak_si_event_mq, &g_sipak_pfs_handles[port], port);
+    if (*RE2_PTR_GET(param->result_ptr, s32) == 0) {
         g_sipak_port_pak_types[param->port] = SIPAK_TYPE_RUMBLE_IDLE;
     } else {
         g_sipak_port_pak_types[param->port] = SIPAK_TYPE_NONE;
     }
     reply_mq = param->reply_mq;
     if (reply_mq != 0) {
-        osSendMesg(F5_PTR(void, reply_mq), NULL, 0);
+        osSendMesg(RE2_PTR(void, reply_mq), NULL, 0);
     }
 }
 
 void sipak_handle_rumble_step(SiRumbleStepMsg *msg) {
-    SiRumbleStepParam *s = F5_PTR_GET(msg->param, SiRumbleStepParam);
+    SiRumbleStepParam *s = RE2_PTR_GET(msg->param, SiRumbleStepParam);
     s32 idx = s->port;
     u32 delay;
     s32 z;
@@ -187,8 +187,8 @@ void sipak_handle_rumble_step(SiRumbleStepMsg *msg) {
         if (s->remaining_steps & 1) {
             if (s->off_time >= SIPAK_RUMBLE_MIN_STEP_TICKS || s->remaining_steps == 1) {
                 delay = s->off_time;
-                if ((F5_PTR_ADDR(msg) << 1) & 1U) {
-                    osSendMesg(msg, F5_PTR(void, idx), delay);
+                if ((RE2_PTR_ADDR(msg) << 1) & 1U) {
+                    osSendMesg(msg, RE2_PTR(void, idx), delay);
                     return;
                 }
                 osMotorStop(&g_sipak_pfs_handles[idx]);
@@ -198,8 +198,8 @@ void sipak_handle_rumble_step(SiRumbleStepMsg *msg) {
         } else {
             if (s->on_time >= SIPAK_RUMBLE_MIN_STEP_TICKS) {
                 delay = s->on_time;
-                if ((F5_PTR_ADDR(msg) << 1) & 1U) {
-                    osSendMesg(msg, F5_PTR(void, idx), delay);
+                if ((RE2_PTR_ADDR(msg) << 1) & 1U) {
+                    osSendMesg(msg, RE2_PTR(void, idx), delay);
                     return;
                 }
                 osMotorStart(&g_sipak_pfs_handles[idx]);
@@ -209,8 +209,8 @@ void sipak_handle_rumble_step(SiRumbleStepMsg *msg) {
         }
         if (--s->remaining_steps == 0) {
             g_sipak_port_pak_types[s->port] = SIPAK_TYPE_RUMBLE_IDLE;
-            if (F5_PTR_GET(s->reply_mq, void) != NULL) {
-                z = 0; if ((F5_PTR_ADDR(s) << 1) & 1U) { z = (s32)F5_PTR_ADDR(s); } if ((F5_PTR_ADDR(msg) << 1) & 1U) { osSendMesg(F5_PTR_GET(s->reply_mq, void), F5_PTR(void, 1), z); return; } osSendMesg(F5_PTR_GET(s->reply_mq, void), F5_PTR(void, z), z);
+            if (RE2_PTR_GET(s->reply_mq, void) != NULL) {
+                z = 0; if ((RE2_PTR_ADDR(s) << 1) & 1U) { z = (s32)RE2_PTR_ADDR(s); } if ((RE2_PTR_ADDR(msg) << 1) & 1U) { osSendMesg(RE2_PTR_GET(s->reply_mq, void), RE2_PTR(void, 1), z); return; } osSendMesg(RE2_PTR_GET(s->reply_mq, void), RE2_PTR(void, z), z);
             }
         } else {
             if (delay != 0) {
@@ -219,14 +219,14 @@ void sipak_handle_rumble_step(SiRumbleStepMsg *msg) {
                 sipak_handle_rumble_step(msg);
             }
         }
-        if ((F5_PTR_ADDR(msg) << 1) & 1U) {
-            osSendMesg(msg, F5_PTR(void, delay), 0);
+        if ((RE2_PTR_ADDR(msg) << 1) & 1U) {
+            osSendMesg(msg, RE2_PTR(void, delay), 0);
         }
     }
 }
 
 void sipak_handle_rumble_start(SiRumbleStartMsg *msg) {
-    SiRumbleStartParam *sub = F5_PTR_GET(msg->param, SiRumbleStartParam);
+    SiRumbleStartParam *sub = RE2_PTR_GET(msg->param, SiRumbleStartParam);
     u8 *p = &g_sipak_port_pak_types[sub->port];
 
     if (*p == SIPAK_TYPE_RUMBLE_IDLE) {
@@ -258,13 +258,13 @@ void sipak_handle_pfs_init(SiPfsInitParam *param) {
     s32 port;
 
     port = param->port;
-    *F5_PTR_GET(param->result_ptr, s32) = osPfsInitPak(&g_sipak_si_event_mq, &g_sipak_pfs_handles[port], port);
-    if (*F5_PTR_GET(param->result_ptr, s32) == 0) {
+    *RE2_PTR_GET(param->result_ptr, s32) = osPfsInitPak(&g_sipak_si_event_mq, &g_sipak_pfs_handles[port], port);
+    if (*RE2_PTR_GET(param->result_ptr, s32) == 0) {
         g_sipak_port_pak_types[param->port] = SIPAK_TYPE_PFS;
     } else {
         g_sipak_port_pak_types[param->port] = SIPAK_TYPE_NONE;
     }
-    osSendMesg(F5_PTR(void, param->reply_mq), NULL, 0);
+    osSendMesg(RE2_PTR(void, param->reply_mq), NULL, 0);
 }
 
 void sipak_handle_pfs_list_files(SiPfsListParam *param) {
@@ -272,38 +272,38 @@ void sipak_handle_pfs_list_files(SiPfsListParam *param) {
     u32 ret;
 
     if (g_sipak_port_pak_types[param->port] != SIPAK_TYPE_PFS) {
-        *F5_PTR_GET(param->result_ptr, u32) = INVALID_IDX_U16;
+        *RE2_PTR_GET(param->result_ptr, u32) = INVALID_IDX_U16;
         return;
     }
-    *F5_PTR_GET(param->result_ptr, u32) = 0;
+    *RE2_PTR_GET(param->result_ptr, u32) = 0;
     for (i = 0; i < SIPAK_PFS_MAX_FILES; i++) {
         ret = osPfsFileState(&g_sipak_pfs_handles[param->port], i, param->file_states[i]);
         param->file_errors[i] = ret;
         if (ret < (u32)SIPAK_PFS_ERR_INVALID) {
             if (ret != 0) {
-                *F5_PTR_GET(param->result_ptr, u32) = ret;
+                *RE2_PTR_GET(param->result_ptr, u32) = ret;
             }
         }
     }
-    osSendMesg(F5_PTR(void, param->reply_mq), NULL, 0);
+    osSendMesg(RE2_PTR(void, param->reply_mq), NULL, 0);
 }
 
 void sipak_handle_pfs_rw_file(SiPfsRwParam *param) {
-    *F5_PTR_GET(param->result_ptr, u32) = osPfsFindFile(&g_sipak_pfs_handles[param->port], param->company_code, param->game_code, param->game_name, param->ext_name, &param->file_no);
-    switch (*F5_PTR_GET(param->result_ptr, u32)) {
+    *RE2_PTR_GET(param->result_ptr, u32) = osPfsFindFile(&g_sipak_pfs_handles[param->port], param->company_code, param->game_code, param->game_name, param->ext_name, &param->file_no);
+    switch (*RE2_PTR_GET(param->result_ptr, u32)) {
     case SIPAK_PFS_ERR_NOPACK:
     case SIPAK_PFS_ERR_NEW_PACK:
     case SIPAK_PFS_ERR_INCONSISTENT:
     case SIPAK_PFS_ERR_CONTRFAIL:
-        osSendMesg(F5_PTR(void, param->reply_mq), NULL, 0);
+        osSendMesg(RE2_PTR(void, param->reply_mq), NULL, 0);
         return;
     case SIPAK_PFS_ERR_INVALID:
         if (param->mode.word == 0) {
-            osSendMesg(F5_PTR(void, param->reply_mq), NULL, 0);
+            osSendMesg(RE2_PTR(void, param->reply_mq), NULL, 0);
             return;
         }
-        *F5_PTR_GET(param->result_ptr, u32) = osPfsAllocateFile(&g_sipak_pfs_handles[param->port], param->company_code, param->game_code, param->game_name, param->ext_name, param->nbytes, &param->file_no);
-        switch (*F5_PTR_GET(param->result_ptr, u32)) {
+        *RE2_PTR_GET(param->result_ptr, u32) = osPfsAllocateFile(&g_sipak_pfs_handles[param->port], param->company_code, param->game_code, param->game_name, param->ext_name, param->nbytes, &param->file_no);
+        switch (*RE2_PTR_GET(param->result_ptr, u32)) {
         case SIPAK_PFS_ERR_NOPACK:
         case SIPAK_PFS_ERR_NEW_PACK:
         case SIPAK_PFS_ERR_INCONSISTENT:
@@ -312,13 +312,13 @@ void sipak_handle_pfs_rw_file(SiPfsRwParam *param) {
         case SIPAK_PFS_ERR_DATA_FULL:
         case SIPAK_PFS_ERR_DIR_FULL:
         case SIPAK_PFS_ERR_EXIST:
-            osSendMesg(F5_PTR(void, param->reply_mq), NULL, 0);
+            osSendMesg(RE2_PTR(void, param->reply_mq), NULL, 0);
             return;
         }
         break;
     }
-    *F5_PTR_GET(param->result_ptr, u32) = osPfsReadWriteFile(&g_sipak_pfs_handles[param->port], param->file_no, param->mode.bytes.flag, param->offset, param->nbytes, F5_PTR(u8, param->data_buf));
-    osSendMesg(F5_PTR(void, param->reply_mq), NULL, 0);
+    *RE2_PTR_GET(param->result_ptr, u32) = osPfsReadWriteFile(&g_sipak_pfs_handles[param->port], param->file_no, param->mode.bytes.flag, param->offset, param->nbytes, RE2_PTR(u8, param->data_buf));
+    osSendMesg(RE2_PTR(void, param->reply_mq), NULL, 0);
 }
 
 void sipak_thread_main(void) {
@@ -335,10 +335,10 @@ void sipak_thread_main(void) {
         g_sipak_last_msg_type = msg->type;
         switch (msg->type) {
         case SIPAK_MSG_READ_CONTROLLERS:
-            sipak_handle_read_controllers(F5_PTR(SiReadContParam, msg->arg));
+            sipak_handle_read_controllers(RE2_PTR(SiReadContParam, msg->arg));
             break;
         case SIPAK_MSG_MOTOR_INIT:
-            sipak_handle_motor_init(F5_PTR(SiMotorProbeParam, msg->arg));
+            sipak_handle_motor_init(RE2_PTR(SiMotorProbeParam, msg->arg));
             break;
         case SIPAK_MSG_MOTOR_STOP:
             sipak_handle_motor_stop(msg->arg);
@@ -350,13 +350,13 @@ void sipak_thread_main(void) {
             sipak_handle_rumble_step((SiRumbleStepMsg *)msg);
             break;
         case SIPAK_MSG_PFS_INIT:
-            sipak_handle_pfs_init(F5_PTR(SiPfsInitParam, msg->arg));
+            sipak_handle_pfs_init(RE2_PTR(SiPfsInitParam, msg->arg));
             break;
         case SIPAK_MSG_PFS_LIST_FILES:
-            sipak_handle_pfs_list_files(F5_PTR(SiPfsListParam, msg->arg));
+            sipak_handle_pfs_list_files(RE2_PTR(SiPfsListParam, msg->arg));
             break;
         case SIPAK_MSG_PFS_RW_FILE:
-            sipak_handle_pfs_rw_file(F5_PTR(SiPfsRwParam, msg->arg));
+            sipak_handle_pfs_rw_file(RE2_PTR(SiPfsRwParam, msg->arg));
             break;
         }
     }
@@ -371,17 +371,17 @@ void sipak_request_rumble_pattern(s32 port, s32 init_delay, s32 on_time, s32 off
         g_sipak_rumble_req_params[port].off_time = off_time;
         g_sipak_rumble_req_params[port].step_count = step_count;
         g_sipak_port_req_msgs[port].type = SIPAK_MSG_RUMBLE_START;
-        F5_PTR_SET(g_sipak_port_req_msgs[port].arg.rumble, SiRumbleReqParam, &g_sipak_rumble_req_params[port]);
+        RE2_PTR_SET(g_sipak_port_req_msgs[port].arg.rumble, SiRumbleReqParam, &g_sipak_rumble_req_params[port]);
         sipak_send_request_msg(&g_sipak_port_req_msgs[port]);
     }
 }
 
 void sipak_request_motor_probe(s32 port) {
-    F5_PTR_SET(g_sipak_motor_probe_params[port].result_ptr, s32, &g_sipak_motor_probe_result);
+    RE2_PTR_SET(g_sipak_motor_probe_params[port].result_ptr, s32, &g_sipak_motor_probe_result);
     g_sipak_motor_probe_params[port].port = port;
     g_sipak_motor_probe_params[port].reply_mq = 0;
     g_sipak_port_req_msgs[port].type = SIPAK_MSG_MOTOR_INIT;
-    F5_PTR_SET(g_sipak_port_req_msgs[port].arg.probe, SiMotorProbeParam, &g_sipak_motor_probe_params[port]);
+    RE2_PTR_SET(g_sipak_port_req_msgs[port].arg.probe, SiMotorProbeParam, &g_sipak_motor_probe_params[port]);
     sipak_send_request_msg(&g_sipak_port_req_msgs[port]);
 }
 

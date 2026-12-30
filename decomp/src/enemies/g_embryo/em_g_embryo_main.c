@@ -128,7 +128,7 @@ typedef struct {
     u8 pad_1F8[0xE];
     s8 pulse_cnt;
     s8 pulse_half;
-    F5_PTR_CELL(Re2ShadowSlot) shadow;
+    RE2_PTR_CELL(Re2ShadowSlot) shadow;
     u8 pad_20C[6];
     s16 body_radius;
     u8 pad_214[4];
@@ -137,7 +137,7 @@ typedef struct {
     u32 model_ptr;
     u32 tex_ptr;
     u8 pad_22C[8];
-    F5_PTR_CELL(Re2PartsWork) parts;
+    RE2_PTR_CELL(Re2PartsWork) parts;
     u8 pad_238[0x24];
     s8 floor_no;
     s8 room_flg;
@@ -177,9 +177,9 @@ typedef s32 (*GEmbryoAiActionFn)(Re2Actor *, s32, s32);
 
 extern s32 g_player_pos;
 typedef void (*k_g_embryo_main_state_tbl_PcFn)(GEmbryoActor *, s32, s32);
-extern F5_FPTR_CELL(k_g_embryo_main_state_tbl_PcFn) k_g_embryo_main_state_tbl[];
-extern F5_FPTR_CELL(GEmbryoAiThinkFn) k_g_embryo_ai_think_tbl[];
-extern F5_FPTR_CELL(GEmbryoAiActionFn) k_g_embryo_ai_action_tbl[];
+extern RE2_FPTR_CELL(k_g_embryo_main_state_tbl_PcFn) k_g_embryo_main_state_tbl[];
+extern RE2_FPTR_CELL(GEmbryoAiThinkFn) k_g_embryo_ai_think_tbl[];
+extern RE2_FPTR_CELL(GEmbryoAiActionFn) k_g_embryo_ai_action_tbl[];
 extern GEmbryoBurstAnimTable k_g_embryo_burst_out_tbl;
 extern u8 g_game_state[];
 
@@ -211,7 +211,7 @@ void g_embryo_update(GEmbryoActor *actor) {
         if (actor->invuln_timer & BIT_MASK_7) {
             actor->invuln_timer--;
         }
-        { u32 i = actor->routine.bytes.routine_0; F5_FPTR_LOAD((u32)(i << 2) + (u8 *)k_g_embryo_main_state_tbl, GEmbryoMainStateFn)(actor, actor->anim_kan_ptr, actor->anim_seq_ptr); }
+        { u32 i = actor->routine.bytes.routine_0; RE2_FPTR_LOAD((u32)(i << 2) + (u8 *)k_g_embryo_main_state_tbl, GEmbryoMainStateFn)(actor, actor->anim_kan_ptr, actor->anim_seq_ptr); }
         t0 = actor->yaw_hist_1;
         actor->yaw_hist_0.u = t0;
         t1 = actor->yaw_hist_2;
@@ -229,7 +229,7 @@ void g_embryo_update(GEmbryoActor *actor) {
         actor_trigger_anim_sfx(actor);
         col_update_actor_cylinders(actor, &actor->pos_x);
         col_check_actor_bg(actor, GEMBRYO_BG_CHECK_FLAG);
-        if ((F5_PTR_ADDR(actor) << 1) & 1U) {
+        if ((RE2_PTR_ADDR(actor) << 1) & 1U) {
             t3 = actor->yaw_hist_4;
             t0 = actor->yaw_hist_1;
             t1 = actor->yaw_hist_2;
@@ -266,7 +266,7 @@ void g_embryo_init(GEmbryoActor *actor, s32 anim_hdr, s32 anim_data) {
     actor->ai_variant = r + 1;
     actor->spd_x = GEMBRYO_SLITHER_BASE_SPD;
     actor->sca_ofs_y = -GEMBRYO_COL_EXTENT;
-    c200 = GEMBRYO_COL_EXTENT | ((F5_PTR_ADDR(actor) << 1) & 1U);
+    c200 = GEMBRYO_COL_EXTENT | ((RE2_PTR_ADDR(actor) << 1) & 1U);
     actor->sca_w = c200;
     actor->active_flg = 1;
     actor->sca_h = c200 | (((u32)c200 << 1) & 1U);
@@ -284,14 +284,14 @@ void g_embryo_init(GEmbryoActor *actor, s32 anim_hdr, s32 anim_data) {
     actor->be_flg |= BE_FLAG_VISIBLE;
     actor->anim_cmd.word = 0;
     actor->be_flg |= GEMBRYO_BE_FLAG_COL;
-    skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), GEMBRYO_ANIM_SPEED_NORMAL);
-    shadow_alloc_slot(&actor->shadow, 0, GEMBRYO_SHADOW_SIZE_PACKED, 0, &F5_PTR_GET(actor->parts, Re2PartsWork)->world_x.w);
+    skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_hdr), RE2_PTR(void, anim_data), GEMBRYO_ANIM_SPEED_NORMAL);
+    shadow_alloc_slot(&actor->shadow, 0, GEMBRYO_SHADOW_SIZE_PACKED, 0, &RE2_PTR_GET(actor->parts, Re2PartsWork)->world_x.w);
     if ((actor->spawn_flg & GEMBRYO_SPAWN_TYPE_MASK) == 0) {
         actor->active_flg = 0;
         actor->be_flg &= GEMBRYO_BE_FLAG_COL_CLEAR;
         actor->spawn_flg |= GEMBRYO_FLAG_HIDDEN;
-        F5_PTR_GET(actor->shadow, Re2ShadowSlot)->active |= 8;
-        part = F5_PTR_GET(actor->parts, Re2PartsWork);
+        RE2_PTR_GET(actor->shadow, Re2ShadowSlot)->active |= 8;
+        part = RE2_PTR_GET(actor->parts, Re2PartsWork);
         for (i = GEMBRYO_PART_COUNT; i != 0; i--, part++) {
             part->flags |= GEMBRYO_FLAG_HIDDEN;
         }
@@ -299,13 +299,13 @@ void g_embryo_init(GEmbryoActor *actor, s32 anim_hdr, s32 anim_data) {
     if ((actor->spawn_flg & GEMBRYO_SPAWN_TYPE_MASK) == 1) {
         actor->routine.sbytes.routine_1 = 3;
         actor->routine.sbytes.routine_2 = 0;
-        F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->model_ptr = actor->model_ptr;
-        F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->tex_ptr = actor->tex_ptr;
+        RE2_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->model_ptr = actor->model_ptr;
+        RE2_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->tex_ptr = actor->tex_ptr;
         actor->be_flg &= GEMBRYO_BE_FLAG_COL_CLEAR;
         actor->active_flg = 0;
         actor->spawn_flg |= GEMBRYO_FLAG_HIDDEN;
-        F5_PTR_GET(actor->shadow, Re2ShadowSlot)->active |= 8;
-        part = F5_PTR_GET(actor->parts, Re2PartsWork);
+        RE2_PTR_GET(actor->shadow, Re2ShadowSlot)->active |= 8;
+        part = RE2_PTR_GET(actor->parts, Re2PartsWork);
         for (i = GEMBRYO_PART_COUNT; i != 0; i--, part++) {
             part->flags |= GEMBRYO_FLAG_HIDDEN;
         }
@@ -313,14 +313,14 @@ void g_embryo_init(GEmbryoActor *actor, s32 anim_hdr, s32 anim_data) {
     if ((actor->spawn_flg & GEMBRYO_SPAWN_TYPE_MASK) == 2) {
         actor->routine.sbytes.routine_1 = 6;
         actor->be_flg &= GEMBRYO_BE_FLAG_COL_CLEAR;
-        F5_PTR_GET(actor->parts, Re2PartsWork)[4].flags |= GEMBRYO_FLAG_HIDDEN;
-        F5_PTR_GET(actor->parts, Re2PartsWork)[5].flags |= GEMBRYO_FLAG_HIDDEN;
-        F5_PTR_GET(actor->parts, Re2PartsWork)[6].flags |= GEMBRYO_FLAG_HIDDEN;
-        F5_PTR_GET(actor->parts, Re2PartsWork)[7].flags |= GEMBRYO_FLAG_HIDDEN;
-        F5_PTR_GET(actor->parts, Re2PartsWork)[8].flags |= GEMBRYO_FLAG_HIDDEN;
-        F5_PTR_GET(actor->parts, Re2PartsWork)[9].flags |= GEMBRYO_FLAG_HIDDEN;
-        F5_PTR_GET(actor->parts, Re2PartsWork)[1].flags |= GEMBRYO_FLAG_HIDDEN;
-        part = &F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->parts, Re2PartsWork)[4];
+        RE2_PTR_GET(actor->parts, Re2PartsWork)[4].flags |= GEMBRYO_FLAG_HIDDEN;
+        RE2_PTR_GET(actor->parts, Re2PartsWork)[5].flags |= GEMBRYO_FLAG_HIDDEN;
+        RE2_PTR_GET(actor->parts, Re2PartsWork)[6].flags |= GEMBRYO_FLAG_HIDDEN;
+        RE2_PTR_GET(actor->parts, Re2PartsWork)[7].flags |= GEMBRYO_FLAG_HIDDEN;
+        RE2_PTR_GET(actor->parts, Re2PartsWork)[8].flags |= GEMBRYO_FLAG_HIDDEN;
+        RE2_PTR_GET(actor->parts, Re2PartsWork)[9].flags |= GEMBRYO_FLAG_HIDDEN;
+        RE2_PTR_GET(actor->parts, Re2PartsWork)[1].flags |= GEMBRYO_FLAG_HIDDEN;
+        part = &RE2_PTR_GET(RE2_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->parts, Re2PartsWork)[4];
         spawn_ofs.x = 0;
         spawn_ofs.y = GEMBRYO_HOST_SPAWN_Y_OFS;
         spawn_ofs.z = 0;
@@ -337,8 +337,8 @@ void g_embryo_init(GEmbryoActor *actor, s32 anim_hdr, s32 anim_data) {
         r = actor_rand_u8() & 1;
         actor->ai_variant = r + 2;
     }
-    F5_PTR_SET(((Re2GameState *)g_game_state)->pl_hit_cb_tbl[actor->enemy_id - EM_ID_ZOMBIE_COP], void, &g_embryo_pl_latched_dispatch);
-    F5_PTR_SET(((Re2GameState *)g_game_state)->em_pl_death_tbl[actor->enemy_id - EM_ID_ZOMBIE_COP], void, &g_embryo_pl_death_dispatch);
+    RE2_PTR_SET(((Re2GameState *)g_game_state)->pl_hit_cb_tbl[actor->enemy_id - EM_ID_ZOMBIE_COP], void, &g_embryo_pl_latched_dispatch);
+    RE2_PTR_SET(((Re2GameState *)g_game_state)->em_pl_death_tbl[actor->enemy_id - EM_ID_ZOMBIE_COP], void, &g_embryo_pl_death_dispatch);
 }
 
 void g_embryo_ai_entry(void *actor, s32 anim_hdr, s32 anim_data) {
@@ -346,8 +346,8 @@ void g_embryo_ai_entry(void *actor, s32 anim_hdr, s32 anim_data) {
 }
 
 void g_embryo_ai_dispatch(Re2Actor *actor, s32 anim_hdr, s32 anim_data) {
-    F5_FPTR_GET(k_g_embryo_ai_think_tbl[actor->routine.bytes.routine_1], GEmbryoAiThinkFn)(actor);
-    F5_FPTR_GET(k_g_embryo_ai_action_tbl[actor->routine.bytes.routine_1], GEmbryoAiActionFn)(actor, anim_hdr, anim_data);
+    RE2_FPTR_GET(k_g_embryo_ai_think_tbl[actor->routine.bytes.routine_1], GEmbryoAiThinkFn)(actor);
+    RE2_FPTR_GET(k_g_embryo_ai_action_tbl[actor->routine.bytes.routine_1], GEmbryoAiActionFn)(actor, anim_hdr, anim_data);
 }
 
 void g_embryo_idle_check(void) {
@@ -473,7 +473,7 @@ void g_embryo_slither_update(GEmbryoActor *actor, s32 anim_hdr, s32 anim_data) {
         sv1.vy = 0;
         sv1.vz = 0;
         gte_apply_matrix_sv_asm(&mat, &sv1, &sv2);
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), GEMBRYO_ANIM_SPEED_NORMAL);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_hdr), RE2_PTR(void, anim_data), GEMBRYO_ANIM_SPEED_NORMAL);
         actor->pos_x += sv2.vx;
         actor->pos_z += sv2.vz;
         if (actor->phase_timer == 0 || --actor->phase_timer == 0) {
@@ -507,7 +507,7 @@ void g_embryo_leap_update(GEmbryoActor *actor, s32 anim_hdr, s32 anim_data) {
         actor->turn_vel = 0;
     case GEMBRYO_LEAP_AIRBORNE:
         actor_turn_toward_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, GEMBRYO_LEAP_TURN_STEP);
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), GEMBRYO_ANIM_SPEED_FAST);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_hdr), RE2_PTR(void, anim_data), GEMBRYO_ANIM_SPEED_FAST);
         actor_apply_local_vel_yz(actor, 0, 0);
         actor->spd_y += actor->phase_timer * GEMBRYO_LEAP_GRAVITY_FACTOR;
         if (actor->spd_y > 0 && actor->turn_vel == 0) {
@@ -550,17 +550,17 @@ void g_embryo_burst_out_update(GEmbryoActor *actor, s32 anim_hdr, s32 anim_data)
         actor->routine.bytes.routine_2 = GEMBRYO_BURST_WAIT_TRIGGER;
         actor->phase_timer = 5;
     case GEMBRYO_BURST_WAIT_TRIGGER:
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), GEMBRYO_ANIM_SPEED_FAST);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_hdr), RE2_PTR(void, anim_data), GEMBRYO_ANIM_SPEED_FAST);
         if (actor->burst_flag_or_x & 1) {
-            F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->routine.sbytes.routine_0 = 8;
-            F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->routine.sbytes.routine_1 = 0;
-            F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->routine.bytes.routine_2 = 0;
+            RE2_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->routine.sbytes.routine_0 = 8;
+            RE2_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->routine.sbytes.routine_1 = 0;
+            RE2_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->routine.bytes.routine_2 = 0;
             actor->routine.bytes.routine_2 = GEMBRYO_BURST_WRITHE_HOST;
-            F5_PTR_GET(actor->parts, Re2PartsWork)[5].flags &= ~GEMBRYO_FLAG_HIDDEN;
-            F5_PTR_GET(actor->parts, Re2PartsWork)[6].flags &= ~GEMBRYO_FLAG_HIDDEN;
-            F5_PTR_GET(actor->parts, Re2PartsWork)[7].flags &= ~GEMBRYO_FLAG_HIDDEN;
-            F5_PTR_GET(actor->parts, Re2PartsWork)[8].flags &= ~GEMBRYO_FLAG_HIDDEN;
-            F5_PTR_GET(actor->parts, Re2PartsWork)[9].flags &= ~GEMBRYO_FLAG_HIDDEN;
+            RE2_PTR_GET(actor->parts, Re2PartsWork)[5].flags &= ~GEMBRYO_FLAG_HIDDEN;
+            RE2_PTR_GET(actor->parts, Re2PartsWork)[6].flags &= ~GEMBRYO_FLAG_HIDDEN;
+            RE2_PTR_GET(actor->parts, Re2PartsWork)[7].flags &= ~GEMBRYO_FLAG_HIDDEN;
+            RE2_PTR_GET(actor->parts, Re2PartsWork)[8].flags &= ~GEMBRYO_FLAG_HIDDEN;
+            RE2_PTR_GET(actor->parts, Re2PartsWork)[9].flags &= ~GEMBRYO_FLAG_HIDDEN;
         }
         break;
     case GEMBRYO_BURST_WRITHE_HOST:
@@ -569,30 +569,30 @@ void g_embryo_burst_out_update(GEmbryoActor *actor, s32 anim_hdr, s32 anim_data)
             actor->anim_cmd.bytes.routine_2 = 7;
             actor->anim_cmd.bytes.routine_0 = b;
             actor->phase_timer = (actor_rand_u8() & 7) | 8;
-            esp_spawn_basic(GEMBRYO_ESP_WRITHE, actor->cdir_y.s, F5_PTR_GET(actor->parts, Re2PartsWork)[4].world_mtx, NULL);
+            esp_spawn_basic(GEMBRYO_ESP_WRITHE, actor->cdir_y.s, RE2_PTR_GET(actor->parts, Re2PartsWork)[4].world_mtx, NULL);
         }
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), GEMBRYO_ANIM_SPEED_FAST);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_hdr), RE2_PTR(void, anim_data), GEMBRYO_ANIM_SPEED_FAST);
         sv0.vx = 0;
         sv0.vy = -GEMBRYO_HOST_WRITHE_OFS_Y;
         sv0.vz = -GEMBRYO_HOST_WRITHE_OFS_Z;
-        gte_apply_matrix_sv_asm(F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->parts, Re2PartsWork)[0].world_mtx, &sv0, &sv0);
-        actor->pos_x = sv0.vx + F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->parts, Re2PartsWork)[0].world_x.w;
-        actor->pos_y = sv0.vy + F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->parts, Re2PartsWork)[0].world_y.w;
-        actor->pos_z = sv0.vz + F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->parts, Re2PartsWork)[0].world_z.w;
-        actor->cdir_y.s = F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->cdir_y.s;
+        gte_apply_matrix_sv_asm(RE2_PTR_GET(RE2_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->parts, Re2PartsWork)[0].world_mtx, &sv0, &sv0);
+        actor->pos_x = sv0.vx + RE2_PTR_GET(RE2_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->parts, Re2PartsWork)[0].world_x.w;
+        actor->pos_y = sv0.vy + RE2_PTR_GET(RE2_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->parts, Re2PartsWork)[0].world_y.w;
+        actor->pos_z = sv0.vz + RE2_PTR_GET(RE2_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->parts, Re2PartsWork)[0].world_z.w;
+        actor->cdir_y.s = RE2_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->cdir_y.s;
         break;
     case GEMBRYO_BURST_HIDE_BODY:
-        F5_PTR_GET(actor->parts, Re2PartsWork)[5].flags |= GEMBRYO_FLAG_HIDDEN;
-        F5_PTR_GET(actor->parts, Re2PartsWork)[6].flags |= GEMBRYO_FLAG_HIDDEN;
-        F5_PTR_GET(actor->parts, Re2PartsWork)[7].flags |= GEMBRYO_FLAG_HIDDEN;
-        F5_PTR_GET(actor->parts, Re2PartsWork)[8].flags |= GEMBRYO_FLAG_HIDDEN;
-        F5_PTR_GET(actor->parts, Re2PartsWork)[9].flags |= GEMBRYO_FLAG_HIDDEN;
+        RE2_PTR_GET(actor->parts, Re2PartsWork)[5].flags |= GEMBRYO_FLAG_HIDDEN;
+        RE2_PTR_GET(actor->parts, Re2PartsWork)[6].flags |= GEMBRYO_FLAG_HIDDEN;
+        RE2_PTR_GET(actor->parts, Re2PartsWork)[7].flags |= GEMBRYO_FLAG_HIDDEN;
+        RE2_PTR_GET(actor->parts, Re2PartsWork)[8].flags |= GEMBRYO_FLAG_HIDDEN;
+        RE2_PTR_GET(actor->parts, Re2PartsWork)[9].flags |= GEMBRYO_FLAG_HIDDEN;
         actor->routine.bytes.routine_2 = 4;
         actor->anim_cmd.s_word = 0;
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), GEMBRYO_ANIM_SPEED_FAST);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_hdr), RE2_PTR(void, anim_data), GEMBRYO_ANIM_SPEED_FAST);
         break;
     case GEMBRYO_BURST_EMERGE_INIT:
-        p = F5_PTR_GET(actor->parts, Re2PartsWork);
+        p = RE2_PTR_GET(actor->parts, Re2PartsWork);
         actor->routine.bytes.routine_2 = GEMBRYO_BURST_EMERGE_ANIM;
         actor->anim_cmd.s_word = GEMBRYO_ANIM_CMD_BURST_EMERGE;
         actor->phase_timer = 0;
@@ -601,10 +601,10 @@ void g_embryo_burst_out_update(GEmbryoActor *actor, s32 anim_hdr, s32 anim_data)
             p->flags &= ~GEMBRYO_FLAG_HIDDEN;
             p++;
         }
-        p = F5_PTR_GET(actor->parts, Re2PartsWork); esp_spawn_basic(GEMBRYO_ESP_EMERGE, actor->cdir_y.s, p->world_mtx, NULL);
+        p = RE2_PTR_GET(actor->parts, Re2PartsWork); esp_spawn_basic(GEMBRYO_ESP_EMERGE, actor->cdir_y.s, p->world_mtx, NULL);
     case GEMBRYO_BURST_EMERGE_ANIM:
-        actor_extract_anim_root_delta(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), 0);
-        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), GEMBRYO_ANIM_SPEED_FAST) != 0) {
+        actor_extract_anim_root_delta(actor, RE2_PTR(void, anim_hdr), RE2_PTR(void, anim_data), 0);
+        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_hdr), RE2_PTR(void, anim_data), GEMBRYO_ANIM_SPEED_FAST) != 0) {
             actor->anim_cmd.s_word = GEMBRYO_ANIM_CMD_BURST_DROP;
             actor->routine.bytes.routine_2 = GEMBRYO_BURST_DROP_INIT;
         }
@@ -613,22 +613,22 @@ void g_embryo_burst_out_update(GEmbryoActor *actor, s32 anim_hdr, s32 anim_data)
         sv0.vx = actor->phase_timer + GEMBRYO_HOST_EMERGE_OFS;
         sv0.vy = actor->turn_vel;
         sv0.vz = -GEMBRYO_HOST_EMERGE_OFS;
-        gte_apply_matrix_sv_asm(F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->parts, Re2PartsWork)[0].world_mtx, &sv0, &sv0);
-        actor->pos_x = sv0.vx + F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->parts, Re2PartsWork)[0].world_x.w;
-        actor->pos_y = sv0.vy + F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->parts, Re2PartsWork)[0].world_y.w;
-        actor->pos_z = sv0.vz + F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->parts, Re2PartsWork)[0].world_z.w;
-        actor->cdir_y.s = F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->cdir_y.s;
+        gte_apply_matrix_sv_asm(RE2_PTR_GET(RE2_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->parts, Re2PartsWork)[0].world_mtx, &sv0, &sv0);
+        actor->pos_x = sv0.vx + RE2_PTR_GET(RE2_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->parts, Re2PartsWork)[0].world_x.w;
+        actor->pos_y = sv0.vy + RE2_PTR_GET(RE2_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->parts, Re2PartsWork)[0].world_y.w;
+        actor->pos_z = sv0.vz + RE2_PTR_GET(RE2_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->parts, Re2PartsWork)[0].world_z.w;
+        actor->cdir_y.s = RE2_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->cdir_y.s;
         break;
     case GEMBRYO_BURST_HOLD_HOST:
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), GEMBRYO_ANIM_SPEED_FAST);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_hdr), RE2_PTR(void, anim_data), GEMBRYO_ANIM_SPEED_FAST);
         sv0.vx = actor->phase_timer + GEMBRYO_HOST_EMERGE_OFS;
         sv0.vy = actor->turn_vel;
         sv0.vz = -GEMBRYO_HOST_EMERGE_OFS;
-        gte_apply_matrix_sv_asm(F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->parts, Re2PartsWork)[0].world_mtx, &sv0, &sv0);
-        actor->pos_x = sv0.vx + F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->parts, Re2PartsWork)[0].world_x.w;
-        actor->pos_y = sv0.vy + F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->parts, Re2PartsWork)[0].world_y.w;
-        actor->pos_z = sv0.vz + F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->parts, Re2PartsWork)[0].world_z.w;
-        actor->cdir_y.s = F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->cdir_y.s;
+        gte_apply_matrix_sv_asm(RE2_PTR_GET(RE2_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->parts, Re2PartsWork)[0].world_mtx, &sv0, &sv0);
+        actor->pos_x = sv0.vx + RE2_PTR_GET(RE2_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->parts, Re2PartsWork)[0].world_x.w;
+        actor->pos_y = sv0.vy + RE2_PTR_GET(RE2_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->parts, Re2PartsWork)[0].world_y.w;
+        actor->pos_z = sv0.vz + RE2_PTR_GET(RE2_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->parts, Re2PartsWork)[0].world_z.w;
+        actor->cdir_y.s = RE2_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, GEmbryoActor)->cdir_y.s;
         break;
     case GEMBRYO_BURST_DROP_INIT:
         actor->spd_y = GEMBRYO_DROP_INIT_VY;
@@ -637,11 +637,11 @@ void g_embryo_burst_out_update(GEmbryoActor *actor, s32 anim_hdr, s32 anim_data)
         actor->phase_timer = 0;
         actor->routine.bytes.routine_2 = GEMBRYO_BURST_DROP_FALL;
         actor->anim_cmd.s_word = GEMBRYO_ANIM_CMD_LEAP_FALL;
-        p = F5_PTR_GET(actor->parts, Re2PartsWork);
+        p = RE2_PTR_GET(actor->parts, Re2PartsWork);
         esp_spawn_basic(GEMBRYO_ESP_DROP_A, actor->cdir_y.s, p->world_mtx, NULL);
         esp_spawn_basic(GEMBRYO_ESP_DROP_B, actor->cdir_y.s, p->world_mtx, NULL);
     case GEMBRYO_BURST_DROP_FALL:
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), GEMBRYO_ANIM_SPEED_FAST);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_hdr), RE2_PTR(void, anim_data), GEMBRYO_ANIM_SPEED_FAST);
         actor_apply_local_vel_yz(actor, 0, 0);
         actor->spd_y += actor->phase_timer * GEMBRYO_LEAP_GRAVITY_FACTOR;
         actor->phase_timer++;
@@ -685,7 +685,7 @@ void g_embryo_burst_out_update(GEmbryoActor *actor, s32 anim_hdr, s32 anim_data)
         sv1.vy = 0;
         sv1.vz = 0;
         gte_apply_matrix_sv_asm(&mat, &sv1, &sv2);
-        skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), GEMBRYO_ANIM_SPEED_NORMAL);
+        skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_hdr), RE2_PTR(void, anim_data), GEMBRYO_ANIM_SPEED_NORMAL);
         actor->pos_x += sv2.vx;
         actor->pos_z += sv2.vz;
         break;

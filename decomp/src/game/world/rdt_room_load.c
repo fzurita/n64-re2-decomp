@@ -69,7 +69,7 @@ typedef struct {
     s16 fov;
     s32 v1[3];
     s32 v2[3];
-    F5_PTR_CELL(u8) pPri;
+    RE2_PTR_CELL(u8) pPri;
 } RidEntry;
 typedef struct {
     u8 ambient_mode;
@@ -85,8 +85,8 @@ typedef struct {
     s32 height;
     s32 clut_w;
     s32 clut_h;
-    F5_PTR_CELL(u8) pixel_ptr;
-    F5_PTR_CELL(u8) clut_ptr;
+    RE2_PTR_CELL(u8) pixel_ptr;
+    RE2_PTR_CELL(u8) clut_ptr;
 } E64Hdr;
 typedef struct {
     s32 flags;
@@ -106,24 +106,24 @@ typedef struct {
     u8 nOmodel;
     u8 pad03[3];
     u8 reverb_preset;
-    F5_PTR_CELL(u8) pEdt;
+    RE2_PTR_CELL(u8) pEdt;
     u8 pad0C[4];
-    F5_PTR_CELL(u8) pEndOverride;
+    RE2_PTR_CELL(u8) pEndOverride;
     u8 pad14[0x0C];
-    F5_PTR_CELL(u8) pSca;
-    F5_PTR_CELL(RidEntry) pRid;
-    F5_PTR_CELL(u8) pRvd;
-    F5_PTR_CELL(LitEntry) pLit;
-    F5_PTR_CELL(OmdEntry) pOmd;
-    F5_PTR_CELL(u8) pFlr;
-    F5_PTR_CELL(u8) pBlk;
-    F5_PTR_CELL(u8) pMsg;
+    RE2_PTR_CELL(u8) pSca;
+    RE2_PTR_CELL(RidEntry) pRid;
+    RE2_PTR_CELL(u8) pRvd;
+    RE2_PTR_CELL(LitEntry) pLit;
+    RE2_PTR_CELL(OmdEntry) pOmd;
+    RE2_PTR_CELL(u8) pFlr;
+    RE2_PTR_CELL(u8) pBlk;
+    RE2_PTR_CELL(u8) pMsg;
     u8 pad40[8];
-    F5_PTR_CELL(u8) pScdX;
-    F5_PTR_CELL(u8) pScd;
-    F5_PTR_CELL(u8) pEspIds;
+    RE2_PTR_CELL(u8) pScdX;
+    RE2_PTR_CELL(u8) pScd;
+    RE2_PTR_CELL(u8) pEspIds;
     u8 pad54[0x0C];
-    F5_PTR_CELL(struct RdtCompactHdr) compact_hdr;
+    RE2_PTR_CELL(struct RdtCompactHdr) compact_hdr;
     u8 pad64[4];
     RidEntry rid_buf[1];
 } RdtHdr;
@@ -147,13 +147,13 @@ typedef void (*RdtEnemyInitFn)(Re2Actor *);
 typedef u16 RdtCamCutRow[16];
 typedef struct {
     u8 pad0[0x1827C];
-    F5_PTR_CELL(RdtHdr) rdt;
-    F5_PTR_CELL(u8) rdt_base;
-    F5_PTR_CELL(u8) rdt_end;
-    F5_PTR_CELL(void) pPlayer;
-    F5_PTR_CELL(F5_PTR_CELL(void)) actor_list_end;
+    RE2_PTR_CELL(RdtHdr) rdt;
+    RE2_PTR_CELL(u8) rdt_base;
+    RE2_PTR_CELL(u8) rdt_end;
+    RE2_PTR_CELL(void) pPlayer;
+    RE2_PTR_CELL(RE2_PTR_CELL(void)) actor_list_end;
     u8 pad18290[0x1724];
-    F5_PTR_CELL(RdtCamCutRow) cam_cut_flags;
+    RE2_PTR_CELL(RdtCamCutRow) cam_cut_flags;
     u8 pad199B8[0x80];
     s32 model_compact_mask;
     u32 sys_flags;
@@ -164,14 +164,14 @@ typedef struct {
     u8 active_em_count;
     u8 pad19A77[9];
     RdtPlayerWork player;
-    F5_PTR_CELL(void) actor_ptrs[33];
-    F5_FPTR_CELL(RdtEnemyInitFn) fn_tbl[1];
+    RE2_PTR_CELL(void) actor_ptrs[33];
+    RE2_FPTR_CELL(RdtEnemyInitFn) fn_tbl[1];
     u8 pad19DC4[0x47E];
     s16 item_work_cnt;
     s16 pad1A244;
     s16 obj_work_cnt;
     Re2OmodelWork obj_works[32];
-    F5_PTR_CELL(Re2OmodelWork) obj_work_cur;
+    RE2_PTR_CELL(Re2OmodelWork) obj_work_cur;
     u8 pad20F4C[0x24];
     u8 dummy_actor_buf[0x51F];
     u8 saved_equip_slot;
@@ -199,36 +199,36 @@ typedef struct RdtCompactHdr {
 } RdtCompactHdr;
 
 extern u16 g_vram_tex_page_id;
-extern F5_PTR_CELL(F5_PTR_CELL(u8)) k_rdt_esp_id_list_ptrs[];
-extern F5_PTR_CELL(F5_PTR_CELL(u16)) k_rdt_pr2_rom_id_ptrs[];
-extern F5_PTR_CELL(u16) k_rdt_edt_rom_id_ptrs[];
-extern F5_PTR_CELL(u8) k_rdt_reverb_preset_ptrs[];
+extern RE2_PTR_CELL(RE2_PTR_CELL(u8)) k_rdt_esp_id_list_ptrs[];
+extern RE2_PTR_CELL(RE2_PTR_CELL(u16)) k_rdt_pr2_rom_id_ptrs[];
+extern RE2_PTR_CELL(u16) k_rdt_edt_rom_id_ptrs[];
+extern RE2_PTR_CELL(u8) k_rdt_reverb_preset_ptrs[];
 extern s32 g_rdt_last_free_mem_bytes;
 extern u16 k_rdt_e64_rom_id_table[];
 extern s32 g_rdt_min_free_mem_bytes;
 extern u8 g_rdt_load_step_counters[];
 extern u8 g_rdt_load_step_depth;
-extern F5_PTR_CELL(OmdEntry) g_rdt_rand_item_omd_buf;
+extern RE2_PTR_CELL(OmdEntry) g_rdt_rand_item_omd_buf;
 extern s32 g_scd_col_chg_anim_timer;
 extern u16 g_snd_door_edh_loaded_flag;
 extern E64Hdr g_esprnd_tex_descriptors[];
-extern F5_PTR_CELL(u16) k_rdt_rid_rom_id_ptrs[];
-extern F5_PTR_CELL(u16) k_rdt_rvd_rom_id_ptrs[];
-extern F5_PTR_CELL(u16) k_rdt_blk_rom_id_ptrs[];
-extern F5_PTR_CELL(u16) k_rdt_flr_rom_id_ptrs[];
-extern F5_PTR_CELL(u16) k_rdt_lit_rom_id_ptrs[];
-extern F5_PTR_CELL(u16) k_rdt_sca_rom_id_ptrs[];
-extern F5_PTR_CELL(u16) k_rdt_scdx_rom_id_ptrs[];
-extern F5_PTR_CELL(u16) k_rdt_scd_scen_a_rom_id_ptrs[];
-extern F5_PTR_CELL(u16) k_rdt_scd_scen_b_rom_id_ptrs[];
-extern F5_PTR_CELL(u16) k_rdt_msg_rom_id_ptrs[];
-extern F5_PTR_CELL(F5_PTR_CELL(F5_PTR_CELL(u8))) k_rdt_omd_list_ptrs[];
+extern RE2_PTR_CELL(u16) k_rdt_rid_rom_id_ptrs[];
+extern RE2_PTR_CELL(u16) k_rdt_rvd_rom_id_ptrs[];
+extern RE2_PTR_CELL(u16) k_rdt_blk_rom_id_ptrs[];
+extern RE2_PTR_CELL(u16) k_rdt_flr_rom_id_ptrs[];
+extern RE2_PTR_CELL(u16) k_rdt_lit_rom_id_ptrs[];
+extern RE2_PTR_CELL(u16) k_rdt_sca_rom_id_ptrs[];
+extern RE2_PTR_CELL(u16) k_rdt_scdx_rom_id_ptrs[];
+extern RE2_PTR_CELL(u16) k_rdt_scd_scen_a_rom_id_ptrs[];
+extern RE2_PTR_CELL(u16) k_rdt_scd_scen_b_rom_id_ptrs[];
+extern RE2_PTR_CELL(u16) k_rdt_msg_rom_id_ptrs[];
+extern RE2_PTR_CELL(RE2_PTR_CELL(RE2_PTR_CELL(u8))) k_rdt_omd_list_ptrs[];
 extern u8 k_rdt_rand_item_omd_list[];
 extern u8 g_stat_work_room_entered_flag;
 extern u8 g_gameloop_ctrl[];
 extern u8 g_rdt_room_load_pad_flag;
-extern F5_PTR_CELL(Re2Actor) g_npc_enemy_ptr_list[];
-extern F5_PTR_CELL(u8) g_arena_room_scratch_buf;
+extern RE2_PTR_CELL(Re2Actor) g_npc_enemy_ptr_list[];
+extern RE2_PTR_CELL(u8) g_arena_room_scratch_buf;
 extern RdtLoadGameState g_game_state;
 
 extern s32 rom_archive_load_entry(s32, void *, u32, const char *);
@@ -271,7 +271,7 @@ void rdt_room_load_all(void) {
     s32 j;
     u8 *ptr;
     s32 sz;
-    F5_PTR_CELL(void) *p_arr;
+    RE2_PTR_CELL(void) *p_arr;
 
     pl = &g->player;
     g_rdt_load_step_depth = 0;
@@ -287,10 +287,10 @@ void rdt_room_load_all(void) {
     g_rdt_load_step_counters[0] = 2;
     g->status_flags &= RDT_STATUS_FLAGS_KEEP_MASK;
     pl->action_flags &= RDT_PL_ACTION_FLAGS_KEEP_MASK;
-    t64rq_unregister_tex_range(F5_PTR_GET(g_arena_room_scratch_buf, u8), F5_PTR_GET(g_arena_room_scratch_buf, u8) + RDT_ROOM_SCRATCH_SIZE, "room");
+    t64rq_unregister_tex_range(RE2_PTR_GET(g_arena_room_scratch_buf, u8), RE2_PTR_GET(g_arena_room_scratch_buf, u8) + RDT_ROOM_SCRATCH_SIZE, "room");
     g_scd_col_chg_anim_timer = 0;
-    F5_PTR_SET(g->rdt_end, u8, F5_PTR_GET(g->rdt_base, u8));
-    F5_PTR_SET(g->rdt, RdtHdr, (RdtHdr *)F5_PTR_GET(g->rdt_base, u8));
+    RE2_PTR_SET(g->rdt_end, u8, RE2_PTR_GET(g->rdt_base, u8));
+    RE2_PTR_SET(g->rdt, RdtHdr, (RdtHdr *)RE2_PTR_GET(g->rdt_base, u8));
     STEP();
     g_rdt_load_step_depth++;
     if (g->sys_flags & RDT_SYS_FLAG_DOOR_TRANSITION) {
@@ -301,17 +301,17 @@ void rdt_room_load_all(void) {
     bgm_ctrl_room_prepare_bgm();
     g_rdt_load_step_depth--;
     STEP();
-    F5_PTR_SET(g->actor_list_end, F5_PTR_CELL(void), &g->actor_ptrs[1]);
+    RE2_PTR_SET(g->actor_list_end, RE2_PTR_CELL(void), &g->actor_ptrs[1]);
     g->active_em_count = 0;
     i = RDT_ACTOR_PTR_SLOT_COUNT;
     p_arr = &g->actor_ptrs[0];
     do {
-        F5_PTR_SET(*p_arr++, void, &g->dummy_actor_buf[0]);
+        RE2_PTR_SET(*p_arr++, void, &g->dummy_actor_buf[0]);
         i--;
     } while (i != 0);
     g->item_work_cnt = 0;
     g->obj_work_cnt = 0;
-    F5_PTR_SET(g->obj_work_cur, Re2OmodelWork, &g->obj_works[0]);
+    RE2_PTR_SET(g->obj_work_cur, Re2OmodelWork, &g->obj_works[0]);
     do {
         g->obj_works[i].flags = 0;
         i++;
@@ -358,32 +358,32 @@ void rdt_room_load_all(void) {
     STEP();
     g_rdt_room_load_pad_flag = 0;
     task_sleep(1);
-    if ((i & RDT_HIGH_BIT_CHECK) || (F5_PTR_ADDR(pl) & RDT_HIGH_BIT_CHECK)) {
+    if ((i & RDT_HIGH_BIT_CHECK) || (RE2_PTR_ADDR(pl) & RDT_HIGH_BIT_CHECK)) {
         g_vram_tex_page_id = RDT_VRAM_TEX_PAGE_INIT;
     } else {
         g_vram_tex_page_id = RDT_VRAM_TEX_PAGE_INIT;
     }
     STEP();
-    ptr = F5_PTR_GET(g->rdt_end, u8);
-    camutil_zero_words(F5_PTR_GET(g->rdt, RdtHdr), RDT_HDR_ZERO_WORDS);
-    F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pRid, RidEntry, F5_PTR_GET(g->rdt, RdtHdr)->rid_buf);
+    ptr = RE2_PTR_GET(g->rdt_end, u8);
+    camutil_zero_words(RE2_PTR_GET(g->rdt, RdtHdr), RDT_HDR_ZERO_WORDS);
+    RE2_PTR_SET(RE2_PTR_GET(g->rdt, RdtHdr)->pRid, RidEntry, RE2_PTR_GET(g->rdt, RdtHdr)->rid_buf);
     for (i = 0; i < RDT_RID_CLEAR_COUNT; i++) {
     }
-    F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pRid, RidEntry)[i].end_flag = 0;
+    RE2_PTR_GET(RE2_PTR_GET(g->rdt, RdtHdr)->pRid, RidEntry)[i].end_flag = 0;
     STEP();
-    sz = rom_archive_load_entry(F5_PTR_GET(k_rdt_rid_rom_id_ptrs[g->stage], u16)[g->room], F5_PTR_GET(g->rdt, RdtHdr)->rid_buf, 1, "RID");
-    if ((F5_PTR_ADDR(ptr) << 1) & 1U) { sz = sz + 1; sz = sz + 1; sz = sz + 1; sz = sz + 1; g_scd_col_chg_anim_timer = sz; }
+    sz = rom_archive_load_entry(RE2_PTR_GET(k_rdt_rid_rom_id_ptrs[g->stage], u16)[g->room], RE2_PTR_GET(g->rdt, RdtHdr)->rid_buf, 1, "RID");
+    if ((RE2_PTR_ADDR(ptr) << 1) & 1U) { sz = sz + 1; sz = sz + 1; sz = sz + 1; sz = sz + 1; g_scd_col_chg_anim_timer = sz; }
     if (sz <= 0) {
-        RidEntry *rid = F5_PTR_GET(g->rdt, RdtHdr)->rid_buf;
+        RidEntry *rid = RE2_PTR_GET(g->rdt, RdtHdr)->rid_buf;
         RdtHdr *hdr = (RdtHdr *)ptr;
         camutil_zero_words(ptr, RDT_HDR_ZERO_WORDS);
-        for (F5_PTR_GET(g->rdt, RdtHdr)->nCut = 0; F5_PTR_GET(g->rdt, RdtHdr)->nCut < RDT_MAX_FALLBACK_CUTS; F5_PTR_GET(g->rdt, RdtHdr)->nCut++) {
-            if (F5_PTR_GET(g->cam_cut_flags, RdtCamCutRow)[g->room][F5_PTR_GET(g->rdt, RdtHdr)->nCut] == 8) {
+        for (RE2_PTR_GET(g->rdt, RdtHdr)->nCut = 0; RE2_PTR_GET(g->rdt, RdtHdr)->nCut < RDT_MAX_FALLBACK_CUTS; RE2_PTR_GET(g->rdt, RdtHdr)->nCut++) {
+            if (RE2_PTR_GET(g->cam_cut_flags, RdtCamCutRow)[g->room][RE2_PTR_GET(g->rdt, RdtHdr)->nCut] == 8) {
                 break;
             }
         }
-        hdr->nCut = F5_PTR_GET(g->rdt, RdtHdr)->nCut;
-        for (i = 0; i < F5_PTR_GET(g->rdt, RdtHdr)->nCut; i++) {
+        hdr->nCut = RE2_PTR_GET(g->rdt, RdtHdr)->nCut;
+        for (i = 0; i < RE2_PTR_GET(g->rdt, RdtHdr)->nCut; i++) {
             rid->end_flag = 0;
             rid->fov = RDT_DEFAULT_CAM_FOV;
             for (j = 0; j < 3; j++) {
@@ -396,31 +396,31 @@ void rdt_room_load_all(void) {
         ptr += (hdr->nCut << 5) + RDT_HDR_SIZE_FALLBACK;
     } else {
         ptr += sz + RDT_HDR_RID_OFFSET;
-        F5_PTR_GET(g->rdt, RdtHdr)->nCut = ((u8 *)F5_PTR_GET(g->rdt, RdtHdr))[sz + RDT_HDR_NCUT_OFFSET];
+        RE2_PTR_GET(g->rdt, RdtHdr)->nCut = ((u8 *)RE2_PTR_GET(g->rdt, RdtHdr))[sz + RDT_HDR_NCUT_OFFSET];
     }
     {
-        RidEntry *rid = F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pRid, RidEntry);
+        RidEntry *rid = RE2_PTR_GET(RE2_PTR_GET(g->rdt, RdtHdr)->pRid, RidEntry);
         for (i = 0; rid[i].end_flag != 1; i++) {
         }
-        if ((s32)i != F5_PTR_GET(g->rdt, RdtHdr)->nCut - 1) {
+        if ((s32)i != RE2_PTR_GET(g->rdt, RdtHdr)->nCut - 1) {
             return;
         }
     }
-    if (F5_PTR_ADDR(ptr) & 7) {
-        ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
+    if (RE2_PTR_ADDR(ptr) & 7) {
+        ptr = RE2_PTR(u8, (RE2_PTR_ADDR(ptr) + 7) & ~7);
     }
     STEP();
-    sz = rom_archive_load_entry(F5_PTR_GET(k_rdt_flr_rom_id_ptrs[g->stage], u16)[g->room], ptr, 1, "FLR");
-    F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pFlr, u8, ptr);
+    sz = rom_archive_load_entry(RE2_PTR_GET(k_rdt_flr_rom_id_ptrs[g->stage], u16)[g->room], ptr, 1, "FLR");
+    RE2_PTR_SET(RE2_PTR_GET(g->rdt, RdtHdr)->pFlr, u8, ptr);
     if (sz >= 0) {
         ptr += sz;
     }
-    if (F5_PTR_ADDR(ptr) & 7) {
-        ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
+    if (RE2_PTR_ADDR(ptr) & 7) {
+        ptr = RE2_PTR(u8, (RE2_PTR_ADDR(ptr) + 7) & ~7);
     }
     STEP();
-    sz = rom_archive_load_entry(F5_PTR_GET(k_rdt_sca_rom_id_ptrs[g->stage], u16)[g->room], ptr, 1, "SCA");
-    F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pSca, u8, ptr);
+    sz = rom_archive_load_entry(RE2_PTR_GET(k_rdt_sca_rom_id_ptrs[g->stage], u16)[g->room], ptr, 1, "SCA");
+    RE2_PTR_SET(RE2_PTR_GET(g->rdt, RdtHdr)->pSca, u8, ptr);
     if (sz > 0) {
         ptr += sz;
     } else {
@@ -429,18 +429,18 @@ void rdt_room_load_all(void) {
         ptr += RDT_FALLBACK_SCA_HDR_TAIL;
     }
     STEP();
-    if (F5_PTR_ADDR(ptr) & 7) {
-        ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
+    if (RE2_PTR_ADDR(ptr) & 7) {
+        ptr = RE2_PTR(u8, (RE2_PTR_ADDR(ptr) + 7) & ~7);
     }
-    sz = rom_archive_load_entry(F5_PTR_GET(k_rdt_rvd_rom_id_ptrs[g->stage], u16)[g->room], ptr, 1, "RVD");
-    F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pRvd, u8, ptr);
+    sz = rom_archive_load_entry(RE2_PTR_GET(k_rdt_rvd_rom_id_ptrs[g->stage], u16)[g->room], ptr, 1, "RVD");
+    RE2_PTR_SET(RE2_PTR_GET(g->rdt, RdtHdr)->pRvd, u8, ptr);
     if (sz <= 0) {
-        RvdCamZoneEntry *p = (RvdCamZoneEntry *)F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pRvd, u8);
+        RvdCamZoneEntry *p = (RvdCamZoneEntry *)RE2_PTR_GET(RE2_PTR_GET(g->rdt, RdtHdr)->pRvd, u8);
         sz = 0;
         i = 0;
         while (1) {
             u32 k;
-            if (i >= F5_PTR_GET(g->rdt, RdtHdr)->nCut) {
+            if (i >= RE2_PTR_GET(g->rdt, RdtHdr)->nCut) {
                 break;
             }
             for (k = 0; k < 2; k++) {
@@ -465,28 +465,28 @@ void rdt_room_load_all(void) {
         sz += 4;
     }
     ptr += sz;
-    F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry, (LitEntry *)ptr);
+    RE2_PTR_SET(RE2_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry, (LitEntry *)ptr);
     STEP();
-    sz = rom_archive_load_entry(F5_PTR_GET(k_rdt_lit_rom_id_ptrs[g->stage], u16)[g->room], ptr, 1, "LIT");
+    sz = rom_archive_load_entry(RE2_PTR_GET(k_rdt_lit_rom_id_ptrs[g->stage], u16)[g->room], ptr, 1, "LIT");
     if (sz <= 0) {
-        F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry, (LitEntry *)ptr);
+        RE2_PTR_SET(RE2_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry, (LitEntry *)ptr);
         i = 0;
         while (1) {
             u32 k;
-            if (i >= F5_PTR_GET(g->rdt, RdtHdr)->nCut) {
+            if (i >= RE2_PTR_GET(g->rdt, RdtHdr)->nCut) {
                 break;
             }
-            F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].ambient_mode = 1;
+            RE2_PTR_GET(RE2_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].ambient_mode = 1;
             for (k = 0; k < 3; k++) {
-                F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].light_types[k] = 1;
-                F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].rgb[k][0] = RDT_DEFAULT_LIGHT_RGB;
-                F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].rgb[k][1] = RDT_DEFAULT_LIGHT_RGB;
-                F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].rgb[k][2] = RDT_DEFAULT_LIGHT_RGB;
-                F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].pos[k][0] = RDT_FALLBACK_LIGHT_POS;
-                F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].pos[k][1] = RDT_FALLBACK_LIGHT_POS;
-                F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].pos[k][2] = RDT_FALLBACK_LIGHT_POS;
-                F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].light_bright[k] = RDT_DEFAULT_LIGHT_BRIGHT;
-                F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].light_radius[k] = RDT_FALLBACK_LIGHT_RADIUS;
+                RE2_PTR_GET(RE2_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].light_types[k] = 1;
+                RE2_PTR_GET(RE2_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].rgb[k][0] = RDT_DEFAULT_LIGHT_RGB;
+                RE2_PTR_GET(RE2_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].rgb[k][1] = RDT_DEFAULT_LIGHT_RGB;
+                RE2_PTR_GET(RE2_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].rgb[k][2] = RDT_DEFAULT_LIGHT_RGB;
+                RE2_PTR_GET(RE2_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].pos[k][0] = RDT_FALLBACK_LIGHT_POS;
+                RE2_PTR_GET(RE2_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].pos[k][1] = RDT_FALLBACK_LIGHT_POS;
+                RE2_PTR_GET(RE2_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].pos[k][2] = RDT_FALLBACK_LIGHT_POS;
+                RE2_PTR_GET(RE2_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].light_bright[k] = RDT_DEFAULT_LIGHT_BRIGHT;
+                RE2_PTR_GET(RE2_PTR_GET(g->rdt, RdtHdr)->pLit, LitEntry)[i].light_radius[k] = RDT_FALLBACK_LIGHT_RADIUS;
             }
             ptr += RDT_LIT_ENTRY_SIZE;
             i++;
@@ -494,12 +494,12 @@ void rdt_room_load_all(void) {
     } else {
         ptr += sz;
     }
-    if (F5_PTR_ADDR(ptr) & 7) {
-        ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
+    if (RE2_PTR_ADDR(ptr) & 7) {
+        ptr = RE2_PTR(u8, (RE2_PTR_ADDR(ptr) + 7) & ~7);
     }
-    F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pScdX, u8, ptr);
+    RE2_PTR_SET(RE2_PTR_GET(g->rdt, RdtHdr)->pScdX, u8, ptr);
     STEP();
-    sz = rom_archive_load_entry(F5_PTR_GET(k_rdt_scdx_rom_id_ptrs[g->stage], u16)[g->room], ptr, 1, "SCD (X)");
+    sz = rom_archive_load_entry(RE2_PTR_GET(k_rdt_scdx_rom_id_ptrs[g->stage], u16)[g->room], ptr, 1, "SCD (X)");
     if (sz > 0) {
         ptr += sz;
     } else {
@@ -508,17 +508,17 @@ void rdt_room_load_all(void) {
         stub->ret_ops_word = RDT_SCD_STUB_RET_OPS;
         ptr += 8;
     }
-    if (F5_PTR_ADDR(ptr) & 7) {
-        ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
+    if (RE2_PTR_ADDR(ptr) & 7) {
+        ptr = RE2_PTR(u8, (RE2_PTR_ADDR(ptr) + 7) & ~7);
     }
     STEP();
-    F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pScd, u8, ptr);
+    RE2_PTR_SET(RE2_PTR_GET(g->rdt, RdtHdr)->pScd, u8, ptr);
     {
         s32 id;
         if (g_game_state.status_flags >= 0) {
-            id = F5_PTR_GET(k_rdt_scd_scen_a_rom_id_ptrs[g->stage], u16)[g->room];
+            id = RE2_PTR_GET(k_rdt_scd_scen_a_rom_id_ptrs[g->stage], u16)[g->room];
         } else {
-            id = F5_PTR_GET(k_rdt_scd_scen_b_rom_id_ptrs[g->stage], u16)[g->room];
+            id = RE2_PTR_GET(k_rdt_scd_scen_b_rom_id_ptrs[g->stage], u16)[g->room];
         }
         sz = rom_archive_load_entry(id, ptr, 1, "SCD");
     }
@@ -530,44 +530,44 @@ void rdt_room_load_all(void) {
         stub->ret_ops_word = RDT_SCD_STUB_RET_OPS;
         ptr += 8;
     }
-    if (F5_PTR_ADDR(ptr) & 7) {
-        ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
+    if (RE2_PTR_ADDR(ptr) & 7) {
+        ptr = RE2_PTR(u8, (RE2_PTR_ADDR(ptr) + 7) & ~7);
     }
     STEP();
     i = 0;
     while (1) {
-        if (i >= F5_PTR_GET(g->rdt, RdtHdr)->nCut) {
+        if (i >= RE2_PTR_GET(g->rdt, RdtHdr)->nCut) {
             break;
         }
-        if (F5_PTR_GET(F5_PTR_GET(k_rdt_pr2_rom_id_ptrs[g->stage], F5_PTR_CELL(u16))[g->room], u16)[i] != INVALID_IDX_U16) {
-            s32 len = rom_archive_load_entry(F5_PTR_GET(F5_PTR_GET(k_rdt_pr2_rom_id_ptrs[g->stage], F5_PTR_CELL(u16))[g->room], u16)[i], ptr, S32_SIGN_BIT, "PR2");
-            F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pRid, RidEntry)[i].pPri, u8, ptr);
+        if (RE2_PTR_GET(RE2_PTR_GET(k_rdt_pr2_rom_id_ptrs[g->stage], RE2_PTR_CELL(u16))[g->room], u16)[i] != INVALID_IDX_U16) {
+            s32 len = rom_archive_load_entry(RE2_PTR_GET(RE2_PTR_GET(k_rdt_pr2_rom_id_ptrs[g->stage], RE2_PTR_CELL(u16))[g->room], u16)[i], ptr, S32_SIGN_BIT, "PR2");
+            RE2_PTR_SET(RE2_PTR_GET(RE2_PTR_GET(g->rdt, RdtHdr)->pRid, RidEntry)[i].pPri, u8, ptr);
             len = bg_mask_unpack_pr2(ptr, len) + 7;
-            ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + len) & ~7);
+            ptr = RE2_PTR(u8, (RE2_PTR_ADDR(ptr) + len) & ~7);
         } else {
-            F5_PTR_SET(F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pRid, RidEntry)[i].pPri, u8, (u8 *)-1);
+            RE2_PTR_SET(RE2_PTR_GET(RE2_PTR_GET(g->rdt, RdtHdr)->pRid, RidEntry)[i].pPri, u8, (u8 *)-1);
         }
         i++;
     }
     STEP();
-    sz = rom_archive_load_entry(F5_PTR_GET(k_rdt_blk_rom_id_ptrs[g->stage], u16)[g->room], ptr, 1, "BLK");
+    sz = rom_archive_load_entry(RE2_PTR_GET(k_rdt_blk_rom_id_ptrs[g->stage], u16)[g->room], ptr, 1, "BLK");
     STEP();
-    F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pBlk, u8, ptr);
+    RE2_PTR_SET(RE2_PTR_GET(g->rdt, RdtHdr)->pBlk, u8, ptr);
     if (sz > 0) {
         ptr += sz;
     }
-    if (F5_PTR_ADDR(ptr) & 7) {
-        ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
+    if (RE2_PTR_ADDR(ptr) & 7) {
+        ptr = RE2_PTR(u8, (RE2_PTR_ADDR(ptr) + 7) & ~7);
     }
-    if (F5_PTR_GET(F5_PTR_GET(k_rdt_esp_id_list_ptrs[g->stage], F5_PTR_CELL(u8))[g->room], u8) != 0) {
-        F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pEspIds, u8, F5_PTR_GET(F5_PTR_GET(k_rdt_esp_id_list_ptrs[g->stage], F5_PTR_CELL(u8))[g->room], u8));
+    if (RE2_PTR_GET(RE2_PTR_GET(k_rdt_esp_id_list_ptrs[g->stage], RE2_PTR_CELL(u8))[g->room], u8) != 0) {
+        RE2_PTR_SET(RE2_PTR_GET(g->rdt, RdtHdr)->pEspIds, u8, RE2_PTR_GET(RE2_PTR_GET(k_rdt_esp_id_list_ptrs[g->stage], RE2_PTR_CELL(u8))[g->room], u8));
     } else {
         *(s32 *)ptr = -1;
-        F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pEspIds, u8, ptr);
+        RE2_PTR_SET(RE2_PTR_GET(g->rdt, RdtHdr)->pEspIds, u8, ptr);
         ptr += 8;
     }
-    if (F5_PTR_ADDR(ptr) & 7) {
-        ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
+    if (RE2_PTR_ADDR(ptr) & 7) {
+        ptr = RE2_PTR(u8, (RE2_PTR_ADDR(ptr) + 7) & ~7);
     }
     STEP();
     i = 0;
@@ -582,8 +582,8 @@ void rdt_room_load_all(void) {
             s32 sz2;
             sz = rom_archive_load_entry(k_rdt_e64_rom_id_table[i], ptr, S32_SIGN_BIT, "E64");
             g_esprnd_tex_descriptors[i] = *(E64Hdr *)ptr;
-            dst = F5_PTR(u8, (F5_PTR_ADDR(ptr) + RDT_E64_HDR_ALIGN_OFF) & ~7);
-            F5_PTR_SET(g_esprnd_tex_descriptors[i].pixel_ptr, u8, dst);
+            dst = RE2_PTR(u8, (RE2_PTR_ADDR(ptr) + RDT_E64_HDR_ALIGN_OFF) & ~7);
+            RE2_PTR_SET(g_esprnd_tex_descriptors[i].pixel_ptr, u8, dst);
             src = ptr + RDT_E64_HDR_SIZE;
             sz1 = (u32)(g_esprnd_tex_descriptors[i].width * g_esprnd_tex_descriptors[i].height) >> 1;
             sz2 = g_esprnd_tex_descriptors[i].clut_w * g_esprnd_tex_descriptors[i].clut_h * 2;
@@ -593,26 +593,26 @@ void rdt_room_load_all(void) {
                     dst[k] = src[k];
                 }
             }
-            src = F5_PTR_GET(g_esprnd_tex_descriptors[i].pixel_ptr, u8);
+            src = RE2_PTR_GET(g_esprnd_tex_descriptors[i].pixel_ptr, u8);
             src += sz1;
-            dst = F5_PTR(u8, (F5_PTR_ADDR(src) + 7) & ~7);
-            F5_PTR_SET(g_esprnd_tex_descriptors[i].clut_ptr, u8, dst);
+            dst = RE2_PTR(u8, (RE2_PTR_ADDR(src) + 7) & ~7);
+            RE2_PTR_SET(g_esprnd_tex_descriptors[i].clut_ptr, u8, dst);
             esp_copy_palette_with_blood_mode(dst, src, g_esprnd_tex_descriptors[i].clut_w * 2, sz2, i);
-            ptr = F5_PTR_GET(g_esprnd_tex_descriptors[i].clut_ptr, u8) + sz2;
+            ptr = RE2_PTR_GET(g_esprnd_tex_descriptors[i].clut_ptr, u8) + sz2;
         }
-        if (F5_PTR_ADDR(ptr) & 7) {
-            ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
+        if (RE2_PTR_ADDR(ptr) & 7) {
+            ptr = RE2_PTR(u8, (RE2_PTR_ADDR(ptr) + 7) & ~7);
         }
         i++;
     }
     STEP();
-    if (F5_PTR_GET(F5_PTR_GET(k_rdt_esp_id_list_ptrs[g->stage], F5_PTR_CELL(u8))[g->room], u8) != 0) {
+    if (RE2_PTR_GET(RE2_PTR_GET(k_rdt_esp_id_list_ptrs[g->stage], RE2_PTR_CELL(u8))[g->room], u8) != 0) {
         s32 idx = 0;
         while (1) {
             if (idx >= 8) {
                 break;
             }
-            i = F5_PTR_GET(F5_PTR_GET(k_rdt_esp_id_list_ptrs[g->stage], F5_PTR_CELL(u8))[g->room], u8)[idx];
+            i = RE2_PTR_GET(RE2_PTR_GET(k_rdt_esp_id_list_ptrs[g->stage], RE2_PTR_CELL(u8))[g->room], u8)[idx];
             if (i == INVALID_IDX_U8) {
                 break;
             }
@@ -623,8 +623,8 @@ void rdt_room_load_all(void) {
                 u32 sz1;
             s32 sz2;
                 g_esprnd_tex_descriptors[i] = *(E64Hdr *)ptr;
-                dst = F5_PTR(u8, (F5_PTR_ADDR(ptr) + RDT_E64_HDR_ALIGN_OFF) & ~7);
-                F5_PTR_SET(g_esprnd_tex_descriptors[i].pixel_ptr, u8, dst);
+                dst = RE2_PTR(u8, (RE2_PTR_ADDR(ptr) + RDT_E64_HDR_ALIGN_OFF) & ~7);
+                RE2_PTR_SET(g_esprnd_tex_descriptors[i].pixel_ptr, u8, dst);
                 src = ptr + RDT_E64_HDR_SIZE;
                 sz1 = (u32)(g_esprnd_tex_descriptors[i].width * g_esprnd_tex_descriptors[i].height) >> 1;
                 sz2 = g_esprnd_tex_descriptors[i].clut_w * g_esprnd_tex_descriptors[i].clut_h * 2;
@@ -634,47 +634,47 @@ void rdt_room_load_all(void) {
                         dst[k] = src[k];
                     }
                 }
-                { u8 *s2 = F5_PTR_GET(g_esprnd_tex_descriptors[i].pixel_ptr, u8);
+                { u8 *s2 = RE2_PTR_GET(g_esprnd_tex_descriptors[i].pixel_ptr, u8);
                 s2 += sz1;
-                dst = F5_PTR(u8, (F5_PTR_ADDR(s2) + 7) & ~7);
-                F5_PTR_SET(g_esprnd_tex_descriptors[i].clut_ptr, u8, dst);
+                dst = RE2_PTR(u8, (RE2_PTR_ADDR(s2) + 7) & ~7);
+                RE2_PTR_SET(g_esprnd_tex_descriptors[i].clut_ptr, u8, dst);
                 esp_copy_palette_with_blood_mode(dst, s2, g_esprnd_tex_descriptors[i].clut_w * 2, sz2, i); }
-                ptr = F5_PTR_GET(g_esprnd_tex_descriptors[i].clut_ptr, u8) + sz2;
+                ptr = RE2_PTR_GET(g_esprnd_tex_descriptors[i].clut_ptr, u8) + sz2;
             }
-            if (F5_PTR_ADDR(ptr) & 7) {
-                ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
+            if (RE2_PTR_ADDR(ptr) & 7) {
+                ptr = RE2_PTR(u8, (RE2_PTR_ADDR(ptr) + 7) & ~7);
             }
             idx++;
         }
     }
     STEP();
-    if (F5_PTR_GET(k_rdt_msg_rom_id_ptrs[g->stage], u16)[g->room] != INVALID_IDX_U16) {
-        sz = rom_archive_load_entry(F5_PTR_GET(k_rdt_msg_rom_id_ptrs[g->stage], u16)[g->room], ptr, 1, "MSG");
-        F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pMsg, u8, ptr);
+    if (RE2_PTR_GET(k_rdt_msg_rom_id_ptrs[g->stage], u16)[g->room] != INVALID_IDX_U16) {
+        sz = rom_archive_load_entry(RE2_PTR_GET(k_rdt_msg_rom_id_ptrs[g->stage], u16)[g->room], ptr, 1, "MSG");
+        RE2_PTR_SET(RE2_PTR_GET(g->rdt, RdtHdr)->pMsg, u8, ptr);
     }
     STEP();
     if (sz >= 0) {
         ptr += sz;
     }
     {
-        u16 *p_id = (u16 *)F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(k_rdt_omd_list_ptrs[(g_game_state.status_flags & S32_SIGN_BIT) != 0], F5_PTR_CELL(F5_PTR_CELL(u8)))[g->stage], F5_PTR_CELL(u8))[g->room], u8);
-        F5_PTR_GET(g->rdt, RdtHdr)->nOmodel = ((u8 *)p_id)[1];
+        u16 *p_id = (u16 *)RE2_PTR_GET(RE2_PTR_GET(RE2_PTR_GET(k_rdt_omd_list_ptrs[(g_game_state.status_flags & S32_SIGN_BIT) != 0], RE2_PTR_CELL(RE2_PTR_CELL(u8)))[g->stage], RE2_PTR_CELL(u8))[g->room], u8);
+        RE2_PTR_GET(g->rdt, RdtHdr)->nOmodel = ((u8 *)p_id)[1];
         STEP();
         p_id++;
-        if (F5_PTR_GET(g->rdt, RdtHdr)->nOmodel != 0) {
+        if (RE2_PTR_GET(g->rdt, RdtHdr)->nOmodel != 0) {
             OmdEntry *omd = (OmdEntry *)ptr;
             s32 prev_48 = 0;
             s32 prev_4C = 0;
             u16 prev_id1 = INVALID_IDX_U16;
             u32 k_ffff = INVALID_IDX_U16;
             s32 prev_54 = 0;
-            F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pOmd, OmdEntry, omd);
-            ptr += F5_PTR_GET(g->rdt, RdtHdr)->nOmodel * sizeof(OmdEntry);
+            RE2_PTR_SET(RE2_PTR_GET(g->rdt, RdtHdr)->pOmd, OmdEntry, omd);
+            ptr += RE2_PTR_GET(g->rdt, RdtHdr)->nOmodel * sizeof(OmdEntry);
             i = 0;
             while (1) {
                 u16 id1;
                 u16 id2;
-                if (i >= F5_PTR_GET(g->rdt, RdtHdr)->nOmodel) {
+                if (i >= RE2_PTR_GET(g->rdt, RdtHdr)->nOmodel) {
                     break;
                 }
                 id1 = *p_id++;
@@ -683,12 +683,12 @@ void rdt_room_load_all(void) {
                     if (id1 == prev_id1) {
                         omd->model_ptr = prev_54;
                     } else {
-                        ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
-                        omd->model_ptr = (s32)F5_PTR_ADDR(ptr);
+                        ptr = RE2_PTR(u8, (RE2_PTR_ADDR(ptr) + 7) & ~7);
+                        omd->model_ptr = (s32)RE2_PTR_ADDR(ptr);
                         sz = rom_archive_load_entry(id1, ptr, 1, "OMD");
                         if (sz > 0) {
                             ptr += sz;
-                            mdlutil_fixup_model_ptrs(F5_PTR(void, omd->model_ptr));
+                            mdlutil_fixup_model_ptrs(RE2_PTR(void, omd->model_ptr));
                             prev_id1 = id1;
                             prev_54 = omd->model_ptr;
                         } else {
@@ -720,7 +720,7 @@ void rdt_room_load_all(void) {
                 i++;
             }
         } else {
-            F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pOmd, OmdEntry, 0);
+            RE2_PTR_SET(RE2_PTR_GET(g->rdt, RdtHdr)->pOmd, OmdEntry, 0);
         }
     }
     {
@@ -737,7 +737,7 @@ void rdt_room_load_all(void) {
             u16 prev_id1;
             u32 k_ffff = INVALID_IDX_U16;
             s32 prev_54;
-            F5_PTR_SET(g_rdt_rand_item_omd_buf, OmdEntry, (OmdEntry *)ptr);
+            RE2_PTR_SET(g_rdt_rand_item_omd_buf, OmdEntry, (OmdEntry *)ptr);
             omd = (OmdEntry *)ptr;
             ptr += cnt * sizeof(OmdEntry);
             prev_48 = 0;
@@ -758,12 +758,12 @@ void rdt_room_load_all(void) {
                     if (id1 == prev_id1) {
                         omd->model_ptr = prev_54;
                     } else {
-                        ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
-                        omd->model_ptr = (s32)F5_PTR_ADDR(ptr);
+                        ptr = RE2_PTR(u8, (RE2_PTR_ADDR(ptr) + 7) & ~7);
+                        omd->model_ptr = (s32)RE2_PTR_ADDR(ptr);
                         sz = rom_archive_load_entry(id1, ptr, 1, "OMD");
                         if (sz > 0) {
                             ptr += sz;
-                            mdlutil_fixup_model_ptrs(F5_PTR(void, omd->model_ptr));
+                            mdlutil_fixup_model_ptrs(RE2_PTR(void, omd->model_ptr));
                             prev_id1 = id1;
                             prev_54 = omd->model_ptr;
                         } else {
@@ -793,18 +793,18 @@ void rdt_room_load_all(void) {
                 omd++;
                 i++;
             }
-            if ((F5_PTR_ADDR(ptr) << 1) & 1U) { g_scd_col_chg_anim_timer = (s32)F5_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)F5_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)F5_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)F5_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)F5_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)F5_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)F5_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)F5_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)F5_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)F5_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)F5_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)F5_PTR_ADDR(omd); }
+            if ((RE2_PTR_ADDR(ptr) << 1) & 1U) { g_scd_col_chg_anim_timer = (s32)RE2_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)RE2_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)RE2_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)RE2_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)RE2_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)RE2_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)RE2_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)RE2_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)RE2_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)RE2_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)RE2_PTR_ADDR(omd); g_scd_col_chg_anim_timer = (s32)RE2_PTR_ADDR(omd); }
         } else {
-            F5_PTR_SET(g_rdt_rand_item_omd_buf, OmdEntry, 0);
+            RE2_PTR_SET(g_rdt_rand_item_omd_buf, OmdEntry, 0);
         }
     }
     STEP();
-    if (F5_PTR_ADDR(ptr) & 7) {
-        ptr = F5_PTR(u8, (F5_PTR_ADDR(ptr) + 7) & ~7);
+    if (RE2_PTR_ADDR(ptr) & 7) {
+        ptr = RE2_PTR(u8, (RE2_PTR_ADDR(ptr) + 7) & ~7);
     }
-    F5_PTR_SET(F5_PTR_GET(g->rdt, RdtHdr)->pEdt, u8, ptr);
-    ptr += rom_archive_load_entry(F5_PTR_GET(k_rdt_edt_rom_id_ptrs[g->stage], u16)[g->room], ptr, 1, "EDT");
-    F5_PTR_SET(g->rdt_end, u8, ptr);
+    RE2_PTR_SET(RE2_PTR_GET(g->rdt, RdtHdr)->pEdt, u8, ptr);
+    ptr += rom_archive_load_entry(RE2_PTR_GET(k_rdt_edt_rom_id_ptrs[g->stage], u16)[g->room], ptr, 1, "EDT");
+    RE2_PTR_SET(g->rdt_end, u8, ptr);
     STEP();
     actor_load_room_event_anim();
     STEP();
@@ -814,7 +814,7 @@ void rdt_room_load_all(void) {
     STEP();
     esp_room_init();
     STEP();
-    F5_PTR_GET(g->rdt, RdtHdr)->reverb_preset = F5_PTR_GET(k_rdt_reverb_preset_ptrs[g->stage], u8)[g->room];
+    RE2_PTR_GET(g->rdt, RdtHdr)->reverb_preset = RE2_PTR_GET(k_rdt_reverb_preset_ptrs[g->stage], u8)[g->room];
     bgm_ctrl_load_room_se_bank();
     STEP();
     scd_reset_room_objects();
@@ -822,11 +822,11 @@ void rdt_room_load_all(void) {
     STEP();
     bgm_ctrl_room_start_bgm();
     STEP();
-    if (F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pEndOverride, u8) != 0) {
-        F5_PTR_SET(g->rdt_end, u8, F5_PTR_GET(F5_PTR_GET(g->rdt, RdtHdr)->pEndOverride, u8));
+    if (RE2_PTR_GET(RE2_PTR_GET(g->rdt, RdtHdr)->pEndOverride, u8) != 0) {
+        RE2_PTR_SET(g->rdt_end, u8, RE2_PTR_GET(RE2_PTR_GET(g->rdt, RdtHdr)->pEndOverride, u8));
     }
     STEP();
-    F5_PTR_SET(g->pPlayer, void, &g->player);
+    RE2_PTR_SET(g->pPlayer, void, &g->player);
     g->player.state_word = 0;
     pl_main_update(&g->player);
     STEP();
@@ -852,8 +852,8 @@ void rdt_room_load_all(void) {
     STEP();
     {
         s32 *p_d0 = &g_rdt_last_free_mem_bytes;
-        u8 *end_adj = F5_PTR_GET(g->rdt_end, u8) - RDT_ROOM_SCRATCH_SIZE;
-        s32 free_mem = F5_PTR_GET(g_arena_room_scratch_buf, u8) - end_adj;
+        u8 *end_adj = RE2_PTR_GET(g->rdt_end, u8) - RDT_ROOM_SCRATCH_SIZE;
+        s32 free_mem = RE2_PTR_GET(g_arena_room_scratch_buf, u8) - end_adj;
         *p_d0 = free_mem;
         if (free_mem > 0) {
             if (free_mem < g_rdt_min_free_mem_bytes) {
@@ -867,11 +867,11 @@ void rdt_room_load_all(void) {
 
 void rdt_room_reset_heap(void) {
     sram_clear_state_flags();
-    ((Re2GameState *)&g_game_state)->rdt_base = (s32)F5_PTR_ADDR(F5_PTR_GET(g_arena_room_scratch_buf, u8));
+    ((Re2GameState *)&g_game_state)->rdt_base = (s32)RE2_PTR_ADDR(RE2_PTR_GET(g_arena_room_scratch_buf, u8));
     task_sleep(1);
 }
 
-#define HDR F5_PTR_GET(F5_PTR_GET(g->rdt_hdr, RdtHdr)->compact_hdr, RdtCompactHdr)
+#define HDR RE2_PTR_GET(RE2_PTR_GET(g->rdt_hdr, RdtHdr)->compact_hdr, RdtCompactHdr)
 #define ENT(h, idx) ((RdtCompactEntry *)((u8 *)((RdtCompactEntry *)(h) + (idx)) + (h)->table_off))
 void rdt_room_compact_models(void) {
     Re2GameState *g = (Re2GameState *)&g_game_state;
@@ -906,8 +906,8 @@ void rdt_room_compact_models(void) {
                 camutil_byte_copy((u8 *)HDR + dst_off, (u8 *)HDR + src_off, len);
                 diff = src_off - dst_off;
                 ENT(HDR, dst_idx)->off0 = ENT(HDR, i)->off0 - diff;
-                F5_PTR(RdtCompactEntry, HDR->table_off + F5_PTR_ADDR((RdtCompactEntry *)HDR + dst_idx))->off1 =
-                    F5_PTR(RdtCompactEntry, HDR->table_off + F5_PTR_ADDR((RdtCompactEntry *)HDR + i))->off1 - diff;
+                RE2_PTR(RdtCompactEntry, HDR->table_off + RE2_PTR_ADDR((RdtCompactEntry *)HDR + dst_idx))->off1 =
+                    RE2_PTR(RdtCompactEntry, HDR->table_off + RE2_PTR_ADDR((RdtCompactEntry *)HDR + i))->off1 - diff;
             }
             if (i != cnt - 1) {
                 dst_off += ENT(HDR, i)[1].off0 - src_off;
@@ -926,7 +926,7 @@ void rdt_room_compact_models(void) {
 }
 
 void rdt_room_init_enemies(void) {
-    F5_PTR_CELL(Re2Actor) *pp;
+    RE2_PTR_CELL(Re2Actor) *pp;
     s32 flag;
 
     if (g_game_state.sys_flags_b & RDT_SYS_FLAG_ENEMY_FREEZE) {
@@ -936,27 +936,27 @@ void rdt_room_init_enemies(void) {
         flag = 0;
     }
     pp = g_npc_enemy_ptr_list;
-    if (pp != F5_PTR_GET(g_game_state.actor_list_end, F5_PTR_CELL(Re2Actor))) {
+    if (pp != RE2_PTR_GET(g_game_state.actor_list_end, RE2_PTR_CELL(Re2Actor))) {
         do {
-            Re2Actor *ent = F5_PTR_GET(*pp, Re2Actor);
-            F5_PTR_SET(g_game_state.pPlayer, void, ent);
+            Re2Actor *ent = RE2_PTR_GET(*pp, Re2Actor);
+            RE2_PTR_SET(g_game_state.pPlayer, void, ent);
             if (ent->be_flg & BE_FLAG_ALIVE) {
                 u16 tmp = ent->status_flags;
                 s32 init_anim = ent->timer;
                 u32 saved;
                 ent->status_flags = tmp & S16_MAX_VAL;
                 saved = (u16)(tmp & S16_SIGN_BIT);
-                F5_FPTR_GET(g_game_state.fn_tbl[ent->id - EM_ID_ZOMBIE_COP], RdtEnemyInitFn)(ent);
+                RE2_FPTR_GET(g_game_state.fn_tbl[ent->id - EM_ID_ZOMBIE_COP], RdtEnemyInitFn)(ent);
                 if (init_anim != 0) {
                     ent->routine.word = (((init_anim & RDT_ENEMY_INIT_SUB_MASK) - RDT_ENEMY_INIT_SUB_BIAS) << 8) | RDT_ENEMY_INIT_RTN_BASE;
                     ent->anim_state.sbytes.routine_0 = init_anim;
                     ent->ctrl_flg = (u16)ent->turn_step;
-                    F5_FPTR_GET(g_game_state.fn_tbl[ent->id - EM_ID_ZOMBIE_COP], RdtEnemyInitFn)(ent);
+                    RE2_FPTR_GET(g_game_state.fn_tbl[ent->id - EM_ID_ZOMBIE_COP], RdtEnemyInitFn)(ent);
                 }
                 ent->status_flags |= saved;
             }
             pp++;
-        } while (pp != F5_PTR_GET(g_game_state.actor_list_end, F5_PTR_CELL(Re2Actor)));
+        } while (pp != RE2_PTR_GET(g_game_state.actor_list_end, RE2_PTR_CELL(Re2Actor)));
     }
     if (flag) {
         g_game_state.sys_flags_b |= RDT_SYS_FLAG_ENEMY_FREEZE;

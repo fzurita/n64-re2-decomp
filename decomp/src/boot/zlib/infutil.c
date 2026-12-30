@@ -23,8 +23,8 @@ typedef struct z_stream_s {
     uLong total_out;
     unsigned int msg;
     unsigned int state;
-    F5_FPTR_CELL(alloc_func) zalloc;
-    F5_FPTR_CELL(free_func) zfree;
+    RE2_FPTR_CELL(alloc_func) zalloc;
+    RE2_FPTR_CELL(free_func) zfree;
     unsigned int opaque;
     int data_type;
     uLong adler;
@@ -90,16 +90,16 @@ struct inflate_huft_s {
       Byte Exop;
       Byte Bits;
     } what;
-    F5_PTR_CELL(Bytef) pad;
+    RE2_PTR_CELL(Bytef) pad;
   } word;
   union {
     uInt Base;
-    F5_PTR_CELL(inflate_huft) Next;
+    RE2_PTR_CELL(inflate_huft) Next;
   } more;
 };
-extern int inflate_trees_bits ( uIntf *, uIntf *, F5_PTR_CELL(inflate_huft) *, z_streamp );
-extern int inflate_trees_dynamic ( uInt, uInt, uIntf *, uIntf *, uIntf *, F5_PTR_CELL(inflate_huft) *, F5_PTR_CELL(inflate_huft) *, z_streamp );
-extern int inflate_trees_fixed ( uIntf *, uIntf *, F5_PTR_CELL(inflate_huft) *, F5_PTR_CELL(inflate_huft) *);
+extern int inflate_trees_bits ( uIntf *, uIntf *, RE2_PTR_CELL(inflate_huft) *, z_streamp );
+extern int inflate_trees_dynamic ( uInt, uInt, uIntf *, uIntf *, uIntf *, RE2_PTR_CELL(inflate_huft) *, RE2_PTR_CELL(inflate_huft) *, z_streamp );
+extern int inflate_trees_fixed ( uIntf *, uIntf *, RE2_PTR_CELL(inflate_huft) *, RE2_PTR_CELL(inflate_huft) *);
 extern int inflate_trees_free ( inflate_huft *, z_streamp );
 extern struct inflate_codes_state;
 typedef struct inflate_codes_state inflate_codes_statef;
@@ -126,24 +126,24 @@ struct inflate_blocks_state {
     struct {
       uInt table;
       uInt index;
-      F5_PTR_CELL(uIntf) blens;
+      RE2_PTR_CELL(uIntf) blens;
       uInt bb;
-      F5_PTR_CELL(inflate_huft) tb;
+      RE2_PTR_CELL(inflate_huft) tb;
     } trees;
     struct {
-      F5_PTR_CELL(inflate_huft) tl;
-      F5_PTR_CELL(inflate_huft) td;
-      F5_PTR_CELL(inflate_codes_statef) codes;
+      RE2_PTR_CELL(inflate_huft) tl;
+      RE2_PTR_CELL(inflate_huft) td;
+      RE2_PTR_CELL(inflate_codes_statef) codes;
     } decode;
   } sub;
   uInt last;
   uInt bitk;
   uLong bitb;
-  F5_PTR_CELL(Bytef) window;
-  F5_PTR_CELL(Bytef) end;
-  F5_PTR_CELL(Bytef) read;
-  F5_PTR_CELL(Bytef) write;
-  F5_FPTR_CELL(check_func) checkfn;
+  RE2_PTR_CELL(Bytef) window;
+  RE2_PTR_CELL(Bytef) end;
+  RE2_PTR_CELL(Bytef) read;
+  RE2_PTR_CELL(Bytef) write;
+  RE2_FPTR_CELL(check_func) checkfn;
   uLong check;
 };
 extern uInt inflate_mask[17];
@@ -164,8 +164,8 @@ int r;
   Bytef *p;
   Bytef *q;
   p = (Bytef *)z->next_out;
-  q = F5_PTR_LOAD(&s->read, Bytef);
-  n = (uInt)((q <= F5_PTR_LOAD(&s->write, Bytef) ? F5_PTR_LOAD(&s->write, Bytef) : F5_PTR_LOAD(&s->end, Bytef)) - q);
+  q = RE2_PTR_LOAD(&s->read, Bytef);
+  n = (uInt)((q <= RE2_PTR_LOAD(&s->write, Bytef) ? RE2_PTR_LOAD(&s->write, Bytef) : RE2_PTR_LOAD(&s->end, Bytef)) - q);
   if (n > z->avail_out) {
       n = z->avail_out;
   }
@@ -175,16 +175,16 @@ int r;
   z->avail_out -= n;
   z->total_out += n;
   if (s->checkfn != 0)
-    z->adler = s->check = (*F5_FPTR_GET(s->checkfn, check_func))(s->check, q, n);
+    z->adler = s->check = (*RE2_FPTR_GET(s->checkfn, check_func))(s->check, q, n);
   c_memcpy(p, q, n);
   p += n;
   q += n;
-  if (q == F5_PTR_LOAD(&s->end, Bytef))
+  if (q == RE2_PTR_LOAD(&s->end, Bytef))
   {
-    q = F5_PTR_LOAD(&s->window, Bytef);
-    if (F5_PTR_LOAD(&s->write, Bytef) == F5_PTR_LOAD(&s->end, Bytef))
-      F5_PTR_STORE(&s->write, Bytef, F5_PTR_LOAD(&s->window, Bytef));
-    n = (uInt)(F5_PTR_LOAD(&s->write, Bytef) - q);
+    q = RE2_PTR_LOAD(&s->window, Bytef);
+    if (RE2_PTR_LOAD(&s->write, Bytef) == RE2_PTR_LOAD(&s->end, Bytef))
+      RE2_PTR_STORE(&s->write, Bytef, RE2_PTR_LOAD(&s->window, Bytef));
+    n = (uInt)(RE2_PTR_LOAD(&s->write, Bytef) - q);
     if (n > z->avail_out) {
         n = z->avail_out;
     }
@@ -194,13 +194,13 @@ int r;
     z->avail_out -= n;
     z->total_out += n;
     if (s->checkfn != 0)
-      z->adler = s->check = (*F5_FPTR_GET(s->checkfn, check_func))(s->check, q, n);
+      z->adler = s->check = (*RE2_FPTR_GET(s->checkfn, check_func))(s->check, q, n);
     c_memcpy(p, q, n);
     p += n;
     q += n;
   }
   z->next_out = (unsigned int)(unsigned long)p;
-  F5_PTR_STORE(&s->read, Bytef, q);
+  RE2_PTR_STORE(&s->read, Bytef, q);
   return r;
 }
 

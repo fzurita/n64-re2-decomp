@@ -49,22 +49,22 @@ void hwStreamUpdate(void) {
             pos = hwGetPos(i);
             if (msx_strm_voices[i].lastPos != pos) {
                 if (msx_strm_voices[i].lastPos < pos) {
-                    if (((HW_STRM_CB_RS)F5_PTR(void, msx_strm_voices[i].cb))(
-                            F5_PTR(s16, msx_strm_voices[i].buf) + msx_strm_voices[i].lastPos,
+                    if (((HW_STRM_CB_RS)RE2_PTR(void, msx_strm_voices[i].cb))(
+                            RE2_PTR(s16, msx_strm_voices[i].buf) + msx_strm_voices[i].lastPos,
                             pos - msx_strm_voices[i].lastPos, NULL, 0,
                             msx_strm_voices[i].user) != 0) {
-                        hwFlushStream(F5_PTR(s16, msx_strm_voices[i].buf) + msx_strm_voices[i].lastPos,
+                        hwFlushStream(RE2_PTR(s16, msx_strm_voices[i].buf) + msx_strm_voices[i].lastPos,
                                       pos - msx_strm_voices[i].lastPos);
                     }
                 } else {
-                    if (((HW_STRM_CB_RS)F5_PTR(void, msx_strm_voices[i].cb))(
-                            F5_PTR(s16, msx_strm_voices[i].buf) + msx_strm_voices[i].lastPos,
+                    if (((HW_STRM_CB_RS)RE2_PTR(void, msx_strm_voices[i].cb))(
+                            RE2_PTR(s16, msx_strm_voices[i].buf) + msx_strm_voices[i].lastPos,
                             msx_strm_voices[i].len - msx_strm_voices[i].lastPos,
-                            F5_PTR(s16, msx_strm_voices[i].buf), pos,
+                            RE2_PTR(s16, msx_strm_voices[i].buf), pos,
                             msx_strm_voices[i].user) != 0) {
-                        hwFlushStream(F5_PTR(s16, msx_strm_voices[i].buf) + msx_strm_voices[i].lastPos,
+                        hwFlushStream(RE2_PTR(s16, msx_strm_voices[i].buf) + msx_strm_voices[i].lastPos,
                                       msx_strm_voices[i].len - msx_strm_voices[i].lastPos);
-                        hwFlushStream(F5_PTR(s16, msx_strm_voices[i].buf), pos);
+                        hwFlushStream(RE2_PTR(s16, msx_strm_voices[i].buf), pos);
                     }
                 }
             }
@@ -82,7 +82,7 @@ s32 sndStreamAlloc(u8 prio, s16 *buf, u32 len, u32 frq, u8 vol, u8 pan, u8 span,
         if ((v = voiceBlock(prio)) != -1) {
             msx_strm_voices[v].buf = (u32)buf;
             msx_strm_voices[v].len = len;
-            msx_strm_voices[v].cb = (F5Ptr32)(u32)cb;
+            msx_strm_voices[v].cb = (Re2Ptr32)(u32)cb;
             msx_strm_voices[v].active = 1;
             msx_strm_voices[v].lastPos = 0;
             msx_strm_voices[v].user = user;

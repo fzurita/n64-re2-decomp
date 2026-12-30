@@ -66,7 +66,7 @@
  extern void prim_reset_rdp_cache(void);
 @@ -1059,8 +1060,10 @@
                  gte_rot_trans_pers3(&v0, &v1, &v2);
-                 t = F5_PTR_GET(g_gameover_blood_mesh_ptr, GameOverBloodMeshBuf)->frame_cnt - F5_PTR_GET(g_gameover_blood_mesh_ptr, GameOverBloodMeshBuf)->appear_delay;
+                 t = RE2_PTR_GET(g_gameover_blood_mesh_ptr, GameOverBloodMeshBuf)->frame_cnt - RE2_PTR_GET(g_gameover_blood_mesh_ptr, GameOverBloodMeshBuf)->appear_delay;
                  gte_read_sxy3_packed(p->xy0, p->xy1, p->xy2);
 +                GO_SWAP_XY(p->xy0); GO_SWAP_XY(p->xy1); GO_SWAP_XY(p->xy2);
                  gte_rot_trans_pers(&v3);
@@ -76,18 +76,18 @@
                  v1.vz += (t * i) >> 1;
                  v2.vz += (t * (i + 1)) >> 1;
 @@ -1115,8 +1118,10 @@
-             v3 = (&F5_PTR_GET(g_gameover_blood_mesh_ptr, GameOverBloodMeshBuf)->sv[j][18])[i];
+             v3 = (&RE2_PTR_GET(g_gameover_blood_mesh_ptr, GameOverBloodMeshBuf)->sv[j][18])[i];
              gte_rot_trans_pers3(&v0, &v1, &v2);
              gte_read_sxy3_packed(poly->xy0, poly->xy1, poly->xy2);
 +            GO_SWAP_XY(poly->xy0); GO_SWAP_XY(poly->xy1); GO_SWAP_XY(poly->xy2);
              gte_rot_trans_pers(&v3);
              gte_read_sxy_packed(poly->xy3);
 +            GO_SWAP_XY(poly->xy3);
-             F5_PTR_SET(g_gameover_gfx_cursor, Gfx, prim_draw_poly_gt4_quad(F5_PTR_GET(g_gameover_gfx_cursor, Gfx), poly++));
+             RE2_PTR_SET(g_gameover_gfx_cursor, Gfx, prim_draw_poly_gt4_quad(RE2_PTR_GET(g_gameover_gfx_cursor, Gfx), poly++));
          }
      }
 @@ -1162,8 +1167,10 @@
-             v3 = (&F5_PTR_GET(g_gameover_blood_mesh_ptr, GameOverBloodMeshBuf)->sv[y][18])[x];
+             v3 = (&RE2_PTR_GET(g_gameover_blood_mesh_ptr, GameOverBloodMeshBuf)->sv[y][18])[x];
              gte_rot_trans_pers3(&v0, &v1, &v2);
              gte_read_sxy3_packed(p->xy0, p->xy1, p->xy2);
 +            GO_SWAP_XY(p->xy0); GO_SWAP_XY(p->xy1); GO_SWAP_XY(p->xy2);
@@ -95,7 +95,7 @@
              gte_read_sxy_packed(p->xy3);
 +            GO_SWAP_XY(p->xy3);
              c = p->hdr.b.alpha;
-             v = c - ((BYTE_MASK - F5_PTR_GET(g_gameover_blood_mesh_ptr, GameOverBloodMeshBuf)->dist[y][x]) >> 5);
+             v = c - ((BYTE_MASK - RE2_PTR_GET(g_gameover_blood_mesh_ptr, GameOverBloodMeshBuf)->dist[y][x]) >> 5);
              if (v < GAMEOVER_RIPPLE_ALPHA_MIN) { out_c = GAMEOVER_RIPPLE_ALPHA_MIN; } else { out_c = v; }
 @@ -1339,6 +1346,7 @@
                          }
@@ -110,7 +110,7 @@
                          }
                          gte_read_sxy_packed(p->xy3);
 +                        GO_SWAP_XY(p->xy3);
-                         F5_PTR_SET(g_gameover_gfx_cursor, Gfx, prim_draw_poly_gt4_quad(F5_PTR_GET(g_gameover_gfx_cursor, Gfx), p));
+                         RE2_PTR_SET(g_gameover_gfx_cursor, Gfx, prim_draw_poly_gt4_quad(RE2_PTR_GET(g_gameover_gfx_cursor, Gfx), p));
                      }
                      p++;
 --- a/game/world/actor_kinematics.c

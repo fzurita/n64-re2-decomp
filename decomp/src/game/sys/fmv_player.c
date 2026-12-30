@@ -145,7 +145,7 @@ void fmvplay_step_vblank_pipeline(void) {
     case FMV_VBLANK_SWAP_BUFFER:
         g_fmvplay_vblank_subcount++;
         g_fmv_ovl_fb_index ^= 1;
-        osViSwapBuffer(F5_PTR(void, g_fmv_ovl_fb_addrs[g_fmv_ovl_fb_index]));
+        osViSwapBuffer(RE2_PTR(void, g_fmv_ovl_fb_addrs[g_fmv_ovl_fb_index]));
         g_fmvplay_vblank_next_state = FMV_VBLANK_HOLD_FIELDS;
         break;
     case FMV_VBLANK_HOLD_FIELDS:

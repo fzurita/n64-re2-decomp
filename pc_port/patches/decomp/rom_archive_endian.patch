@@ -31,7 +31,7 @@
 @@ -363,14 +363,16 @@
      dst = dst_buf;
      {
-         u16 *p = F5_PTR_GET(g_rom_unpack_scratch_top, u16);
+         u16 *p = RE2_PTR_GET(g_rom_unpack_scratch_top, u16);
 -        u32 a = p[0] | (p[1] << 16);
 -        p += 2;
 -        *dst++ = a;
@@ -64,7 +64,7 @@
  
 @@ -394,6 +396,13 @@
  
-             dst = F5_PTR(u32, (F5_PTR_ADDR(start) + 7) & ~7U);
+             dst = RE2_PTR(u32, (RE2_PTR_ADDR(start) + 7) & ~7U);
              len = rom_archive_load_entry(idx, dst, 0, 0);
 +            /* Convert N64 BE u32 words back to host-LE (matching PS1 word order) */
 +            {
@@ -79,11 +79,11 @@
 @@ -420,8 +429,8 @@
  
  void rom_bitstream_init(u16 *stream_ptr) {
-     F5_PTR_SET(g_rom_bitstream_ptr, u16, stream_ptr);
--    g_rom_bitstream_buf = *F5_PTR_POSTINC(g_rom_bitstream_ptr, u16);
--    g_rom_bitstream_buf |= (*F5_PTR_POSTINC(g_rom_bitstream_ptr, u16)) << 16;
-+    g_rom_bitstream_buf = __builtin_bswap16(*F5_PTR_POSTINC(g_rom_bitstream_ptr, u16));
-+    g_rom_bitstream_buf |= ((u32)__builtin_bswap16(*F5_PTR_POSTINC(g_rom_bitstream_ptr, u16))) << 16;
+     RE2_PTR_SET(g_rom_bitstream_ptr, u16, stream_ptr);
+-    g_rom_bitstream_buf = *RE2_PTR_POSTINC(g_rom_bitstream_ptr, u16);
+-    g_rom_bitstream_buf |= (*RE2_PTR_POSTINC(g_rom_bitstream_ptr, u16)) << 16;
++    g_rom_bitstream_buf = __builtin_bswap16(*RE2_PTR_POSTINC(g_rom_bitstream_ptr, u16));
++    g_rom_bitstream_buf |= ((u32)__builtin_bswap16(*RE2_PTR_POSTINC(g_rom_bitstream_ptr, u16))) << 16;
      g_rom_bitstream_bits_left = ROM_BITSTREAM_INIT_BITS;
  }
  
@@ -91,8 +91,8 @@
      g_rom_bitstream_buf >>= n;
      g_rom_bitstream_bits_left -= n;
      if (g_rom_bitstream_bits_left < ROM_BITSTREAM_REFILL_BITS) {
--        g_rom_bitstream_buf |= ((u32)(*F5_PTR_POSTINC(g_rom_bitstream_ptr, u16))) << g_rom_bitstream_bits_left;
-+        g_rom_bitstream_buf |= ((u32)__builtin_bswap16(*F5_PTR_POSTINC(g_rom_bitstream_ptr, u16))) << g_rom_bitstream_bits_left;
+-        g_rom_bitstream_buf |= ((u32)(*RE2_PTR_POSTINC(g_rom_bitstream_ptr, u16))) << g_rom_bitstream_bits_left;
++        g_rom_bitstream_buf |= ((u32)__builtin_bswap16(*RE2_PTR_POSTINC(g_rom_bitstream_ptr, u16))) << g_rom_bitstream_bits_left;
          g_rom_bitstream_bits_left += ROM_BITSTREAM_REFILL_BITS;
      }
      return val;
@@ -100,13 +100,13 @@
      g_rom_bitstream_buf >>= n;
      g_rom_bitstream_bits_left -= n;
      if (g_rom_bitstream_bits_left < ROM_BITSTREAM_REFILL_BITS) {
--        g_rom_bitstream_buf |= ((u32)(*F5_PTR_POSTINC(g_rom_bitstream_ptr, u16))) << g_rom_bitstream_bits_left;
-+        g_rom_bitstream_buf |= ((u32)__builtin_bswap16(*F5_PTR_POSTINC(g_rom_bitstream_ptr, u16))) << g_rom_bitstream_bits_left;
+-        g_rom_bitstream_buf |= ((u32)(*RE2_PTR_POSTINC(g_rom_bitstream_ptr, u16))) << g_rom_bitstream_bits_left;
++        g_rom_bitstream_buf |= ((u32)__builtin_bswap16(*RE2_PTR_POSTINC(g_rom_bitstream_ptr, u16))) << g_rom_bitstream_bits_left;
          g_rom_bitstream_bits_left += ROM_BITSTREAM_REFILL_BITS;
      }
  }
 @@ -629,7 +638,7 @@
-     saved = F5_PTR_GET(g_rom_unpack_scratch_top, u32);
+     saved = RE2_PTR_GET(g_rom_unpack_scratch_top, u32);
      dst++;
      src = saved;
 -    total = *src++;
@@ -117,7 +117,7 @@
 @@ -641,8 +650,8 @@
              break;
          }
-         F5_PTR_SET(g_rom_unpack_scratch_top, u8, (u8 *)saved);
+         RE2_PTR_SET(g_rom_unpack_scratch_top, u8, (u8 *)saved);
 -        pair = *src++;
 -        val = *src++;
 +        pair = __builtin_bswap32(*src++);

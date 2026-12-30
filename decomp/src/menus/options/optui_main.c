@@ -108,7 +108,7 @@ typedef struct {
     u8 u;
     u8 v;
     s16 clut;
-    F5_PTR_CELL(void) tex;
+    RE2_PTR_CELL(void) tex;
     s16 w;
     s16 h;
 } OptuiKeycfgSprt;
@@ -163,7 +163,7 @@ typedef struct {
     u8 u3;
     u8 v3;
     u16 pad22;
-    F5_PTR_CELL(void) tex;
+    RE2_PTR_CELL(void) tex;
 } OptuiTextPoly;
 typedef struct {
     u16 v[6];
@@ -180,13 +180,13 @@ extern OptuiLabelDesc g_optui_label_entries[87];
 extern u8 g_optui_main_state;
 extern u8 g_optui_next_page;
 extern u8 g_optui_page_cursors[5];
-extern F5_PTR_CELL(OptuiTextPoly) g_optui_poly_cursor;
+extern RE2_PTR_CELL(OptuiTextPoly) g_optui_poly_cursor;
 extern u32 g_pad_menu_mode_stack;
 extern Glyph4 k_optui_glyph_uv_table[];
 extern OptuiPageRange k_optui_page_item_ranges[];
 extern u8 g_optui_cur_page;
 typedef void (*k_optui_main_state_tbl_PcFn)(void);
-extern F5_FPTR_CELL(k_optui_main_state_tbl_PcFn) k_optui_main_state_tbl[];
+extern RE2_FPTR_CELL(k_optui_main_state_tbl_PcFn) k_optui_main_state_tbl[];
 extern u8 g_optui_poly_buffers[];
 extern u8 g_optui_status_flags;
 extern u8 g_optui_fade_out_phase;
@@ -206,7 +206,7 @@ extern s32 g_optui_saved_cam_ptr;
 extern s32 g_main_cached_bg0_id;
 extern s32 g_main_cached_bg1_id;
 typedef void (*k_optui_page_dispatch_tbl_PcFn)(void);
-extern F5_FPTR_CELL(k_optui_page_dispatch_tbl_PcFn) k_optui_page_dispatch_tbl[];
+extern RE2_FPTR_CELL(k_optui_page_dispatch_tbl_PcFn) k_optui_page_dispatch_tbl[];
 extern u8 g_snd_se_master_vol;
 extern u8 g_snd_bgm_master_vol;
 extern u8 g_optui_vol_repeat_timer;
@@ -290,8 +290,8 @@ void optui_main(void) {
     s32 da = 1, db = 2;
     optui_init();
     while (1) {
-        F5_PTR_SET(g_optui_poly_cursor, OptuiTextPoly, (OptuiTextPoly *)&g_optui_poly_buffers[((Re2GameStateHi *)g_game_state_hi)->buf_idx * OPTUI_POLY_BUF_STRIDE]);
-        F5_FPTR_GET(k_optui_main_state_tbl[g_optui_main_state], k_optui_main_state_tbl_PcFn)();
+        RE2_PTR_SET(g_optui_poly_cursor, OptuiTextPoly, (OptuiTextPoly *)&g_optui_poly_buffers[((Re2GameStateHi *)g_game_state_hi)->buf_idx * OPTUI_POLY_BUF_STRIDE]);
+        RE2_FPTR_GET(k_optui_main_state_tbl[g_optui_main_state], k_optui_main_state_tbl_PcFn)();
         optui_refresh_page_labels();
         if (g_optui_cur_page != OPTUI_PAGE_KEY_CONFIG) {
             optui_draw_menu_text();
@@ -416,8 +416,8 @@ void optui_init(void) {
     pad_ctrl_set_repeat_config(OPTUI_PAD_REPEAT_MASK, OPTUI_PAD_REPEAT_TIMING);
     ((Re2ScreenFadeCtrl *)g_screen_fade_ctrl)->fade_mode = 0;
     g_optui_saved_room_light_idx = ((Re2GameState *)g_game_state)->cam_id;
-    if (F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader) != NULL) {
-        g_optui_saved_cam_ptr = F5_PTR_ADDR(F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->light_cuts, void));
+    if (RE2_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader) != NULL) {
+        g_optui_saved_cam_ptr = RE2_PTR_ADDR(RE2_PTR_GET(RE2_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->light_cuts, void));
     }
     g_optui_main_state = 0;
     g_optui_highlight_phase = 0;
@@ -435,7 +435,7 @@ void optui_init(void) {
     g_optui_fade_out_phase = 0;
     g_optui_unused_flag = 0;
     g_optui_vol_step_size = 0;
-    g_optui_tex_heap_cursor = F5_PTR_ADDR(prim_load_rom_tex(F5_PTR(void, g_arena_asset_work_buf + OPTUI_FONT_TEX_WORK_OFS), g_optui_font_tex_info, OPTUI_ROM_ID_FONT_TEX, 1));
+    g_optui_tex_heap_cursor = RE2_PTR_ADDR(prim_load_rom_tex(RE2_PTR(void, g_arena_asset_work_buf + OPTUI_FONT_TEX_WORK_OFS), g_optui_font_tex_info, OPTUI_ROM_ID_FONT_TEX, 1));
     fade_start_channel(OPTUI_FADE_CH_SUB, -OPTUI_FADE_SPEED_EXIT, 7, 1);
 }
 
@@ -447,8 +447,8 @@ void optui_exit(void) {
         ((Re2GameState *)g_game_state)->sys_flags |= OPTUI_SYS_FLAG_RESET_TITLE;
     }
     if (!(((Re2GameState *)g_game_state)->sys_flags & OPTUI_SYS_FLAG_FROM_TITLE)) {
-        if (F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader) != NULL) {
-            F5_PTR_SET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->light_cuts, void, F5_PTR(void, g_optui_saved_cam_ptr));
+        if (RE2_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader) != NULL) {
+            RE2_PTR_SET(RE2_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->light_cuts, void, RE2_PTR(void, g_optui_saved_cam_ptr));
         }
         ((Re2ScreenFadeCtrl *)g_screen_fade_ctrl)->fade_mode = 2;
         ((Re2GameState *)g_game_state)->cam_id = g_optui_saved_room_light_idx;
@@ -471,7 +471,7 @@ void optui_dispatch_page(void) {
             g_optui_main_state = 2;
             return;
         }
-        F5_FPTR_GET(k_optui_page_dispatch_tbl[g_optui_cur_page], k_optui_page_dispatch_tbl_PcFn)();
+        RE2_FPTR_GET(k_optui_page_dispatch_tbl[g_optui_cur_page], k_optui_page_dispatch_tbl_PcFn)();
     }
 }
 
@@ -548,7 +548,7 @@ void optui_draw_keycfg_sprites(void) {
     p += g_optui_keycfg_preset * 7;
 
     do {
-        ((Re2GameStateHi *)g_game_state_hi)->ot_cur = F5_PTR_ADDR(prim_draw_sprt(F5_PTR(void, ((Re2GameStateHi *)g_game_state_hi)->ot_cur), p, 0, 0));
+        ((Re2GameStateHi *)g_game_state_hi)->ot_cur = RE2_PTR_ADDR(prim_draw_sprt(RE2_PTR(void, ((Re2GameStateHi *)g_game_state_hi)->ot_cur), p, 0, 0));
         p++;
         i--;
     } while (i != 0);
@@ -1019,7 +1019,7 @@ void optui_draw_menu_text(void) {
                 if (*str != INVALID_IDX_U8) {
                     do {
                         Glyph4 *g = &k_optui_glyph_uv_table[*str];
-                        OptuiTextPoly *poly = F5_PTR_GET(g_optui_poly_cursor, OptuiTextPoly);
+                        OptuiTextPoly *poly = RE2_PTR_GET(g_optui_poly_cursor, OptuiTextPoly);
                         u8 u = g->u;
                         u8 w = g->w;
                         u8 v = g->v;
@@ -1050,15 +1050,15 @@ void optui_draw_menu_text(void) {
                         ((u8 *)poly)[3] = 0;
                         poly->pad1A = 0;
                         if (item < &g_optui_label_entries[63]) {
-                            F5_PTR_SET(poly->tex, void, g_optui_font_tex_info);
+                            RE2_PTR_SET(poly->tex, void, g_optui_font_tex_info);
                             str++;
                         } else {
-                            F5_PTR_SET(poly->tex, void, g_optui_font_tex_info);
+                            RE2_PTR_SET(poly->tex, void, g_optui_font_tex_info);
                             str++;
                         }
-                        F5_PTR_SET(((Re2GameStateHi *)g_game_state_hi)->gdl, void, prim_draw_poly_ft4_quad(F5_PTR_GET(((Re2GameStateHi *)g_game_state_hi)->gdl, void), poly, 0));
+                        RE2_PTR_SET(((Re2GameStateHi *)g_game_state_hi)->gdl, void, prim_draw_poly_ft4_quad(RE2_PTR_GET(((Re2GameStateHi *)g_game_state_hi)->gdl, void), poly, 0));
                         x += g->w;
-                        F5_PTR_POSTINC(g_optui_poly_cursor, OptuiTextPoly);
+                        RE2_PTR_POSTINC(g_optui_poly_cursor, OptuiTextPoly);
                     } while (*str != INVALID_IDX_U8);
                 }
             }
@@ -1078,7 +1078,7 @@ void optui_draw_volume_digits(void *cursor_set) {
             i -= 2;
         } else {
             Glyph4 *t = &k_optui_glyph_uv_table[g_optui_vol_digit_glyphs[i]];
-            OptuiTextPoly *p = F5_PTR_GET(g_optui_poly_cursor, OptuiTextPoly);
+            OptuiTextPoly *p = RE2_PTR_GET(g_optui_poly_cursor, OptuiTextPoly);
             s32 x0 = x.v[i];
             s32 y0 = y.v[i];
             s32 u = t->u;
@@ -1111,10 +1111,10 @@ void optui_draw_volume_digits(void *cursor_set) {
             p->u3 = u1;
             p->v3 = v2;
             ((u8 *)p)[3] = 0;
-            F5_PTR_SET(p->tex, void, g_optui_font_tex_info);
+            RE2_PTR_SET(p->tex, void, g_optui_font_tex_info);
             p->pad1A = 0;
-            ((Re2GameStateHi *)g_game_state_hi)->ot_cur = (s32)F5_PTR_ADDR(prim_draw_poly_ft4_quad(F5_PTR(void, ((Re2GameStateHi *)g_game_state_hi)->ot_cur), p, 0));
-            F5_PTR_POSTINC(g_optui_poly_cursor, OptuiTextPoly);
+            ((Re2GameStateHi *)g_game_state_hi)->ot_cur = (s32)RE2_PTR_ADDR(prim_draw_poly_ft4_quad(RE2_PTR(void, ((Re2GameStateHi *)g_game_state_hi)->ot_cur), p, 0));
+            RE2_PTR_POSTINC(g_optui_poly_cursor, OptuiTextPoly);
         }
     } while (i != 0);
 }
@@ -1123,10 +1123,10 @@ void optui_load_subpage_gfx(void) {
     u16 bg_img_ids[2] = { OPTUI_ROM_ID_BG_KEYCFG, OPTUI_ROM_ID_BG_DISPLAY };
     s32 ret;
 
-    ret = rom_archive_load_entry(bg_img_ids[g_optui_subpage_bg_idx], F5_PTR(void, g_gfx_bg_color_buf_0), S32_SIGN_BIT, &g_optui_subpage_load_ctx);
+    ret = rom_archive_load_entry(bg_img_ids[g_optui_subpage_bg_idx], RE2_PTR(void, g_gfx_bg_color_buf_0), S32_SIGN_BIT, &g_optui_subpage_load_ctx);
     gfx_set_active_bg_image(g_gfx_bg_color_buf_0);
     if (g_optui_subpage_bg_idx == 0) {
-        ret = F5_PTR_ADDR(prim_load_rom_tex(F5_PTR(void, g_optui_tex_heap_cursor), &g_optui_subpage_tex_info, OPTUI_ROM_ID_KEYCFG_TEX, 1));
+        ret = RE2_PTR_ADDR(prim_load_rom_tex(RE2_PTR(void, g_optui_tex_heap_cursor), &g_optui_subpage_tex_info, OPTUI_ROM_ID_KEYCFG_TEX, 1));
     }
     if (ret == -1) {
         g_optui_subpage_loaded_flag |= 1;

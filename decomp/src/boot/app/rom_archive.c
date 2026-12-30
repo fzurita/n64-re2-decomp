@@ -56,26 +56,26 @@ typedef struct {
 
 typedef void (*RomVoiceStateFn)(void);
 
-extern F5_PTR_CELL(u8) g_rom_archive_dir_buf;
+extern RE2_PTR_CELL(u8) g_rom_archive_dir_buf;
 extern s32 g_rom_archive_dir_size;
 extern s32 g_rom_archive_entry_count;
-extern F5_PTR_CELL(u8) g_rom_archive_name_ptr;
+extern RE2_PTR_CELL(u8) g_rom_archive_name_ptr;
 extern s32 g_rom_archive_load_state;
 extern s32 g_rom_voice_state;
 extern s32 g_rom_voice_handle;
 extern u8 g_rom_voice_volume;
 extern u8 g_rom_voice_master_vol_alias;
-extern F5_PTR_CELL(u16) g_rom_voice_table_ptr_alias;
-extern F5_FPTR_CELL(RomVoiceStateFn) k_rom_voice_state_table[];
-extern F5_PTR_CELL(void) g_gfx_bg_zbuf_scratch_addr;
-extern F5_PTR_CELL(u16) g_rom_bitstream_ptr;
+extern RE2_PTR_CELL(u16) g_rom_voice_table_ptr_alias;
+extern RE2_FPTR_CELL(RomVoiceStateFn) k_rom_voice_state_table[];
+extern RE2_PTR_CELL(void) g_gfx_bg_zbuf_scratch_addr;
+extern RE2_PTR_CELL(u16) g_rom_bitstream_ptr;
 extern u32 g_rom_bitstream_buf;
 extern s32 g_rom_bitstream_bits_left;
-extern F5_PTR_CELL(u8) g_arena_room_scratch_buf;
-extern F5_PTR_CELL(FileEntry) g_rom_archive_entries;
+extern RE2_PTR_CELL(u8) g_arena_room_scratch_buf;
+extern RE2_PTR_CELL(FileEntry) g_rom_archive_entries;
 extern u32 g_rom_archive_rom_base;
 extern Re2GameState g_game_state;
-extern F5_PTR_CELL(u8) g_rom_unpack_scratch_top;
+extern RE2_PTR_CELL(u8) g_rom_unpack_scratch_top;
 
 extern void romdma_read_sync_swapped_args(u32, void *, s32);
 
@@ -93,12 +93,12 @@ s32 rom_decompress_rle16(u16 *dst, u16 *src);
 s32 rom_decompress_rle32(s32 *dst, s32 *src);
 
 s32 rom_archive_get_entry_addr(s32 entry_idx) {
-    return g_rom_archive_rom_base + (*(s32 *)((u8 *)F5_PTR_GET(g_rom_archive_entries, FileEntry) + (entry_idx * 8)));
+    return g_rom_archive_rom_base + (*(s32 *)((u8 *)RE2_PTR_GET(g_rom_archive_entries, FileEntry) + (entry_idx * 8)));
 }
 
 void rom_archive_init(void) {
     s32 buf[64];
-    s32 *p = F5_PTR(s32, F5_PTR_ADDR(buf) | ((F5_PTR_ADDR(buf) << 1) & 1U));
+    s32 *p = RE2_PTR(s32, RE2_PTR_ADDR(buf) | ((RE2_PTR_ADDR(buf) << 1) & 1U));
     s32 rom = *rom_get_segment_entry(ROM_ARCHIVE_SEG_ID);
     s32 count;
     s32 sz;
@@ -109,11 +109,11 @@ void rom_archive_init(void) {
     sz = count * 8 + ROM_ARCHIVE_HDR_SIZE;
     g_rom_archive_entry_count = count;
     g_rom_archive_dir_size = sz;
-    F5_PTR_SET(g_rom_archive_dir_buf, u8, arena_alloc_top_down(sz));
-    romdma_read_sync_swapped_args(g_rom_archive_rom_base, F5_PTR_GET(g_rom_archive_dir_buf, u8), sz);
+    RE2_PTR_SET(g_rom_archive_dir_buf, u8, arena_alloc_top_down(sz));
+    romdma_read_sync_swapped_args(g_rom_archive_rom_base, RE2_PTR_GET(g_rom_archive_dir_buf, u8), sz);
     g_rom_archive_load_state = 0;
-    F5_PTR_SET(g_rom_archive_entries, FileEntry, (FileEntry *)(F5_PTR_GET(g_rom_archive_dir_buf, u8) + ROM_ARCHIVE_HDR_SIZE));
-    F5_PTR_SET(g_rom_archive_name_ptr, u8, F5_PTR_GET(g_rom_archive_dir_buf, u8) + 8);
+    RE2_PTR_SET(g_rom_archive_entries, FileEntry, (FileEntry *)(RE2_PTR_GET(g_rom_archive_dir_buf, u8) + ROM_ARCHIVE_HDR_SIZE));
+    RE2_PTR_SET(g_rom_archive_name_ptr, u8, RE2_PTR_GET(g_rom_archive_dir_buf, u8) + 8);
     g_game_state.status_flg &= ~ROM_GAME_FLAG_VOICE_BUSY;
 }
 
@@ -128,12 +128,12 @@ void rom_voice_update(void) {
 
 void rom_voice_play(s32 bank_id, s32 voice_idx) {
     u16 val;
-    if (F5_PTR_GET(g_rom_voice_table_ptr_alias, u16) == NULL) {
+    if (RE2_PTR_GET(g_rom_voice_table_ptr_alias, u16) == NULL) {
         return;
     }
     g_game_state.status_flg |= ROM_GAME_FLAG_VOICE_BUSY;
     g_rom_voice_state = 1;
-    val = F5_PTR_GET(g_rom_voice_table_ptr_alias, u16)[voice_idx];
+    val = RE2_PTR_GET(g_rom_voice_table_ptr_alias, u16)[voice_idx];
     if (val & ROM_VOICE_LOW_RATE_FLAG) {
         g_rom_voice_handle = speech_player_play(val & S16_MAX_VAL, ROM_VOICE_RATE_8KHZ, ROM_VOICE_PRIORITY, (u8)((u32)(g_rom_voice_volume * g_rom_voice_master_vol_alias) / ROM_VOICE_VOL_DIV), ROM_VOICE_PAN_CENTER, 0, 0);
     } else {
@@ -149,7 +149,7 @@ void rom_voice_stop(void) {
 }
 
 void rom_voice_dispatch_state(void) {
-    F5_FPTR_GET(k_rom_voice_state_table[g_rom_voice_state], RomVoiceStateFn)();
+    RE2_FPTR_GET(k_rom_voice_state_table[g_rom_voice_state], RomVoiceStateFn)();
 }
 
 void rom_voice_state_idle(void) {
@@ -182,7 +182,7 @@ void rom_voice_state_finish(void) {
 
 s32 rom_archive_get_unpacked_size(s32 entry_idx) {
     s32 buf[2];
-    RomArchiveEntry *e = F5_PTR(RomArchiveEntry, (u32)(entry_idx * 8) + F5_PTR_ADDR(F5_PTR_GET(g_rom_archive_entries, FileEntry)));
+    RomArchiveEntry *e = RE2_PTR(RomArchiveEntry, (u32)(entry_idx * 8) + RE2_PTR_ADDR(RE2_PTR_GET(g_rom_archive_entries, FileEntry)));
     s32 base = g_rom_archive_rom_base + e->off;
     s32 len = e->len;
     if (len == 0) return 0;
@@ -199,11 +199,11 @@ s32 rom_archive_load_entry(s32 entry_idx, void *dst_buf, s32 flags, void *tag) {
     u32 base;
 
     zlib_stream_open_default(ctx);
-    if (entry_idx == INVALID_IDX_U16 || entry_idx == -1 || (size = F5_PTR_GET(g_rom_archive_entries, FileEntry)[entry_idx].size) == 0) {
+    if (entry_idx == INVALID_IDX_U16 || entry_idx == -1 || (size = RE2_PTR_GET(g_rom_archive_entries, FileEntry)[entry_idx].size) == 0) {
         zlib_stream_close(ctx, 2);
         return 0;
     }
-    off = F5_PTR_GET(g_rom_archive_entries, FileEntry)[entry_idx].off;
+    off = RE2_PTR_GET(g_rom_archive_entries, FileEntry)[entry_idx].off;
     base = g_rom_archive_rom_base;
     if (off < 0) {
         RE2_BREAK0();
@@ -216,22 +216,22 @@ s32 rom_archive_load_entry(s32 entry_idx, void *dst_buf, s32 flags, void *tag) {
     switch ((s16)(hdr[0] - 1)) {
         case ROM_CODEC_RAW:
             romdma_read_sync_swapped_args(base, dst_buf, size);
-            size = F5_PTR_GET(g_rom_archive_entries, FileEntry)[entry_idx].size;
+            size = RE2_PTR_GET(g_rom_archive_entries, FileEntry)[entry_idx].size;
             break;
         case ROM_CODEC_RLE8:
-            romdma_read_sync_swapped_args(base, F5_PTR_GET(g_gfx_bg_zbuf_scratch_addr, void), size);
-            size = rom_decompress_rle8(dst_buf, F5_PTR_GET(g_gfx_bg_zbuf_scratch_addr, u8));
+            romdma_read_sync_swapped_args(base, RE2_PTR_GET(g_gfx_bg_zbuf_scratch_addr, void), size);
+            size = rom_decompress_rle8(dst_buf, RE2_PTR_GET(g_gfx_bg_zbuf_scratch_addr, u8));
             break;
         case ROM_CODEC_RLE16:
-            romdma_read_sync_swapped_args(base, F5_PTR_GET(g_gfx_bg_zbuf_scratch_addr, void), size);
-            size = rom_decompress_rle16(dst_buf, F5_PTR_GET(g_gfx_bg_zbuf_scratch_addr, u16));
+            romdma_read_sync_swapped_args(base, RE2_PTR_GET(g_gfx_bg_zbuf_scratch_addr, void), size);
+            size = rom_decompress_rle16(dst_buf, RE2_PTR_GET(g_gfx_bg_zbuf_scratch_addr, u16));
             break;
         case ROM_CODEC_RLE32:
-            romdma_read_sync_swapped_args(base, F5_PTR_GET(g_gfx_bg_zbuf_scratch_addr, void), size);
-            size = rom_decompress_rle32(dst_buf, F5_PTR_GET(g_gfx_bg_zbuf_scratch_addr, s32));
+            romdma_read_sync_swapped_args(base, RE2_PTR_GET(g_gfx_bg_zbuf_scratch_addr, void), size);
+            size = rom_decompress_rle32(dst_buf, RE2_PTR_GET(g_gfx_bg_zbuf_scratch_addr, s32));
             break;
         case ROM_CODEC_ZLIB:
-            size = zlib_inflate_buffer(ctx, base, dst_buf, F5_PTR_GET(g_rom_archive_entries, FileEntry)[entry_idx].size);
+            size = zlib_inflate_buffer(ctx, base, dst_buf, RE2_PTR_GET(g_rom_archive_entries, FileEntry)[entry_idx].size);
             break;
     }
     zlib_stream_close(ctx, 2);
@@ -251,11 +251,11 @@ s32 rom_archive_read_raw_slice(s32 entry_idx, void *dst_buf, s32 offset, s32 len
         return 0;
     }
     base = g_rom_archive_rom_base;
-    size = F5_PTR_GET(g_rom_archive_entries, FileEntry)[entry_idx].size;
-    if (F5_PTR_GET(g_rom_archive_entries, FileEntry)[entry_idx].off < 0 || size == 0) {
+    size = RE2_PTR_GET(g_rom_archive_entries, FileEntry)[entry_idx].size;
+    if (RE2_PTR_GET(g_rom_archive_entries, FileEntry)[entry_idx].off < 0 || size == 0) {
         RE2_BREAK0();
     }
-    base += F5_PTR_GET(g_rom_archive_entries, FileEntry)[entry_idx].off + offset;
+    base += RE2_PTR_GET(g_rom_archive_entries, FileEntry)[entry_idx].off + offset;
     if (size & 1) {
         size++;
     }
@@ -303,7 +303,7 @@ s32 rom_decompress_rle8(u8 *dst, u8 *src) {
             }
         }
     } while (n != 0);
-    return (s32)F5_PTR_ADDR(dst) - (s32)F5_PTR_ADDR(start);
+    return (s32)RE2_PTR_ADDR(dst) - (s32)RE2_PTR_ADDR(start);
 }
 
 s32 rom_decompress_rle16(u16 *dst, u16 *src) {
@@ -322,7 +322,7 @@ s32 rom_decompress_rle16(u16 *dst, u16 *src) {
             }
         }
     } while (n != 0);
-    return (s32)F5_PTR_ADDR(dst) - (s32)F5_PTR_ADDR(start);
+    return (s32)RE2_PTR_ADDR(dst) - (s32)RE2_PTR_ADDR(start);
 }
 
 s32 rom_decompress_rle32(s32 *dst, s32 *src) {
@@ -341,13 +341,13 @@ s32 rom_decompress_rle32(s32 *dst, s32 *src) {
             }
         }
     } while (n != 0);
-    return (s32)F5_PTR_ADDR(dst) - (s32)F5_PTR_ADDR(start);
+    return (s32)RE2_PTR_ADDR(dst) - (s32)RE2_PTR_ADDR(start);
 }
 
 u32 rom_unpack_load_scratch(u16 entry_idx) {
     u32 size = rom_archive_get_unpacked_size(entry_idx);
-    F5_PTR_SET(g_rom_unpack_scratch_top, u8, F5_PTR(u8, (F5_PTR_ADDR(F5_PTR_GET(g_rom_unpack_scratch_top, u8)) - size) & ~7U));
-    if (rom_archive_load_entry(entry_idx, F5_PTR_GET(g_rom_unpack_scratch_top, void), 0, 0) == 0) {
+    RE2_PTR_SET(g_rom_unpack_scratch_top, u8, RE2_PTR(u8, (RE2_PTR_ADDR(RE2_PTR_GET(g_rom_unpack_scratch_top, u8)) - size) & ~7U));
+    if (rom_archive_load_entry(entry_idx, RE2_PTR_GET(g_rom_unpack_scratch_top, void), 0, 0) == 0) {
         RE2_BREAK0();
     }
     return size;
@@ -362,7 +362,7 @@ u32 *rom_unpack_chunk_table(u16 entry_idx, u32 *dst_buf) {
     rom_unpack_load_scratch(entry_idx);
     dst = dst_buf;
     {
-        u16 *p = F5_PTR_GET(g_rom_unpack_scratch_top, u16);
+        u16 *p = RE2_PTR_GET(g_rom_unpack_scratch_top, u16);
         u32 a = p[0] | (p[1] << 16);
         p += 2;
         *dst++ = a;
@@ -392,7 +392,7 @@ u32 *rom_unpack_chunk_table(u16 entry_idx, u32 *dst_buf) {
             u32 *start = dst;
             s32 len;
 
-            dst = F5_PTR(u32, (F5_PTR_ADDR(start) + 7) & ~7U);
+            dst = RE2_PTR(u32, (RE2_PTR_ADDR(start) + 7) & ~7U);
             len = rom_archive_load_entry(idx, dst, 0, 0);
             if (dst != start) {
                 s32 n = len >> 2;
@@ -412,20 +412,20 @@ u32 *rom_unpack_chunk_table(u16 entry_idx, u32 *dst_buf) {
             }
         }
     }
-    if (F5_PTR_ADDR(F5_PTR_GET(g_rom_unpack_scratch_top, u8)) < F5_PTR_ADDR(dst)) {
+    if (RE2_PTR_ADDR(RE2_PTR_GET(g_rom_unpack_scratch_top, u8)) < RE2_PTR_ADDR(dst)) {
         RE2_BREAK0();
     }
     return dst;
 }
 
 void rom_bitstream_init(u16 *stream_ptr) {
-    F5_PTR_SET(g_rom_bitstream_ptr, u16, stream_ptr);
-    g_rom_bitstream_buf = *F5_PTR_POSTINC(g_rom_bitstream_ptr, u16);
-    g_rom_bitstream_buf |= (*F5_PTR_POSTINC(g_rom_bitstream_ptr, u16)) << 16;
+    RE2_PTR_SET(g_rom_bitstream_ptr, u16, stream_ptr);
+    g_rom_bitstream_buf = *RE2_PTR_POSTINC(g_rom_bitstream_ptr, u16);
+    g_rom_bitstream_buf |= (*RE2_PTR_POSTINC(g_rom_bitstream_ptr, u16)) << 16;
     g_rom_bitstream_bits_left = ROM_BITSTREAM_INIT_BITS;
 }
 
-#define RE2_BOOST_PTR_1(p)  ((p) = F5_PTR(u32, F5_PTR_ADDR(p) | ((F5_PTR_ADDR(p) << 1) & 1U)))
+#define RE2_BOOST_PTR_1(p)  ((p) = RE2_PTR(u32, RE2_PTR_ADDR(p) | ((RE2_PTR_ADDR(p) << 1) & 1U)))
 #define RE2_BOOST_PTR_4(p)  RE2_BOOST_PTR_1(p); RE2_BOOST_PTR_1(p); RE2_BOOST_PTR_1(p); RE2_BOOST_PTR_1(p)
 #define RE2_BOOST_PTR_16(p) RE2_BOOST_PTR_4(p); RE2_BOOST_PTR_4(p); RE2_BOOST_PTR_4(p); RE2_BOOST_PTR_4(p)
 #define RE2_BOOST_PTR_52(p) RE2_BOOST_PTR_16(p); RE2_BOOST_PTR_16(p); RE2_BOOST_PTR_16(p); RE2_BOOST_PTR_4(p)
@@ -434,7 +434,7 @@ static inline u32 get_bits(s32 n) {
     g_rom_bitstream_buf >>= n;
     g_rom_bitstream_bits_left -= n;
     if (g_rom_bitstream_bits_left < ROM_BITSTREAM_REFILL_BITS) {
-        g_rom_bitstream_buf |= ((u32)(*F5_PTR_POSTINC(g_rom_bitstream_ptr, u16))) << g_rom_bitstream_bits_left;
+        g_rom_bitstream_buf |= ((u32)(*RE2_PTR_POSTINC(g_rom_bitstream_ptr, u16))) << g_rom_bitstream_bits_left;
         g_rom_bitstream_bits_left += ROM_BITSTREAM_REFILL_BITS;
     }
     return val;
@@ -444,7 +444,7 @@ static inline void skip_bits(s32 n) {
     g_rom_bitstream_buf >>= n;
     g_rom_bitstream_bits_left -= n;
     if (g_rom_bitstream_bits_left < ROM_BITSTREAM_REFILL_BITS) {
-        g_rom_bitstream_buf |= ((u32)(*F5_PTR_POSTINC(g_rom_bitstream_ptr, u16))) << g_rom_bitstream_bits_left;
+        g_rom_bitstream_buf |= ((u32)(*RE2_PTR_POSTINC(g_rom_bitstream_ptr, u16))) << g_rom_bitstream_bits_left;
         g_rom_bitstream_bits_left += ROM_BITSTREAM_REFILL_BITS;
     }
 }
@@ -457,7 +457,7 @@ u32 *rom_unpack_delta_bitstream(u16 entry_idx, u32 *dst_buf) {
     u32 acc;
 
     rom_unpack_load_scratch(entry_idx);
-    rom_bitstream_init(F5_PTR_GET(g_rom_unpack_scratch_top, u16));
+    rom_bitstream_init(RE2_PTR_GET(g_rom_unpack_scratch_top, u16));
     count = get_bits(8);
     dst = dst_buf;
     RE2_BOOST_PTR_52(dst);
@@ -572,9 +572,9 @@ u32 *rom_unpack_delta_bitstream(u16 entry_idx, u32 *dst_buf) {
         }
         ptr--;
     }
-    *dst = F5_PTR_ADDR(dst) - F5_PTR_ADDR(dst_buf);
+    *dst = RE2_PTR_ADDR(dst) - RE2_PTR_ADDR(dst_buf);
     dst++;
-    if (F5_PTR_ADDR(F5_PTR_GET(g_rom_unpack_scratch_top, u8)) < F5_PTR_ADDR(dst)) {
+    if (RE2_PTR_ADDR(RE2_PTR_GET(g_rom_unpack_scratch_top, u8)) < RE2_PTR_ADDR(dst)) {
         RE2_BREAK0();
     }
     return dst;
@@ -586,9 +586,9 @@ u8 *rom_load_delta_stream(u16 entry_idx, u8 *dst_buf) {
     if (entry_idx == INVALID_IDX_U16) {
         return dst_buf;
     }
-    F5_PTR_SET(g_rom_unpack_scratch_top, u8, F5_PTR_GET(g_arena_room_scratch_buf, u8) + ROM_SCRATCH_TOP_OFFSET);
+    RE2_PTR_SET(g_rom_unpack_scratch_top, u8, RE2_PTR_GET(g_arena_room_scratch_buf, u8) + ROM_SCRATCH_TOP_OFFSET);
     ret = (u8 *)rom_unpack_delta_bitstream(entry_idx, (u32 *)dst_buf);
-    if (ret > F5_PTR_GET(g_rom_unpack_scratch_top, u8)) {
+    if (ret > RE2_PTR_GET(g_rom_unpack_scratch_top, u8)) {
         RE2_BREAK0();
     }
     return ret;
@@ -600,9 +600,9 @@ u8 *rom_load_chunk_table(u16 entry_idx, u8 *dst_buf) {
     if (entry_idx == INVALID_IDX_U16) {
         return dst_buf;
     }
-    F5_PTR_SET(g_rom_unpack_scratch_top, u8, F5_PTR_GET(g_arena_room_scratch_buf, u8) + ROM_SCRATCH_TOP_OFFSET);
+    RE2_PTR_SET(g_rom_unpack_scratch_top, u8, RE2_PTR_GET(g_arena_room_scratch_buf, u8) + ROM_SCRATCH_TOP_OFFSET);
     ret = (u8 *)rom_unpack_chunk_table(entry_idx, (u32 *)dst_buf);
-    if (ret > F5_PTR_GET(g_rom_unpack_scratch_top, u8)) {
+    if (ret > RE2_PTR_GET(g_rom_unpack_scratch_top, u8)) {
         RE2_BREAK0();
     }
     return ret;
@@ -622,11 +622,11 @@ u32 *rom_load_paired_bundle(u16 entry_idx, u32 *dst_buf) {
     if (entry_idx == INVALID_IDX_U16) {
         return dst_buf;
     }
-    F5_PTR_SET(g_rom_unpack_scratch_top, u8, F5_PTR_GET(g_arena_room_scratch_buf, u8) + ROM_SCRATCH_TOP_OFFSET);
+    RE2_PTR_SET(g_rom_unpack_scratch_top, u8, RE2_PTR_GET(g_arena_room_scratch_buf, u8) + ROM_SCRATCH_TOP_OFFSET);
     rom_unpack_load_scratch(entry_idx);
     dst = dst_buf;
     base = dst;
-    saved = F5_PTR_GET(g_rom_unpack_scratch_top, u32);
+    saved = RE2_PTR_GET(g_rom_unpack_scratch_top, u32);
     dst++;
     src = saved;
     total = *src++;
@@ -640,7 +640,7 @@ u32 *rom_load_paired_bundle(u16 entry_idx, u32 *dst_buf) {
         if (--i == -1) {
             break;
         }
-        F5_PTR_SET(g_rom_unpack_scratch_top, u8, (u8 *)saved);
+        RE2_PTR_SET(g_rom_unpack_scratch_top, u8, (u8 *)saved);
         pair = *src++;
         val = *src++;
         ptrs0[k] = dst;
@@ -656,7 +656,7 @@ u32 *rom_load_paired_bundle(u16 entry_idx, u32 *dst_buf) {
         *dst++ = (ptrs0[i] - base) << 2;
         *dst++ = (ptrs1[i] - base) << 2;
     }
-    if (F5_PTR_ADDR(F5_PTR_GET(g_rom_unpack_scratch_top, u8)) < F5_PTR_ADDR(dst)) {
+    if (RE2_PTR_ADDR(RE2_PTR_GET(g_rom_unpack_scratch_top, u8)) < RE2_PTR_ADDR(dst)) {
         RE2_BREAK0();
     }
     return dst;

@@ -158,10 +158,10 @@ void Dual_Prime_Arithmetic(s32 DMV[][2], s32 *dmvector, s32 mvx, s32 mvy) {
 s32 mpeg_audio_start_bgm(s32 archive_id, s32 group_id, s32 song_id) {
     s32 seq_handle;
 
-    rom_archive_load_entry(archive_id, F5_PTR(void, (g_arena_asset_work_buf + MPEG_BGM_WORK_OFFSET) & MPEG_BGM_WORK_ALIGN_MASK), 0, NULL);
+    rom_archive_load_entry(archive_id, RE2_PTR(void, (g_arena_asset_work_buf + MPEG_BGM_WORK_OFFSET) & MPEG_BGM_WORK_ALIGN_MASK), 0, NULL);
     group_id = (u16)group_id;
     se_bank_push_group(group_id, MPEG_BGM_BANK_SLOT, 1);
-    seq_handle = sndSeqPlay(group_id, (u16)song_id, F5_PTR(void, (g_arena_asset_work_buf + MPEG_BGM_WORK_OFFSET) & MPEG_BGM_WORK_ALIGN_MASK), NULL);
+    seq_handle = sndSeqPlay(group_id, (u16)song_id, RE2_PTR(void, (g_arena_asset_work_buf + MPEG_BGM_WORK_OFFSET) & MPEG_BGM_WORK_ALIGN_MASK), NULL);
     sndSeqVolume(((u32)(g_snd_bgm_master_vol * MPEG_VOL_MAX) / MPEG_VOL_PCT_DENOM) & BYTE_MASK, 0, seq_handle, 0);
     return seq_handle;
 }

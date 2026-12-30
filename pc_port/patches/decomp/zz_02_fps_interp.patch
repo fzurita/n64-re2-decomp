@@ -11,8 +11,8 @@
  
 +    g_pc_re2_cam_cut_gen++;
      main_set_room_camera_cut(cam_id);
-     F5_PTR_SET(g->cur_cut_info, void, camutil_find_zone_list_for_cam(cam_id));
-     if (F5_PTR_GET(g->rdt_hdr, Re2RdtHeader) != NULL) {
+     RE2_PTR_SET(g->cur_cut_info, void, camutil_find_zone_list_for_cam(cam_id));
+     if (RE2_PTR_GET(g->rdt_hdr, Re2RdtHeader) != NULL) {
 --- a/engine/gfx_camera.c
 +++ b/engine/gfx_camera.c
 @@ -134,6 +134,21 @@
@@ -35,12 +35,12 @@
 +    {
 +        Gfx *_g = gdl++;
          _g->w0 = GBI_MOVEMEM_VP_W0;
-         _g->w1 = F5_PTR_ADDR(&s->vp_scale_x);
+         _g->w1 = RE2_PTR_ADDR(&s->vp_scale_x);
      }
 --- a/game/world/t64_render_queue.c
 +++ b/game/world/t64_render_queue.c
 @@ -467,6 +467,15 @@
- #define EMIT_DF(a, b) { Gfx *_g = F5_PTR_POSTINC(((T64GdlStateHi *)&g_game_state_hi)->cells[0x200 / 4], Gfx); _g->w0 = (a); _g->w1 = (b); }
+ #define EMIT_DF(a, b) { Gfx *_g = RE2_PTR_POSTINC(((T64GdlStateHi *)&g_game_state_hi)->cells[0x200 / 4], Gfx); _g->w0 = (a); _g->w1 = (b); }
  #define MIN(a, b) ((a) < (b) ? (a) : (b))
  #define MAX(a, b) ((a) > (b) ? (a) : (b))
 +extern u32 g_pc_re2_cam_cut_gen;
@@ -58,42 +58,42 @@
 @@ -480,6 +489,7 @@
      s32 pass;
  
-     node = F5_PTR_GET(mgr->buckets[0].head.p, T64DrawNode);
+     node = RE2_PTR_GET(mgr->buckets[0].head.p, T64DrawNode);
 +    EMIT(0xE0525464U, 0x10000064U); /* RT64 gEXEnable(0x64) */
      EMIT(GBI_CMD_MW_NUMLIGHT_W0, T64RQ_NUMLIGHT_STRIDE);
-     EMIT(GBI_CMD_MOVEMEM_LIGHT1_W0, F5_PTR_ADDR(&k_t64rq_default_light_ambient[2]));
-     EMIT(GBI_CMD_MOVEMEM_LIGHT2_W0, F5_PTR_ADDR(&k_t64rq_default_light_ambient[0]));
+     EMIT(GBI_CMD_MOVEMEM_LIGHT1_W0, RE2_PTR_ADDR(&k_t64rq_default_light_ambient[2]));
+     EMIT(GBI_CMD_MOVEMEM_LIGHT2_W0, RE2_PTR_ADDR(&k_t64rq_default_light_ambient[0]));
 @@ -531,6 +541,8 @@
              }
              EMIT(GBI_CMD_SETPRIMCOLOR_W0, (col->r << 24) | (col->g << 16) | (col->b << 8) | col->a);
              EMIT(GBI_CMD_SETENVCOLOR_W0, (col->er << 24) | (col->eg << 16) | (col->eb << 8) | col->ea);
-+            EMIT(0x6400000CU, pc_re2_xform_id(F5_PTR_ADDR(node->obj), F5_PTR_ADDR(node->sub)));
++            EMIT(0x6400000CU, pc_re2_xform_id(RE2_PTR_ADDR(node->obj), RE2_PTR_ADDR(node->sub)));
 +            EMIT(0x008140ADU, 0U);
-             EMIT(GBI_CMD_MTX_MODEL_PUSH_W0, F5_PTR_ADDR(F5_PTR_GET(node->obj, T64RenderObj)->mtx));
+             EMIT(GBI_CMD_MTX_MODEL_PUSH_W0, RE2_PTR_ADDR(RE2_PTR_GET(node->obj, T64RenderObj)->mtx));
              if (node->seg6 != 0) {
                  EMIT(GBI_CMD_MW_SEG2_W0, node->seg6);
 @@ -539,6 +551,7 @@
              }
-             EMIT(GBI_CMD_DL_PUSH_W0, F5_PTR_GET(node->sub, T64MeshSubElem)->dl_addr);
+             EMIT(GBI_CMD_DL_PUSH_W0, RE2_PTR_GET(node->sub, T64MeshSubElem)->dl_addr);
              EMIT(GBI_CMD_POPMTX_W0, GBI_MTX_SIZE);
 +            EMIT(0x6400000DU, 1U);
-             node = F5_PTR_GET(node->next, T64DrawNode);
+             node = RE2_PTR_GET(node->next, T64DrawNode);
          }
      }
 @@ -860,6 +873,8 @@
-                                     cur_lights = F5_PTR_GET(rn->lights, T64LightGroup);
+                                     cur_lights = RE2_PTR_GET(rn->lights, T64LightGroup);
                                  }
                              }
-+                            EMIT(0x6400000CU, pc_re2_xform_id(F5_PTR_ADDR(rn->obj), F5_PTR_ADDR(rn->sub)));
++                            EMIT(0x6400000CU, pc_re2_xform_id(RE2_PTR_ADDR(rn->obj), RE2_PTR_ADDR(rn->sub)));
 +                            EMIT(0x008140ADU, 0U);
-                             EMIT(GBI_CMD_MTX_MODEL_PUSH_W0, F5_PTR_ADDR(F5_PTR_GET(rn->obj, T64RenderObj)->mtx));
+                             EMIT(GBI_CMD_MTX_MODEL_PUSH_W0, RE2_PTR_ADDR(RE2_PTR_GET(rn->obj, T64RenderObj)->mtx));
                              if (rn->seg6 != 0) {
                                  EMIT(GBI_CMD_MW_SEG2_W0, rn->seg6);
 @@ -868,6 +883,7 @@
                              }
-                             EMIT(GBI_CMD_DL_PUSH_W0, F5_PTR_GET(rn->sub, T64MeshSubElem)->dl_addr);
+                             EMIT(GBI_CMD_DL_PUSH_W0, RE2_PTR_GET(rn->sub, T64MeshSubElem)->dl_addr);
                              EMIT(GBI_CMD_POPMTX_W0, GBI_MTX_SIZE);
 +                            EMIT(0x6400000DU, 1U);
-                             rn = F5_PTR_GET(rn->next, T64DrawNode);
+                             rn = RE2_PTR_GET(rn->next, T64DrawNode);
                              }
                          }

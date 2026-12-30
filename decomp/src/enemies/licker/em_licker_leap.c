@@ -84,19 +84,19 @@ struct LickerWork {
     s16 hp;
     s16 hit_applied;
     u8 pad1F6[0x5A];
-    F5_PTR_CELL(LickerWork) attacker;
+    RE2_PTR_CELL(LickerWork) attacker;
     u8 pad254[0x1B];
     u8 invuln_flag;
     u8 pad270[0x1C];
     u32 dist_to_target;
     u8 pad290[0x34];
-    F5_PTR_CELL(LickerWork) target;
+    RE2_PTR_CELL(LickerWork) target;
     u16 status_flags;
     u8 pad2CA[4];
     s8 attack_kind;
     Re2I8 blood_step;
     u8 pad2D0[8];
-    F5_PTR_CELL(void) blood_cb;
+    RE2_PTR_CELL(void) blood_cb;
     u8 pad2DC[1];
     s8 accel_x;
     s16 accel_y;
@@ -150,7 +150,7 @@ void licker_state_leap_slash(LickerWork *work, s32 anim_ptr, s32 model_ptr) {
             goto case_2;
         }
     case LICKER_LEAP_UNCROUCH:
-        work->routine.bytes.routine_2 += skelanim_step_mtx_keyframe(work, F5_PTR(void, anim_ptr), F5_PTR(void, model_ptr), LICKER_UNCROUCH_ANIM_SPEED);
+        work->routine.bytes.routine_2 += skelanim_step_mtx_keyframe(work, RE2_PTR(void, anim_ptr), RE2_PTR(void, model_ptr), LICKER_UNCROUCH_ANIM_SPEED);
         break;
     case LICKER_LEAP_WINDUP_INIT:
     case_2:
@@ -162,7 +162,7 @@ void licker_state_leap_slash(LickerWork *work, s32 anim_ptr, s32 model_ptr) {
         work->routine.bytes.routine_2++;
     case LICKER_LEAP_WINDUP_ANIM:
         work->routine.bytes.routine_2 += em_util_step_anim_secondary(work, LICKER_ANIM_LEAP_WINDUP, 0, 0);
-        actor_turn_toward_xz(work, F5_PTR_GET(work->target, LickerWork)->pos_x, F5_PTR_GET(work->target, LickerWork)->pos_z, LICKER_WINDUP_TURN_RATE);
+        actor_turn_toward_xz(work, RE2_PTR_GET(work->target, LickerWork)->pos_x, RE2_PTR_GET(work->target, LickerWork)->pos_z, LICKER_WINDUP_TURN_RATE);
         break;
     case LICKER_LEAP_LAUNCH:
         work->vel_x = LICKER_LAUNCH_VEL_X;
@@ -174,19 +174,19 @@ void licker_state_leap_slash(LickerWork *work, s32 anim_ptr, s32 model_ptr) {
         work->routine.bytes.routine_2++;
     case LICKER_LEAP_AIR_SLASH:
         work->routine.bytes.routine_2 += em_util_step_anim_secondary(work, LICKER_ANIM_LEAP_SLASH, 0, 0);
-        actor_turn_toward_xz(work, F5_PTR_GET(work->target, LickerWork)->pos_x, F5_PTR_GET(work->target, LickerWork)->pos_z, LICKER_AIR_TURN_RATE);
-        if (F5_PTR_GET(work->target, LickerWork)->invuln_flag == 0 && (u32)(work->anim.bytes.routine_1 - LICKER_HIT_FRAME_START) < LICKER_HIT_FRAME_WINDOW) {
+        actor_turn_toward_xz(work, RE2_PTR_GET(work->target, LickerWork)->pos_x, RE2_PTR_GET(work->target, LickerWork)->pos_z, LICKER_AIR_TURN_RATE);
+        if (RE2_PTR_GET(work->target, LickerWork)->invuln_flag == 0 && (u32)(work->anim.bytes.routine_1 - LICKER_HIT_FRAME_START) < LICKER_HIT_FRAME_WINDOW) {
             if ((u32)(licker_calc_signed_angle_to_player(work) + LICKER_HIT_ANGLE_OFFSET) < LICKER_HIT_ANGLE_RANGE && work->dist_to_target < LICKER_HIT_DIST_MAX && work->hit_applied == 0) {
-                F5_PTR_SET(work->blood_cb, void, licker_update_leap_slash_blood);
+                RE2_PTR_SET(work->blood_cb, void, licker_update_leap_slash_blood);
                 work->blood_step.s = 0;
                 work->hit_applied = 1;
-                F5_PTR_SET(F5_PTR_GET(work->target, LickerWork)->attacker, LickerWork, work);
+                RE2_PTR_SET(RE2_PTR_GET(work->target, LickerWork)->attacker, LickerWork, work);
                 pad_rumble_add_small(LICKER_RUMBLE_SMALL_DUR, 0);
                 pad_rumble_add_ramp(LICKER_RUMBLE_RAMP1_DUR, LICKER_RUMBLE_RAMP1_START, LICKER_RUMBLE_RAMP1_END, 3);
                 pad_rumble_add_ramp(LICKER_RUMBLE_RAMP2_DUR, LICKER_RUMBLE_RAMP2_START, LICKER_RUMBLE_RAMP2_END, LICKER_RUMBLE_RAMP2_DELAY);
-                pl_apply_damage((F5_PTR_GET(work->target, LickerWork)->hp >= LICKER_DMG_HP_THRESH) ? LICKER_DMG_HIGH : LICKER_DMG_LOW, 0);
+                pl_apply_damage((RE2_PTR_GET(work->target, LickerWork)->hp >= LICKER_DMG_HP_THRESH) ? LICKER_DMG_HIGH : LICKER_DMG_LOW, 0);
                 sndmgr_queue_actor_sfx(LICKER_SFX_LEAP_HIT, work);
-                p = F5_PTR_GET(work->target, LickerWork);
+                p = RE2_PTR_GET(work->target, LickerWork);
                 if (p->hp < 0) {
                     p->hp = -1;
                     off18 = GAMESTATE_HIGH_OFFSET;
@@ -202,8 +202,8 @@ void licker_state_leap_slash(LickerWork *work, s32 anim_ptr, s32 model_ptr) {
                     if (p->hp < LICKER_SURVIVE_HP_MIN) {
                         p->hp = LICKER_SURVIVE_HP_MIN;
                     }
-                    F5_PTR_GET(work->target, LickerWork)->routine.word = PL_RTN_DAMAGE_SLASH;
-                    F5_PTR_GET(work->target, LickerWork)->routine.bytes.routine_1 += actor_same_facing_hemi(work, &g_player_actor);
+                    RE2_PTR_GET(work->target, LickerWork)->routine.word = PL_RTN_DAMAGE_SLASH;
+                    RE2_PTR_GET(work->target, LickerWork)->routine.bytes.routine_1 += actor_same_facing_hemi(work, &g_player_actor);
                 }
             }
         }
@@ -237,7 +237,7 @@ void licker_state_leap_slash(LickerWork *work, s32 anim_ptr, s32 model_ptr) {
         work->vel_x = 0;
     }
 
-    if ((F5_PTR_ADDR(work) << 1) & 1U) {
+    if ((RE2_PTR_ADDR(work) << 1) & 1U) {
         u32 d0 = ((u32 *)work)[10];
         u32 d1 = ((u32 *)work)[11];
         u32 d2 = ((u32 *)work)[12];
@@ -260,13 +260,13 @@ void licker_update_leap_slash_blood(LickerWork *work) {
     blood_vecs = k_licker_leap_blood_vec;
     if (!(work->blood_step.u & 1)) {
         s32 ang;
-        if ((F5_PTR_ADDR(work) << 1) & 1U) { work->blood_step.u = 0; }
+        if ((RE2_PTR_ADDR(work) << 1) & 1U) { work->blood_step.u = 0; }
         ang = (s16)(g_game_state.pl_hp_prev * ANGLE_180);
         camutil_rotate_vec_y(ang, &blood_vecs.v[work->blood_step.u >> 1], &blood_vecs.v[work->blood_step.u >> 1]);
         licker_spawn_esp_part(&g_player_actor, 0, 2, LICKER_BLOOD_ESP_PARAM, 0, 0, &blood_vecs.v[work->blood_step.u >> 1]);
     }
     work->blood_step.u += 1;
     if (work->blood_step.u == LICKER_BLOOD_STEPS_MAX) {
-        F5_PTR_SET(work->blood_cb, void, NULL);
+        RE2_PTR_SET(work->blood_cb, void, NULL);
     }
 }

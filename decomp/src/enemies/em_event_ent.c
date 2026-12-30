@@ -64,11 +64,11 @@ typedef struct {
         } bytes;
     } anim;
     u8 pad_1EC[0x1C];
-    F5_PTR_CELL(Re2ShadowSlot) shadow;
+    RE2_PTR_CELL(Re2ShadowSlot) shadow;
     u8 pad_20C[0xC];
     s32 anim_data;
     u8 pad_21C[0x18];
-    F5_PTR_CELL(Re2PartsWork) parts;
+    RE2_PTR_CELL(Re2PartsWork) parts;
     u8 pad_238[0x25];
     s8 shadow_mode;
     u8 pad_25E[0x12];
@@ -79,14 +79,14 @@ typedef struct {
 
 extern Re2GameState g_game_state;
 typedef void (*k_event_ent_main_state_tbl_PcFn)();
-extern F5_FPTR_CELL(k_event_ent_main_state_tbl_PcFn) k_event_ent_main_state_tbl[];
+extern RE2_FPTR_CELL(k_event_ent_main_state_tbl_PcFn) k_event_ent_main_state_tbl[];
 
 extern void shadow_alloc_slot(void *, u32, u32, s32, void *);
 extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 
 void event_ent_main(EventEntActor *actor) {
     if (!(g_game_state.scenario_flags & GS_STATUS_EVENT_PAUSED)) {
-        F5_FPTR_GET(k_event_ent_main_state_tbl[actor->state.bytes.main], k_event_ent_main_state_tbl_PcFn)(actor);
+        RE2_FPTR_GET(k_event_ent_main_state_tbl[actor->state.bytes.main], k_event_ent_main_state_tbl_PcFn)(actor);
         if (actor->trigger_flag == 1) {
             actor->state.word = EVENT_ENT_RTN_RESET;
             actor->trigger_flag = 0;
@@ -99,11 +99,11 @@ s32 event_ent_init(EventEntActor *actor) {
 
     actor->state.word = EVENT_ENT_RTN_IDLE;
     actor->anim.word = 0;
-    skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->anim_hdr), F5_PTR(void, actor->anim_data), 0);
+    skelanim_step_euler_keyframe(actor, RE2_PTR(void, actor->anim_hdr), RE2_PTR(void, actor->anim_data), 0);
     actor->shadow_mode = 0;
     actor->col_layer_mask = 0;
     shadow_alloc_slot(&actor->shadow, 0, 0, 0, &actor->pos_x);
-    F5_PTR_GET(actor->shadow, Re2ShadowSlot)->active = 0;
+    RE2_PTR_GET(actor->shadow, Re2ShadowSlot)->active = 0;
     flags = actor->flags | EVENT_ENT_INIT_FLAGS;
     actor->flags = flags;
     actor->attr_flags |= EVENT_ENT_ATTR_ACTIVE;
@@ -121,7 +121,7 @@ void event_ent_animate_parts(EventEntActor *actor) {
         actor->state.bytes.sub++;
 
     case EVENT_ENT_STEP_RUN:
-        parts = F5_PTR_GET(actor->parts, Re2PartsWork);
+        parts = RE2_PTR_GET(actor->parts, Re2PartsWork);
         if (actor->anim.bytes.frame < EVENT_ENT_FRAME_P1_A_END) {
             parts[1].local_ty += EVENT_ENT_PART_DY_SLOW;
         }
@@ -149,7 +149,7 @@ void event_ent_animate_parts(EventEntActor *actor) {
             parts[8].local_ty += EVENT_ENT_PART_DY_SLOW;
             parts[10].local_ty += EVENT_ENT_PART_DY_SLOW;
         }
-        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->anim_hdr), F5_PTR(void, actor->anim_data), 0) != 0) {
+        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, actor->anim_hdr), RE2_PTR(void, actor->anim_data), 0) != 0) {
             actor->state.word = EVENT_ENT_RTN_IDLE;
         }
         return;
@@ -167,7 +167,7 @@ void event_ent_reset_pose(EventEntActor *actor) {
     sub_state = actor->state.bytes.sub;
     switch (sub_state) {
     case EVENT_ENT_STEP_INIT:
-        parts = F5_PTR_GET(actor->parts, Re2PartsWork);
+        parts = RE2_PTR_GET(actor->parts, Re2PartsWork);
         actor->anim.word = EVENT_ENT_RESET_ANIM_WORD;
         parts[1].local_ty = EVENT_ENT_RESET_P1_Y;
         parts[2].local_ty = EVENT_ENT_RESET_P2_Y;
@@ -178,7 +178,7 @@ void event_ent_reset_pose(EventEntActor *actor) {
         actor->state.bytes.sub++;
 
     case EVENT_ENT_STEP_RUN:
-        if (skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->anim_hdr), F5_PTR(void, actor->anim_data), 0) != 0) {
+        if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, actor->anim_hdr), RE2_PTR(void, actor->anim_data), 0) != 0) {
             actor->state.word = EVENT_ENT_RTN_IDLE;
         }
         return;

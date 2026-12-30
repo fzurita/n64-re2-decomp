@@ -15,7 +15,7 @@ Every section captures **what broke in practice**, **the exact fix that won**, a
 ### 1.1 Zero-Duplication Build Against `decomp/src/`
 - **Compile matched C TUs directly** into a single static library (`libmatched_game.a`) linked with `-Wl,--whole-archive` so every matched function appears in the host binary's symbol table for runtime guest-VA ↔ host-fnptr binding.
 - **Keep `decomp/src/` 100% N64 byte-exact (`VERIFY_ROM: GREEN`)**:
-  - Use the zero-overhead portability macros already in `decomp/include/types.h` (`F5_PTR_CELL`, `F5_FPTR_CELL`, `F5_PTR`, `F5_PTR_ADDR`, `F5_BE16/32`, `F5_U32_*`, `F5_RET_ABI`, `F5_PHYS0_GUARD`).
+  - Use the zero-overhead portability macros already in `decomp/include/types.h` (`RE2_PTR_CELL`, `RE2_FPTR_CELL`, `RE2_PTR`, `RE2_PTR_ADDR`, `RE2_BE16/32`, `RE2_U32_*`, `RE2_RET_ABI`, `RE2_PHYS0_GUARD`).
   - Keep compatibility overrides (`pc_port/src/matched_compat/`) minimal (RS64 has 5; BFN64 has 8; IJIM shrank from 62 → 4).
   - Apply PC-only enhancements (widescreen, 60 FPS, HD HUD, savestate hooks) as **zero-fuzz unified diffs** (`pc_port/patches/decomp/*.patch`) via a pure-Python applier (`apply_decomp_patches.py`) into `${CMAKE_BINARY_DIR}/patched_decomp` at configure time.
   - Use GNU `ld --wrap=<sym>` + `-u __wrap_<sym>` to cleanly intercept DMA, overlay loads, audio/SP tasks, asset loaders, and inert audit hooks without modifying game C files.
@@ -24,13 +24,13 @@ Every section captures **what broke in practice**, **the exact fix that won**, a
 
 ### 1.2 Sparse 32-Bit Guest Virtual Address Mirror (`pc_guestmem.c`)
 - Map N64 address space verbatim so `(void *)(uintptr_t)guest_va` works natively with zero pointer translation:
-  - **`[0x20000000, 0x30000000)`**: Pre-reserved `< 2 GiB` fiber stack pool (64 slots × 4 MiB + guard pages), reserved **before** SDL3/Vulkan/audio init so stack-local addresses (`&local`) fit losslessly in 32-bit `F5Ptr32` cells.
+  - **`[0x20000000, 0x30000000)`**: Pre-reserved `< 2 GiB` fiber stack pool (64 slots × 4 MiB + guard pages), reserved **before** SDL3/Vulkan/audio init so stack-local addresses (`&local`) fit losslessly in 32-bit `Re2Ptr32` cells.
   - **`[0x80000000, 0xA0000000)` (KSEG0)** and **`[0xA0000000, 0xC0000000)` (KSEG1)**: Mapped to offset `0` of the **same** sparse backing (`memfd_create` on Linux; `CreateFileMappingA` + `MapViewOfFileEx` on Win64), giving hardware-exact KSEG0/KSEG1 uncached aliasing.
   - **Guard regions (`PROT_NONE` / `PAGE_NOACCESS`)**: Leave unmapped holes non-accessible identically on Linux and Windows (BFN `f02cd03`) so wild pointers fail loudly and consistently.
 - **Critical OS Traps**:
   1. **Linux 6.10+ `brk`-ASLR collision** (IJIM `6049004`, BFN `62d514a`, RS): Modern Linux kernels can randomize `[heap]` up to +1 GiB past `end_data`, colliding with `[0x20000000, 0x30000000)` or `[0x80000000, 0xC0000000)`. At the top of `main()`, check `sbrk(0) >= 0x18000000`; if so, call `personality(ADDR_NO_RANDOMIZE)` and `execv("/proc/self/exe", argv)` once (guarded by an env var). Always use `MAP_FIXED_NOREPLACE` so collisions fail loudly with `EEXIST`.
   2. **Win64 `KUSER_SHARED_DATA` & `MapViewOfFileEx`** (IJIM `7ba4bdd`, BFN, RS): NT permanently reserves `0x7FFE0000..0x7FFF0000` (so any low/KUSEG mapping must stop at `0x7FFE0000`), and `MapViewOfFileEx` returns `ERROR_INVALID_ADDRESS` (487) over an existing `VirtualAlloc(MEM_RESERVE)` range — map directly into free VA space instead.
-  3. **Non-PIE `< 4 GiB` code model**: Compile with `-fno-pie -mcmodel=large` + `-no-pie` (Linux) and `-Wl,--image-base,0x00400000 -Wl,--disable-dynamicbase -Wl,--disable-high-entropy-va` (Win64) so **every host function pointer fits in 32 bits** and can be stored directly in guest `F5_FPTR_CELL` fields with zero trampolines.
+  3. **Non-PIE `< 4 GiB` code model**: Compile with `-fno-pie -mcmodel=large` + `-no-pie` (Linux) and `-Wl,--image-base,0x00400000 -Wl,--disable-dynamicbase -Wl,--disable-high-entropy-va` (Win64) so **every host function pointer fits in 32 bits** and can be stored directly in guest `RE2_FPTR_CELL` fields with zero trampolines.
   4. **Writable `.rodata` / `.rdata`** (RS `204fa05`, BFN `e7a8f03`): N64 string literals live in writable RDRAM and retail C occasionally mutates them in place. Make the host binary's `.rodata` (`mprotect`) / PE `.rdata` (`VirtualProtect`) read-write at startup.
   5. **Do not strip `pc_port_boot.exe` on Windows** (BFN/RS): Runtime fnptr joining reads `/proc/self/exe` ELF64 `.symtab` on Linux and PE-COFF symtab via `GetModuleFileNameA` on Windows.
 
@@ -86,13 +86,13 @@ Never blindly byte-swap `.data` as `u32[]` or guess ASCII strings heuristically!
 
 ### 3.3 C ABI & Endianness Bug Taxonomy (Audit Early!)
 1. **x86-64 `s32` → Pointer Sign-Extension (`cltq`)** (IJIM `d3f6035`, `ffe65b3`; BFN `b1fef0b`): Any KSEG0 pointer (`0x80xxxxxx`) passed through `s32` gets sign-extended to `0xFFFFFFFF80xxxxxx` → instant SIGSEGV. *(RE2 Wave 4A–4D already eliminated all 158 non-upstream TUs' `-Wint-to-pointer-cast` / `-Wpointer-to-int-cast` / ABI conflicts!)*
-2. **Narrow-Return ABI Mismatches (`F5_RET_ABI`)** (IJIM `4008c37`, BFN `2213932`, RS `d5b94f3`): MIPS promotes `u8`/`s8`/`u16`/`s16` returns to full 32-bit `$v0`; x86-64 leaves upper bits of `eax` garbage. Verify return signedness/width across every cross-TU extern and dispatch table.
+2. **Narrow-Return ABI Mismatches (`RE2_RET_ABI`)** (IJIM `4008c37`, BFN `2213932`, RS `d5b94f3`): MIPS promotes `u8`/`s8`/`u16`/`s16` returns to full 32-bit `$v0`; x86-64 leaves upper bits of `eax` garbage. Verify return signedness/width across every cross-TU extern and dispatch table.
 3. **Win64 LLP64 `long` Truncation** (IJIM `81c6b36`, BFN `1c7eb43`, RS `9d8780e`): On Win64 `sizeof(unsigned long) == 4`! Never use `long`/`unsigned long` for pointer-sized integers or `size_t`/`uintptr_t` (`musyx_types.h` and `types.h` in RE2 already use `__SIZE_TYPE__` / `__UINTPTR_TYPE__` / `unsigned long long`).
-4. **BE Sub-Word & Union Puns** (IJIM `899fb77`, `01225b0`, `ebac8f1`; BFN `71f4626`, `95aa287`; RS `358c33a`, `e284e61`): Retail C frequently reads byte `+3` or low halfword `+2` of a BE `u32` (including MusyX `voiceFree` slot byte `+0x27` and `SynthMasterFaderVoiceView` `{hi, lo}` union!). Use `F5_U32_B*` / `F5_U32_LO16` / `F5_BE_SUBWORD_U16`.
+4. **BE Sub-Word & Union Puns** (IJIM `899fb77`, `01225b0`, `ebac8f1`; BFN `71f4626`, `95aa287`; RS `358c33a`, `e284e61`): Retail C frequently reads byte `+3` or low halfword `+2` of a BE `u32` (including MusyX `voiceFree` slot byte `+0x27` and `SynthMasterFaderVoiceView` `{hi, lo}` union!). Use `RE2_U32_B*` / `RE2_U32_LO16` / `RE2_BE_SUBWORD_U16`.
 5. **Negative `float → (u32)` UB on x86-64** (RS `e284e61`): MIPS `cvt.w.s`/`trunc.w.s` produces signed 32-bit; `(u16)(u32)neg_float` is UB/saturated on x86-64 → cast `(s16)(s32)f`.
 6. **In-Place Pointer Aliasing in ASM→C Rewrites** (IJIM `085b7e6`, `01225b0`): MIPS math ASM loads inputs into registers before writing outputs, so callers freely pass `dst == src`. Every C rewrite of MIPS math ASM (especially RE2's 9 GTE matrix/vector ops!) MUST write results via temporary locals before storing to `dst`.
 7. **Unsequenced Argument Evaluation & Stack Spills** (BFN `159576d`, `179aa1d`): MIPS GCC 2.8.1/2.95.1 evaluates arguments left-to-right; x86-64 GCC evaluates right-to-left. Out-of-bounds negative array indices harmlessly hitting MIPS stack padding can corrupt spilled locals on x86-64.
-8. **N64 Lacks MMU Faults on NULL/0xFFFF Reads** (IJIM `ffe65b3`, RS `114edd1`, `bf290fe`): Reading phys 0 (`NULL`) or sentinel `0xFFFF` indices reads harmless data on N64 but SIGSEGVs on x86-64 → guard with `F5_PHYS0_GUARD` / bounds checks.
+8. **N64 Lacks MMU Faults on NULL/0xFFFF Reads** (IJIM `ffe65b3`, RS `114edd1`, `bf290fe`): Reading phys 0 (`NULL`) or sentinel `0xFFFF` indices reads harmless data on N64 but SIGSEGVs on x86-64 → guard with `RE2_PHYS0_GUARD` / bounds checks.
 
 ---
 
@@ -175,6 +175,6 @@ Because *Resident Evil 2* N64 was ported from a little-endian PS1 codebase to bi
    - Keep `E64`/`TIM` CLUT palettes in N64 BE RGBA5551 order so `G_LOADTLUT` feeds RT64 directly; `bswap16` only on CPU-side palette reads (`prim_draw_poly_ft4_rect`, `esp_swizzle_blood_clut`) and in `prim_load_clut_rect_swap`.
 4. **Packed 2D Sprite / Quad Coordinates (`SPRT`, `POLY_FT4`, `POLY_GT4`)**:
    - `gfx_prim2d.c` reads natural `{ s16 x, y; u8 u, v; u16 tpage; }` structs, while PS1-origin callers (`esp_renderer.c`, `font_render.c`, `gameover_main.c`) packed BE `(x << 16) | y` words or called `gte_read_sxy_packed` into `{s16 x, y}` pairs. Always pack `(x & 0xFFFF) | (y << 16)` on LE (and beware `esprnd_emit_billboard_quads`, which reads `gte_read_sxy_packed` as an integer `(vx << 16) | vy`, so swap only at the struct-address call sites).
-5. **LP64 `**` Out-Pointers into `F5_PTR_CELL` & Big-Endian Bitfields**:
-   - Never pass `&actor->shadow_info` (a 4-byte `F5_PTR_CELL`) to a `void **` parameter on 64-bit PC (writes 8 bytes and clobbers the adjacent field!). Always type out-parameters as `F5_PTR_CELL(T) *` (`lp64_outptr_and_bitfields.patch`).
+5. **LP64 `**` Out-Pointers into `RE2_PTR_CELL` & Big-Endian Bitfields**:
+   - Never pass `&actor->shadow_info` (a 4-byte `RE2_PTR_CELL`) to a `void **` parameter on 64-bit PC (writes 8 bytes and clobbers the adjacent field!). Always type out-parameters as `RE2_PTR_CELL(T) *` (`lp64_outptr_and_bitfields.patch`).
    - Reverse GCC big-endian bitfield member order inside packed `u32`/`u16` structs on LE (`actor_kinematics.c`, `wpn_projectile.c`, `title_menus.c`, `asset_tag_lut.c`, `em_licker_*`).

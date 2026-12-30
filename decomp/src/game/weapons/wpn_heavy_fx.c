@@ -159,11 +159,11 @@ typedef struct {
     s32 local_pos_z;
     u8 pad28[0x10];
     u8 world_mtx[0x2C];
-    F5_PTR_CELL(void) parent_mtx;
+    RE2_PTR_CELL(void) parent_mtx;
     u8 pad68[0xAE];
     u16 bolt_yaw;
     u8 pad118[0x14];
-    F5_PTR_CELL(void) owner_part_ptr;
+    RE2_PTR_CELL(void) owner_part_ptr;
     u8 bolt_state;
     u8 pad131[0x47];
     s32 bolt_active;
@@ -180,7 +180,7 @@ extern Re2EspWork g_esp_slot_pool[];
 extern u8 g_gameloop_muzzle_flash_flag;
 extern s8 k_analog_stick_deadzone_pos_x;
 extern s8 k_analog_stick_deadzone_neg_x;
-extern F5_PTR_CELL(Re2Actor) g_enemy_ptr_list[];
+extern RE2_PTR_CELL(Re2Actor) g_enemy_ptr_list[];
 extern s16 k_gte_identity_rot3x3[3][3];
 
 extern u8 esp_spawn_basic(u32, s32, void *, void *);
@@ -217,7 +217,7 @@ void wpn_fx_grenade_explosive(Re2Actor *actor) {
     u32 flags;
 
     if (actor->anim_state.bytes.routine_1 == 1) {
-        part = F5_PTR_GET(actor->parts, Re2PartsWork)[11].world_mtx;
+        part = RE2_PTR_GET(actor->parts, Re2PartsWork)[11].world_mtx;
         sv.vx = WPN_GRENADE_MUZZLE_X;
         mode = ((Re2GameState *)g_game_state)->player_aim_flg >> 15;
         sv.vy = WPN_GRENADE_MUZZLE_Y;
@@ -287,7 +287,7 @@ void wpn_fx_grenade_explosive(Re2Actor *actor) {
         pad_rumble_add_large(5, WPN_GRENADE_RUMBLE_AMP, WPN_GRENADE_RUMBLE_DUR);
     }
 
-    flags = *F5_PTR_GET(actor->keyframe_flg_ptr, u32);
+    flags = *RE2_PTR_GET(actor->keyframe_flg_ptr, u32);
     if (flags & WPN_ANIM_EVT_SFX_FLAG) {
         sndmgr_queue_sfx_3d((flags & WPN_ANIM_EVT_SFX_ID_MASK) | WPN_SFX_BASE_ID, &actor->pos_x);
     }
@@ -299,7 +299,7 @@ void wpn_fx_grenade_flame(Re2Actor *actor) {
     u32 flags;
 
     if (actor->anim_state.bytes.routine_1 == 1) {
-        Re2PartsWork *parts = F5_PTR_GET(actor->parts, Re2PartsWork);
+        Re2PartsWork *parts = RE2_PTR_GET(actor->parts, Re2PartsWork);
         sv.vx = WPN_GRENADE_MUZZLE_X;
         sv.vy = WPN_GRENADE_MUZZLE_Y;
         sv.vz = 0;
@@ -324,7 +324,7 @@ void wpn_fx_grenade_flame(Re2Actor *actor) {
             pad_rumble_add_large(5, WPN_GRENADE_RUMBLE_AMP, WPN_GRENADE_RUMBLE_DUR);
         }
     }
-    flags = *F5_PTR_GET(actor->keyframe_flg_ptr, u32);
+    flags = *RE2_PTR_GET(actor->keyframe_flg_ptr, u32);
     if (flags & WPN_ANIM_EVT_SFX_FLAG) {
         sndmgr_queue_sfx_3d((flags & WPN_ANIM_EVT_SFX_ID_MASK) | WPN_SFX_BASE_ID, &actor->pos_x);
     }
@@ -337,7 +337,7 @@ void wpn_fx_grenade_acid(Re2Actor *actor) {
     u32 v;
 
     if (actor->anim_state.bytes.routine_1 == 1) {
-        p = F5_PTR_GET(actor->parts, Re2PartsWork)[11].world_mtx;
+        p = RE2_PTR_GET(actor->parts, Re2PartsWork)[11].world_mtx;
         sv.vx = WPN_GRENADE_MUZZLE_X;
         sv.vy = WPN_GRENADE_MUZZLE_Y;
         sv.vz = 0;
@@ -359,7 +359,7 @@ void wpn_fx_grenade_acid(Re2Actor *actor) {
         pad_rumble_add_small(3, 0);
         pad_rumble_add_large(5, WPN_GRENADE_RUMBLE_AMP, WPN_GRENADE_RUMBLE_DUR);
     }
-    v = *F5_PTR_GET(actor->keyframe_flg_ptr, u32);
+    v = *RE2_PTR_GET(actor->keyframe_flg_ptr, u32);
     if (v & WPN_ANIM_EVT_SFX_FLAG) {
         sndmgr_queue_sfx_3d((v & WPN_ANIM_EVT_SFX_ID_MASK) | WPN_SFX_BASE_ID, &actor->pos_x);
     }
@@ -368,7 +368,7 @@ void wpn_fx_grenade_acid(Re2Actor *actor) {
 void wpn_fx_bowgun(Re2Actor *actor) {
     s32 event_flags;
 
-    event_flags = *F5_PTR_GET(actor->keyframe_flg_ptr, s32);
+    event_flags = *RE2_PTR_GET(actor->keyframe_flg_ptr, s32);
     if (event_flags & WPN_ANIM_EVT_SFX_FLAG) {
         sndmgr_queue_sfx_3d((event_flags & WPN_ANIM_EVT_SFX_ID_MASK) | WPN_SFX_BASE_ID, &actor->pos_x);
     }
@@ -380,7 +380,7 @@ void wpn_fx_colt_saa(Re2Actor *actor) {
     u8 *p;
 
     if (actor->anim_state.bytes.routine_1 == 2) {
-        p = F5_PTR_GET(actor->parts, Re2PartsWork)[11].world_mtx;
+        p = RE2_PTR_GET(actor->parts, Re2PartsWork)[11].world_mtx;
         sv1.vx = WPN_COLT_MUZZLE_X;
         sv1.vy = WPN_COLT_MUZZLE_Y1;
         sv1.vz = 0;
@@ -408,7 +408,7 @@ void wpn_fx_smg(Re2Actor *actor) {
     Re2PartsWork *p;
 
     if ((u8)(actor->anim_state.bytes.routine_1 % 3) == 1) {
-        p = &F5_PTR_GET(actor->parts, Re2PartsWork)[11];
+        p = &RE2_PTR_GET(actor->parts, Re2PartsWork)[11];
         sv.vx = WPN_SMG_MUZZLE_X;
         sv.vy = WPN_SMG_MUZZLE_Y;
         if (((Re2GameState *)g_game_state)->player_char_id >= PL_CHAR_HUNK) {
@@ -421,7 +421,7 @@ void wpn_fx_smg(Re2Actor *actor) {
         wpn_trigger_fire_rumble(actor);
     }
     if ((u8)(actor->anim_state.bytes.routine_1 % 6) == 1) {
-        Re2PartsWork *q = F5_PTR_GET(actor->parts, Re2PartsWork);
+        Re2PartsWork *q = RE2_PTR_GET(actor->parts, Re2PartsWork);
         sv.vx = WPN_SMG_SHELL_X;
         sv.vy = WPN_SMG_SHELL_Y;
         sv.vz = WPN_SMG_SHELL_Z;
@@ -434,7 +434,7 @@ void wpn_fx_flamethrower(Re2Actor *actor) {
     s32 a1;
 
     if ((u8)(actor->anim_state.bytes.routine_1 % 3U) == 1) {
-        u8 *a2 = F5_PTR_GET(actor->parts, Re2PartsWork)[11].world_mtx;
+        u8 *a2 = RE2_PTR_GET(actor->parts, Re2PartsWork)[11].world_mtx;
         a1 = (s16)((Re2GameState *)g_game_state)->pl_rot_y;
         muzzle_ofs.x = WPN_FLAME_MUZZLE_X;
         muzzle_ofs.y = WPN_GRENADE_MUZZLE_Y;
@@ -443,12 +443,12 @@ void wpn_fx_flamethrower(Re2Actor *actor) {
         g_gameloop_muzzle_flash_flag = 1;
     }
     if (actor->anim_state.bytes.routine_1 == 1) {
-        a1 = (s32)F5_PTR_ADDR(F5_PTR_GET(actor->parts, Re2PartsWork));
-        sndmgr_queue_sfx_3d(WPN_SFX_BASE_ID, &F5_PTR(Re2PartsWork, a1)[11].local_tx);
+        a1 = (s32)RE2_PTR_ADDR(RE2_PTR_GET(actor->parts, Re2PartsWork));
+        sndmgr_queue_sfx_3d(WPN_SFX_BASE_ID, &RE2_PTR(Re2PartsWork, a1)[11].local_tx);
         wpn_trigger_fire_rumble(actor);
     }
     if (actor->anim_state.bytes.routine_1 == WPN_FLAME_LOOP_FRAME) {
-        sndmgr_queue_sfx_3d(WPN_SFX_FLAME_LOOP, &F5_PTR_GET(actor->parts, Re2PartsWork)[11].local_tx);
+        sndmgr_queue_sfx_3d(WPN_SFX_FLAME_LOOP, &RE2_PTR_GET(actor->parts, Re2PartsWork)[11].local_tx);
     }
 }
 
@@ -456,7 +456,7 @@ void wpn_fx_rocket_launcher(Re2Actor *actor) {
     s16 vec[3];
 
     if (actor->anim_state.bytes.routine_1 == 1) {
-        u8 *base = F5_PTR_GET(actor->parts, Re2PartsWork)[11].world_mtx;
+        u8 *base = RE2_PTR_GET(actor->parts, Re2PartsWork)[11].world_mtx;
         vec[0] = 0;
         vec[1] = WPN_ROCKET_MUZZLE_Y;
         vec[2] = 0;
@@ -476,7 +476,7 @@ void wpn_fx_gatling(Re2Actor *actor) {
     u8 m;
 
     if ((u8)(actor->anim_state.bytes.routine_1 % 3) == 1) {
-        p = F5_PTR_GET(actor->parts, Re2PartsWork)[11].world_mtx;
+        p = RE2_PTR_GET(actor->parts, Re2PartsWork)[11].world_mtx;
         muzzle_ofs.x = -WPN_GATLING_MUZZLE_X;
         muzzle_ofs.y = WPN_GATLING_MUZZLE_Y;
         muzzle_ofs.z = 0;
@@ -492,14 +492,14 @@ void wpn_fx_gatling(Re2Actor *actor) {
     }
     m = actor->anim_state.bytes.routine_1 % 6;
     if (m == 1) {
-        Re2PartsWork *p2 = F5_PTR_GET(actor->parts, Re2PartsWork);
+        Re2PartsWork *p2 = RE2_PTR_GET(actor->parts, Re2PartsWork);
         muzzle_ofs.x = -WPN_GATLING_MUZZLE_X;
         muzzle_ofs.y = WPN_GATLING_SMOKE_Y;
         muzzle_ofs.z = 0;
         esp_spawn_basic(WPN_ESP_GATLING_SMOKE_B, 0, p2[11].world_mtx, &muzzle_ofs);
         if ((u8)(actor->anim_state.bytes.routine_1 % 6) == m) {
             Re2PartsWork *p3;
-            p3 = F5_PTR_GET(actor->parts, Re2PartsWork);
+            p3 = RE2_PTR_GET(actor->parts, Re2PartsWork);
             muzzle_ofs.y = WPN_GATLING_SHELL_Y;
             muzzle_ofs.x = -WPN_GATLING_MUZZLE_X;
             muzzle_ofs.z = WPN_GATLING_SHELL_Z;
@@ -521,14 +521,14 @@ void wpn_action_lower_aim(Re2Actor *actor, s32 anim_bank_a, s32 anim_bank_b, s32
         actor->anim_state.word = WPN_ANIM_LOWER_AIM;
     }
     if (actor->water_y != 0) {
-        Re2PartsWork *p = F5_PTR_GET(actor->parts, Re2PartsWork);
+        Re2PartsWork *p = RE2_PTR_GET(actor->parts, Re2PartsWork);
         splash_ofs.vx = 0;
         splash_ofs.vy = WPN_WATER_SPLASH_OFS_Y;
         splash_ofs.vz = 0;
         if (actor->water_y < p[11].world_y.w + WPN_WATER_SPLASH_MARGIN_Y) {
             esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + WPN_ESP_WATER_SPLASH_BASE) | WPN_ESP_WATER_SPLASH_TYPE, actor->rot_y.s, p[11].world_mtx, &splash_ofs);
         }
-        p = F5_PTR_GET(actor->parts, Re2PartsWork);
+        p = RE2_PTR_GET(actor->parts, Re2PartsWork);
         if (actor->water_y < p[14].world_y.w + WPN_WATER_SPLASH_MARGIN_Y) {
             esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 4) + WPN_ESP_WATER_SPLASH_BASE) | WPN_ESP_WATER_SPLASH_TYPE, actor->rot_y.s, p[14].world_mtx, &splash_ofs);
         }
@@ -542,7 +542,7 @@ void wpn_action_lower_aim(Re2Actor *actor, s32 anim_bank_a, s32 anim_bank_b, s32
             actor->rot_y.s += WPN_LOWER_AIM_TURN_STEP;
         }
     }
-    if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), WPN_ANIM_RATE_LOWER_AIM) != 0) {
+    if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), WPN_ANIM_RATE_LOWER_AIM) != 0) {
         actor->routine.word = RE2_RTN_MOVE_0;
         actor->ik_flg &= ~WPN_ACT_FLG_AIM_CLEAR;
         ((Re2GameState *)g_game_state)->status_flg &= ~WPN_GAME_FLG_AIM_CLEAR;
@@ -557,16 +557,16 @@ void wpn_action_reload(Re2Actor *actor, s32 anim_bank_a, s32 anim_bank_b) {
         actor->routine.bytes.routine_3 = 1;
         actor->anim_state.s_word = WPN_ANIM_RELOAD;
     }
-    if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), WPN_ANIM_RATE_RELOAD) != 0) {
+    if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), WPN_ANIM_RATE_RELOAD) != 0) {
         actor->routine.u16s.lo = WPN_RTN_SUB_NEXT;
     }
-    v = *F5_PTR_GET(actor->keyframe_flg_ptr, s32);
+    v = *RE2_PTR_GET(actor->keyframe_flg_ptr, s32);
     if (v & WPN_ANIM_EVT_SFX_FLAG) {
         sndmgr_queue_sfx_3d((v & WPN_ANIM_EVT_SFX_ID_MASK) | WPN_SFX_BASE_ID, &actor->pos_x);
     }
-    if ((*F5_PTR_GET(actor->keyframe_flg_ptr, s32) & WPN_ANIM_EVT_EJECT_FLAG) && (actor->target_dist & 1)) {
+    if ((*RE2_PTR_GET(actor->keyframe_flg_ptr, s32) & WPN_ANIM_EVT_EJECT_FLAG) && (actor->target_dist & 1)) {
         if ((actor->status_flags & WPN_ID_MASK) == WPN_COLT_SAA) {
-            Re2PartsWork *p = F5_PTR_GET(actor->parts, Re2PartsWork);
+            Re2PartsWork *p = RE2_PTR_GET(actor->parts, Re2PartsWork);
             shell_ofs.x = WPN_COLT_SHELL_OFS_X;
             shell_ofs.y = WPN_COLT_SHELL_OFS_Y;
             shell_ofs.z = 0;
@@ -576,7 +576,7 @@ void wpn_action_reload(Re2Actor *actor, s32 anim_bank_a, s32 anim_bank_b) {
         }
         actor->target_dist &= ~1;
     }
-    if (*F5_PTR_GET(actor->keyframe_flg_ptr, s32) & WPN_ANIM_EVT_RELOAD_FLAG) {
+    if (*RE2_PTR_GET(actor->keyframe_flg_ptr, s32) & WPN_ANIM_EVT_RELOAD_FLAG) {
         statmenu_reload_equipped_weapon();
         actor->target_dist |= 1;
     }
@@ -597,12 +597,12 @@ void wpn_action_switch_target(Re2Actor *actor) {
     case WPN_SWITCH_TARGET_SELECT:
         actor->routine.bytes.routine_3 = 1U;
         wpn_select_next_target(actor);
-        target = F5_PTR_GET(actor->target_actor, Re2Actor);
+        target = RE2_PTR_GET(actor->target_actor, Re2Actor);
         if (target != actor) {
             actor->anim_state.s_word = WPN_ANIM_SWITCH_TARGET;
             actor->swing_hit_flg = WPN_SWITCH_TIMER_INIT_U;
 turn_toward_target:
-            target = F5_PTR_GET(actor->target_actor, Re2Actor);
+            target = RE2_PTR_GET(actor->target_actor, Re2Actor);
             if (target != actor) {
                 actor_turn_toward_xz(actor, target->pos_x.w, target->pos_z.w, WPN_SWITCH_TURN_STEP);
             }
@@ -642,10 +642,10 @@ void wpn_select_next_target(Re2Actor *actor) {
     total = ((Re2GameState *)g_game_state)->enemy_count;
     cnt = total;
     if (cnt == 0) {
-        F5_PTR_SET(actor->target_actor, Re2Actor, actor);
+        RE2_PTR_SET(actor->target_actor, Re2Actor, actor);
         return;
     }
-    while (!((e = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[idx], Re2Actor))->be_flg & 1) || (++seen, F5_PTR_GET(actor->target_actor, Re2Actor) != e)) {
+    while (!((e = RE2_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[idx], Re2Actor))->be_flg & 1) || (++seen, RE2_PTR_GET(actor->target_actor, Re2Actor) != e)) {
         idx++;
         if (--cnt == 0) {
             break;
@@ -658,22 +658,22 @@ void wpn_select_next_target(Re2Actor *actor) {
     }
     cnt = total;
     do {
-        e = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[idx], Re2Actor);
+        e = RE2_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[idx], Re2Actor);
         if (e->be_flg & 1) {
             s32 ok;
             target_pos[0] = e->col_x;
-            target_pos[1] = F5_PTR_GET(e->parts, Re2PartsWork)[actor->head_part_idx].world_y.w;
+            target_pos[1] = RE2_PTR_GET(e->parts, Re2PartsWork)[actor->head_part_idx].world_y.w;
             target_pos[2] = e->col_z;
             ok = 0;
             if (e->hp >= 0 && actor_calc_turn_step_xz(actor, e->pos_x.w, e->pos_z.w, ANGLE_90) == 0) {
-                ok = (sca_raycast_los(&F5_PTR_GET(actor->parts, Re2PartsWork)[actor->head_part_idx].world_x.w, target_pos, WPN_TARGET_LOS_RADIUS, 1) == 0);
+                ok = (sca_raycast_los(&RE2_PTR_GET(actor->parts, Re2PartsWork)[actor->head_part_idx].world_x.w, target_pos, WPN_TARGET_LOS_RADIUS, 1) == 0);
             }
             if (ok != 0 && !(e->status_flags & WPN_TARGET_IGNORE_MASK)) {
                 prev = best;
                 best = idx;
             }
         }
-        if (&((Re2GameState *)g_game_state)->target_actor_ptrs[idx] == F5_PTR_GET(((Re2GameState *)g_game_state)->enemy_list_end, F5_PTR_CELL(void))) {
+        if (&((Re2GameState *)g_game_state)->target_actor_ptrs[idx] == RE2_PTR_GET(((Re2GameState *)g_game_state)->enemy_list_end, RE2_PTR_CELL(void))) {
             idx = 2;
         } else {
             idx++;
@@ -682,13 +682,13 @@ void wpn_select_next_target(Re2Actor *actor) {
     } while (cnt != 0);
 
     if (best == 0) {
-        F5_PTR_SET(actor->target_actor, Re2Actor, actor);
+        RE2_PTR_SET(actor->target_actor, Re2Actor, actor);
         return;
     }
     if (start == best && prev != 0) {
         best = prev;
     }
-    F5_PTR_SET(actor->target_actor, Re2Actor, F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[best], Re2Actor));
+    RE2_PTR_SET(actor->target_actor, Re2Actor, RE2_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[best], Re2Actor));
 }
 
 s32 wpn_bowgun_spawn_bolt(Re2Actor *actor, s32 bolt_slot) {
@@ -697,7 +697,7 @@ s32 wpn_bowgun_spawn_bolt(Re2Actor *actor, s32 bolt_slot) {
     s32 cnt;
     u16 k;
 
-    { Re2PartsWork *b0 = F5_PTR_GET(actor->parts, Re2PartsWork); p = (WpnBowgunBoltSlot *)&b0[20]; sub = &b0[11]; }
+    { Re2PartsWork *b0 = RE2_PTR_GET(actor->parts, Re2PartsWork); p = (WpnBowgunBoltSlot *)&b0[20]; sub = &b0[11]; }
     cnt = 6;
     k = 0;
     do {
@@ -720,21 +720,21 @@ s32 wpn_bowgun_spawn_bolt(Re2Actor *actor, s32 bolt_slot) {
                     dm += 3; i--; sm += 3;
                 } while (i != -1);
             }
-            gte_comp_matrix_asm(F5_PTR_GET(p->parent_mtx, void), p->m, p->world_mtx);
+            gte_comp_matrix_asm(RE2_PTR_GET(p->parent_mtx, void), p->m, p->world_mtx);
             p->bolt_yaw = actor->rot_y.u;
             {
-                void *tmp = F5_PTR_GET(actor->parts, Re2PartsWork);
+                void *tmp = RE2_PTR_GET(actor->parts, Re2PartsWork);
                 void *t2;
                 p->be_flag = 1;
                 t2 = &((Re2PartsWork *)tmp)[11];
                 tmp = ((Re2PartsWork *)tmp)[11].world_mtx;
-                F5_PTR_SET(p->parent_mtx, void, tmp);
-                F5_PTR_SET(p->owner_part_ptr, void, t2);
+                RE2_PTR_SET(p->parent_mtx, void, tmp);
+                RE2_PTR_SET(p->owner_part_ptr, void, t2);
             }
             sub->organ_weight = k;
             return 1;
         }
-        if ((F5_PTR_ADDR(p) << 1) & 1U) { F5_PTR_SET(p->owner_part_ptr, void, F5_PTR(void, INVALID_IDX_U8)); }
+        if ((RE2_PTR_ADDR(p) << 1) & 1U) { RE2_PTR_SET(p->owner_part_ptr, void, RE2_PTR(void, INVALID_IDX_U8)); }
         p++;
         k++;
     } while (--cnt != 0);
@@ -749,27 +749,27 @@ s32 wpn_bowgun_spawn_bolt(Re2Actor *actor, s32 bolt_slot) {
         Re2PartsWork *t2;
         u8 *mtx;
         u16 *dm;
-        p = &((WpnBowgunBoltSlot *)&F5_PTR_GET(actor->parts, Re2PartsWork)[20])[sub->organ_weight];
-        if ((F5_PTR_ADDR(p) << 1) & 1U) { *(s32 *)WPN_BOWGUN_DEAD_PTR_200 = 0; }
+        p = &((WpnBowgunBoltSlot *)&RE2_PTR_GET(actor->parts, Re2PartsWork)[20])[sub->organ_weight];
+        if ((RE2_PTR_ADDR(p) << 1) & 1U) { *(s32 *)WPN_BOWGUN_DEAD_PTR_200 = 0; }
         one = 1;
         p->bolt_state = 0;
-        if ((F5_PTR_ADDR(actor) << 1) & 1U) { *(s32 *)WPN_BOWGUN_DEAD_PTR_204 = 0; }
+        if ((RE2_PTR_ADDR(actor) << 1) & 1U) { *(s32 *)WPN_BOWGUN_DEAD_PTR_204 = 0; }
         p->be_flag = one;
         p->bolt_active = one;
         p->bolt_yaw = actor->rot_y.u;
         dm = &p->m[0][0];
-        tmp = F5_PTR_GET(actor->parts, Re2PartsWork);
+        tmp = RE2_PTR_GET(actor->parts, Re2PartsWork);
         one = p->be_flag;
         one |= WPN_BOWGUN_REUSE_FLAG;
         p->be_flag = one;
         t2 = &tmp[11];
         mtx = tmp[11].world_mtx;
-        if ((F5_PTR_ADDR(t2) << 1) & 1U) { F5_PTR_SET(p->owner_part_ptr, void, mtx); }
-        F5_PTR_SET(p->parent_mtx, void, mtx);
-        F5_PTR_SET(p->owner_part_ptr, void, t2);
+        if ((RE2_PTR_ADDR(t2) << 1) & 1U) { RE2_PTR_SET(p->owner_part_ptr, void, mtx); }
+        RE2_PTR_SET(p->parent_mtx, void, mtx);
+        RE2_PTR_SET(p->owner_part_ptr, void, t2);
         if (((u32)bolt_slot << 1) & 1U) {
             *(s32 *)WPN_BOWGUN_DEAD_PTR_100 = one; *(s32 *)WPN_BOWGUN_DEAD_PTR_104 = one; *(s32 *)WPN_BOWGUN_DEAD_PTR_108 = one;
-            F5_PTR_STORE(WPN_BOWGUN_DEAD_PTR_10C, void, t2);
+            RE2_PTR_STORE(WPN_BOWGUN_DEAD_PTR_10C, void, t2);
         }
         do {
             u16 *d = dm; s32 j = 2; u16 *s = sm;
@@ -782,12 +782,12 @@ s32 wpn_bowgun_spawn_bolt(Re2Actor *actor, s32 bolt_slot) {
     p->local_pos_z = 0;
     if (bolt_slot == 1) { p->local_pos_z = WPN_BOWGUN_BOLT_SPREAD_Z; }
     if (bolt_slot == 2) { p->local_pos_z = -WPN_BOWGUN_BOLT_SPREAD_Z; }
-    gte_comp_matrix_asm(F5_PTR_GET(p->parent_mtx, void), p->m, p->world_mtx);
+    gte_comp_matrix_asm(RE2_PTR_GET(p->parent_mtx, void), p->m, p->world_mtx);
     return 0;
 }
 
 s32 wpn_bowgun_reset_bolts(Re2Actor *actor) {
-    WpnBowgunBoltSlot *p = (WpnBowgunBoltSlot *)&F5_PTR_GET(actor->parts, Re2PartsWork)[20];
+    WpnBowgunBoltSlot *p = (WpnBowgunBoltSlot *)&RE2_PTR_GET(actor->parts, Re2PartsWork)[20];
     s32 k = 6;
     void *tmp;
 
@@ -814,16 +814,16 @@ s32 wpn_bowgun_reset_bolts(Re2Actor *actor) {
             srow += 3;
             i--;
         } while (i != -1);
-        gte_comp_matrix_asm(F5_PTR_GET(p->parent_mtx, void), p->m, p->world_mtx);
+        gte_comp_matrix_asm(RE2_PTR_GET(p->parent_mtx, void), p->m, p->world_mtx);
         p->bolt_yaw = actor->rot_y.u;
-        tmp = F5_PTR_GET(actor->parts, Re2PartsWork);
-        F5_PTR_SET(p->parent_mtx, void, ((Re2PartsWork *)tmp)[11].world_mtx);
+        tmp = RE2_PTR_GET(actor->parts, Re2PartsWork);
+        RE2_PTR_SET(p->parent_mtx, void, ((Re2PartsWork *)tmp)[11].world_mtx);
         tmp = &((Re2PartsWork *)tmp)[11];
-        F5_PTR_SET(p->owner_part_ptr, void, tmp);
+        RE2_PTR_SET(p->owner_part_ptr, void, tmp);
         p++;
         k--;
     } while (k != 0);
-    tmp = F5_PTR_GET(actor->parts, Re2PartsWork);
+    tmp = RE2_PTR_GET(actor->parts, Re2PartsWork);
     ((Re2PartsWork *)tmp)[11].organ_weight = 0;
     return 0;
 }
@@ -831,16 +831,16 @@ s32 wpn_bowgun_reset_bolts(Re2Actor *actor) {
 Re2Actor *wpn_find_homing_enemy(Vec32 *origin, s16 aim_yaw, u32 max_dist, s16 max_angle) {
     s32 dx;
     Re2Actor *best = NULL;
-    F5_PTR_CELL(Re2Actor) *ep;
+    RE2_PTR_CELL(Re2Actor) *ep;
     u32 best_dist;
 
     if (((Re2GameState *)g_game_state)->enemy_count == 0) {
-        return F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, Re2Actor);
+        return RE2_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, Re2Actor);
     }
     best_dist = max_dist;
     ep = g_enemy_ptr_list;
     do {
-        Re2Actor *e = F5_PTR_GET(*ep, Re2Actor);
+        Re2Actor *e = RE2_PTR_GET(*ep, Re2Actor);
         if (!(e->be_flg & 1)) {
             ep++;
             continue;
@@ -861,9 +861,9 @@ Re2Actor *wpn_find_homing_enemy(Vec32 *origin, s16 aim_yaw, u32 max_dist, s16 ma
             }
         }
         ep++;
-    } while (ep != F5_PTR_GET(((Re2GameState *)g_game_state)->enemy_list_end, F5_PTR_CELL(Re2Actor)));
+    } while (ep != RE2_PTR_GET(((Re2GameState *)g_game_state)->enemy_list_end, RE2_PTR_CELL(Re2Actor)));
     if (best == NULL) {
-        return F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, Re2Actor);
+        return RE2_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, Re2Actor);
     }
     return best;
 }

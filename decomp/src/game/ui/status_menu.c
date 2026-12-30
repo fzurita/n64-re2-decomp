@@ -117,7 +117,7 @@ typedef struct {
 typedef struct {
     u8 clip_size;
     u8 pad_1[3];
-    F5_PTR_CELL(u8) ammo_item_id_ptr;
+    RE2_PTR_CELL(u8) ammo_item_id_ptr;
 } StatMenuItemAttr;
 typedef struct {
     s16 page_count;
@@ -140,7 +140,7 @@ extern s32 g_map_visited_room_flags[];
 extern StatFileMetaEntry g_stat_file_meta_tbl[];
 extern u8 g_stat_work_substate;
 typedef s32 (*k_statmenu_state_handlers_PcFn)(void);
-extern F5_FPTR_CELL(k_statmenu_state_handlers_PcFn) k_statmenu_state_handlers[];
+extern RE2_FPTR_CELL(k_statmenu_state_handlers_PcFn) k_statmenu_state_handlers[];
 extern s32 g_arena_asset_work_buf;
 extern u8 g_statmenu_action_menu_open;
 extern s32 g_item_equip_flags;
@@ -352,7 +352,7 @@ s32 statmenu_consume_weapon_ammo(s32 weapon_id, s32 burst_mode) {
 }
 
 u32 statmenu_can_reload_equipped(void) {
-    s32 res = statcore_find_item_slot(*F5_PTR_GET(g_stat_item_attr_tbl[((StatMenuGameState *)g_game_state)->inv_slots[((Re2StatusWork *)g_stat_work)->equip_slot_idx].id].ammo_item_id_ptr, u8));
+    s32 res = statcore_find_item_slot(*RE2_PTR_GET(g_stat_item_attr_tbl[((StatMenuGameState *)g_game_state)->inv_slots[((Re2StatusWork *)g_stat_work)->equip_slot_idx].id].ammo_item_id_ptr, u8));
     if (((Re2StatusWork *)g_stat_work)->equip_item_id == WPN_ROCKET_LAUNCHER) {
         return 0;
     }
@@ -364,7 +364,7 @@ void statmenu_reload_equipped_weapon(void) {
     StatMenuGameState *g = (StatMenuGameState *)g_game_state;
     StatMenuItemAttr *item = &tbl[g->inv_slots[g_stat_work_equipped_slot].id];
     u32 amt = item->clip_size;
-    s32 slot = statcore_find_item_slot(*F5_PTR_GET(item->ammo_item_id_ptr, u8));
+    s32 slot = statcore_find_item_slot(*RE2_PTR_GET(item->ammo_item_id_ptr, u8));
     if (amt < g->inv_slots[slot].qty) {
         g->inv_slots[slot].qty -= amt;
     } else {
@@ -445,7 +445,7 @@ void *statmenu_load_all_item_icons(void *dst_buf) {
     u8 *cur = dst_buf;
 
     for (i = 0; i < STAT_ICON_TOTAL_COUNT; i++) {
-        cur = F5_PTR(u8, (F5_PTR_ADDR(cur) + 7) & ~7);
+        cur = RE2_PTR(u8, (RE2_PTR_ADDR(cur) + 7) & ~7);
         cur += rom_archive_load_entry(k_stat_item_icon_rom_ids[i], cur, 0, &k_tag_itps);
     }
     return cur;
@@ -530,11 +530,11 @@ s32 statmenu_update_and_draw(void) {
     statdraw_render_portraits();
     statdraw_render_top_bar();
     statdraw_render_all_qty_counts();
-    return F5_FPTR_GET(k_statmenu_state_handlers[g_stat_work_substate], k_statmenu_state_handlers_PcFn)();
+    return RE2_FPTR_GET(k_statmenu_state_handlers[g_stat_work_substate], k_statmenu_state_handlers_PcFn)();
 }
 
 void statmenu_free_file_textures(void) {
-    t64rq_unregister_tex_range(F5_PTR(void, g_arena_asset_work_buf + STAT_FILE_TEX_START_OFS), F5_PTR(void, g_arena_asset_work_buf + STAT_FILE_TEX_END_OFS), NULL);
+    t64rq_unregister_tex_range(RE2_PTR(void, g_arena_asset_work_buf + STAT_FILE_TEX_START_OFS), RE2_PTR(void, g_arena_asset_work_buf + STAT_FILE_TEX_END_OFS), NULL);
     g_stat_work_substate = 2;
 }
 

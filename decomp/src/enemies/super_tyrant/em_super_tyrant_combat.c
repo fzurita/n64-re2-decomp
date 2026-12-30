@@ -391,7 +391,7 @@ struct EnemyWork {
     u32 anim_bank_a;
     u32 anim_bank_b;
     u8 pad22C[0x24];
-    F5_PTR_CELL(EnemyWork) grapple_actor;
+    RE2_PTR_CELL(EnemyWork) grapple_actor;
     u8 pad254[0x64];
     u16 ai_flags;
     u8 pad2BA[0xC];
@@ -501,7 +501,7 @@ typedef struct {
     u8 pad1F8[0xE];
     s8 rocket_timer;
     u8 pad207[0x2D];
-    F5_PTR_CELL(Re2PartsWork) parts;
+    RE2_PTR_CELL(Re2PartsWork) parts;
     u8 pad238[0x37];
     u8 invuln_flags;
     u8 pad270[2];
@@ -553,7 +553,7 @@ struct TyrantKnockbackFrontWork {
     s32 anim_bank_a;
     s32 anim_bank_b;
     u8 pad22C[0x24];
-    F5_PTR_CELL(TyrantKnockbackFrontWork) attacker;
+    RE2_PTR_CELL(TyrantKnockbackFrontWork) attacker;
     u8 pad254[8];
     u8 move_flags;
     u8 pad25D[0x12];
@@ -590,7 +590,7 @@ struct TyrantKnockbackBackWork {
     s32 anim_bank_a;
     s32 anim_bank_b;
     u8 pad22C[0x24];
-    F5_PTR_CELL(TyrantKnockbackBackWork) attacker;
+    RE2_PTR_CELL(TyrantKnockbackBackWork) attacker;
     u8 pad254[8];
     u8 move_flags;
     u8 pad25D[0x12];
@@ -615,9 +615,9 @@ extern s32 g_super_tyrant_flinch_bag_a_rem;
 extern s32 g_super_tyrant_flinch_bag_a_bits;
 extern s32 g_super_tyrant_flinch_bag_b_rem;
 extern s32 g_super_tyrant_flinch_bag_b_bits;
-extern F5_FPTR_CELL(SuperTyrantDamageReactFn) k_super_tyrant_damage_react_tbl[];
-extern F5_FPTR_CELL(SuperTyrantDispatchFn) k_super_tyrant_move_exec_tbl[];
-extern F5_FPTR_CELL(SuperTyrantDispatchFn) k_super_tyrant_death_cb;
+extern RE2_FPTR_CELL(SuperTyrantDamageReactFn) k_super_tyrant_damage_react_tbl[];
+extern RE2_FPTR_CELL(SuperTyrantDispatchFn) k_super_tyrant_move_exec_tbl[];
+extern RE2_FPTR_CELL(SuperTyrantDispatchFn) k_super_tyrant_death_cb;
 extern s32 g_player_pos;
 extern s32 k_gte_identity_mtx;
 extern s32 g_pad_rumble_stop_req;
@@ -626,7 +626,7 @@ extern s16 g_super_tyrant_rocket_saved_pl_x;
 extern s16 g_super_tyrant_rocket_saved_pl_z;
 extern u16 g_super_tyrant_rocket_saved_pl_rot;
 extern s16 g_super_tyrant_rocket_saved_cut_id;
-extern F5_FPTR_CELL(SuperTyrantDispatchFn) k_super_tyrant_pl_grab_tbl[];
+extern RE2_FPTR_CELL(SuperTyrantDispatchFn) k_super_tyrant_pl_grab_tbl[];
 
 extern void super_tyrant_damage_player(s32);
 extern s32 actor_calc_turn_step_xz(TyrantDashWork *, s32, s32, s32);
@@ -754,7 +754,7 @@ void super_tyrant_charge_dash_exec(TyrantDashWork *work, s32 anim_bank_a, s32 an
             work->anim_frame = ST_DASH_SWING_FRAME;
             work->anim_subframe = 0;
             work->ai_flags &= ~ST_AI_FLG_CHARGING;
-            actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
+            actor_extract_anim_root_delta(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
         }
         if (work->anim_frame >= ST_DASH_SPARK_FRAME_START && work->anim_frame <= ST_DASH_SPARK_FRAME_END) {
             sv.vx = 0;
@@ -835,7 +835,7 @@ void super_tyrant_impale_exec(EnemyWork *work, s32 anim_bank_a, s32 anim_bank_b)
             pad_rumble_add_large(ST_RUMBLE_LIFT_DUR_B, ST_RUMBLE_LIFT_AMP_B, ST_RUMBLE_LIFT_DELAY_B);
             pad_rumble_add_ramp(ST_RUMBLE_LIFT_DUR_C, BYTE_MASK, ST_RUMBLE_LIFT_END_C, ST_RUMBLE_LIFT_DELAY_C);
             pad_rumble_add_ramp(ST_RUMBLE_LIFT_DUR_D, ST_RUMBLE_LIFT_AMP_D, ST_RUMBLE_LIFT_END_D, ST_RUMBLE_LIFT_DELAY_D);
-            F5_PTR_SET(pl->grapple_actor, EnemyWork, work);
+            RE2_PTR_SET(pl->grapple_actor, EnemyWork, work);
             pl->rot_y = work->rot_y + ANGLE_180;
             pl->anim_bank_a = work->anim_bank_a;
             pl->anim_bank_b = work->anim_bank_b;
@@ -855,7 +855,7 @@ void super_tyrant_impale_exec(EnemyWork *work, s32 anim_bank_a, s32 anim_bank_b)
             }
         }
         if (work->anim_frame >= ST_IMPALE_OFS_START_FRAME) {
-            actor_apply_grapple_offset(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
+            actor_apply_grapple_offset(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
         } else {
             super_tyrant_anchor_foot_pos(work, 0);
         }
@@ -1076,13 +1076,13 @@ s32 super_tyrant_damage(TyrantDamageDispatchWork *work, s32 anim_bank_a, s32 ani
         work->routine.b.routine_1 = BYTE_MASK_U;
         super_tyrant_select_damage_react((TyrantDamageWork *)work);
     }
-    return F5_FPTR_GET(k_super_tyrant_damage_react_tbl[work->react_type], SuperTyrantDamageReactFn)((s32)F5_PTR_ADDR(work), anim_bank_a, anim_bank_b);
+    return RE2_FPTR_GET(k_super_tyrant_damage_react_tbl[work->react_type], SuperTyrantDamageReactFn)((s32)RE2_PTR_ADDR(work), anim_bank_a, anim_bank_b);
 }
 
 void super_tyrant_damage_ignore(TyrantDamageDispatchWork *work) {
     work->routine.w = work->saved_routine;
     if (work->routine.b.routine_0 == RE2_ROUTINE_MOVE) {
-        F5_FPTR_GET(k_super_tyrant_move_exec_tbl[work->routine.b.routine_1], SuperTyrantDispatchFn)();
+        RE2_FPTR_GET(k_super_tyrant_move_exec_tbl[work->routine.b.routine_1], SuperTyrantDispatchFn)();
         return;
     }
     work->routine.w = RE2_RTN_MOVE_1;
@@ -1118,13 +1118,13 @@ void super_tyrant_damage_flinch_heavy(TyrantDamageDispatchWork *work) {
 }
 
 void super_tyrant_die(void) {
-    F5_FPTR_GET(k_super_tyrant_death_cb, SuperTyrantDispatchFn)();
+    RE2_FPTR_GET(k_super_tyrant_death_cb, SuperTyrantDispatchFn)();
 }
 
 void super_tyrant_die_rocket_cutscene(TyrantRocketWork *work, s32 anim_bank_a, s32 anim_bank_b) {
     SVECTOR fx_pos;
-    u8 *pl = F5_PTR_GET(((Re2GameState *)g_game_state)->player_parts, u8);
-    Re2PartsWork *parts = F5_PTR_GET(work->parts, Re2PartsWork);
+    u8 *pl = RE2_PTR_GET(((Re2GameState *)g_game_state)->player_parts, u8);
+    Re2PartsWork *parts = RE2_PTR_GET(work->parts, Re2PartsWork);
 
     switch (work->sub_state) {
     case ST_ROCKET_CUT_INIT: {
@@ -1142,7 +1142,7 @@ void super_tyrant_die_rocket_cutscene(TyrantRocketWork *work, s32 anim_bank_a, s
         work->saved_z = oz;
         work->invuln_flags |= S8_SIGN_BIT;
         work->ai_flags |= ST_AI_FLG_ROCKET_DEAD;
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), FX_ONE);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), FX_ONE);
         g_pad_rumble_stop_req = 1;
         px = (u16)((Re2GameState *)g_game_state)->player_pos_x.w;
         pz = (u16)((Re2GameState *)g_game_state)->player_pos_z.w;
@@ -1344,11 +1344,11 @@ void super_tyrant_die_rocket_cutscene(TyrantRocketWork *work, s32 anim_bank_a, s
 }
 
 void super_tyrant_player_grab_update(TyrantDamageDispatchWork *work) {
-    F5_FPTR_GET(k_super_tyrant_pl_grab_tbl[work->routine.b.routine_1], SuperTyrantDispatchFn)();
+    RE2_FPTR_GET(k_super_tyrant_pl_grab_tbl[work->routine.b.routine_1], SuperTyrantDispatchFn)();
 }
 
 void super_tyrant_player_impaled(Re2Actor *work, s32 anim_bank_a, s32 anim_bank_b) {
-    Re2PartsWork *parts = F5_PTR_GET(work->parts, Re2PartsWork);
+    Re2PartsWork *parts = RE2_PTR_GET(work->parts, Re2PartsWork);
     TyrantImpaledVec16 sv;
 
     sv.vy = ST_PL_IMPALED_BLOOD_Y;
@@ -1366,14 +1366,14 @@ void super_tyrant_player_impaled(Re2Actor *work, s32 anim_bank_a, s32 anim_bank_
         work->routine.bytes.routine_2++;
     case ST_PL_IMPALED_START_ANIM:
         work->anim_state.s_word = 0;
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), FX_ONE);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), FX_ONE);
         work->rot_y.s += ANGLE_180;
-        actor_apply_grapple_offset(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
+        actor_apply_grapple_offset(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
         work->rot_y.s -= ANGLE_180;
         work->routine.bytes.routine_2++;
         break;
     case ST_PL_IMPALED_BLEED_LOOP:
-        skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), FX_ONE);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), FX_ONE);
         if (((u8 *)&work->anim_state.s_word)[1] == ST_PL_IMPALED_END_FRAME) {
             work->routine.bytes.routine_2++;
         }
@@ -1391,7 +1391,7 @@ void super_tyrant_player_impaled(Re2Actor *work, s32 anim_bank_a, s32 anim_bank_
             esp_spawn_basic(ST_ESP_IMPALE_DRIP_B, 0, &parts->world_mtx[0], &sv);
         }
         work->rot_y.s += ANGLE_180;
-        actor_apply_grapple_offset(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
+        actor_apply_grapple_offset(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), 0);
         work->rot_y.s -= ANGLE_180;
         break;
     }
@@ -1399,7 +1399,7 @@ void super_tyrant_player_impaled(Re2Actor *work, s32 anim_bank_a, s32 anim_bank_
 
 void super_tyrant_player_knockback_front(TyrantKnockbackFrontWork *work) {
     SVECTOR sv;
-    TyrantKnockbackFrontWork *tgt = F5_PTR_GET(work->attacker, TyrantKnockbackFrontWork);
+    TyrantKnockbackFrontWork *tgt = RE2_PTR_GET(work->attacker, TyrantKnockbackFrontWork);
     s16 rot = tgt->rot_y;
 
     switch (work->routine.b.b2) {
@@ -1417,9 +1417,9 @@ void super_tyrant_player_knockback_front(TyrantKnockbackFrontWork *work) {
     case ST_PL_KBF_LAUNCH:
         super_tyrant_apply_knockback_vel(work, rot);
         if (work->anim_done == 0) {
-            work->anim_done = skelanim_step_euler_keyframe(work, F5_PTR(void, work->anim_bank_a), F5_PTR(void, work->anim_bank_b), FX_QUARTER);
+            work->anim_done = skelanim_step_euler_keyframe(work, RE2_PTR(void, work->anim_bank_a), RE2_PTR(void, work->anim_bank_b), FX_QUARTER);
             if (work->anim_done == 0) {
-                work->anim_done = skelanim_step_euler_keyframe(work, F5_PTR(void, work->anim_bank_a), F5_PTR(void, work->anim_bank_b), FX_QUARTER);
+                work->anim_done = skelanim_step_euler_keyframe(work, RE2_PTR(void, work->anim_bank_a), RE2_PTR(void, work->anim_bank_b), FX_QUARTER);
             }
         }
         if (--work->action_timer == 0) {
@@ -1440,8 +1440,8 @@ void super_tyrant_player_knockback_front(TyrantKnockbackFrontWork *work) {
     case ST_PL_KBF_SLIDE_ANIM:
         super_tyrant_apply_knockback_vel(work, rot);
         {
-            s32 r = skelanim_step_euler_keyframe(work, F5_PTR(void, work->anim_bank_a), F5_PTR(void, work->anim_bank_b), FX_QUARTER);
-            r += skelanim_step_euler_keyframe(work, F5_PTR(void, work->anim_bank_a), F5_PTR(void, work->anim_bank_b), FX_QUARTER);
+            s32 r = skelanim_step_euler_keyframe(work, RE2_PTR(void, work->anim_bank_a), RE2_PTR(void, work->anim_bank_b), FX_QUARTER);
+            r += skelanim_step_euler_keyframe(work, RE2_PTR(void, work->anim_bank_a), RE2_PTR(void, work->anim_bank_b), FX_QUARTER);
             work->routine.b.b2 += r;
         }
         sv.vz = 0;
@@ -1468,8 +1468,8 @@ void super_tyrant_player_knockback_front(TyrantKnockbackFrontWork *work) {
         sndmgr_queue_sfx_3d(ST_SFX_PL_WALL_SLAM, &work->pos_x);
     case ST_PL_KBF_WALL_SLAM_ANIM:
         {
-            s32 r = skelanim_step_euler_keyframe(work, F5_PTR(void, work->anim_bank_a), F5_PTR(void, work->anim_bank_b), FX_QUARTER);
-            r += skelanim_step_euler_keyframe(work, F5_PTR(void, work->anim_bank_a), F5_PTR(void, work->anim_bank_b), FX_QUARTER);
+            s32 r = skelanim_step_euler_keyframe(work, RE2_PTR(void, work->anim_bank_a), RE2_PTR(void, work->anim_bank_b), FX_QUARTER);
+            r += skelanim_step_euler_keyframe(work, RE2_PTR(void, work->anim_bank_a), RE2_PTR(void, work->anim_bank_b), FX_QUARTER);
             if (r != 0) {
                 work->routine.b.b2++;
             }
@@ -1480,7 +1480,7 @@ void super_tyrant_player_knockback_front(TyrantKnockbackFrontWork *work) {
         work->action_timer = 0;
         work->routine.b.b2++;
     case ST_PL_KBF_DOWN_STRUGGLE:
-        skelanim_step_euler_keyframe(work, F5_PTR(void, work->anim_bank_a), F5_PTR(void, work->anim_bank_b), ST_SKEL_STEP_BLEND_QUARTER);
+        skelanim_step_euler_keyframe(work, RE2_PTR(void, work->anim_bank_a), RE2_PTR(void, work->anim_bank_b), ST_SKEL_STEP_BLEND_QUARTER);
         {
             s32 d = actor_check_struggle_input() * 5 + 1;
             work->action_timer -= d;
@@ -1494,14 +1494,14 @@ void super_tyrant_player_knockback_front(TyrantKnockbackFrontWork *work) {
         work->invuln_flags = 0;
         work->routine.b.b2++;
     case ST_PL_KBF_GETUP_ANIM:
-        if (skelanim_step_euler_keyframe(work, F5_PTR(void, work->anim_bank_a), F5_PTR(void, work->anim_bank_b), FX_QUARTER) != 0) {
+        if (skelanim_step_euler_keyframe(work, RE2_PTR(void, work->anim_bank_a), RE2_PTR(void, work->anim_bank_b), FX_QUARTER) != 0) {
             work->routine.b.b2 = ST_PL_KBF_STAND_BLEND;
             work->anim_state = ST_PL_ANIM_STAND_BLEND;
         }
         break;
     case ST_PL_KBF_STAND_BLEND:
-        if (skelanim_step_euler_keyframe(work, F5_PTR(void, work->stand_anim_a), F5_PTR(void, work->stand_anim_b), ST_SKEL_STEP_BLEND_QUARTER) != 0 ||
-            skelanim_step_euler_keyframe(work, F5_PTR(void, work->stand_anim_a), F5_PTR(void, work->stand_anim_b), ST_SKEL_STEP_BLEND_QUARTER) != 0) {
+        if (skelanim_step_euler_keyframe(work, RE2_PTR(void, work->stand_anim_a), RE2_PTR(void, work->stand_anim_b), ST_SKEL_STEP_BLEND_QUARTER) != 0 ||
+            skelanim_step_euler_keyframe(work, RE2_PTR(void, work->stand_anim_a), RE2_PTR(void, work->stand_anim_b), ST_SKEL_STEP_BLEND_QUARTER) != 0) {
             work->routine.b.b2 = ST_PL_KBF_DONE;
         }
         break;
@@ -1515,7 +1515,7 @@ void super_tyrant_player_knockback_back(TyrantKnockbackBackWork *work) {
     s32 r;
     u16 attacker_yaw;
 
-    attacker_yaw = F5_PTR_GET(work->attacker, TyrantKnockbackBackWork)->rot_y;
+    attacker_yaw = RE2_PTR_GET(work->attacker, TyrantKnockbackBackWork)->rot_y;
     switch (work->routine.b.b2) {
     case ST_PL_KBB_INIT:
         sndmgr_queue_sfx_3d(ST_SFX_PL_KB_IMPACT, work->pos);
@@ -1529,7 +1529,7 @@ void super_tyrant_player_knockback_back(TyrantKnockbackBackWork *work) {
         work->turn_active = 1;
     case ST_PL_KBB_LAUNCH:
         super_tyrant_apply_knockback_vel(work, (s16)attacker_yaw);
-        work->routine.b.b2 += skelanim_step_euler_keyframe(work, F5_PTR(void, work->anim_bank_a), F5_PTR(void, work->anim_bank_b), FX_QUARTER);
+        work->routine.b.b2 += skelanim_step_euler_keyframe(work, RE2_PTR(void, work->anim_bank_a), RE2_PTR(void, work->anim_bank_b), FX_QUARTER);
         if (--work->decel_timer > 0) {
             work->vel_x -= ST_PL_KBB_DECEL_EARLY;
         } else {
@@ -1545,16 +1545,16 @@ void super_tyrant_player_knockback_back(TyrantKnockbackBackWork *work) {
         work->invuln_flags = 0;
         work->routine.b.b2 += 1;
     case ST_PL_KBB_GETUP_ANIM:
-        r = skelanim_step_euler_keyframe(work, F5_PTR(void, work->anim_bank_a), F5_PTR(void, work->anim_bank_b), FX_QUARTER);
-        r += skelanim_step_euler_keyframe(work, F5_PTR(void, work->anim_bank_a), F5_PTR(void, work->anim_bank_b), FX_QUARTER);
+        r = skelanim_step_euler_keyframe(work, RE2_PTR(void, work->anim_bank_a), RE2_PTR(void, work->anim_bank_b), FX_QUARTER);
+        r += skelanim_step_euler_keyframe(work, RE2_PTR(void, work->anim_bank_a), RE2_PTR(void, work->anim_bank_b), FX_QUARTER);
         if (r != 0) {
             work->anim_state = ST_PL_ANIM_STAND_BLEND;
             work->routine.b.b2 += 1;
         }
         break;
     case ST_PL_KBB_STAND_BLEND:
-        if (skelanim_step_euler_keyframe(work, F5_PTR(void, work->stand_anim_a), F5_PTR(void, work->stand_anim_b), ST_SKEL_STEP_BLEND_QUARTER) != 0 ||
-            skelanim_step_euler_keyframe(work, F5_PTR(void, work->stand_anim_a), F5_PTR(void, work->stand_anim_b), ST_SKEL_STEP_BLEND_QUARTER) != 0) {
+        if (skelanim_step_euler_keyframe(work, RE2_PTR(void, work->stand_anim_a), RE2_PTR(void, work->stand_anim_b), ST_SKEL_STEP_BLEND_QUARTER) != 0 ||
+            skelanim_step_euler_keyframe(work, RE2_PTR(void, work->stand_anim_a), RE2_PTR(void, work->stand_anim_b), ST_SKEL_STEP_BLEND_QUARTER) != 0) {
             work->routine.w = RE2_RTN_MOVE_0;
             work->invuln_flags = 0;
             work->move_flags &= ST_MOVE_FLG_KNOCKBACK_CLR;

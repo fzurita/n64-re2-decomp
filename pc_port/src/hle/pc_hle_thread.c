@@ -1777,7 +1777,7 @@ void pc_hle_token_on_noblock_miss(void)
 }
 
 /* Cooperative host replacement for intentional `for(;;){}` / `loop: goto loop;`
- * idle-until-destroyed epilogues (F5_IDLE_FOREVER in types.h). Releases the
+ * idle-until-destroyed epilogues (RE2_IDLE_FOREVER in types.h). Releases the
  * execution token immediately, fast-forwards quiescence if needed, and exits
  * cleanly the microsecond os_destroy_thread marks the thread destroyed. */
 int pc_hle_self_destroyed(void);
@@ -2725,7 +2725,7 @@ static void *thread_main(void *p)
          * switch this guest pthread onto its pre-allocated <2 GiB stack in
          * [0x20000000, 0x30000000) via pc_fiber_switch (also updating Win64
          * TEB StackBase/StackLimit). Every stack-local address (&reply, etc.)
-         * now fits losslessly in 32-bit F5_PTR_CELL without colliding with the
+         * now fits losslessly in 32-bit RE2_PTR_CELL without colliding with the
          * KSEG0 mirror [0x80000000, 0xC0000000) or truncating >4 GiB VAs. */
         uint64_t parent_ctx[32];
         uint64_t child_ctx[32];

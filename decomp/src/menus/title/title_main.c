@@ -131,7 +131,7 @@ extern s32 g_pad_rumble_stop_req;
 extern s32 g_main_cached_bg0_id;
 extern s32 g_main_cached_bg1_id;
 extern s32 g_pad_menu_mode_stack;
-extern F5_FPTR_CELL(TitleStateFn) k_title_main_state_tbl;
+extern RE2_FPTR_CELL(TitleStateFn) k_title_main_state_tbl;
 extern u8 g_pause_disable_flag;
 extern u8 g_title_return_mode;
 extern s32 g_arena_room_scratch_buf;
@@ -140,7 +140,7 @@ extern TitleTexInfo g_title_extra_tex_info;
 extern s32 g_title_logo_tex_info;
 extern s32 g_title_logo_tex_buf;
 typedef void (*k_title_menu_substate_tbl_PcFn)(void);
-extern F5_FPTR_CELL(k_title_menu_substate_tbl_PcFn) k_title_menu_substate_tbl[];
+extern RE2_FPTR_CELL(k_title_menu_substate_tbl_PcFn) k_title_menu_substate_tbl[];
 extern u8 g_title_substate;
 extern s32 g_title_attract_demo_buf;
 extern s32 g_title_demo_load_ctx;
@@ -202,7 +202,7 @@ void title_main(void) {
         if (g_title_work[0] >= 2U) {
             title_draw_logo();
         }
-        F5_FPTR_GET((&k_title_main_state_tbl)[g_title_work[0]], TitleStateFn)();
+        RE2_FPTR_GET((&k_title_main_state_tbl)[g_title_work[0]], TitleStateFn)();
         task_sleep(1);
     } while (1);
 }
@@ -238,12 +238,12 @@ void title_state_boot(void) {
 }
 
 void title_load_menu_sprites(void) {
-    s32 r = F5_PTR_ADDR(prim_load_rom_tex(F5_PTR(void, g_arena_room_scratch_buf), &g_title_menu_tex_info, TITLE_ROM_ID_MENU_TEX, 1));
+    s32 r = RE2_PTR_ADDR(prim_load_rom_tex(RE2_PTR(void, g_arena_room_scratch_buf), &g_title_menu_tex_info, TITLE_ROM_ID_MENU_TEX, 1));
     g_title_tex_heap_cursor = r;
 }
 
 void title_load_main_graphics(void) {
-    s32 r = F5_PTR_ADDR(prim_load_rom_tex(F5_PTR(void, g_arena_room_scratch_buf), &g_title_menu_tex_info, TITLE_ROM_ID_MENU_TEX, 1));
+    s32 r = RE2_PTR_ADDR(prim_load_rom_tex(RE2_PTR(void, g_arena_room_scratch_buf), &g_title_menu_tex_info, TITLE_ROM_ID_MENU_TEX, 1));
     g_title_extra_tex_info = g_title_menu_tex_info;
     g_title_tex_heap_cursor = r;
     g_title_extra_tex_info.tpage_offset += TITLE_EXTRA_TPAGE_OFS;
@@ -292,7 +292,7 @@ void title_state_init_menu(void) {
 
 void title_state_run_menu(void) {
     prim_reset_rdp_cache();
-    F5_FPTR_GET(k_title_menu_substate_tbl[g_title_substate], k_title_menu_substate_tbl_PcFn)();
+    RE2_FPTR_GET(k_title_menu_substate_tbl[g_title_substate], k_title_menu_substate_tbl_PcFn)();
 }
 
 void title_exit_to_game(void) {
@@ -453,7 +453,7 @@ void title_load_default_save(void) {
 
     raw = g_arena_room_scratch_buf;
     ((TitleSaveGameState *)g_game_state)->scratch_buf = raw;
-    buf = F5_PTR(SaveData, (raw + 7) & ~7);
+    buf = RE2_PTR(SaveData, (raw + 7) & ~7);
     rom_archive_load_entry(TITLE_ROM_ID_DEFAULT_SAVE, buf, 0, &g_title_default_save_load_ctx);
     saved = ((TitleSaveGameState *)g_game_state)->save_data.data[TITLE_SAVE_CONFIG_OFS];
     buf += ((TitleSaveGameState *)g_game_state)->char_slot;
@@ -658,7 +658,7 @@ void title_menu_character(void) {
                 ((TitleMenuWork *)g_title_work)->diff_sel = 0;
             } else {
                 ((TitleMenuWork *)g_title_work)->exit_mode = 1;
-                if (sram_read_header_word(F5_PTR(void, g_gfx_bg_zbuf_scratch_addr)) & 1) {
+                if (sram_read_header_word(RE2_PTR(void, g_gfx_bg_zbuf_scratch_addr)) & 1) {
                     ((TitleMenuWork *)g_title_work)->menu_page = TITLE_PAGE_RANDOMIZER;
                 } else {
                     ((TitleMenuWork *)g_title_work)->menu_page = TITLE_PAGE_VIOLENCE;

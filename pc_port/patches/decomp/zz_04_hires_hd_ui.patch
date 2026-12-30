@@ -11,12 +11,12 @@
 +    }
 +    {
          s32 sub = (s32)(factor * sum);
-         tbl = F5_PTR_GET(F5_PTR_GET(k_camutil_room_lod_bias_ptrs[g->stage_no], F5_PTR_CELL(s8))[g->room_no], s8);
+         tbl = RE2_PTR_GET(RE2_PTR_GET(k_camutil_room_lod_bias_ptrs[g->stage_no], RE2_PTR_CELL(s8))[g->room_no], s8);
          score -= sub;
 --- a/engine/gfx_task.c
 +++ b/engine/gfx_task.c
 @@ -724,6 +724,15 @@
-         _g->w1 = F5_PTR_ADDR(&k_gfx_dl_rdp_init_2d);
+         _g->w1 = RE2_PTR_ADDR(&k_gfx_dl_rdp_init_2d);
      }
      {
 +        extern s32 pc_hd_ui_enabled(void);
@@ -35,7 +35,7 @@
 +++ b/engine/gfx_prim2d.c
 @@ -715,6 +715,12 @@
              }
-             EMIT(gdl, GBI_CMD_DL, F5_PTR_ADDR(k_prim2d_dl_setup_fast));
+             EMIT(gdl, GBI_CMD_DL, RE2_PTR_ADDR(k_prim2d_dl_setup_fast));
          }
 +        {
 +            extern s32 pc_hd_ui_enabled(void);
@@ -49,7 +49,7 @@
 @@ -930,6 +936,12 @@
              g_prim2d_pipe_synced = 1;
          }
-         GBI(dl, GBI_CMD_DL, F5_PTR_ADDR(k_prim2d_dl_setup_fast));
+         GBI(dl, GBI_CMD_DL, RE2_PTR_ADDR(k_prim2d_dl_setup_fast));
 +    }
 +    {
 +        extern s32 pc_hd_ui_enabled(void);

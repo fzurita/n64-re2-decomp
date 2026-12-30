@@ -23,25 +23,25 @@
 #define A_BUTTON      0x8000
 
 /* Factor 5 virtual analog-stick directional bits (pad_buttons_and_sticks_read) */
-#define F5_STICK_DOWN   0x00100000
-#define F5_STICK_UP     0x00200000
-#define F5_STICK_RIGHT  0x00400000
-#define F5_STICK_LEFT   0x00800000
+#define RE2_STICK_DOWN   0x00100000
+#define RE2_STICK_UP     0x00200000
+#define RE2_STICK_RIGHT  0x00400000
+#define RE2_STICK_LEFT   0x00800000
 
 /* Factor 5 analog-stick axis selector IDs in CtrlCfg */
-#define F5_PAD_AXIS_X   0x00010000
-#define F5_PAD_AXIS_Y   0x00020000
+#define RE2_PAD_AXIS_X   0x00010000
+#define RE2_PAD_AXIS_Y   0x00020000
 
 /* Combined D-pad + analog-stick directional & UI navigation masks */
-#define F5_PAD_UP_ANY     (F5_STICK_UP | U_JPAD)                     /* 0x00200800 */
-#define F5_PAD_DOWN_ANY   (F5_STICK_DOWN | D_JPAD)                   /* 0x00100400 */
-#define F5_PAD_LEFT_ANY   (F5_STICK_LEFT | L_JPAD)                   /* 0x00800200 */
-#define F5_PAD_RIGHT_ANY  (F5_STICK_RIGHT | R_JPAD)                  /* 0x00400100 */
-#define F5_PAD_HORIZ_ANY  (F5_PAD_LEFT_ANY | F5_PAD_RIGHT_ANY)       /* 0x00C00300 */
-#define F5_PAD_NEXT_ANY   (F5_PAD_RIGHT_ANY | F5_PAD_DOWN_ANY)       /* 0x00500500 */
-#define F5_PAD_PREV_ANY   (F5_PAD_LEFT_ANY | F5_PAD_UP_ANY)          /* 0x00A00A00 */
+#define RE2_PAD_UP_ANY     (RE2_STICK_UP | U_JPAD)                     /* 0x00200800 */
+#define RE2_PAD_DOWN_ANY   (RE2_STICK_DOWN | D_JPAD)                   /* 0x00100400 */
+#define RE2_PAD_LEFT_ANY   (RE2_STICK_LEFT | L_JPAD)                   /* 0x00800200 */
+#define RE2_PAD_RIGHT_ANY  (RE2_STICK_RIGHT | R_JPAD)                  /* 0x00400100 */
+#define RE2_PAD_HORIZ_ANY  (RE2_PAD_LEFT_ANY | RE2_PAD_RIGHT_ANY)       /* 0x00C00300 */
+#define RE2_PAD_NEXT_ANY   (RE2_PAD_RIGHT_ANY | RE2_PAD_DOWN_ANY)       /* 0x00500500 */
+#define RE2_PAD_PREV_ANY   (RE2_PAD_LEFT_ANY | RE2_PAD_UP_ANY)          /* 0x00A00A00 */
 
-#define F5_PAD_CONFIRM    (A_BUTTON | START_BUTTON)                  /* 0x00009000 */
-#define F5_PAD_ACCEPT_ANY (A_BUTTON | B_BUTTON | START_BUTTON)       /* 0x0000D000 */
+#define RE2_PAD_CONFIRM    (A_BUTTON | START_BUTTON)                  /* 0x00009000 */
+#define RE2_PAD_ACCEPT_ANY (A_BUTTON | B_BUTTON | START_BUTTON)       /* 0x0000D000 */
 
 #endif /* RE2_N64_PAD_H */

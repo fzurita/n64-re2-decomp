@@ -145,7 +145,7 @@ typedef struct {
             u16 prev_col_z;
         } bg;
     } u;
-    F5_PTR_CELL(void) standing_omodel;
+    RE2_PTR_CELL(void) standing_omodel;
     s32 count;
 } OmodelActorWork;
 typedef struct {
@@ -201,30 +201,30 @@ typedef struct {
     } v[3];
 } OmodelShatterVtx;
 typedef struct {
-    F5_PTR_CELL(void) verts;
+    RE2_PTR_CELL(void) verts;
     u8 pad04[10];
     s16 vtx_count;
 } OmodelMeshPrim;
 typedef struct {
     u32 flags;
-    F5_PTR_CELL(OmodelMeshPrim) active_prim;
-    F5_PTR_CELL(OmodelMeshPrim) base_prim;
+    RE2_PTR_CELL(OmodelMeshPrim) active_prim;
+    RE2_PTR_CELL(OmodelMeshPrim) base_prim;
 } OmodelMeshHdr;
 typedef struct OmodelModelHdr {
     s32 count;
     u32 pad4;
-    F5_PTR_CELL(void) meshes;
+    RE2_PTR_CELL(void) meshes;
 } OmodelModelHdr;
 typedef struct {
     u8 pad0[0x40];
     s32 tex_handle_a;
     s32 tex_handle_b;
     s32 vtx_buf;
-    F5_PTR_CELL(OmodelModelHdr) model_hdr;
+    RE2_PTR_CELL(OmodelModelHdr) model_hdr;
     u8 pad50[0xC];
     u16 mesh_id_a;
     u16 mesh_id_b;
-    F5_PTR_CELL(void) mesh_ptr;
+    RE2_PTR_CELL(void) mesh_ptr;
     s32 mesh_flags;
 } OmodelInitDesc;
 typedef struct {
@@ -256,17 +256,17 @@ typedef struct {
     u8 pad_04[0x5C];
     s32 tint_color;
     u8 pad_64[0x34];
-    F5_PTR_CELL(void) standing_omodel;
+    RE2_PTR_CELL(void) standing_omodel;
     u8 pad_9C[0xC];
     s32 part_tex_a;
     s32 part_tex_b;
     s32 part_vtx_buf;
-    F5_PTR_CELL(OmodelModelHdr) part_model_hdr;
+    RE2_PTR_CELL(OmodelModelHdr) part_model_hdr;
     u8 pad_B8[0xC];
     u16 part_mesh_id_a;
     u16 part_mesh_id_b;
     union {
-        F5_PTR_CELL(void) ptr;
+        RE2_PTR_CELL(void) ptr;
         u16 climb_yaw;
     } part_mesh_ptr;
     s32 part_mesh_flags;
@@ -313,15 +313,15 @@ typedef struct OmodelWork {
     u8 part_work[0x40];
     union {
         s32 tex_handle_a;
-        F5_PTR_CELL(F5_PTR_CELL(u16)) tex_palette_ptr;
+        RE2_PTR_CELL(RE2_PTR_CELL(u16)) tex_palette_ptr;
     } tex_a;
     s32 tex_handle_b;
     s32 vtx_buf;
-    F5_PTR_CELL(OmodelModelHdr) model_hdr;
+    RE2_PTR_CELL(OmodelModelHdr) model_hdr;
     u8 pad_C8[0xC];
     u16 mesh_id_a;
     u16 mesh_id_b;
-    F5_PTR_CELL(void) mesh_ptr;
+    RE2_PTR_CELL(void) mesh_ptr;
     s32 mesh_flags;
     u8 pad_E0[0x40];
     OmodelColBox box;
@@ -338,11 +338,11 @@ typedef struct OmodelWork {
     OmodelPart part;
     u8 pad_328[0x38];
     s32 uv_scroll_enabled;
-    F5_PTR_CELL(OmodelUvScrollCfg) uv_scroll_cfg;
+    RE2_PTR_CELL(OmodelUvScrollCfg) uv_scroll_cfg;
 } OmodelWork;
 typedef struct {
     u8 pad_0[0x1828C];
-    F5_PTR_CELL(F5_PTR_CELL(OmodelWork)) actor_list_end;
+    RE2_PTR_CELL(RE2_PTR_CELL(OmodelWork)) actor_list_end;
     u8 pad_18290[0x19A5C - 0x18290];
     s32 sys_flags_a;
     s32 sys_flags_b;
@@ -354,12 +354,12 @@ typedef struct {
     u8 pad_19C23[0x19C70 - 0x19C23];
     u16 player_anim_flags;
     u8 pad_19C72[0x19D00 - 0x19C72];
-    F5_PTR_CELL(OmodelWork) player_standing_omodel;
+    RE2_PTR_CELL(OmodelWork) player_standing_omodel;
     u8 pad_19D04[0x38];
-    F5_PTR_CELL(OmodelWork) enemy_ptr_list[32];
+    RE2_PTR_CELL(OmodelWork) enemy_ptr_list[32];
     u8 pad_19DBC[0x1A248 - 0x19DBC];
     OmodelWork omodel_array[32];
-    F5_PTR_CELL(OmodelWork) omodel_end;
+    RE2_PTR_CELL(OmodelWork) omodel_end;
 } OmodelUpdateGameState;
 
 extern s32 g_omodel_actor_hit_flag;
@@ -414,7 +414,7 @@ extern void t64rq_bind_primary_tex_variant(void *, void *, s32);
 extern void camutil_extract_euler_angles(s32 *, void *, void *, Vec3s *);
 extern u8 g_game_state[];
 extern u8 g_omodel_array[];
-extern F5_PTR_CELL(void) g_actor_ptr_list[];
+extern RE2_PTR_CELL(void) g_actor_ptr_list[];
 extern u8 g_player_actor[];
 extern u32 g_sca_query_hit_flags;
 extern OmodelClampVec4 k_omodel_clamp_default_vec;
@@ -546,10 +546,10 @@ exit_outer:
 s32 col_point_vs_actors(Vec3s *pos, s32 radius, s32 half_h) {
 
     Re2GameState *g = (Re2GameState *)g_game_state;
-    F5_PTR_CELL(OmodelActorWork) *pp = g->target_actor_ptrs;
+    RE2_PTR_CELL(OmodelActorWork) *pp = g->target_actor_ptrs;
 
-    while (pp != F5_PTR_GET(g->enemy_list_end, F5_PTR_CELL(OmodelActorWork))) {
-        OmodelActorWork *ent = F5_PTR_GET(*pp, OmodelActorWork);
+    while (pp != RE2_PTR_GET(g->enemy_list_end, RE2_PTR_CELL(OmodelActorWork))) {
+        OmodelActorWork *ent = RE2_PTR_GET(*pp, OmodelActorWork);
         if (ent->flags & 1) {
             if (!(ent->flags & 2)) {
                 OmodelColBox *box = ent->u.col;
@@ -629,7 +629,7 @@ void col_update_actor_cylinders(OmodelActorWork *actor, Re2Vec *base_pos) {
         sv.vy = y;
         gte_rot_matrix_yxz(&sv, &mat);
         if (actor->flags & COL_FLAG_HAS_PARENT_MTX) {
-            gte_mtx_mul_inplace(F5_PTR(void, actor->parent_mtx), &mat);
+            gte_mtx_mul_inplace(RE2_PTR(void, actor->parent_mtx), &mat);
         }
         sv.vx = p->ofs_x;
         sv.vy = p->ofs_y;
@@ -647,12 +647,12 @@ void col_update_actor_cylinders(OmodelActorWork *actor, Re2Vec *base_pos) {
 
 void col_resolve_actor_all(OmodelActorWork *actor) {
 
-    F5_PTR_CELL(OmodelActorWork) *p;
+    RE2_PTR_CELL(OmodelActorWork) *p;
 
     col_update_actor_cylinders(actor, (Re2Vec *)&actor->x);
     actor->last_hit_actor = INVALID_IDX_U8;
-    for (p = (F5_PTR_CELL(OmodelActorWork) *)g_actor_ptr_list; p != F5_PTR_GET(((Re2GameState *)g_game_state)->enemy_list_end, F5_PTR_CELL(OmodelActorWork)); p++) {
-        OmodelActorWork *o = F5_PTR_GET(*p, OmodelActorWork);
+    for (p = (RE2_PTR_CELL(OmodelActorWork) *)g_actor_ptr_list; p != RE2_PTR_GET(((Re2GameState *)g_game_state)->enemy_list_end, RE2_PTR_CELL(OmodelActorWork)); p++) {
+        OmodelActorWork *o = RE2_PTR_GET(*p, OmodelActorWork);
         if (actor != o && (o->flags & 1)) {
             col_actor_vs_actor(o, actor);
         }
@@ -661,7 +661,7 @@ void col_resolve_actor_all(OmodelActorWork *actor) {
 
 void col_resolve_actor_mask(OmodelActorWork *actor) {
 
-    F5_PTR_CELL(OmodelActorWork) *p;
+    RE2_PTR_CELL(OmodelActorWork) *p;
     u32 bit;
     u16 flags;
 
@@ -669,8 +669,8 @@ void col_resolve_actor_mask(OmodelActorWork *actor) {
     bit = S16_SIGN_BIT;
     actor->last_hit_actor = INVALID_IDX_U8;
     flags = 0;
-    for (p = (F5_PTR_CELL(OmodelActorWork) *)g_actor_ptr_list; p != F5_PTR_GET(((Re2GameState *)g_game_state)->enemy_list_end, F5_PTR_CELL(OmodelActorWork)); p++) {
-        OmodelActorWork *o = F5_PTR_GET(*p, OmodelActorWork);
+    for (p = (RE2_PTR_CELL(OmodelActorWork) *)g_actor_ptr_list; p != RE2_PTR_GET(((Re2GameState *)g_game_state)->enemy_list_end, RE2_PTR_CELL(OmodelActorWork)); p++) {
+        OmodelActorWork *o = RE2_PTR_GET(*p, OmodelActorWork);
         if (actor != o && (o->flags & 1) && col_actor_vs_actor(o, actor) != 0) {
             flags |= bit;
         }
@@ -682,7 +682,7 @@ void col_resolve_actor_mask(OmodelActorWork *actor) {
 void col_check_actor_bg(OmodelActorWork *actor, s32 col_mask) {
 
     actor->u.bg.bg_hit_flags = 0;
-    if (!(actor->flags & 8) && (F5_PTR_GET(actor->standing_omodel, void) == NULL)) {
+    if (!(actor->flags & 8) && (RE2_PTR_GET(actor->standing_omodel, void) == NULL)) {
         actor->flags &= ~COL_FLAG_BG_HIT_CLEAR;
         actor->u.bg.bg_hit_flags = sca_check_actor_collision(&actor->u.bg.primary, actor->u.bg.primary.half_x, 1 << actor->u.bg.floor_no, col_mask | SCA_COL_FLAG_ACTOR_BG);
         actor->u.bg.bg_hit_type = ((Re2GameState *)g_game_state)->sca_hit_box;
@@ -864,7 +864,7 @@ s32 col_omodel_vs_omodel(OmodelWork *omodel_a, OmodelWork *omodel_b) {
             ny += sy;
         }
         omodel_b->pos_y.w = ny;
-        if ((F5_PTR_ADDR(omodel_b) << 1) & 1U) { omodel_b->pos_x.w = ytmp + a0_134 + omodel_a->pos_x.w + omodel_a->pos_y.w + omodel_a->pos_z.w + omodel_b->pos_x.w; }
+        if ((RE2_PTR_ADDR(omodel_b) << 1) & 1U) { omodel_b->pos_x.w = ytmp + a0_134 + omodel_a->pos_x.w + omodel_a->pos_y.w + omodel_a->pos_z.w + omodel_b->pos_x.w; }
         return 1;
     }
     c1 = dx * (s32)sz;
@@ -963,9 +963,9 @@ s32 col_pl_check_climb_drop(s32 char_idx) {
                 if (!(g_sca_query_hit_flags & 1)) {
                     if (col_pos_vs_all_actors(&pos, (s32 *)pl) == 0) {
                         if (om != NULL) {
-                            F5_PTR_SET(pl->standing_omodel, Re2OmodelWork, om);
+                            RE2_PTR_SET(pl->standing_omodel, Re2OmodelWork, om);
                         } else {
-                            F5_PTR_SET(pl->standing_omodel, Re2OmodelWork, NULL);
+                            RE2_PTR_SET(pl->standing_omodel, Re2OmodelWork, NULL);
                         }
                         pl->routine.sbytes.routine_1 = 8;
                         pl->routine.sbytes.routine_3 = 0;
@@ -989,10 +989,10 @@ s32 col_pl_check_climb_drop(s32 char_idx) {
     }
     flg = sca_check_actor_collision(&pos, 0, 1 << pl->floor_no, pl->type << 8) & 4;
     if (pos.y > pl->pos_y.w) {
-        if (flg != 0 || F5_PTR_GET(pl->standing_omodel, Re2OmodelWork) != NULL) {
-            for (om2 = (Re2OmodelWork *)g_omodel_array; om2 < F5_PTR_GET(((Re2GameState *)g_game_state)->omodel_end, Re2OmodelWork); om2++) {
+        if (flg != 0 || RE2_PTR_GET(pl->standing_omodel, Re2OmodelWork) != NULL) {
+            for (om2 = (Re2OmodelWork *)g_omodel_array; om2 < RE2_PTR_GET(((Re2GameState *)g_game_state)->omodel_end, Re2OmodelWork); om2++) {
                 if (om2->flags & 1) {
-                    if (!(om2->flags & 2) && om2 != F5_PTR_GET(pl->standing_omodel, Re2OmodelWork)) {
+                    if (!(om2->flags & 2) && om2 != RE2_PTR_GET(pl->standing_omodel, Re2OmodelWork)) {
                         if (col_point_vs_omodel(&pos, (Re2OmodelWork *)om2, pl->col_size_x, 1) != 0) {
                             return 0;
                         }
@@ -1008,8 +1008,8 @@ s32 col_pl_check_climb_drop(s32 char_idx) {
                 }
             }
             if (col_pos_vs_all_actors(&pos, (s32 *)pl) == 0) {
-                if (F5_PTR_GET(pl->standing_omodel, Re2OmodelWork) != NULL) {
-                    F5_PTR_SET(pl->standing_omodel, Re2OmodelWork, NULL);
+                if (RE2_PTR_GET(pl->standing_omodel, Re2OmodelWork) != NULL) {
+                    RE2_PTR_SET(pl->standing_omodel, Re2OmodelWork, NULL);
                 }
                 pl->routine.sbytes.routine_1 = 8;
                 pl->routine.sbytes.routine_2 = 2;
@@ -1049,7 +1049,7 @@ s32 col_em_check_climb_drop(OmodelWork *actor) {
     }
 
     if ((hit & 2) && actor->floor_no < COL_MAX_FLOOR_NO && v.y.l >= (s16)sca_query_floor_ceil_y(&v, actor->box.radius, actor->col_mask_hi << 8, 0) && !(g_sca_query_hit_flags & 1) && col_pos_vs_all_actors(&v, (s32 *)actor) == 0) {
-        if ((((Re2GameState *)g_game_state)->status_flg & SYS_FLAG_PARTNER_ACTIVE) && actor == F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], OmodelWork)) {
+        if ((((Re2GameState *)g_game_state)->status_flg & SYS_FLAG_PARTNER_ACTIVE) && actor == RE2_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], OmodelWork)) {
             actor->render_flags.bytes.routine_1 = 8;
         } else if (actor->render_flags.bytes.routine_1 == 4) {
             actor->render_flags.bytes.routine_1 = EM_SUB_CLIMB_WALK;
@@ -1080,9 +1080,9 @@ s32 col_em_check_climb_drop(OmodelWork *actor) {
     }
 
     if (v.y.l > actor->pos_y.w && (hit & 4)) {
-        for (p = (OmodelWork *)g_omodel_array; p < F5_PTR_GET(((Re2GameState *)g_game_state)->omodel_end, OmodelWork); p++) {
+        for (p = (OmodelWork *)g_omodel_array; p < RE2_PTR_GET(((Re2GameState *)g_game_state)->omodel_end, OmodelWork); p++) {
             if (p->flags & 1) {
-                if (!(p->flags & 2) && (void *)p != F5_PTR_GET(actor->part.standing_omodel, void)) {
+                if (!(p->flags & 2) && (void *)p != RE2_PTR_GET(actor->part.standing_omodel, void)) {
                     s16 old_y;
                     if (col_point_vs_omodel((Vec3i *)&v, (Re2OmodelWork *)p, actor->box.radius, 1) != 0) {
                         return 0;
@@ -1097,7 +1097,7 @@ s32 col_em_check_climb_drop(OmodelWork *actor) {
             }
         }
         if (col_pos_vs_all_actors(&v, (s32 *)actor) == 0) {
-            if ((((Re2GameState *)g_game_state)->status_flg & SYS_FLAG_PARTNER_ACTIVE) && actor == F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], OmodelWork)) {
+            if ((((Re2GameState *)g_game_state)->status_flg & SYS_FLAG_PARTNER_ACTIVE) && actor == RE2_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], OmodelWork)) {
                 actor->render_flags.bytes.routine_1 = 8;
             } else if (actor->render_flags.bytes.routine_1 == 4) {
                 actor->render_flags.bytes.routine_1 = EM_SUB_DROP_WALK;
@@ -1107,7 +1107,7 @@ s32 col_em_check_climb_drop(OmodelWork *actor) {
             actor->render_flags.sbytes.routine_2 = 2;
 ret1:
             actor->render_flags.sbytes.routine_3 = 0;
-            if ((F5_PTR_ADDR(actor) << 1) & 1U) {
+            if ((RE2_PTR_ADDR(actor) << 1) & 1U) {
                 actor->render_flags.sbytes.routine_3 = 1;
             }
             actor->part.part_mesh_ptr.climb_yaw = actor->yaw.u;
@@ -1163,8 +1163,8 @@ Re2OmodelWork *col_find_climb_omodel(Re2OmodelWork *actor) {
 
     Re2OmodelWork *p;
 
-    for (p = (Re2OmodelWork *)g_omodel_array; p < F5_PTR_GET(((Re2GameState *)g_game_state)->omodel_end, Re2OmodelWork); p++) {
-        if ((p->flags & OMODEL_FLAG_CLIMBABLE_ACT) == OMODEL_FLAG_CLIMBABLE_ACT && actor->floor_no == p->floor_no && F5_PTR_GET(actor->standing_omodel, struct Re2OmodelWork) != p && col_check_climb_contact((OmodelWork *)actor, (OmodelWork *)p) != 0) {
+    for (p = (Re2OmodelWork *)g_omodel_array; p < RE2_PTR_GET(((Re2GameState *)g_game_state)->omodel_end, Re2OmodelWork); p++) {
+        if ((p->flags & OMODEL_FLAG_CLIMBABLE_ACT) == OMODEL_FLAG_CLIMBABLE_ACT && actor->floor_no == p->floor_no && RE2_PTR_GET(actor->standing_omodel, struct Re2OmodelWork) != p && col_check_climb_contact((OmodelWork *)actor, (OmodelWork *)p) != 0) {
             return p;
         }
     }
@@ -1197,8 +1197,8 @@ void col_clamp_on_omodel(OmodelWork *actor, OmodelWork *omodel) {
         return;
     }
     b0 = &actor->box;
-    F5_PTR_SET(actor->part.standing_omodel, void, col_find_standing_omodel((Re2Actor *)actor, b0));
-    if (F5_PTR_GET(actor->part.standing_omodel, OmodelWork) != omodel) {
+    RE2_PTR_SET(actor->part.standing_omodel, void, col_find_standing_omodel((Re2Actor *)actor, b0));
+    if (RE2_PTR_GET(actor->part.standing_omodel, OmodelWork) != omodel) {
         return;
     }
     b1 = &omodel->box;
@@ -1221,7 +1221,7 @@ void col_clamp_on_omodel(OmodelWork *actor, OmodelWork *omodel) {
     }
     if (out_flags & 1) {
         p = (OmodelWork *)g_omodel_array;
-        while (p < F5_PTR_GET(((Re2GameState *)g_game_state)->omodel_end, OmodelWork)) {
+        while (p < RE2_PTR_GET(((Re2GameState *)g_game_state)->omodel_end, OmodelWork)) {
             OmodelColBox *pb;
             if (p == omodel) {
                 goto next_p_1;
@@ -1302,7 +1302,7 @@ void col_clamp_on_omodel(OmodelWork *actor, OmodelWork *omodel) {
     }
     if (out_flags & 2) {
         p = (OmodelWork *)g_omodel_array;
-        while (p < F5_PTR_GET(((Re2GameState *)g_game_state)->omodel_end, OmodelWork)) {
+        while (p < RE2_PTR_GET(((Re2GameState *)g_game_state)->omodel_end, OmodelWork)) {
             OmodelColBox *pb;
             if (p == omodel) {
                 goto next_p_2;
@@ -1409,7 +1409,7 @@ void col_clamp_on_omodel(OmodelWork *actor, OmodelWork *omodel) {
         actor->pos_z.w = new_z;
         b0->z.w += new_z - old_z;
     }
-    F5_PTR_SET(actor->part.standing_omodel, void, col_find_standing_omodel((Re2Actor *)actor, b0));
+    RE2_PTR_SET(actor->part.standing_omodel, void, col_find_standing_omodel((Re2Actor *)actor, b0));
 }
 
 void col_clamp_omodel_x(OmodelWork *actor, OmodelColBox *box_obj, s32 dx, s32 limit_x) {
@@ -1428,7 +1428,7 @@ void col_clamp_omodel_x(OmodelWork *actor, OmodelColBox *box_obj, s32 dx, s32 li
     }
     actor->pos_x.w = new_x;
     box->x.w += new_x - old_x;
-    F5_PTR_SET(actor->part.standing_omodel, void, col_find_standing_omodel((Re2Actor *)actor, box));
+    RE2_PTR_SET(actor->part.standing_omodel, void, col_find_standing_omodel((Re2Actor *)actor, box));
 }
 
 void col_clamp_omodel_z(OmodelWork *actor, OmodelColBox *box_obj, s32 dz, s32 limit_z) {
@@ -1447,7 +1447,7 @@ void col_clamp_omodel_z(OmodelWork *actor, OmodelColBox *box_obj, s32 dz, s32 li
     }
     actor->pos_z.w = new_z;
     box->z.w += new_z - old_z;
-    F5_PTR_SET(actor->part.standing_omodel, void, col_find_standing_omodel((Re2Actor *)actor, box));
+    RE2_PTR_SET(actor->part.standing_omodel, void, col_find_standing_omodel((Re2Actor *)actor, box));
 }
 
 Re2OmodelWork *col_find_standing_omodel(Re2Actor *actor, OmodelColBox *bounds) {
@@ -1455,7 +1455,7 @@ Re2OmodelWork *col_find_standing_omodel(Re2Actor *actor, OmodelColBox *bounds) {
     Re2OmodelWork *p;
     s32 r, rx, flags;
 
-    for (p = (Re2OmodelWork *)g_omodel_array; p < F5_PTR_GET(((Re2GameState *)g_game_state)->omodel_end, Re2OmodelWork); p++) {
+    for (p = (Re2OmodelWork *)g_omodel_array; p < RE2_PTR_GET(((Re2GameState *)g_game_state)->omodel_end, Re2OmodelWork); p++) {
         if ((p->flags & OMODEL_FLAG_CLIMBABLE_ACT) != OMODEL_FLAG_CLIMBABLE_ACT) {
             continue;
         }
@@ -1476,7 +1476,7 @@ Re2OmodelWork *col_find_standing_omodel(Re2Actor *actor, OmodelColBox *bounds) {
             return p;
         }
     }
-    return F5_PTR_GET(actor->standing_omodel, Re2OmodelWork);
+    return RE2_PTR_GET(actor->standing_omodel, Re2OmodelWork);
 }
 
 void col_pull_inside_omodel(Re2Actor *actor, Re2Actor *omodel, s32 unused_param, u32 max_step) {
@@ -1581,13 +1581,13 @@ s32 col_point_vs_omodel(Vec3i *pos, Re2OmodelWork *omodel, s32 margin_xz, s32 ch
 
 s32 col_pos_vs_all_actors(void *pos_ptr, s32 *self_actor) {
 
-    F5_PTR_CELL(s32) *p;
+    RE2_PTR_CELL(s32) *p;
 
     if (*self_actor & 2) {
         return 0;
     }
-    for (p = (F5_PTR_CELL(s32) *)g_actor_ptr_list; p != F5_PTR_GET(((Re2GameState *)g_game_state)->enemy_list_end, F5_PTR_CELL(s32)); p++) {
-        s32 *e = F5_PTR_GET(*p, s32);
+    for (p = (RE2_PTR_CELL(s32) *)g_actor_ptr_list; p != RE2_PTR_GET(((Re2GameState *)g_game_state)->enemy_list_end, RE2_PTR_CELL(s32)); p++) {
+        s32 *e = RE2_PTR_GET(*p, s32);
         if (self_actor != e && (*e & 1) && col_pos_vs_actor((Vec3i *)pos_ptr, (OmodelActorWork *)self_actor, (OmodelActorWork *)e) != 0) {
             return 1;
         }
@@ -1606,7 +1606,7 @@ OmodelWork *col_pos_find_omodel(Vec3i *pos, OmodelWork *actor) {
     }
     s1 = &actor->box;
     r0 = s1->half_x;
-    for (p = (OmodelWork *)g_omodel_array; p < F5_PTR_GET(((Re2GameState *)g_game_state)->omodel_end, OmodelWork); p++) {
+    for (p = (OmodelWork *)g_omodel_array; p < RE2_PTR_GET(((Re2GameState *)g_game_state)->omodel_end, OmodelWork); p++) {
         s32 px, dy, ry, dx, dz, rx, rz;
         if (p->flags & 2) {
             continue;
@@ -1644,26 +1644,26 @@ void omodel_init_slot(s32 slot_idx, OmodelInitDesc *desc) {
     e->tex_a.tex_handle_a = desc->tex_handle_a;
     e->tex_handle_b = desc->tex_handle_b;
     e->vtx_buf = desc->vtx_buf;
-    F5_PTR_SET(e->model_hdr, OmodelModelHdr, F5_PTR_GET(desc->model_hdr, OmodelModelHdr));
+    RE2_PTR_SET(e->model_hdr, OmodelModelHdr, RE2_PTR_GET(desc->model_hdr, OmodelModelHdr));
     e->mesh_id_a = desc->mesh_id_a;
     e->mesh_id_b = desc->mesh_id_b;
     e->mesh_flags = desc->mesh_flags;
-    F5_PTR_SET(e->mesh_ptr, void, F5_PTR_GET(desc->mesh_ptr, void));
+    RE2_PTR_SET(e->mesh_ptr, void, RE2_PTR_GET(desc->mesh_ptr, void));
 
     e->part.part_tex_a = desc->tex_handle_a;
     e->part.part_tex_b = desc->tex_handle_b;
     e->part.part_vtx_buf = desc->vtx_buf;
-    F5_PTR_SET(e->part.part_model_hdr, OmodelModelHdr, F5_PTR_GET(desc->model_hdr, OmodelModelHdr));
+    RE2_PTR_SET(e->part.part_model_hdr, OmodelModelHdr, RE2_PTR_GET(desc->model_hdr, OmodelModelHdr));
     e->part.part_mesh_id_a = desc->mesh_id_a;
     e->part.part_mesh_id_b = desc->mesh_id_b;
     e->part.part_mesh_flags = desc->mesh_flags;
-    F5_PTR_SET(e->part.part_mesh_ptr.ptr, void, F5_PTR_GET(desc->mesh_ptr, void));
+    RE2_PTR_SET(e->part.part_mesh_ptr.ptr, void, RE2_PTR_GET(desc->mesh_ptr, void));
 
-    if (F5_PTR_GET(e->model_hdr, OmodelModelHdr) != NULL) {
-        F5_PTR_SET(e->part.part_mesh_ptr.ptr, void, F5_PTR_GET(F5_PTR_GET(e->model_hdr, OmodelModelHdr)->meshes, OmodelMeshHdr));
-        ((Re2GameState *)g_game_state)->morph_pool_ptr = F5_PTR_ADDR(em_mgr_alloc_mesh_vtx_buf(e->part_work, F5_PTR(void, ((Re2GameState *)g_game_state)->morph_pool_ptr)));
+    if (RE2_PTR_GET(e->model_hdr, OmodelModelHdr) != NULL) {
+        RE2_PTR_SET(e->part.part_mesh_ptr.ptr, void, RE2_PTR_GET(RE2_PTR_GET(e->model_hdr, OmodelModelHdr)->meshes, OmodelMeshHdr));
+        ((Re2GameState *)g_game_state)->morph_pool_ptr = RE2_PTR_ADDR(em_mgr_alloc_mesh_vtx_buf(e->part_work, RE2_PTR(void, ((Re2GameState *)g_game_state)->morph_pool_ptr)));
     } else {
-        F5_PTR_SET(e->part.part_mesh_ptr.ptr, void, NULL);
+        RE2_PTR_SET(e->part.part_mesh_ptr.ptr, void, NULL);
     }
 
     {
@@ -1678,10 +1678,10 @@ void omodel_init_slot(s32 slot_idx, OmodelInitDesc *desc) {
     e->part.part_tex_b = tex_b;
     p = k_omodel_slot_preset_table;
     key = (((u16)((Re2GameState *)g_game_state)->stage_no + 1) << 12) + ((u16)((Re2GameState *)g_game_state)->room_no * OMODEL_CUTS_PER_ROOM);
-    F5_PTR_SET(e->uv_scroll_cfg, OmodelUvScrollCfg, NULL);
+    RE2_PTR_SET(e->uv_scroll_cfg, OmodelUvScrollCfg, NULL);
     while (p[0] != -1) {
         if (p[0] == key && slot_idx == p[1]) {
-            F5_PTR_SET(e->uv_scroll_cfg, OmodelUvScrollCfg, (OmodelUvScrollCfg *)&p[2]);
+            RE2_PTR_SET(e->uv_scroll_cfg, OmodelUvScrollCfg, (OmodelUvScrollCfg *)&p[2]);
             e->char_id = 1;
             break;
         }
@@ -1689,17 +1689,17 @@ void omodel_init_slot(s32 slot_idx, OmodelInitDesc *desc) {
     }
 
     if (e->char_id == 1) {
-        OmodelMeshHdr *sub = F5_PTR_GET(F5_PTR_GET(e->model_hdr, OmodelModelHdr)->meshes, OmodelMeshHdr);
-        OmodelMeshPrim *s0 = F5_PTR_GET(sub->base_prim, OmodelMeshPrim);
+        OmodelMeshHdr *sub = RE2_PTR_GET(RE2_PTR_GET(e->model_hdr, OmodelModelHdr)->meshes, OmodelMeshHdr);
+        OmodelMeshPrim *s0 = RE2_PTR_GET(sub->base_prim, OmodelMeshPrim);
         s32 i;
         OmodelScrollVtx *vp;
 
-        F5_PTR_SET(sub->active_prim, OmodelMeshPrim, s0);
+        RE2_PTR_SET(sub->active_prim, OmodelMeshPrim, s0);
         if (e->vtx_buf != 0) {
-            memcpy(F5_PTR(void, e->vtx_buf), F5_PTR_GET(s0->verts, OmodelScrollVtx), s0->vtx_count * OMODEL_VTX_STRIDE_BYTES);
+            memcpy(RE2_PTR(void, e->vtx_buf), RE2_PTR_GET(s0->verts, OmodelScrollVtx), s0->vtx_count * OMODEL_VTX_STRIDE_BYTES);
         }
         i = s0->vtx_count;
-        vp = F5_PTR_GET(s0->verts, OmodelScrollVtx);
+        vp = RE2_PTR_GET(s0->verts, OmodelScrollVtx);
         while (--i != -1) {
             vp->r = BYTE_MASK;
             vp->g = BYTE_MASK;
@@ -1799,7 +1799,7 @@ void omodel_update_all(void) {
     s32 hit_cnt;
     OmodelWork *hit_obj;
     OmodelWork *p;
-    F5_PTR_CELL(OmodelWork) *ep;
+    RE2_PTR_CELL(OmodelWork) *ep;
 
     if (g->sys_flags_b & SYS_FLAG_B_PAUSE_OMODEL) {
         return;
@@ -1810,7 +1810,7 @@ void omodel_update_all(void) {
     omodel_tex_anim_update();
     omodel_debug_check_noop((s32 *)g_player_actor);
 
-    for (p = g->omodel_array; p != F5_PTR_GET(g->omodel_end, OmodelWork); p++) {
+    for (p = g->omodel_array; p != RE2_PTR_GET(g->omodel_end, OmodelWork); p++) {
         if (p->flags & 1) {
             if (p->char_id == 2) {
                 omodel_tip_fall_update(p);
@@ -1820,14 +1820,14 @@ void omodel_update_all(void) {
             if (g->player_sub_state != 1 && g->player_sub_state != PL_SUB_STATE_PUSH_ALT && g->player_sub_state != 2) {
                 p->push_timer = 0;
             }
-            for (ep = g->enemy_ptr_list; ep != F5_PTR_GET(g->actor_list_end, F5_PTR_CELL(OmodelWork)); ep++) {
-                if (F5_PTR_GET(*ep, OmodelWork)->flags & 1) {
-                    col_actor_vs_omodel((Re2OmodelWork *)F5_PTR_GET(*ep, OmodelWork), (Re2OmodelWork *)p, 0);
+            for (ep = g->enemy_ptr_list; ep != RE2_PTR_GET(g->actor_list_end, RE2_PTR_CELL(OmodelWork)); ep++) {
+                if (RE2_PTR_GET(*ep, OmodelWork)->flags & 1) {
+                    col_actor_vs_omodel((Re2OmodelWork *)RE2_PTR_GET(*ep, OmodelWork), (Re2OmodelWork *)p, 0);
                 }
             }
             if (p->flags & OMODEL_FLAG_AUTO_PUSH) {
                 col_actor_vs_omodel((Re2OmodelWork *)g->player_actor_buf, (Re2OmodelWork *)p, 1);
-            } else if (p != F5_PTR_GET(g->player_standing_omodel, OmodelWork)) {
+            } else if (p != RE2_PTR_GET(g->player_standing_omodel, OmodelWork)) {
                 if (col_actor_vs_omodel((Re2OmodelWork *)g_player_actor, (Re2OmodelWork *)p, 2) != 0) {
                     hit_cnt++;
                     if (g->player_floor_no == p->floor_no) {
@@ -1862,12 +1862,12 @@ void omodel_update_all(void) {
                         goto restore;
                     }
                     hit_cnt = 0;
-                    for (ep = g->enemy_ptr_list; ep != F5_PTR_GET(g->actor_list_end, F5_PTR_CELL(OmodelWork)); ep++) {
-                        if (F5_PTR_GET(*ep, OmodelWork)->flags & 1) {
-                            hit_cnt += col_actor_vs_omodel((Re2OmodelWork *)F5_PTR_GET(*ep, OmodelWork), (Re2OmodelWork *)p, 1);
+                    for (ep = g->enemy_ptr_list; ep != RE2_PTR_GET(g->actor_list_end, RE2_PTR_CELL(OmodelWork)); ep++) {
+                        if (RE2_PTR_GET(*ep, OmodelWork)->flags & 1) {
+                            hit_cnt += col_actor_vs_omodel((Re2OmodelWork *)RE2_PTR_GET(*ep, OmodelWork), (Re2OmodelWork *)p, 1);
                         }
                     }
-                    for (q = g->omodel_array; q != F5_PTR_GET(g->omodel_end, OmodelWork); q++) {
+                    for (q = g->omodel_array; q != RE2_PTR_GET(g->omodel_end, OmodelWork); q++) {
                         if (p != q && (q->flags & 1)) {
                             hit_cnt += col_omodel_vs_omodel(q, p);
                         }
@@ -1892,7 +1892,7 @@ void omodel_update_all(void) {
         }
     }
 
-    for (p = g->omodel_array; p != F5_PTR_GET(g->omodel_end, OmodelWork); p++) {
+    for (p = g->omodel_array; p != RE2_PTR_GET(g->omodel_end, OmodelWork); p++) {
         if (p->flags & 1) {
             col_actor_vs_omodel((Re2OmodelWork *)g->player_actor_buf, (Re2OmodelWork *)p, 0);
         }
@@ -1900,7 +1900,7 @@ void omodel_update_all(void) {
         p->col_prev_z = p->box.z.u.lo;
     }
 
-    if (F5_PTR_GET(g->player_standing_omodel, OmodelWork) == NULL) {
+    if (RE2_PTR_GET(g->player_standing_omodel, OmodelWork) == NULL) {
         g->player_anim_flags &= ~PL_ANIM_FLAG_OMODEL_CLIMB;
     }
 }
@@ -1912,7 +1912,7 @@ void omodel_render_all(void) {
     u32 count;
     s32 stage_room;
     u32 i;
-    count = F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->count;
+    count = RE2_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->count;
     stage_room = ((((Re2GameState *)g_game_state)->stage_no + 1) << 12) | (((Re2GameState *)g_game_state)->room_no << 4) | ((Re2GameState *)g_game_state)->cam_id;
     if (stage_room == ROOM_CUT_FLICKER_5076) {
         g_omodel_flicker_phase = ((u32)g_omodel_flicker_phase < 5U) ? (g_omodel_flicker_phase + 1) : 0;
@@ -1934,7 +1934,7 @@ void omodel_render_all(void) {
             continue;
         }
         if (stage_room == ROOM_CUT_PAL_LERP_615C && g_scd_col_chg_anim_timer != 0 && i == 7) {
-            u16 *p0 = F5_PTR_GET(*F5_PTR_GET(obj->tex_a.tex_palette_ptr, F5_PTR_CELL(u16)), u16);
+            u16 *p0 = RE2_PTR_GET(*RE2_PTR_GET(obj->tex_a.tex_palette_ptr, RE2_PTR_CELL(u16)), u16);
             u16 *p1;
             u16 *p2;
             s32 k;
@@ -1986,8 +1986,8 @@ void omodel_render_all(void) {
         }
         if (obj->char_id == 1) {
             g_t64rq_cur_draw_flags |= 2;
-            if (F5_PTR_GET(obj->model_hdr, OmodelModelHdr) != 0) {
-                OmodelUvScrollCfg *s364 = F5_PTR_GET(obj->uv_scroll_cfg, OmodelUvScrollCfg);
+            if (RE2_PTR_GET(obj->model_hdr, OmodelModelHdr) != 0) {
+                OmodelUvScrollCfg *s364 = RE2_PTR_GET(obj->uv_scroll_cfg, OmodelUvScrollCfg);
                 s32 scroll_flags = s364->scroll_flags;
                 s32 delta = s364->scroll_speed;
                 s32 draw;
@@ -2002,8 +2002,8 @@ void omodel_render_all(void) {
                     s16 *p;
                     s32 n;
                     scroll_flags &= 1;
-                    p = (s16 *)(F5_PTR(u8, obj->vtx_buf) + 8 + (scroll_flags * 2));
-                    n = F5_PTR_GET(F5_PTR_GET(F5_PTR_GET(obj->model_hdr, OmodelModelHdr)->meshes, OmodelMeshHdr)->base_prim, OmodelMeshPrim)->vtx_count;
+                    p = (s16 *)(RE2_PTR(u8, obj->vtx_buf) + 8 + (scroll_flags * 2));
+                    n = RE2_PTR_GET(RE2_PTR_GET(RE2_PTR_GET(obj->model_hdr, OmodelModelHdr)->meshes, OmodelMeshHdr)->base_prim, OmodelMeshPrim)->vtx_count;
                     while (1) {
                         s32 v0, v1, v2;
                         if (n == 0) {
@@ -2035,7 +2035,7 @@ void omodel_render_all(void) {
                 if ((u32)(stage_room - ROOM_CUT_SKIP_BASE_40A0) >= 3U) {
                     if ((stage_room & ROOM_CUT_MASK_ROOM) == ROOM_CUT_FORCE_4080 || stage_room == ROOM_CUT_FORCE_4052 || stage_room == ROOM_CUT_FORCE_4000 ||
                         stage_room == ROOM_CUT_FORCE_400A || stage_room == ROOM_CUT_FORCE_4091 || stage_room == ROOM_CUT_FORCE_40AC ||
-                        geom2d_point_in_quad(&obj->world_pos_x, F5_PTR_GET(g_game_state_hi.cur_cam_quad, void)) != 0 || (obj->flags & OMODEL_FLAG_ALWAYS_DRAW)) {
+                        geom2d_point_in_quad(&obj->world_pos_x, RE2_PTR_GET(g_game_state_hi.cur_cam_quad, void)) != 0 || (obj->flags & OMODEL_FLAG_ALWAYS_DRAW)) {
                         draw = 1;
                     }
                 }
@@ -2049,8 +2049,8 @@ void omodel_render_all(void) {
             }
             g_t64rq_cur_draw_flags &= ~2;
         } else {
-            if (F5_PTR_GET(obj->model_hdr, OmodelModelHdr) != 0 &&
-                (geom2d_point_in_quad(&obj->world_pos_x, F5_PTR_GET(g_game_state_hi.cur_cam_quad, void)) != 0 || (obj->flags & OMODEL_FLAG_ALWAYS_DRAW))) {
+            if (RE2_PTR_GET(obj->model_hdr, OmodelModelHdr) != 0 &&
+                (geom2d_point_in_quad(&obj->world_pos_x, RE2_PTR_GET(g_game_state_hi.cur_cam_quad, void)) != 0 || (obj->flags & OMODEL_FLAG_ALWAYS_DRAW))) {
                 sub = &obj->part;
                 if (stage_room == ROOM_CUT_FLICKER_5076 && i >= 4U && i < 7U) {
                     u32 tex_variant = 3;
@@ -2252,11 +2252,11 @@ void omodel_start_shatter(OmodelWork *omodel) {
     do { do { sub->shatter_yaw = tmp + ANGLE_180; } while (0); } while (0);
     sub->shatter_flags = OMODEL_SHATTER_INIT_FLAGS;
     sub->shatter_vel_y = OMODEL_SHATTER_INIT_VEL_Y;
-    mdl = F5_PTR_GET(sub->part_mesh_ptr.ptr, OmodelModelHdr);
-    mesh = F5_PTR_GET(mdl->meshes, OmodelMeshPrim);
+    mdl = RE2_PTR_GET(sub->part_mesh_ptr.ptr, OmodelModelHdr);
+    mesh = RE2_PTR_GET(mdl->meshes, OmodelMeshPrim);
     if (omodel->vtx_buf == 0 || mesh == NULL) {
         if (mesh != NULL) {
-            F5_PTR_SET(mdl->meshes, void, NULL);
+            RE2_PTR_SET(mdl->meshes, void, NULL);
         }
     } else {
         i = mdl->count;
@@ -2265,7 +2265,7 @@ void omodel_start_shatter(OmodelWork *omodel) {
             if (i == -1) {
                 return;
             }
-            vtx = F5_PTR_GET(mesh->verts, OmodelShatterVtx);
+            vtx = RE2_PTR_GET(mesh->verts, OmodelShatterVtx);
             j = mesh->vtx_count;
             for (;;) {
                 if (j == 0) {

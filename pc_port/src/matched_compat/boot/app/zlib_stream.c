@@ -45,28 +45,28 @@ static void pc_zstream_free(void *opaque, void *addr) {
 }
 
 void *zlib_stream_open_default(Re2ZlibStream *stream) {
-    F5_PTR_SET(stream->zalloc, void, NULL);
-    F5_PTR_SET(stream->zfree, void, NULL);
-    F5_PTR_SET(stream->opaque, void, NULL);
+    RE2_PTR_SET(stream->zalloc, void, NULL);
+    RE2_PTR_SET(stream->zfree, void, NULL);
+    RE2_PTR_SET(stream->opaque, void, NULL);
     if (g_zlib_heap_base == 0) {
         g_zlib_heap_base = g_gfx_bg_zbuf_scratch_addr;
     }
     zlib_alloc_init(g_zlib_heap_base);
-    F5_PTR_SET(stream->in_buf, void, zlib_alloc_block(ZLIB_IN_BUF_SIZE));
+    RE2_PTR_SET(stream->in_buf, void, zlib_alloc_block(ZLIB_IN_BUF_SIZE));
     return stream;
 }
 
 void *zlib_stream_open_at(Re2ZlibStream *stream, s32 heap_base) {
-    F5_PTR_SET(stream->zalloc, void, NULL);
-    F5_PTR_SET(stream->zfree, void, NULL);
-    F5_PTR_SET(stream->opaque, void, NULL);
+    RE2_PTR_SET(stream->zalloc, void, NULL);
+    RE2_PTR_SET(stream->zfree, void, NULL);
+    RE2_PTR_SET(stream->opaque, void, NULL);
     zlib_alloc_init(heap_base);
-    F5_PTR_SET(stream->in_buf, void, zlib_alloc_block(ZLIB_IN_BUF_SIZE));
+    RE2_PTR_SET(stream->in_buf, void, zlib_alloc_block(ZLIB_IN_BUF_SIZE));
     return stream;
 }
 
 void zlib_stream_close(Re2ZlibStream *stream, s32 free_self) {
-    zlib_free_block(F5_PTR_GET(stream->in_buf, void));
+    zlib_free_block(RE2_PTR_GET(stream->in_buf, void));
     if (free_self & 1) {
         arena_free_intsafe(stream);
     }
@@ -77,14 +77,14 @@ s32 zlib_inflate_buffer(Re2ZlibStream *ctx, u32 src_addr, u8 *dst_buf, s32 src_l
     int rc;
 
     ctx->src_addr = src_addr;
-    F5_PTR_SET(ctx->out_cursor, u8, dst_buf);
+    RE2_PTR_SET(ctx->out_cursor, u8, dst_buf);
     ctx->avail_out = ZLIB_IN_BUF_SIZE;
     ctx->z_status = 0;
     ctx->avail_in = 0;
     ctx->eof_flag = 0;
     ctx->total_src_len = src_len;
     ctx->src_rem = src_len;
-    F5_PTR_SET(ctx->next_out, u8, dst_buf);
+    RE2_PTR_SET(ctx->next_out, u8, dst_buf);
 
     memset(&strm, 0, sizeof(strm));
     strm.zalloc = pc_zstream_alloc;
@@ -108,16 +108,16 @@ s32 zlib_inflate_buffer(Re2ZlibStream *ctx, u32 src_addr, u8 *dst_buf, s32 src_l
             if (zlib_refill_input(ctx) == 0) {
                 break;
             }
-            strm.next_in = (Bytef *)F5_PTR_GET(ctx->next_in, u8);
+            strm.next_in = (Bytef *)RE2_PTR_GET(ctx->next_in, u8);
             strm.avail_in = (uInt)ctx->avail_in;
         }
         rc = inflate(&strm, Z_NO_FLUSH);
         ctx->z_status = rc;
         ctx->avail_in = (u32)strm.avail_in;
-        F5_PTR_SET(ctx->next_in, u8, strm.next_in);
+        RE2_PTR_SET(ctx->next_in, u8, strm.next_in);
         ctx->avail_out = (u32)strm.avail_out;
         zlib_advance_output(ctx);
-        strm.next_out = (Bytef *)F5_PTR_GET(ctx->next_out, u8);
+        strm.next_out = (Bytef *)RE2_PTR_GET(ctx->next_out, u8);
         strm.avail_out = (uInt)ctx->avail_out;
         if (rc != Z_OK) {
             break;
@@ -130,7 +130,7 @@ s32 zlib_inflate_buffer(Re2ZlibStream *ctx, u32 src_addr, u8 *dst_buf, s32 src_l
         if (zlib_advance_output(ctx) == 0) {
             break;
         }
-        strm.next_out = (Bytef *)F5_PTR_GET(ctx->next_out, u8);
+        strm.next_out = (Bytef *)RE2_PTR_GET(ctx->next_out, u8);
         strm.avail_out = (uInt)ctx->avail_out;
         if (rc != Z_OK) {
             break;
@@ -149,21 +149,21 @@ s32 zlib_inflate_buffer(Re2ZlibStream *ctx, u32 src_addr, u8 *dst_buf, s32 src_l
 
 u32 zlib_refill_input(Re2ZlibStream *ctx) {
     if (ctx->avail_in == 0) {
-        F5_PTR_SET(ctx->next_in, u8, F5_PTR_GET(ctx->in_buf, void));
+        RE2_PTR_SET(ctx->next_in, u8, RE2_PTR_GET(ctx->in_buf, void));
         if (ctx->src_rem > ZLIB_IN_BUF_SIZE_U) {
             if (ctx->src_addr & ZLIB_ROM_ADDR_MASK) {
-                romdma_read_sync_swapped_args(ctx->src_addr, F5_PTR_GET(ctx->in_buf, void), ZLIB_IN_BUF_SIZE);
+                romdma_read_sync_swapped_args(ctx->src_addr, RE2_PTR_GET(ctx->in_buf, void), ZLIB_IN_BUF_SIZE);
             } else {
-                memcpy(F5_PTR_GET(ctx->in_buf, void), F5_PTR(void, ctx->src_addr), ZLIB_IN_BUF_SIZE);
+                memcpy(RE2_PTR_GET(ctx->in_buf, void), RE2_PTR(void, ctx->src_addr), ZLIB_IN_BUF_SIZE);
             }
             ctx->avail_in = ZLIB_IN_BUF_SIZE;
             ctx->src_addr += ZLIB_IN_BUF_SIZE;
             ctx->src_rem -= ZLIB_IN_BUF_SIZE;
         } else {
             if (ctx->src_addr & ZLIB_ROM_ADDR_MASK) {
-                romdma_read_sync_swapped_args(ctx->src_addr, F5_PTR_GET(ctx->in_buf, void), ctx->src_rem + (ctx->src_rem & 1));
+                romdma_read_sync_swapped_args(ctx->src_addr, RE2_PTR_GET(ctx->in_buf, void), ctx->src_rem + (ctx->src_rem & 1));
             } else {
-                memcpy(F5_PTR_GET(ctx->in_buf, void), F5_PTR(void, ctx->src_addr), ctx->src_rem + (ctx->src_rem & 1));
+                memcpy(RE2_PTR_GET(ctx->in_buf, void), RE2_PTR(void, ctx->src_addr), ctx->src_rem + (ctx->src_rem & 1));
             }
             ctx->avail_in = ctx->src_rem;
             ctx->src_addr += ctx->src_rem;
@@ -180,9 +180,9 @@ s32 zlib_advance_output(Re2ZlibStream *ctx) {
     written = ZLIB_IN_BUF_SIZE - ctx->avail_out;
     if (written != 0) {
         ctx->avail_out = ZLIB_IN_BUF_SIZE;
-        next_pos = F5_PTR_GET(ctx->out_cursor, u8) + written;
-        F5_PTR_SET(ctx->out_cursor, u8, next_pos);
-        F5_PTR_SET(ctx->next_out, u8, next_pos);
+        next_pos = RE2_PTR_GET(ctx->out_cursor, u8) + written;
+        RE2_PTR_SET(ctx->out_cursor, u8, next_pos);
+        RE2_PTR_SET(ctx->next_out, u8, next_pos);
     }
     return written;
 }

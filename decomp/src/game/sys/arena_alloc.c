@@ -47,7 +47,7 @@ void *arena_alloc_top_down(s32 size) {
         g_arena_top_cursor &= ~ARENA_ALIGN_CACHE_BITS;
         break;
     }
-    ret = F5_PTR(void, g_arena_top_cursor);
+    ret = RE2_PTR(void, g_arena_top_cursor);
     os_enable_interrupts(mask);
     return ret;
 }

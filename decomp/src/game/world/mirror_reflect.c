@@ -107,7 +107,7 @@ typedef struct {
     u8 padF;
 } MirrorDispVtx;
 typedef struct {
-    F5_PTR_CELL(MirrorDispVtx) src;
+    RE2_PTR_CELL(MirrorDispVtx) src;
     u32 meta_0;
     u32 meta_1;
     s16 vtx_idx;
@@ -116,7 +116,7 @@ typedef struct {
 typedef struct {
     s32 cnt;
     u32 pad4;
-    F5_PTR_CELL(MirrorDispSpan) entries;
+    RE2_PTR_CELL(MirrorDispSpan) entries;
 } MirrorDispHeader;
 
 extern u32 g_t64rq_cur_draw_flags;
@@ -141,7 +141,7 @@ s32 mirror_alloc_passthrough_b(s32 unused, s32 val) {
 void mirror_reloc_model_ptrs(MirrorModelHeader *hdr) {
     s32 cnt = hdr->chunk_cnt;
     MirrorModelChunk *p = hdr->arr;
-    u32 base = F5_PTR_ADDR(p);
+    u32 base = RE2_PTR_ADDR(p);
 
     do {
         p->vert_off += base;
@@ -173,8 +173,8 @@ void mirror_pre_pass_noop(void) {
 }
 
 void mirror_clone_actor_parts(Re2Actor *actor) {
-    MirrorActorPart *src = F5_PTR_GET(actor->parts, MirrorActorPart);
-    MirrorActorPart *dst = F5_PTR_GET(actor->skin_buf_ptr, MirrorActorPart);
+    MirrorActorPart *src = RE2_PTR_GET(actor->parts, MirrorActorPart);
+    MirrorActorPart *dst = RE2_PTR_GET(actor->skin_buf_ptr, MirrorActorPart);
     s32 cnt = actor->part_count;
 
     do {
@@ -217,19 +217,19 @@ void mirror_reflect_cam_matrix(MirrorCamCut *src, MirrorCamCut *dst, u8 axis, s1
 }
 
 u8 mirror_is_point_visible(void *cam_cut_ptr, u32 axis, void *pos_ptr) {
-    s32 cam_addr = (s32)F5_PTR_ADDR(cam_cut_ptr);
-    s32 pos_addr = (s32)F5_PTR_ADDR(pos_ptr);
+    s32 cam_addr = (s32)RE2_PTR_ADDR(cam_cut_ptr);
+    s32 pos_addr = (s32)RE2_PTR_ADDR(pos_ptr);
     Re2GameState *g = (Re2GameState *)g_game_state;
     s32 off = (axis * 8) & MIRROR_AXIS_VEC_MASK;
-    s32 a = F5_PTR(MirrorPlaneVec, pos_addr - off)->c2 - g->mirror_plane_coord;
-    s32 b = F5_PTR(MirrorPlaneVec, cam_addr - off)->c3 - g->mirror_plane_coord;
+    s32 a = RE2_PTR(MirrorPlaneVec, pos_addr - off)->c2 - g->mirror_plane_coord;
+    s32 b = RE2_PTR(MirrorPlaneVec, cam_addr - off)->c3 - g->mirror_plane_coord;
 
     if ((a ^ b) < 0) {
         return 0;
     }
     {
-        s32 v0 = F5_PTR(MirrorPlaneVec, off + pos_addr)->c0;
-        s32 v1 = F5_PTR(MirrorPlaneVec, off + cam_addr)->c1;
+        s32 v0 = RE2_PTR(MirrorPlaneVec, off + pos_addr)->c0;
+        s32 v1 = RE2_PTR(MirrorPlaneVec, off + cam_addr)->c1;
         return (u32)((((v0 - v1) * b) / (a + b) + v1) - (s16)g->mirror_min) < (u32)((s16)g->mirror_max - (s16)g->mirror_min);
     }
 }
@@ -238,19 +238,19 @@ void mirror_render_actor(Re2Actor *actor) {
     s32 pad[24];
     (void)pad;
 
-    if (((Re2GameState *)g_game_state)->mirror_axis == MIRROR_AXIS_Y || mirror_is_point_visible(F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->cam_list, u8) + (((Re2GameState *)g_game_state)->cam_id << 5), ((Re2GameState *)g_game_state)->mirror_axis, &actor->pos_x)) {
+    if (((Re2GameState *)g_game_state)->mirror_axis == MIRROR_AXIS_Y || mirror_is_point_visible(RE2_PTR_GET(RE2_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->cam_list, u8) + (((Re2GameState *)g_game_state)->cam_id << 5), ((Re2GameState *)g_game_state)->mirror_axis, &actor->pos_x)) {
         mirror_cull_actor_parts(actor);
         g_t64rq_cur_draw_flags |= MIRROR_DRAW_FLAG_ACTIVE;
-        skelanim_render_actor(actor, F5_PTR_GET(actor->parts, void), actor->be_flg, &actor->pos_x);
+        skelanim_render_actor(actor, RE2_PTR_GET(actor->parts, void), actor->be_flg, &actor->pos_x);
         g_t64rq_cur_draw_flags &= ~MIRROR_DRAW_FLAG_ACTIVE;
     }
 }
 
 void mirror_cull_actor_parts(Re2Actor *actor) {
-    Re2PartsWork *p = F5_PTR_GET(actor->parts, Re2PartsWork);
+    Re2PartsWork *p = RE2_PTR_GET(actor->parts, Re2PartsWork);
     s32 count = actor->part_count;
     u8 axis = ((Re2GameState *)g_game_state)->mirror_axis;
-    u8 *base = F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->cam_list, u8) + (((Re2GameState *)g_game_state)->cam_id << 5);
+    u8 *base = RE2_PTR_GET(RE2_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->cam_list, u8) + (((Re2GameState *)g_game_state)->cam_id << 5);
 
     do {
         if (p->flags & MIRROR_PART_FLAG_CULLABLE) {
@@ -268,7 +268,7 @@ void mirror_setup_reflected_cam(void) {
     u8 pad[64];
     MirrorCamParams cam_params;
 
-    mirror_reflect_cam_matrix((MirrorCamCut *)(F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->cam_list, u8) + (((Re2GameState *)g_game_state)->cam_id << 5)), (MirrorCamCut *)&cam_params, ((Re2GameState *)g_game_state)->mirror_axis, ((Re2GameState *)g_game_state)->mirror_plane_coord);
+    mirror_reflect_cam_matrix((MirrorCamCut *)(RE2_PTR_GET(RE2_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->cam_list, u8) + (((Re2GameState *)g_game_state)->cam_id << 5)), (MirrorCamCut *)&cam_params, ((Re2GameState *)g_game_state)->mirror_axis, ((Re2GameState *)g_game_state)->mirror_plane_coord);
     camutil_set_mirror_matrix(cam_params.cam_pos, cam_params.cam_target);
 }
 
@@ -277,16 +277,16 @@ void mirror_post_pass_noop(void) {
 }
 
 void mirror_displace_mesh_normals(Re2Actor *dst_mesh, Re2Actor *src_actor) {
-    MirrorDispHeader *hdr = F5_PTR_GET(src_actor->model, MirrorDispHeader);
-    MirrorDispVtx *dst_base = F5_PTR(MirrorDispVtx, dst_mesh->vtx_buf_addr);
-    MirrorDispSpan *entry = F5_PTR_GET(hdr->entries, MirrorDispSpan);
+    MirrorDispHeader *hdr = RE2_PTR_GET(src_actor->model, MirrorDispHeader);
+    MirrorDispVtx *dst_base = RE2_PTR(MirrorDispVtx, dst_mesh->vtx_buf_addr);
+    MirrorDispSpan *entry = RE2_PTR_GET(hdr->entries, MirrorDispSpan);
     s32 scale;
     s32 cnt;
     s32 delta[3];
 
     if (dst_base == NULL || entry == NULL) {
         if (entry != NULL) {
-            F5_PTR_SET(hdr->entries, MirrorDispSpan, NULL);
+            RE2_PTR_SET(hdr->entries, MirrorDispSpan, NULL);
         }
         return;
     }
@@ -304,7 +304,7 @@ void mirror_displace_mesh_normals(Re2Actor *dst_mesh, Re2Actor *src_actor) {
         if (--cnt == -1) {
             break;
         }
-        src = F5_PTR_GET(entry->src, MirrorDispVtx);
+        src = RE2_PTR_GET(entry->src, MirrorDispVtx);
         n = entry->count;
         dst = &dst_base[entry->vtx_idx];
         for (;;) {

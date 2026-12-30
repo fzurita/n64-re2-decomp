@@ -45,12 +45,12 @@ typedef struct {
 } PadSample;
 typedef struct {
     u32 capacity;
-    F5_PTR_CELL(PadSample) buf;
+    RE2_PTR_CELL(PadSample) buf;
     u32 head;
     u32 tail;
 } PadRing;
 typedef struct {
-    F5_PTR_CELL(PadRing) ring;
+    RE2_PTR_CELL(PadRing) ring;
 } PadHandle;
 typedef union {
     u32 l;
@@ -136,8 +136,8 @@ extern u8 g_game_state[];
 extern u8 g_screen_fade_ctrl[];
 extern RumbleStepSlot g_pad_rumble_small_queue[];
 extern RumbleStepSlot g_pad_rumble_large_queue[];
-extern F5_PTR_CELL(void) g_pad_rumble_small_cur_slot;
-extern F5_PTR_CELL(void) g_pad_rumble_large_cur_slot;
+extern RE2_PTR_CELL(void) g_pad_rumble_small_cur_slot;
+extern RE2_PTR_CELL(void) g_pad_rumble_large_cur_slot;
 
 extern void pad_ring_poll_all(void *);
 extern PadHandle *pad_ring_get_port(void *, u32);
@@ -171,12 +171,12 @@ static __inline__ PadSample *ring_get_back(PadRing *r, u32 back) {
         } else {
             pos = r->tail - idx;
         }
-        return &F5_PTR_GET(r->buf, PadSample)[pos];
+        return &RE2_PTR_GET(r->buf, PadSample)[pos];
     }
 }
 
 static __inline__ u16 pad_btn_at(PadHandle *p, u32 back, u16 mask) {
-    PadSample *s = ring_get_back(F5_PTR_GET(p->ring, PadRing), back);
+    PadSample *s = ring_get_back(RE2_PTR_GET(p->ring, PadRing), back);
     return (s == NULL) ? 0 : (s->buttons & mask);
 }
 
@@ -192,7 +192,7 @@ static __inline__ u32 btn_held(PadHandle *p, u16 mask) {
 }
 
 static __inline__ u32 pad_btn_at_u32(PadHandle *p, u32 back, u32 mask) {
-    PadSample *s = ring_get_back(F5_PTR_GET(p->ring, PadRing), back);
+    PadSample *s = ring_get_back(RE2_PTR_GET(p->ring, PadRing), back);
     return (s == NULL) ? 0 : (s->buttons & mask);
 }
 
@@ -209,7 +209,7 @@ static __inline__ u32 btn_held_u32(PadHandle *p, u16 mask) {
 }
 
 static __inline__ s8 get_stick_x(PadHandle *p) {
-    PadSample *s = ring_get_back(F5_PTR_GET(p->ring, PadRing), 0);
+    PadSample *s = ring_get_back(RE2_PTR_GET(p->ring, PadRing), 0);
     if (s != NULL) {
         return s->stick_x;
     }
@@ -217,7 +217,7 @@ static __inline__ s8 get_stick_x(PadHandle *p) {
 }
 
 static __inline__ s8 get_stick_y(PadHandle *p) {
-    PadSample *s = ring_get_back(F5_PTR_GET(p->ring, PadRing), 0);
+    PadSample *s = ring_get_back(RE2_PTR_GET(p->ring, PadRing), 0);
     if (s != NULL) {
         return s->stick_y;
     }
@@ -229,8 +229,8 @@ void pad_ctrl_poll_ring_samples(void) {
     PadHandle *pad;
     s32 stick_bits;
 
-    pad_ring_poll_all(F5_PTR(void, g_pad_ring_mgr));
-    pad = pad_ring_get_port(F5_PTR(void, g_pad_ring_mgr), 0);
+    pad_ring_poll_all(RE2_PTR(void, g_pad_ring_mgr));
+    pad = pad_ring_get_port(RE2_PTR(void, g_pad_ring_mgr), 0);
     if (pad == NULL) {
         return;
     }
@@ -332,7 +332,7 @@ void pad_ctrl_poll_ring_samples(void) {
     ((GameStatePadUpdate *)g_game_state)->p1_btn_lo = ~bits;
     ((GameStatePadUpdate *)g_game_state)->p1_btn_hi = ~(bits >> 8);
 
-    pad = pad_ring_get_port(F5_PTR(void, g_pad_ring_mgr), 1);
+    pad = pad_ring_get_port(RE2_PTR(void, g_pad_ring_mgr), 1);
     if (pad != NULL) {
         bits = 0;
         if (get_stick_y(pad) > PAD_P2_STICK_THRESH) {
@@ -471,13 +471,13 @@ void pad_rumble_add_small(s32 duration, s32 delay) {
     RumbleSmallSlot *p;
     g_pad_rumble_active_flag = 1;
     if ((pad_rumble_count_active((u8 *)g_pad_rumble_small_queue) < RUMBLE_QUEUE_CAP_U) && (duration != 0)) {
-        F5_PTR_SET(g_pad_rumble_small_cur_slot, void, pad_rumble_alloc_slot((u8 *)g_pad_rumble_small_queue));
-        F5_PTR_GET(g_pad_rumble_small_cur_slot, RumbleSmallSlot)->active = 1;
-        p = F5_PTR_GET(g_pad_rumble_small_cur_slot, RumbleSmallSlot);
+        RE2_PTR_SET(g_pad_rumble_small_cur_slot, void, pad_rumble_alloc_slot((u8 *)g_pad_rumble_small_queue));
+        RE2_PTR_GET(g_pad_rumble_small_cur_slot, RumbleSmallSlot)->active = 1;
+        p = RE2_PTR_GET(g_pad_rumble_small_cur_slot, RumbleSmallSlot);
         p->duty = (duration != 0);
         p->duration = duration;
-        F5_PTR_GET(g_pad_rumble_small_cur_slot, RumbleSmallSlot)->delay = delay;
-        F5_PTR_GET(g_pad_rumble_small_cur_slot, RumbleSmallSlot)->ramp_step = 0;
+        RE2_PTR_GET(g_pad_rumble_small_cur_slot, RumbleSmallSlot)->delay = delay;
+        RE2_PTR_GET(g_pad_rumble_small_cur_slot, RumbleSmallSlot)->ramp_step = 0;
     }
 }
 
@@ -485,25 +485,25 @@ void pad_rumble_add_large(s32 duration, s32 duty, s32 delay) {
     RumbleLargeSlot *p;
     g_pad_rumble_active_flag = 1;
     if ((pad_rumble_count_active((u8 *)g_pad_rumble_large_queue) < RUMBLE_QUEUE_CAP_U) && (duration != 0)) {
-        F5_PTR_SET(g_pad_rumble_large_cur_slot, void, pad_rumble_alloc_slot((u8 *)g_pad_rumble_large_queue));
-        F5_PTR_GET(g_pad_rumble_large_cur_slot, RumbleLargeSlot)->active = 1;
-        p = F5_PTR_GET(g_pad_rumble_large_cur_slot, RumbleLargeSlot);
+        RE2_PTR_SET(g_pad_rumble_large_cur_slot, void, pad_rumble_alloc_slot((u8 *)g_pad_rumble_large_queue));
+        RE2_PTR_GET(g_pad_rumble_large_cur_slot, RumbleLargeSlot)->active = 1;
+        p = RE2_PTR_GET(g_pad_rumble_large_cur_slot, RumbleLargeSlot);
         p->duty = duty;
         p->duration = duration;
-        F5_PTR_GET(g_pad_rumble_large_cur_slot, RumbleLargeSlot)->delay = delay;
-        F5_PTR_GET(g_pad_rumble_large_cur_slot, RumbleLargeSlot)->ramp_step = 0;
+        RE2_PTR_GET(g_pad_rumble_large_cur_slot, RumbleLargeSlot)->delay = delay;
+        RE2_PTR_GET(g_pad_rumble_large_cur_slot, RumbleLargeSlot)->ramp_step = 0;
     }
 }
 
 void pad_rumble_add_ramp(s32 duration, s32 start_duty, s32 end_duty, s32 delay) {
     g_pad_rumble_active_flag = 1;
     if (pad_rumble_count_active((u8 *)g_pad_rumble_large_queue) < RUMBLE_QUEUE_CAP_U && duration != 0) {
-        F5_PTR_SET(g_pad_rumble_large_cur_slot, void, pad_rumble_alloc_slot((u8 *)g_pad_rumble_large_queue));
-        F5_PTR_GET(g_pad_rumble_large_cur_slot, RumbleRampSlot)->active = 1;
-        F5_PTR_GET(g_pad_rumble_large_cur_slot, RumbleRampSlot)->duration = duration;
-        F5_PTR_GET(g_pad_rumble_large_cur_slot, RumbleRampSlot)->delay = delay;
-        F5_PTR_GET(g_pad_rumble_large_cur_slot, RumbleRampSlot)->ramp_accum = start_duty << RUMBLE_RAMP_SHIFT;
-        F5_PTR_GET(g_pad_rumble_large_cur_slot, RumbleRampSlot)->ramp_step = ((end_duty - start_duty) << RUMBLE_RAMP_SHIFT) / duration;
+        RE2_PTR_SET(g_pad_rumble_large_cur_slot, void, pad_rumble_alloc_slot((u8 *)g_pad_rumble_large_queue));
+        RE2_PTR_GET(g_pad_rumble_large_cur_slot, RumbleRampSlot)->active = 1;
+        RE2_PTR_GET(g_pad_rumble_large_cur_slot, RumbleRampSlot)->duration = duration;
+        RE2_PTR_GET(g_pad_rumble_large_cur_slot, RumbleRampSlot)->delay = delay;
+        RE2_PTR_GET(g_pad_rumble_large_cur_slot, RumbleRampSlot)->ramp_accum = start_duty << RUMBLE_RAMP_SHIFT;
+        RE2_PTR_GET(g_pad_rumble_large_cur_slot, RumbleRampSlot)->ramp_step = ((end_duty - start_duty) << RUMBLE_RAMP_SHIFT) / duration;
     }
 }
 
@@ -522,8 +522,8 @@ void pad_rumble_reset_all(void) {
         idx += 1;
         small_slot += 1;
     } while (idx < RUMBLE_QUEUE_RESET_CNT);
-    F5_PTR_SET(g_pad_rumble_small_cur_slot, void, g_pad_rumble_small_queue);
-    F5_PTR_SET(g_pad_rumble_large_cur_slot, void, g_pad_rumble_large_queue);
+    RE2_PTR_SET(g_pad_rumble_small_cur_slot, void, g_pad_rumble_small_queue);
+    RE2_PTR_SET(g_pad_rumble_large_cur_slot, void, g_pad_rumble_large_queue);
     g_n64_sched_rumble_duty[1] = 0;
     g_n64_sched_rumble_duty[0] = 0;
 }

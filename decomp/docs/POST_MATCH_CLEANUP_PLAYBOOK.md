@@ -112,17 +112,17 @@ Goal: Make the entire matched C codebase **100% safe to compile natively on 64-b
   - Fix all function definitions and cross-TU `extern` declarations to exact LP64/LLP64-safe pointer, float, and return-type signatures (never pass a pointer as `s32`, never mismatch `f32`/`s32` or `void`/`s32` across TUs).
   - Target: **`0` cross-TU function ABI conflicts across all TUs**.
 - **Wave 4B — Global Pointer Externs & `*(T **)` Derefs**:
-  - Convert all raw pointer extern globals (`extern T *g_foo;`) and raw `*(T **)` pointer-cell dereferences in guest memory to `F5_PTR_CELL(T)` / `F5_PTR_LOAD` / `F5_PTR_STORE` (`gptr=0`, `pp=0`).
+  - Convert all raw pointer extern globals (`extern T *g_foo;`) and raw `*(T **)` pointer-cell dereferences in guest memory to `RE2_PTR_CELL(T)` / `RE2_PTR_LOAD` / `RE2_PTR_STORE` (`gptr=0`, `pp=0`).
 - **Wave 4C — Struct Pointer Fields**:
-  - Convert every raw pointer field (`T *field`) and function-pointer field (`ret (*cb)(...)`) inside guest-memory structs to `F5_PTR_CELL(T)` / `F5_FPTR_CELL(FnT)` (4 bytes on both N64 ILP32 and host LP64/LLP64, preserving exact GCC 2.8.1/2.95.1 codegen on N64 and zero struct-layout shift on 64-bit hosts!).
+  - Convert every raw pointer field (`T *field`) and function-pointer field (`ret (*cb)(...)`) inside guest-memory structs to `RE2_PTR_CELL(T)` / `RE2_FPTR_CELL(FnT)` (4 bytes on both N64 ILP32 and host LP64/LLP64, preserving exact GCC 2.8.1/2.95.1 codegen on N64 and zero struct-layout shift on 64-bit hosts!).
   - Target: **`0` raw struct/global pointer cells remaining**.
 - **Wave 4D — Host LP64 Warning Cleanliness**:
-  - Compile every TU with a host 64-bit compiler syntax/warning check (`-Wall -Wint-to-pointer-cast -Wpointer-to-int-cast`) and eliminate all `int-to-pointer-cast` / `pointer-to-int-cast` warnings cleanly using `F5_PTR(T, h)` / `F5_PTR_ADDR(p)` (`uintptr_t`-safe on both Linux LP64 and Windows LLP64!).
+  - Compile every TU with a host 64-bit compiler syntax/warning check (`-Wall -Wint-to-pointer-cast -Wpointer-to-int-cast`) and eliminate all `int-to-pointer-cast` / `pointer-to-int-cast` warnings cleanly using `RE2_PTR(T, h)` / `RE2_PTR_ADDR(p)` (`uintptr_t`-safe on both Linux LP64 and Windows LLP64!).
 
 ---
 
 ## Post-Port Hygiene Rules (During `pc_port/` Development)
 
-- Never add raw host pointers to guest N64 structs; always wrap guest pointers in `F5_PTR_CELL` / `F5_FPTR_CELL`.
+- Never add raw host pointers to guest N64 structs; always wrap guest pointers in `RE2_PTR_CELL` / `RE2_FPTR_CELL`.
 - Document every `#ifdef PC_PORT` block with **both** the N64 big-endian/MIPS behavior and the PC host requirement, and remove unnecessary `#ifdef PC_PORT` guards whenever portable C works for both.
 - Always re-verify `make -C decomp verify` (`VERIFY_ROM: GREEN`), `check_all_dw.py` (`0 diffs`), and `make -C decomp hygiene` (`FAIL=0`) after any edit under `decomp/`.
