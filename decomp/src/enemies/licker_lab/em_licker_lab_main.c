@@ -105,10 +105,6 @@ typedef struct {
     s16 vx, vy, vz, pad;
 } SVECTOR;
 typedef struct {
-    u8 pad0[0x66];
-    s16 rot_y;
-} PlayerRotView;
-typedef struct {
     u8 pad0[0x4];
     union {
         u32 w;
@@ -411,7 +407,7 @@ void licker_lab_state_ceiling_ambush(LickerCeilingAmbushWork *work, s32 anim_a, 
         sv = k_licker_lab_ceiling_drop_vec;
         work->pos_y += LICKER_CEILING_FLIP_DROP_Y;
         camutil_rotate_vec_y_mtx(work->rot_y, F5_PTR(void, work->rot_mtx_ptr), &sv, &sv);
-        F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, PlayerRotView)->rot_y = (actor_atan2_xz(0, 0, sv.vx, sv.vz) + ANGLE_22_5) & LICKER_QUADRANT_SNAP_MASK;
+        F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, Re2Actor)->rot_y.s = (actor_atan2_xz(0, 0, sv.vx, sv.vz) + ANGLE_22_5) & LICKER_QUADRANT_SNAP_MASK;
         em_util_reset_local_rot_mtx(work);
         work->state.b.b2++;
     case LICKER_LAB_AMBUSH_FALL:

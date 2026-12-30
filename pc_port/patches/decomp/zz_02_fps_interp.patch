@@ -1,6 +1,6 @@
 --- a/game/world/camera_light_util.c
 +++ b/game/world/camera_light_util.c
-@@ -837,9 +837,12 @@
+@@ -832,9 +832,12 @@
      return 0;
  }
  

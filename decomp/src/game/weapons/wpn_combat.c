@@ -73,11 +73,6 @@
 #define WPN_SPLASH_RING_OUTER_BASE  0x0C00
 
 typedef struct {
-    s16 m[3][3];
-    s16 pad;
-    s32 t[3];
-} MATRIX;
-typedef struct {
     s32 flags;
     s32 render_flags;
     s16 mat3[3][3];
@@ -90,7 +85,7 @@ typedef struct {
     s16 ofs_z;
     u8 pad_0x2E[0xA];
     union {
-        MATRIX m;
+        Re2Matrix m;
         struct {
             u8 pad[0x14];
             s16 world_x_lo;
@@ -118,10 +113,6 @@ typedef struct {
     u8 pad_0x130[0x48];
 } WpnLoadPart;
 typedef struct {
-    u8 pad_0[0x18274];
-    F5_PTR_CELL(WpnLoadPart) wpn_parts_base;
-} WpnLoadGameState;
-typedef struct {
     u8 pad_0[0x4C];
     F5_PTR_CELL(void) model_hdr;
     u8 pad_50[0x58];
@@ -132,166 +123,19 @@ typedef struct {
     s32 mesh_table_ofs;
 } WpnModelHeader;
 typedef struct {
-    u32 flags;
-    u8 pad0[0x1C - 4];
-    u32 trans_x;
-    u32 trans_y;
-    u32 trans_z;
-    u8 pad1[0x64 - 0x28];
-    F5_PTR_CELL(void) mesh_ptr;
-    u8 pad2[0x12C - 0x68];
-    F5_PTR_CELL(void) parent_ptr;
-    u8 pad3[0x48];
-} WpnHandgunMagPart;
-typedef struct {
     u8 frame_a;
     u8 frame_b;
     u8 frame_c;
     u8 aim_flags;
 } WpnAimFrameParams;
 typedef struct {
-    s32 status;
-    u8 pad4[0x18];
-    s32 trans_x;
-    s32 trans_y;
-    s32 trans_z;
-    u8 pad28[0x3C];
-    F5_PTR_CELL(void) mesh_ptr;
-    u8 pad68[0xB6];
-    s16 bounce_flags;
-    u8 pad120[0xC];
-    F5_PTR_CELL(void) parent_ptr;
-    u8 pad130[0x48];
-} WpnGrenadePart;
-typedef struct {
-    u8 pad0[0x1028];
-    u8 base_part[0x38];
-    u8 mesh_data[0xD00];
-    WpnGrenadePart elems[2];
-} WpnGrenadeModelBank;
-typedef struct {
-    s32 flags;
-    u8 pad04[0x18];
-    s32 trans_x;
-    s32 trans_y;
-    s32 trans_z;
-    u8 pad28[0x10];
-    u8 world_mtx[0x2C];
-    F5_PTR_CELL(void) mesh_ptr;
-    u8 pad68[0xC4];
-    F5_PTR_CELL(void) parent_ptr;
-    u8 bolt_flags;
-    u8 pad131[0x47];
-    s32 tip_status;
-    u8 pad17C[0x18];
-    s32 tip_trans_x;
-    s32 tip_trans_y;
-    s32 tip_trans_z;
-    u8 pad1A0[0x3C];
-    F5_PTR_CELL(void) tip_mesh_ptr;
-    u8 pad1E0[0xC4];
-    F5_PTR_CELL(void) tip_parent_ptr;
-    u8 pad2A8[0x48];
-} WpnBowgunBoltPair;
-typedef struct {
-    u8 pad0[0x1028];
-    u8 base_part[0x38];
-    u8 mesh_data[0xD00];
-    WpnBowgunBoltPair elems[6];
-} WpnBowgunModelBank;
-typedef struct {
     s32 m[8];
 } Mat32;
-typedef struct {
-    s32 status;
-    u8 reserved_a[4];
-    union {
-        Mat32 raw;
-        struct {
-            s32 rot_words[5];
-            s32 trans_x;
-            s32 trans_y;
-            s32 trans_z;
-        } mtx;
-    } local;
-    u8 reserved_b[0x30];
-    s16 rot_x;
-    u16 rot_y;
-    u16 rot_z;
-    u8 reserved_c[6];
-    F5_PTR_CELL(void) mesh_ptr;
-    u8 reserved_d[0xA9];
-    s8 spin_phase;
-    s8 spin_active;
-    u8 reserved_e[9];
-    s16 spin_angle;
-    union {
-        s16 s;
-        u16 u;
-    } spin_speed;
-    u8 reserved_f[0xC];
-    F5_PTR_CELL(void) parent_ptr;
-} WpnPartState;
-typedef struct {
-    u8 reserved_a[0x1028];
-    u8 base_part[0x38];
-    u8 mesh_data[0x720];
-    WpnPartState left_part;
-    u8 reserved_b[0x4B0];
-    WpnPartState right_part;
-} WpnModelBank;
 typedef struct {
     WpnLoadPart parts[20];
     u8 tex_buf[0x2000];
     u8 model_buf[1];
 } WpnLoadArena;
-typedef struct {
-    u8 pad0[0x4C];
-    s32 world_x;
-    s32 world_y;
-    s32 world_z;
-    u8 pad58[0x120];
-} WpnHitPart;
-typedef struct {
-    u32 flags;
-    s32 state;
-    u8 enemy_id;
-    u8 pad9[7];
-    u8 world_mtx[0x18];
-    s32 pos_x;
-    s32 pos_y;
-    s32 pos_z;
-    u8 pad34[0x32];
-    s16 yaw;
-    u8 pad68[0xB8];
-    s32 col_pos_x;
-    s32 col_pos_y;
-    s32 col_pos_z;
-    u8 pad12C[0xA];
-    u16 col_size_x;
-    u8 pad138[0x72];
-    u16 weapon_id;
-    u8 pad1AC[0x41];
-    s8 hit_cnt_high;
-    s8 hit_cnt_mid;
-    s8 hit_cnt_low;
-    u8 pad1F0[2];
-    s16 life;
-    u8 pad1F4[0x40];
-    F5_PTR_CELL(WpnHitPart) parts;
-    u8 pad238[0x25];
-    u8 aim_part_idx;
-    u8 pad25E[0xE];
-    u16 hit_dir_flags;
-    s8 hit_zone;
-    u8 damage_cnt;
-    u8 pad270[0x18];
-    u8 atk_seq_timer;
-    u8 atk_seq_idx;
-    s16 hit_radius_bonus;
-    u8 pad28C[0xC];
-    s32 saved_state;
-} WpnHitActor;
 typedef struct {
     u8 header_flags;
     u8 zone0_mask;
@@ -323,30 +167,16 @@ typedef struct {
     s16 low_top;
     s16 low_bot;
 } WpnDamageEntry;
-typedef struct {
-    u8 pad_0[0x8];
-    s16 high_top;
-    s16 high_bot;
-    s16 mid_top;
-    s16 mid_bot;
-    s16 low_top;
-    s16 low_bot;
-} WpnHeightBandEntry;
-typedef struct {
-    s16 vx, vy, vz, pad;
-} SVECTOR;
 typedef union {
-    SVECTOR vec;
+    Re2SVec vec;
     struct {
         s32 xy;
         s32 zp;
     } pair;
 } SvecUnion;
 typedef struct {
-    u8 pad_0[0x18];
-    s32 x;
-    s32 y;
-    s32 z;
+    s32 mtx_hdr;
+    Re2Matrix mtx;
 } WpnObbTargetPos;
 typedef struct {
     s16 ofs_x;
@@ -360,51 +190,6 @@ typedef struct {
     s32 z;
 } VECTOR;
 typedef struct {
-    s16 x;
-    s16 z;
-    u16 w;
-    s16 d;
-} WpnObbPosBox;
-typedef struct {
-    s32 vx;
-    s32 vy;
-    s32 vz;
-} WpnRayVec3;
-typedef struct {
-    u8 pad0[0x4C];
-    s32 world_x;
-    s32 world_y;
-    u8 pad54[0x124];
-} WpnAutoAimPart;
-typedef struct WpnAutoAimActor WpnAutoAimActor;
-struct WpnAutoAimActor {
-    u32 flags;
-    u8 pad04[0x24];
-    s32 x;
-    s32 y;
-    s32 z;
-    u8 pad34[0xEC];
-    s32 col_pos_x;
-    s32 col_pos_y;
-    s32 col_pos_z;
-    u8 pad12C[0x7E];
-    u16 weapon_id;
-    u8 pad1AC[0x46];
-    s16 life;
-    u8 pad1F4[0x40];
-    F5_PTR_CELL(WpnAutoAimPart) parts;
-    u8 pad238[0x18];
-    F5_PTR_CELL(WpnAutoAimActor) autoaim_target;
-    u8 pad254[9];
-    u8 aim_part_idx;
-};
-typedef struct {
-    u16 vx;
-    u16 pad0;
-    u16 vy;
-    u16 pad1;
-} WpnEjectVelOut;
-typedef struct {
     u8 part_idx;
     u8 init_vel_y;
     u8 horiz_speed;
@@ -412,58 +197,10 @@ typedef struct {
     u16 yaw_ofs;
 } WpnEjectMotionEntry;
 typedef struct {
-    u32 flags;
-    u8 pad04[4];
-    u8 local_mtx[0x20];
-    u16 floor_y;
-    u16 vel_x;
-    u16 vel_z;
-    u8 pad2E[0xA];
-    u8 world_mtx[0x20];
-    s16 rot_x;
-    s16 rot_y;
-    s16 rot_z;
-    u8 pad5E[0xB3];
-    u8 bounce_cnt;
-    u8 anim_step;
-    u8 pad113[9];
-    s16 vel_y;
-    s16 bounce_flags;
-    u8 pad120[0x58];
-} WpnEjectInitPart;
-typedef struct {
-    u32 flags;
-    u8 pad04[4];
-    u8 local_mtx[0x20];
-    s16 floor_y;
-    s16 vel_x;
-    s16 vel_z;
-    u8 pad2E[0xA];
-    u8 world_mtx[0x14];
-    s32 world_x;
-    s32 world_y;
-    s32 world_z;
-    s16 rot_x;
-    u8 pad5A[0xB7];
-    s8 bounce_cnt;
-    u8 pad112[10];
-    s16 vel_y;
-    u16 bounce_flags;
-    u8 pad120[0x58];
-} WpnEjectUpdatePart;
-typedef struct {
     u16 vx;
     u16 vy;
     u16 vz;
 } WpnSplashPos16;
-typedef struct {
-    u8 pad0[8];
-    u8 local_mtx[0x30];
-    u8 world_mtx[0x16];
-    u16 world_x_lo;
-    u8 pad50[6];
-    u16 world_z_lo;
-} WpnSplashPart;
 
 typedef s32 (*WpnKnifeStateFn)();
 
@@ -471,7 +208,7 @@ extern s32 k_tag_weapon;
 extern s32 k_tag_wep_tm3;
 extern u32 g_arena_asset_work_buf;
 extern s16 k_gte_identity_rot3x3[3][3];
-extern MATRIX k_gte_identity_mtx;
+extern Re2Matrix k_gte_identity_mtx;
 extern u8 g_game_state[];
 extern F5_PTR_CELL(void) g_enemy_ptr_list[];
 extern F5_PTR_CELL(s32) k_wpn_model_rom_id_ptrs[];
@@ -502,8 +239,8 @@ extern void *t64rq_load_texture_set(void *, s32 *, s32 *, s32, void *);
 extern s32 t64rq_validate_mesh_tex_ids(WpnTexValidateCtx *, s32);
 extern s16 actor_atan2_xz(s16, s16, s16, s16);
 extern u32 gte_sqrt_u32(s32);
-extern void gte_mul_matrix0_asm(MATRIX *, MATRIX *, MATRIX *);
-extern MATRIX *gte_mtx_mul_inplace(void *, void *);
+extern void gte_mul_matrix0_asm(Re2Matrix *, Re2Matrix *, Re2Matrix *);
+extern Re2Matrix *gte_mtx_mul_inplace(void *, void *);
 extern void sndmgr_queue_sfx_3d(u32, void *);
 extern s32 esp_spawn_basic(u32, s32, void *, WpnSplashPos16 *);
 extern s32 sca_raycast_los(void *, void *, s32, s32);
@@ -511,7 +248,7 @@ extern void gte_comp_matrix_asm(void *, void *, void *);
 extern void gte_apply_matrix_sv_asm(void *, void *, void *);
 extern void gte_rot_matrix_yxz(void *, void *);
 extern u32 actor_rand_u8(void);
-s32 wpn_get_vertical_hit_band(WpnHeightBandEntry *band_entry, u8 band_mask, s32 *out_top, s32 *out_bot);
+s32 wpn_get_vertical_hit_band(WpnDamageEntry *band_entry, u8 band_mask, s32 *out_top, s32 *out_bot);
 s32 wpn_test_obb_hit_entity(s32 src_mtx_addr, WpnObbTargetPos *target_pos, WpnObbBox *obb_box);
 
 void wpn_load_model_and_anim(Re2Actor *actor) {
@@ -533,7 +270,7 @@ void wpn_load_model_and_anim(Re2Actor *actor) {
     s32 i, j;
 
     u16 flg;
-    p = F5_PTR_GET(((WpnLoadGameState *)g_game_state)->wpn_parts_base, WpnLoadPart);
+    p = F5_PTR(WpnLoadPart, ((Re2GameState *)g_game_state)->pl_parts_end);
     flg = actor->status_flags;
     base = p;
     buf_start = buf = ((WpnLoadArena *)base)->tex_buf;
@@ -640,23 +377,23 @@ void wpn_init_default_noop(void) {
 }
 
 void wpn_init_handgun_mag(Re2Actor *actor) {
-    u8 *base = F5_PTR_GET(actor->parts, u8);
+    Re2PartsWork *parts = F5_PTR_GET(actor->parts, Re2PartsWork);
     u8 id = actor->id;
-    void *p1028 = base + WPN_BANK_BASE_PART_OFS;
-    WpnHandgunMagPart *sub = (WpnHandgunMagPart *)(base + WPN_BANK_LEFT_MAG_OFS);
+    void *p1028 = &parts[11];
+    Re2PartsWork *sub = &parts[16];
 
     if (id & 1) {
-        sub = (WpnHandgunMagPart *)(base + WPN_BANK_RIGHT_MAG_OFS);
+        sub = &parts[20];
     }
     if (id == WPN_CHAR_ID_ADA) {
         sub++;
     }
-    F5_PTR_SET(sub->mesh_ptr, void, base + WPN_BANK_MESH_DATA_OFS);
+    F5_PTR_SET(sub->parent_mtx, void, parts[11].world_mtx);
     sub->flags = 0;
-    F5_PTR_SET(sub->parent_ptr, void, p1028);
-    sub->trans_x = 0;
-    sub->trans_y = WPN_MAG_DEFAULT_Y;
-    sub->trans_z = 0;
+    F5_PTR_SET(sub->parent_part, void, p1028);
+    sub->local_tx = 0;
+    sub->local_ty = WPN_MAG_DEFAULT_Y;
+    sub->local_tz = 0;
     if ((actor->status_flags & WPN_ID_MASK) == WPN_HANDGUN_LEON) {
         WpnAimFrameParams *g = &g_wpn_aim_frame_params;
         u8 id2;
@@ -669,164 +406,164 @@ void wpn_init_handgun_mag(Re2Actor *actor) {
 }
 
 void wpn_init_grenade_launcher(Re2Actor *actor) {
-    WpnGrenadeModelBank *sub = F5_PTR_GET(actor->parts, WpnGrenadeModelBank);
-    WpnGrenadePart *e = &sub->elems[0];
+    Re2PartsWork *parts = F5_PTR_GET(actor->parts, Re2PartsWork);
+    Re2PartsWork *e = &parts[20];
 
-    e->status = 1;
-    F5_PTR_SET(e->mesh_ptr, void, sub->mesh_data);
-    F5_PTR_SET(e->parent_ptr, void, sub->base_part);
-    e->trans_z = 0;
-    e->trans_x = WPN_GRENADE_A_OFS_X;
-    e->trans_y = WPN_GRENADE_A_OFS_Y;
-    e->bounce_flags = INVALID_IDX_U8;
+    e->flags = 1;
+    F5_PTR_SET(e->parent_mtx, void, parts[11].world_mtx);
+    F5_PTR_SET(e->parent_part, void, &parts[11]);
+    e->local_tz = 0;
+    e->local_tx = WPN_GRENADE_A_OFS_X;
+    e->local_ty = WPN_GRENADE_A_OFS_Y;
+    e->detach_state = INVALID_IDX_U8;
 
-    e = &sub->elems[1];
-    e->status = 0;
-    e->trans_x = WPN_GRENADE_B_OFS_X;
-    F5_PTR_SET(e->mesh_ptr, void, sub->mesh_data);
-    F5_PTR_SET(e->parent_ptr, void, sub->base_part);
-    e->trans_y = WPN_GRENADE_B_OFS_Y;
-    e->trans_z = 0;
+    e = &parts[21];
+    e->flags = 0;
+    e->local_tx = WPN_GRENADE_B_OFS_X;
+    F5_PTR_SET(e->parent_mtx, void, parts[11].world_mtx);
+    F5_PTR_SET(e->parent_part, void, &parts[11]);
+    e->local_ty = WPN_GRENADE_B_OFS_Y;
+    e->local_tz = 0;
 }
 
 void wpn_init_bowgun_bolts(Re2Actor *actor) {
-    WpnBowgunModelBank *b = F5_PTR_GET(actor->parts, WpnBowgunModelBank);
-    WpnBowgunBoltPair *e;
-    void *p1060 = b->mesh_data;
-    void *p1028 = b->base_part;
+    Re2PartsWork *parts = F5_PTR_GET(actor->parts, Re2PartsWork);
+    Re2PartsWork *e;
+    void *p1060 = parts[11].world_mtx;
+    void *p1028 = &parts[11];
 
-    e = &b->elems[0];
+    e = &parts[20];
     e->flags = 0;
-    F5_PTR_SET(e->mesh_ptr, void, p1060);
-    F5_PTR_SET(e->parent_ptr, void, p1028);
-    e->trans_x = WPN_BOWGUN_BOLT_X;
-    e->trans_y = WPN_BOWGUN_BOLT_Y;
-    e->trans_z = 0;
-    e->bolt_flags = INVALID_IDX_U8;
-    e->tip_status = 0;
-    F5_PTR_SET(e->tip_mesh_ptr, void, e->world_mtx);
-    F5_PTR_SET(e->tip_parent_ptr, void, e);
-    e->tip_trans_x = 0;
-    e->tip_trans_y = WPN_BOWGUN_TIP_Y;
-    e->tip_trans_z = 0;
+    F5_PTR_SET(e->parent_mtx, void, p1060);
+    F5_PTR_SET(e->parent_part, void, p1028);
+    e->local_tx = WPN_BOWGUN_BOLT_X;
+    e->local_ty = WPN_BOWGUN_BOLT_Y;
+    e->local_tz = 0;
+    ((u8 *)&e->col_ofs_x)[0] = INVALID_IDX_U8;
+    e[1].flags = 0;
+    F5_PTR_SET(e[1].parent_mtx, void, e->world_mtx);
+    F5_PTR_SET(e[1].parent_part, void, e);
+    e[1].local_tx = 0;
+    e[1].local_ty = WPN_BOWGUN_TIP_Y;
+    e[1].local_tz = 0;
 
-    e = &b->elems[1];
-    F5_PTR_SET(e->mesh_ptr, void, p1060);
-    F5_PTR_SET(e->parent_ptr, void, p1028);
-    e->trans_x = WPN_BOWGUN_BOLT_X;
-    e->trans_y = WPN_BOWGUN_BOLT_Y;
-    e->trans_z = -WPN_BOWGUN_BOLT_Z_SPREAD;
-    e->bolt_flags = INVALID_IDX_U8;
-    F5_PTR_SET(e->tip_mesh_ptr, void, e->world_mtx);
-    F5_PTR_SET(e->tip_parent_ptr, void, e);
-    e->tip_trans_x = 0;
-    e->tip_trans_y = WPN_BOWGUN_TIP_Y;
-    e->tip_trans_z = 0;
+    e = &parts[22];
+    F5_PTR_SET(e->parent_mtx, void, p1060);
+    F5_PTR_SET(e->parent_part, void, p1028);
+    e->local_tx = WPN_BOWGUN_BOLT_X;
+    e->local_ty = WPN_BOWGUN_BOLT_Y;
+    e->local_tz = -WPN_BOWGUN_BOLT_Z_SPREAD;
+    ((u8 *)&e->col_ofs_x)[0] = INVALID_IDX_U8;
+    F5_PTR_SET(e[1].parent_mtx, void, e->world_mtx);
+    F5_PTR_SET(e[1].parent_part, void, e);
+    e[1].local_tx = 0;
+    e[1].local_ty = WPN_BOWGUN_TIP_Y;
+    e[1].local_tz = 0;
 
-    e = &b->elems[2];
-    F5_PTR_SET(e->mesh_ptr, void, p1060);
-    F5_PTR_SET(e->parent_ptr, void, p1028);
-    e->trans_x = WPN_BOWGUN_BOLT_X;
-    e->trans_y = WPN_BOWGUN_BOLT_Y;
-    e->trans_z = WPN_BOWGUN_BOLT_Z_SPREAD;
-    e->bolt_flags = INVALID_IDX_U8;
-    F5_PTR_SET(e->tip_mesh_ptr, void, e->world_mtx);
-    F5_PTR_SET(e->tip_parent_ptr, void, e);
-    e->tip_trans_x = 0;
-    e->tip_trans_y = WPN_BOWGUN_TIP_Y;
-    e->tip_trans_z = 0;
+    e = &parts[24];
+    F5_PTR_SET(e->parent_mtx, void, p1060);
+    F5_PTR_SET(e->parent_part, void, p1028);
+    e->local_tx = WPN_BOWGUN_BOLT_X;
+    e->local_ty = WPN_BOWGUN_BOLT_Y;
+    e->local_tz = WPN_BOWGUN_BOLT_Z_SPREAD;
+    ((u8 *)&e->col_ofs_x)[0] = INVALID_IDX_U8;
+    F5_PTR_SET(e[1].parent_mtx, void, e->world_mtx);
+    F5_PTR_SET(e[1].parent_part, void, e);
+    e[1].local_tx = 0;
+    e[1].local_ty = WPN_BOWGUN_TIP_Y;
+    e[1].local_tz = 0;
 
-    e = &b->elems[3];
-    F5_PTR_SET(e->mesh_ptr, void, p1060);
-    F5_PTR_SET(e->parent_ptr, void, p1028);
-    e->trans_x = WPN_BOWGUN_BOLT_X;
-    e->trans_y = WPN_BOWGUN_BOLT_Y;
-    e->trans_z = 0;
-    e->bolt_flags = INVALID_IDX_U8;
-    F5_PTR_SET(e->tip_mesh_ptr, void, e->world_mtx);
-    F5_PTR_SET(e->tip_parent_ptr, void, e);
-    e->tip_trans_x = 0;
-    e->tip_trans_y = WPN_BOWGUN_TIP_Y;
-    e->tip_trans_z = 0;
+    e = &parts[26];
+    F5_PTR_SET(e->parent_mtx, void, p1060);
+    F5_PTR_SET(e->parent_part, void, p1028);
+    e->local_tx = WPN_BOWGUN_BOLT_X;
+    e->local_ty = WPN_BOWGUN_BOLT_Y;
+    e->local_tz = 0;
+    ((u8 *)&e->col_ofs_x)[0] = INVALID_IDX_U8;
+    F5_PTR_SET(e[1].parent_mtx, void, e->world_mtx);
+    F5_PTR_SET(e[1].parent_part, void, e);
+    e[1].local_tx = 0;
+    e[1].local_ty = WPN_BOWGUN_TIP_Y;
+    e[1].local_tz = 0;
 
-    e = &b->elems[4];
-    F5_PTR_SET(e->mesh_ptr, void, p1060);
-    F5_PTR_SET(e->parent_ptr, void, p1028);
-    e->trans_x = WPN_BOWGUN_BOLT_X;
-    e->trans_y = WPN_BOWGUN_BOLT_Y;
-    e->trans_z = -WPN_BOWGUN_BOLT_Z_SPREAD;
-    e->bolt_flags = INVALID_IDX_U8;
-    F5_PTR_SET(e->tip_mesh_ptr, void, e->world_mtx);
-    F5_PTR_SET(e->tip_parent_ptr, void, e);
-    e->tip_trans_x = 0;
-    e->tip_trans_y = WPN_BOWGUN_TIP_Y;
-    e->tip_trans_z = 0;
+    e = &parts[28];
+    F5_PTR_SET(e->parent_mtx, void, p1060);
+    F5_PTR_SET(e->parent_part, void, p1028);
+    e->local_tx = WPN_BOWGUN_BOLT_X;
+    e->local_ty = WPN_BOWGUN_BOLT_Y;
+    e->local_tz = -WPN_BOWGUN_BOLT_Z_SPREAD;
+    ((u8 *)&e->col_ofs_x)[0] = INVALID_IDX_U8;
+    F5_PTR_SET(e[1].parent_mtx, void, e->world_mtx);
+    F5_PTR_SET(e[1].parent_part, void, e);
+    e[1].local_tx = 0;
+    e[1].local_ty = WPN_BOWGUN_TIP_Y;
+    e[1].local_tz = 0;
 
-    e = &b->elems[5];
-    F5_PTR_SET(e->mesh_ptr, void, p1060);
-    F5_PTR_SET(e->parent_ptr, void, p1028);
-    e->trans_x = WPN_BOWGUN_BOLT_X;
-    e->trans_y = WPN_BOWGUN_BOLT_Y;
-    e->trans_z = WPN_BOWGUN_BOLT_Z_SPREAD;
-    e->bolt_flags = INVALID_IDX_U8;
-    F5_PTR_SET(e->tip_mesh_ptr, void, e->world_mtx);
-    F5_PTR_SET(e->tip_parent_ptr, void, e);
-    e->tip_trans_x = 0;
-    e->tip_trans_y = WPN_BOWGUN_TIP_Y;
-    e->tip_trans_z = 0;
+    e = &parts[30];
+    F5_PTR_SET(e->parent_mtx, void, p1060);
+    F5_PTR_SET(e->parent_part, void, p1028);
+    e->local_tx = WPN_BOWGUN_BOLT_X;
+    e->local_ty = WPN_BOWGUN_BOLT_Y;
+    e->local_tz = WPN_BOWGUN_BOLT_Z_SPREAD;
+    ((u8 *)&e->col_ofs_x)[0] = INVALID_IDX_U8;
+    F5_PTR_SET(e[1].parent_mtx, void, e->world_mtx);
+    F5_PTR_SET(e[1].parent_part, void, e);
+    e[1].local_tx = 0;
+    e[1].local_ty = WPN_BOWGUN_TIP_Y;
+    e[1].local_tz = 0;
 }
 
 void wpn_init_smg_or_flamethrower(Re2Actor *actor) {
-    WpnModelBank *bank;
-    WpnPartState *part;
-    u8 *p1028;
+    Re2PartsWork *parts;
+    Re2PartsWork *part;
+    Re2PartsWork *p1028;
 
-    bank = F5_PTR_GET(actor->parts, WpnModelBank);
-    part = &bank->left_part;
-    p1028 = bank->base_part;
+    parts = F5_PTR_GET(actor->parts, Re2PartsWork);
+    part = &parts[16];
+    p1028 = &parts[11];
     if (actor->id & 1) {
-        part = &bank->right_part;
+        part = &parts[20];
     }
-    F5_PTR_SET(part->mesh_ptr, void, bank->mesh_data);
-    part->status = 0;
-    F5_PTR_SET(part->parent_ptr, void, p1028);
-    part->local.mtx.trans_x = 0;
-    part->local.mtx.trans_y = WPN_MAG_DEFAULT_Y;
-    part->local.mtx.trans_z = 0;
+    F5_PTR_SET(part->parent_mtx, void, parts[11].world_mtx);
+    part->flags = 0;
+    F5_PTR_SET(part->parent_part, void, p1028);
+    part->local_tx = 0;
+    part->local_ty = WPN_MAG_DEFAULT_Y;
+    part->local_tz = 0;
     if ((actor->status_flags & WPN_ID_MASK) == WPN_FLAMETHROWER) {
-        part->local.mtx.trans_y = WPN_FLAME_TANK_Y;
-        part->local.mtx.trans_x = WPN_FLAME_TANK_X;
+        part->local_ty = WPN_FLAME_TANK_Y;
+        part->local_tx = WPN_FLAME_TANK_X;
     }
 }
 
 void wpn_init_gatling_barrel(Re2Actor *actor) {
-    WpnModelBank *bank;
-    u8 *base_part;
-    WpnPartState *part;
+    Re2PartsWork *parts;
+    Re2PartsWork *base_part;
+    Re2PartsWork *part;
 
-    bank = F5_PTR_GET(actor->parts, WpnModelBank);
-    part = &bank->left_part;
-    bank->left_part.local.raw = *(Mat32 *)&k_gte_identity_mtx;
-    base_part = bank->base_part;
+    parts = F5_PTR_GET(actor->parts, Re2PartsWork);
+    part = &parts[16];
+    *(Mat32 *)parts[16].local_mtx = *(Mat32 *)&k_gte_identity_mtx;
+    base_part = &parts[11];
     if (actor->id & 1) {
-        part = &bank->right_part;
-        part->local.mtx.trans_x = WPN_GATLING_R_X;
-        part->local.mtx.trans_y = WPN_GATLING_R_Y;
-        part->local.mtx.trans_z = 0;
+        part = &parts[20];
+        part->local_tx = WPN_GATLING_R_X;
+        part->local_ty = WPN_GATLING_R_Y;
+        part->local_tz = 0;
     } else {
-        part->local.mtx.trans_x = WPN_GATLING_L_X;
-        part->local.mtx.trans_y = WPN_GATLING_L_Y;
-        part->local.mtx.trans_z = -1;
+        part->local_tx = WPN_GATLING_L_X;
+        part->local_ty = WPN_GATLING_L_Y;
+        part->local_tz = -1;
     }
-    part->status = 1;
-    part->spin_angle = 0;
-    part->spin_phase = 0;
-    part->spin_active = 0;
-    part->spin_speed.s = 0;
-    F5_PTR_SET(part->mesh_ptr, void, base_part + WPN_GATLING_MESH_OFS);
-    F5_PTR_SET(part->parent_ptr, void, base_part);
+    part->flags = 1;
+    part->organ_weight = 0;
+    part->detach_timer = 0;
+    part->organ_dir = 0;
+    part->detach_state = 0;
+    F5_PTR_SET(part->parent_mtx, void, base_part->world_mtx);
+    F5_PTR_SET(part->parent_part, void, base_part);
     part->rot_x = 0;
-    part->rot_y = 0;
+    part->rot_y_5a = 0;
     part->rot_z = 0;
 }
 
@@ -834,28 +571,28 @@ void wpn_unload_parts(Re2Actor *actor) {
     actor->part_count -= g_wpn_loaded_part_count_u8;
 }
 
-void wpn_reset_hit_seq(WpnHitActor *actor, WpnAttackTable *atk_tbl) {
+void wpn_reset_hit_seq(Re2Actor *actor, WpnAttackTable *atk_tbl) {
     if (((Re2GameState *)g_game_state)->enemy_count != 0) {
         actor->atk_seq_idx = 0;
         actor->atk_seq_timer = F5_PTR_GET(atk_tbl->seq, WpnAttackSeqStep)->duration;
     }
 }
 
-s32 wpn_check_hit_enemies(WpnHitActor *actor, u32 hit_param, WpnAttackTable *atk_tbl) {
+s32 wpn_check_hit_enemies(Re2Actor *actor, u32 hit_param, WpnAttackTable *atk_tbl) {
     Re2GameState *g = (Re2GameState *)g_game_state;
     s32 ray_dst[3];
     s32 saved_pos[3];
     s32 min_y;
     s32 max_y;
     s32 best_hit;
-    F5_PTR_CELL(WpnHitActor) *ptr;
+    F5_PTR_CELL(Re2Actor) *ptr;
     WpnDamageEntry *dmg;
     WpnDamageEntry *best_dmg;
     u32 best_dist;
     u32 best_part;
     s32 saved_136;
     s32 *src_pos;
-    WpnHitActor *best;
+    Re2Actor *best;
     u32 part;
 
     best_dist = S32_MAX_VAL;
@@ -888,17 +625,17 @@ s32 wpn_check_hit_enemies(WpnHitActor *actor, u32 hit_param, WpnAttackTable *atk
             return 0;
         }
 
-        ptr = (F5_PTR_CELL(WpnHitActor) *)g_enemy_ptr_list;
+        ptr = (F5_PTR_CELL(Re2Actor) *)g_enemy_ptr_list;
         {
             WpnAttackBoxEntry *atk = &F5_PTR_GET(atk_tbl->entries, WpnAttackBoxEntry)[idx];
-            src_pos = &F5_PTR_GET(actor->parts, WpnHitPart)[actor->aim_part_idx].world_x;
+            src_pos = &F5_PTR_GET(actor->parts, Re2PartsWork)[actor->head_part_idx].world_x.w;
             do {
-                WpnHitActor *e = F5_PTR_GET(*ptr, WpnHitActor);
-                if (!(e->flags & 1) || e->damage_cnt != 0) {
+                Re2Actor *e = F5_PTR_GET(*ptr, Re2Actor);
+                if (!(e->be_flg & 1) || e->invuln_timer != 0) {
                     ptr++;
                     continue;
                 }
-                if (e->life < 0) {
+                if (e->hp < 0) {
                     ptr++;
                     continue;
                 }
@@ -912,10 +649,10 @@ s32 wpn_check_hit_enemies(WpnHitActor *actor, u32 hit_param, WpnAttackTable *atk
                     s32 step;
                     u32 range;
 
-                    if ((e->weapon_id & WPN_EM_UNHITTABLE_MASK) ||
-                        (ray_dst[0] = e->col_pos_x,
-                         ray_dst[1] = F5_PTR_GET(e->parts, WpnHitPart)[e->aim_part_idx].world_y,
-                         ray_dst[2] = e->col_pos_z,
+                    if ((e->status_flags & WPN_EM_UNHITTABLE_MASK) ||
+                        (ray_dst[0] = e->col_x,
+                         ray_dst[1] = F5_PTR_GET(e->parts, Re2PartsWork)[e->head_part_idx].world_y.w,
+                         ray_dst[2] = e->col_z,
                          sca_raycast_los(src_pos, ray_dst, WPN_LOS_RAY_FLAGS, 1) != 0)) {
                         ptr++;
                         continue;
@@ -927,22 +664,22 @@ s32 wpn_check_hit_enemies(WpnHitActor *actor, u32 hit_param, WpnAttackTable *atk
                     atk->zone0_depth += off;
                     atk->zone1_depth += off;
                     atk->zone2_depth += off;
-                    atk->zone0_width += e->hit_radius_bonus >> 2;
+                    atk->zone0_width += e->ai_dist_val >> 2;
 
-                    saved_pos[0] = e->pos_x;
-                    saved_pos[2] = e->pos_z;
-                    e->pos_x = e->col_pos_x;
-                    e->pos_z = e->col_pos_z;
-                    e->hit_dir_flags &= WPN_HIT_DIR_PRESERVE_MASK;
+                    saved_pos[0] = e->pos_x.w;
+                    saved_pos[2] = e->pos_z.w;
+                    e->pos_x.w = e->col_x;
+                    e->pos_z.w = e->col_z;
+                    *(u16 *)&e->init_param_c &= WPN_HIT_DIR_PRESERVE_MASK;
 
-                    dmg = F5_PTR_GET(g_wpn_em_dmg_table_ptrs[e->enemy_id - EM_ID_ZOMBIE_COP], WpnDamageEntry);
+                    dmg = F5_PTR_GET(g_wpn_em_dmg_table_ptrs[e->id - EM_ID_ZOMBIE_COP], WpnDamageEntry);
                     dmg += (hit_param >> 16);
-                    dy = e->pos_y - actor->pos_y;
-                    mask = (e->flags >> 26) & 7;
+                    dy = e->pos_y.w - actor->pos_y.w;
+                    mask = ((u32)e->be_flg >> 26) & 7;
 
                     if (mask != 0) {
                         if (atk->zone0_mask != 0) {
-                            step = wpn_get_vertical_hit_band((WpnHeightBandEntry *)dmg, atk->zone0_mask, &min_y, &max_y);
+                            step = wpn_get_vertical_hit_band(dmg, atk->zone0_mask, &min_y, &max_y);
                             range = max_y - min_y;
                             if ((u32)(dy - min_y) <= range) {
                                 u32 t = atk->zone0_mask & 8;
@@ -979,7 +716,7 @@ s32 wpn_check_hit_enemies(WpnHitActor *actor, u32 hit_param, WpnAttackTable *atk
                             }
                         }
                         if (atk->zone1_mask != 0) {
-                            step = wpn_get_vertical_hit_band((WpnHeightBandEntry *)dmg, atk->zone1_mask, &min_y, &max_y);
+                            step = wpn_get_vertical_hit_band(dmg, atk->zone1_mask, &min_y, &max_y);
                             range = max_y - min_y;
                             if ((u32)(dy - min_y) <= range) {
                                 u32 t = atk->zone1_mask & 8;
@@ -1017,7 +754,7 @@ s32 wpn_check_hit_enemies(WpnHitActor *actor, u32 hit_param, WpnAttackTable *atk
                             }
                         }
                         if (atk->zone2_mask != 0) {
-                            step = wpn_get_vertical_hit_band((WpnHeightBandEntry *)dmg, atk->zone2_mask, &min_y, &max_y);
+                            step = wpn_get_vertical_hit_band(dmg, atk->zone2_mask, &min_y, &max_y);
                             range = max_y - min_y;
                             if ((u32)(dy - min_y) <= range) {
                                 u32 t = atk->zone2_mask & 8;
@@ -1054,10 +791,10 @@ s32 wpn_check_hit_enemies(WpnHitActor *actor, u32 hit_param, WpnAttackTable *atk
                                 }
                             }
                         }
-                        e->hit_dir_flags |= hit;
+                        *(u16 *)&e->init_param_c |= hit;
                         if (hit != 0) {
-                            s32 dx = actor->pos_x - e->pos_x;
-                            s32 dz = actor->pos_z - e->pos_z;
+                            s32 dx = actor->pos_x.w - e->pos_x.w;
+                            s32 dz = actor->pos_z.w - e->pos_z.w;
                             u32 dist = gte_sqrt_u32(dx * dx + dz * dz);
                             if (dist < best_dist) {
                                 best = e;
@@ -1073,12 +810,12 @@ s32 wpn_check_hit_enemies(WpnHitActor *actor, u32 hit_param, WpnAttackTable *atk
                     atk->zone0_depth -= off;
                     atk->zone1_depth -= off;
                     atk->zone2_depth -= off;
-                    atk->zone0_width -= e->hit_radius_bonus >> 2;
-                    e->pos_x = saved_pos[0];
+                    atk->zone0_width -= e->ai_dist_val >> 2;
+                    e->pos_x.w = saved_pos[0];
                     ptr++;
-                    e->pos_z = saved_pos[2];
+                    e->pos_z.w = saved_pos[2];
                 }
-            } while (ptr != F5_PTR_GET(g->enemy_list_end, F5_PTR_CELL(WpnHitActor)));
+            } while (ptr != F5_PTR_GET(g->enemy_list_end, F5_PTR_CELL(Re2Actor)));
         }
     }
 
@@ -1094,46 +831,46 @@ s32 wpn_check_hit_enemies(WpnHitActor *actor, u32 hit_param, WpnAttackTable *atk
         if (best_hit & 4) {
             zone = 2;
         }
-        old_state = best->state;
-        best->life -= (best_dmg->dmg_packed >> (zone * WPN_DMG_FIELD_BITS)) & WPN_DMG_FIELD_MASK;
-        best->state = RE2_RTN_DAMAGE_0;
+        old_state = best->routine.s_word;
+        best->hp -= (best_dmg->dmg_packed >> (zone * WPN_DMG_FIELD_BITS)) & WPN_DMG_FIELD_MASK;
+        best->routine.s_word = RE2_RTN_DAMAGE_0;
         best->saved_state = old_state;
-        if (best->life < 0) {
-            best->state = RE2_RTN_DEAD_0;
+        if (best->hp < 0) {
+            best->routine.s_word = RE2_RTN_DEAD_0;
         }
         if (best_part == 0) {
-            best->hit_cnt_low -= (best_dmg->flinch_packed >> (zone * 3)) & 7;
-            if (best->hit_cnt_low < 0) {
-                best->hit_cnt_low = -1;
+            best->anim_aux_c -= (best_dmg->flinch_packed >> (zone * 3)) & 7;
+            if (best->anim_aux_c < 0) {
+                best->anim_aux_c = -1;
             }
         }
         if (best_part == 1) {
-            best->hit_cnt_mid -= (best_dmg->flinch_packed >> (zone * 3)) & 7;
-            if (best->hit_cnt_mid < 0) {
-                best->hit_cnt_mid = -1;
+            best->anim_aux_b -= (best_dmg->flinch_packed >> (zone * 3)) & 7;
+            if (best->anim_aux_b < 0) {
+                best->anim_aux_b = -1;
             }
         }
         if (best_part == 2) {
-            best->hit_cnt_high -= (best_dmg->flinch_packed >> (zone * 3)) & 7;
-            if (best->hit_cnt_high < 0) {
-                best->hit_cnt_high = -1;
+            best->anim_slot -= (best_dmg->flinch_packed >> (zone * 3)) & 7;
+            if (best->anim_slot < 0) {
+                best->anim_slot = -1;
             }
         }
-        ang = actor_atan2_xz((s16)actor->pos_x, (s16)actor->pos_z, (s16)best->pos_x, (s16)best->pos_z);
-        ang -= best->yaw;
+        ang = actor_atan2_xz((s16)actor->pos_x.w, (s16)actor->pos_z.w, (s16)best->pos_x.w, (s16)best->pos_z.w);
+        ang -= best->rot_y.s;
         if (((ang + ANGLE_90) & ANGLE_MASK) < ANGLE_180) {
-            best->hit_dir_flags |= WPN_HIT_DIR_FRONT;
+            *(u16 *)&best->init_param_c |= WPN_HIT_DIR_FRONT;
         }
         if (((ang + ANGLE_135) & ANGLE_MASK) < ANGLE_90) {
-            best->hit_dir_flags |= WPN_HIT_DIR_LEFT;
+            *(u16 *)&best->init_param_c |= WPN_HIT_DIR_LEFT;
         }
         if (((ang - ANGLE_45) & ANGLE_MASK) < ANGLE_90) {
-            best->hit_dir_flags |= WPN_HIT_DIR_RIGHT;
+            *(u16 *)&best->init_param_c |= WPN_HIT_DIR_RIGHT;
         }
         best->hit_zone = zone * 3 + best_part;
-        ((s8 *)&best->state)[1] = (hit_param >> 16) + 1;
-        best->damage_cnt &= S8_SIGN_BIT;
-        best->damage_cnt |= (best_dmg->flinch_packed >> (zone * 7 + 9)) & BIT_MASK_7;
+        best->routine.sbytes.routine_1 = (hit_param >> 16) + 1;
+        best->invuln_timer &= S8_SIGN_BIT;
+        best->invuln_timer |= (best_dmg->flinch_packed >> (zone * 7 + 9)) & BIT_MASK_7;
         return part + 1;
     }
     return INVALID_IDX_U8;
@@ -1149,7 +886,7 @@ enum WpnVerticalHitBand {
     WPN_VBAND_HIGH_ADD2 = 6
 };
 
-s32 wpn_get_vertical_hit_band(WpnHeightBandEntry *band_entry, u8 band_mask, s32 *out_top, s32 *out_bot) {
+s32 wpn_get_vertical_hit_band(WpnDamageEntry *band_entry, u8 band_mask, s32 *out_top, s32 *out_bot) {
     s32 i = 0;
     s32 ret;
 
@@ -1199,9 +936,9 @@ s32 wpn_get_vertical_hit_band(WpnHeightBandEntry *band_entry, u8 band_mask, s32 
 
 s32 wpn_test_obb_hit_entity(s32 src_mtx_addr, WpnObbTargetPos *target_pos, WpnObbBox *obb_box) {
     SvecUnion sv0;
-    SVECTOR sv1, sv2;
-    SVECTOR p0, p1, p2;
-    MATRIX m0, m1;
+    Re2SVec sv1, sv2;
+    Re2SVec p0, p1, p2;
+    Re2Matrix m0, m1;
     s32 base = src_mtx_addr + 4;
     u32 d;
 
@@ -1232,20 +969,20 @@ s32 wpn_test_obb_hit_entity(s32 src_mtx_addr, WpnObbTargetPos *target_pos, WpnOb
     p2.vx = p0.vx + sv2.vx;
     p2.vz = p0.vz + sv2.vz;
 
-    d = (target_pos->x >> 2) - p0.vx;
+    d = (target_pos->mtx.t[0] >> 2) - p0.vx;
     p0.vx = d;
     p0.vy = d >> 16;
-    p0.vz = (target_pos->z >> 2) - p0.vz;
+    p0.vz = (target_pos->mtx.t[2] >> 2) - p0.vz;
 
-    d = (target_pos->x >> 2) - p1.vx;
+    d = (target_pos->mtx.t[0] >> 2) - p1.vx;
     p1.vx = d;
     p1.vy = d >> 16;
-    p1.vz = (target_pos->z >> 2) - p1.vz;
+    p1.vz = (target_pos->mtx.t[2] >> 2) - p1.vz;
 
-    d = (target_pos->x >> 2) - p2.vx;
+    d = (target_pos->mtx.t[0] >> 2) - p2.vx;
     p2.vx = d;
     p2.vy = d >> 16;
-    p2.vz = (target_pos->z >> 2) - p2.vz;
+    p2.vz = (target_pos->mtx.t[2] >> 2) - p2.vz;
 
     m0.m[0][0] = sv1.vx;
     m0.m[0][1] = 0;
@@ -1273,23 +1010,23 @@ s32 wpn_test_obb_hit_entity(s32 src_mtx_addr, WpnObbTargetPos *target_pos, WpnOb
     return 0;
 }
 
-s32 wpn_test_obb_hit_pos(VECTOR *origin_pos, s16 yaw, VECTOR *target_pos, WpnObbPosBox *obb_box) {
-    SVECTOR tmp;
-    SVECTOR u0;
-    SVECTOR v0;
-    SVECTOR v1;
-    SVECTOR v2;
-    SVECTOR v3;
-    MATRIX m1;
-    MATRIX m3;
-    MATRIX m2;
-    SVECTOR rot;
+s32 wpn_test_obb_hit_pos(VECTOR *origin_pos, s16 yaw, VECTOR *target_pos, WpnObbBox *obb_box) {
+    Re2SVec tmp;
+    Re2SVec u0;
+    Re2SVec v0;
+    Re2SVec v1;
+    Re2SVec v2;
+    Re2SVec v3;
+    Re2Matrix m1;
+    Re2Matrix m3;
+    Re2Matrix m2;
+    Re2SVec rot;
     s32 d;
 
     m1 = k_gte_identity_mtx;
-    m1.t[0] = obb_box->x;
+    m1.t[0] = obb_box->ofs_x;
     m1.t[1] = 0;
-    m1.t[2] = -obb_box->z - (obb_box->d << 2);
+    m1.t[2] = -obb_box->ofs_z - (obb_box->depth << 2);
     rot.vx = 0;
     rot.vy = yaw;
     rot.vz = 0;
@@ -1303,7 +1040,7 @@ s32 wpn_test_obb_hit_pos(VECTOR *origin_pos, s16 yaw, VECTOR *target_pos, WpnObb
     v1.vx = m3.t[0] >> 2;
     v1.vz = m3.t[2] >> 2;
 
-    tmp.vx = obb_box->w;
+    tmp.vx = obb_box->width;
     tmp.vy = 0;
     tmp.vz = 0;
     tmp.pad = 0;
@@ -1311,7 +1048,7 @@ s32 wpn_test_obb_hit_pos(VECTOR *origin_pos, s16 yaw, VECTOR *target_pos, WpnObb
 
     tmp.vx = 0;
     tmp.vy = 0;
-    tmp.vz = obb_box->d << 1;
+    tmp.vz = obb_box->depth << 1;
     tmp.pad = 0;
     gte_apply_matrix_sv_asm(&m2, &tmp, &v0);
 
@@ -1364,11 +1101,11 @@ s32 wpn_test_obb_hit_pos(VECTOR *origin_pos, s16 yaw, VECTOR *target_pos, WpnObb
     return 0;
 }
 
-s32 wpn_find_autoaim_target(WpnAutoAimActor *actor, u32 max_dist) {
-    WpnRayVec3 vec;
-    F5_PTR_CELL(WpnAutoAimActor) *p;
-    WpnAutoAimActor *best1;
-    WpnAutoAimActor *best2;
+s32 wpn_find_autoaim_target(Re2Actor *actor, u32 max_dist) {
+    VECTOR vec;
+    F5_PTR_CELL(Re2Actor) *p;
+    Re2Actor *best1;
+    Re2Actor *best2;
     u32 min1;
     u32 min2;
 
@@ -1377,25 +1114,25 @@ s32 wpn_find_autoaim_target(WpnAutoAimActor *actor, u32 max_dist) {
     min2 = S32_MAX_VAL;
     best2 = NULL;
     if (((Re2GameState *)g_game_state)->enemy_count == 0) {
-        F5_PTR_SET(actor->autoaim_target, WpnAutoAimActor, actor);
+        F5_PTR_SET(actor->target_actor, void, actor);
         return 0;
     }
     if (max_dist != 0) {
         min1 = max_dist;
     }
-    p = (F5_PTR_CELL(WpnAutoAimActor) *)g_enemy_ptr_list;
+    p = (F5_PTR_CELL(Re2Actor) *)g_enemy_ptr_list;
     do {
-        WpnAutoAimActor *cur = F5_PTR_GET(*p, WpnAutoAimActor);
-        if ((cur->flags & 1) && !(cur->weapon_id & WPN_EM_UNHITTABLE_MASK)) {
-            s32 dx = actor->x - cur->x;
-            s32 dz = actor->z - cur->z;
+        Re2Actor *cur = F5_PTR_GET(*p, Re2Actor);
+        if ((cur->be_flg & 1) && !(cur->status_flags & WPN_EM_UNHITTABLE_MASK)) {
+            s32 dx = actor->pos_x.w - cur->pos_x.w;
+            s32 dz = actor->pos_z.w - cur->pos_z.w;
             u32 dist = gte_sqrt_u32(dx * dx + dz * dz);
-            vec.vx = cur->col_pos_x;
-            vec.vy = F5_PTR_GET(cur->parts, WpnAutoAimPart)[actor->aim_part_idx].world_y;
-            vec.vz = cur->col_pos_z;
-            if (cur->life >= 0) {
-                if (sca_raycast_los(&F5_PTR_GET(actor->parts, WpnAutoAimPart)[actor->aim_part_idx].world_x, &vec, WPN_LOS_RAY_FLAGS, 1) == 0) {
-                    if (!(cur->weapon_id & WPN_EM_LOW_PRIORITY_FLAG)) {
+            vec.x = cur->col_x;
+            vec.y = F5_PTR_GET(cur->parts, Re2PartsWork)[actor->head_part_idx].world_y.w;
+            vec.z = cur->col_z;
+            if (cur->hp >= 0) {
+                if (sca_raycast_los(&F5_PTR_GET(actor->parts, Re2PartsWork)[actor->head_part_idx].world_x.w, &vec, WPN_LOS_RAY_FLAGS, 1) == 0) {
+                    if (!(cur->status_flags & WPN_EM_LOW_PRIORITY_FLAG)) {
                         if (dist < min1) {
                             min1 = dist;
                             best1 = cur;
@@ -1410,13 +1147,13 @@ s32 wpn_find_autoaim_target(WpnAutoAimActor *actor, u32 max_dist) {
             }
         }
         do { p++; } while (0);
-    } while (p != F5_PTR_GET(((Re2GameState *)g_game_state)->enemy_list_end, F5_PTR_CELL(WpnAutoAimActor)));
+    } while (p != F5_PTR_GET(((Re2GameState *)g_game_state)->enemy_list_end, F5_PTR_CELL(Re2Actor)));
     if (best1 != NULL) {
-        F5_PTR_SET(actor->autoaim_target, WpnAutoAimActor, best1);
+        F5_PTR_SET(actor->target_actor, void, best1);
     } else if (best2 != NULL) {
-        F5_PTR_SET(actor->autoaim_target, WpnAutoAimActor, best2);
+        F5_PTR_SET(actor->target_actor, void, best2);
     } else {
-        F5_PTR_SET(actor->autoaim_target, WpnAutoAimActor, actor);
+        F5_PTR_SET(actor->target_actor, void, actor);
         return 0;
     }
     return 1;
@@ -1438,11 +1175,11 @@ void wpn_update_aim_elevation(Re2Actor *actor, s32 target_y, s16 weapon_id) {
 }
 
 void wpn_eject_magazine_part(Re2Actor *actor) {
-    MATRIX mtx;
-    SVECTOR sv;
-    WpnEjectVelOut out;
+    Re2Matrix mtx;
+    Re2SVec sv;
+    Re2SVec out;
     u32 t;
-    WpnEjectInitPart *part;
+    Re2PartsWork *part;
     WpnEjectMotionEntry *tbl;
     u8 *base;
     s16 *svptr;
@@ -1453,7 +1190,7 @@ void wpn_eject_magazine_part(Re2Actor *actor) {
         t = k_wpn_eject_part_type_table[t - 1];
         if (t != 0) {
             t--;
-            part = (WpnEjectInitPart *)(F5_PTR_GET(actor->parts, u8) + k_wpn_eject_part_motion_table[t].part_idx * WPN_PART_STRIDE);
+            part = &F5_PTR_GET(actor->parts, Re2PartsWork)[k_wpn_eject_part_motion_table[t].part_idx];
             char_id = actor->id;
             if (char_id & 1) {
                 part += 4;
@@ -1465,16 +1202,16 @@ void wpn_eject_magazine_part(Re2Actor *actor) {
             tbl = &k_wpn_eject_part_motion_table[t];
             base = F5_PTR_GET(actor->parts, u8);
             part->flags |= WPN_EJECT_ACTIVE_FLAGS;
-            part->vel_y = (s8)tbl->init_vel_y;
-            part->bounce_cnt = 1;
-            part->anim_step = 0;
-            part->bounce_flags = tbl->bounce_flags;
+            part->organ_weight = (s8)tbl->init_vel_y;
+            part->detach_timer = 1;
+            part->organ_dir = 0;
+            part->detach_state = tbl->bounce_flags;
             part->rot_x = 0;
-            part->rot_y = 0;
+            part->rot_y_5a = 0;
             part->rot_z = 0;
             gte_rot_matrix_yxz(svptr, part->local_mtx);
             gte_comp_matrix_asm(base + WPN_BANK_MESH_DATA_OFS, part->local_mtx, part->world_mtx);
-            part->floor_y = actor->ground_y;
+            part->scatter_yaw = actor->ground_y;
             sv.vx = 0;
             sv.vy = tbl->yaw_ofs + actor->rot_y.u;
             sv.vz = 0;
@@ -1482,8 +1219,8 @@ void wpn_eject_magazine_part(Re2Actor *actor) {
             sv.vx = tbl->horiz_speed;
             sv.vy = 0;
             gte_apply_matrix_sv_asm(&mtx, &sv, &out);
-            part->vel_x = out.vx;
-            part->vel_z = out.vy;
+            part->scatter_pitch = out.vx;
+            part->scatter_vel_y = out.vz;
         }
     }
 }
@@ -1491,7 +1228,7 @@ void wpn_eject_magazine_part(Re2Actor *actor) {
 void wpn_update_ejected_part(Re2Actor *actor) {
     u32 t;
     u8 char_id;
-    WpnEjectUpdatePart *p;
+    Re2PartsWork *p;
 
     t = actor->status_flags & WPN_ID_MASK;
     if (t != 0) {
@@ -1499,7 +1236,7 @@ void wpn_update_ejected_part(Re2Actor *actor) {
         if (t != 0) {
             t--;
             char_id = actor->id;
-            p = (WpnEjectUpdatePart *)(F5_PTR_GET(actor->parts, u8) + k_wpn_eject_part_motion_table[t].part_idx * WPN_PART_STRIDE);
+            p = &F5_PTR_GET(actor->parts, Re2PartsWork)[k_wpn_eject_part_motion_table[t].part_idx];
             if (char_id & 1) {
                 p += 4;
             }
@@ -1507,49 +1244,49 @@ void wpn_update_ejected_part(Re2Actor *actor) {
                 p += 1;
             }
             if (p->flags & 1) {
-                p->vel_y += WPN_EJECT_GRAVITY;
-                p->world_y += p->vel_y;
-                if (p->floor_y < p->world_y) {
-                    if (p->bounce_cnt != 0) {
+                p->organ_weight += WPN_EJECT_GRAVITY;
+                p->world_y.w += p->organ_weight;
+                if (p->scatter_yaw < p->world_y.w) {
+                    if (p->detach_timer != 0) {
                         {
                             s32 c11c;
                             u32 c11e;
                             do {
-                                c11c = p->vel_y;
-                                p->world_y = p->floor_y;
-                                c11e = p->bounce_flags;
+                                c11c = p->organ_weight;
+                                p->world_y.w = p->scatter_yaw;
+                                c11e = (u16)p->detach_state;
                             } while (0);
-                            p->vel_y = -(c11c / 2);
-                            p->bounce_cnt--;
+                            p->organ_weight = -(c11c / 2);
+                            p->detach_timer--;
                             if (c11e & 2) {
                                 if (actor_rand_u8() & 1) {
-                                    s32 a = p->vel_x;
-                                    s32 c = p->vel_z;
-                                    p->vel_x = -a;
-                                    p->vel_z = -c;
+                                    s32 a = p->scatter_pitch;
+                                    s32 c = p->scatter_vel_y;
+                                    p->scatter_pitch = -a;
+                                    p->scatter_vel_y = -c;
                                 }
                             }
                         }
-                        sndmgr_queue_sfx_3d(WPN_SFX_SHELL_BOUNCE, &p->world_x);
+                        sndmgr_queue_sfx_3d(WPN_SFX_SHELL_BOUNCE, &p->world_x.w);
                     } else {
                         p->flags &= ~1;
                     }
                 }
-                if (p->bounce_cnt != 0) {
-                    if (p->bounce_flags & 1) {
+                if (p->detach_timer != 0) {
+                    if ((u16)p->detach_state & 1) {
                         p->rot_x = ANGLE_22_5;
                         gte_rot_matrix_yxz(&p->rot_x, p->local_mtx);
                         gte_mtx_mul_inplace(p->local_mtx, p->world_mtx);
-                        p->world_x += p->vel_x;
-                        p->world_z += p->vel_z;
+                        p->world_x.w += p->scatter_pitch;
+                        p->world_z.w += p->scatter_vel_y;
                     }
                 }
-                if (p->bounce_cnt == 0) {
+                if (p->detach_timer == 0) {
                     p->rot_x = ANGLE_22_5;
                     gte_rot_matrix_yxz(&p->rot_x, p->local_mtx);
                     gte_mtx_mul_inplace(p->local_mtx, p->world_mtx);
-                    p->world_x += p->vel_x;
-                    p->world_z += p->vel_z;
+                    p->world_x.w += p->scatter_pitch;
+                    p->world_z.w += p->scatter_vel_y;
                 }
             }
         }
@@ -1557,78 +1294,78 @@ void wpn_update_ejected_part(Re2Actor *actor) {
 }
 
 void wpn_reset_grenade_break_anim(Re2Actor *actor) {
-    WpnPartState *part;
+    Re2PartsWork *part;
 
-    part = &F5_PTR_GET(actor->parts, WpnModelBank)->right_part;
-    part->spin_angle = 0;
-    part->spin_active = 0;
-    part->spin_speed.s = 0;
+    part = &F5_PTR_GET(actor->parts, Re2PartsWork)[20];
+    part->organ_weight = 0;
+    part->organ_dir = 0;
+    part->detach_state = 0;
 }
 
 void wpn_update_grenade_break_anim(Re2Actor *actor) {
-    WpnModelBank *bank;
+    Re2PartsWork *parts;
     u16 angle;
-    WpnPartState *part;
+    Re2PartsWork *part;
 
-    if (((u32)((actor->status_flags & WPN_ID_MASK) - WPN_GRENADE_EXPL) < 3U) && (bank = F5_PTR_GET(actor->parts, WpnModelBank), part = &bank->right_part, part->spin_speed.s != INVALID_IDX_U8)) {
-        angle = k_wpn_grenade_break_angles[part->spin_active];
+    if (((u32)((actor->status_flags & WPN_ID_MASK) - WPN_GRENADE_EXPL) < 3U) && (parts = F5_PTR_GET(actor->parts, Re2PartsWork), part = &parts[20], part->detach_state != INVALID_IDX_U8)) {
+        angle = k_wpn_grenade_break_angles[part->organ_dir];
         part->rot_z = angle;
         if (angle == WPN_GRENADE_BREAK_END_ANG) {
             part->rot_z = 0U;
-            part->spin_speed.s = INVALID_IDX_U8;
+            part->detach_state = INVALID_IDX_U8;
             return;
         }
-        part->spin_active = (s8)((u8)part->spin_active + 1);
-        gte_rot_matrix_yxz(&bank->right_part.rot_x, &bank->right_part.local);
+        part->organ_dir = (s8)((u8)part->organ_dir + 1);
+        gte_rot_matrix_yxz(&parts[20].rot_x, parts[20].local_mtx);
     }
 }
 
 void wpn_trigger_gatling_spin(Re2Actor *actor) {
-    WpnPartState *part;
-    WpnModelBank *bank;
+    Re2PartsWork *part;
+    Re2PartsWork *parts;
 
-    bank = F5_PTR_GET(actor->parts, WpnModelBank);
-    part = &bank->left_part;
+    parts = F5_PTR_GET(actor->parts, Re2PartsWork);
+    part = &parts[16];
     if (actor->id & 1) {
-        part = &bank->right_part;
+        part = &parts[20];
     }
-    part->spin_active = 1;
+    part->organ_dir = 1;
 }
 
 void wpn_update_gatling_spin(Re2Actor *actor) {
-    WpnModelBank *bank;
+    Re2PartsWork *parts;
     u16 speed_dec;
     u16 speed_inc;
     s16 *rot_ptr;
-    WpnPartState *part;
+    Re2PartsWork *part;
 
     if ((actor->status_flags & WPN_ID_MASK) == WPN_GATLING_GUN) {
-        bank = F5_PTR_GET(actor->parts, WpnModelBank);
-        part = &bank->left_part;
+        parts = F5_PTR_GET(actor->parts, Re2PartsWork);
+        part = &parts[16];
         if (actor->id & 1) {
-            part = &bank->right_part;
+            part = &parts[20];
         }
-        if (part->spin_active == 0) {
-            speed_dec = part->spin_speed.u - WPN_GATLING_SPIN_DECEL;
-            part->spin_speed.u = speed_dec;
+        if (part->organ_dir == 0) {
+            speed_dec = (u16)part->detach_state - WPN_GATLING_SPIN_DECEL;
+            part->detach_state = speed_dec;
             if ((s16)speed_dec < 0) {
-                part->spin_speed.u = 0U;
+                part->detach_state = 0U;
                 goto apply_spin;
             }
             rot_ptr = &part->rot_x;
         } else {
-            speed_inc = part->spin_speed.u + WPN_GATLING_SPIN_ACCEL;
-            part->spin_speed.u = speed_inc;
+            speed_inc = (u16)part->detach_state + WPN_GATLING_SPIN_ACCEL;
+            part->detach_state = speed_inc;
             rot_ptr = &part->rot_x;
             if ((s16)speed_inc >= WPN_GATLING_SPIN_MAX_PLUS1) {
-                part->spin_speed.u = WPN_GATLING_SPIN_MAX_U;
+                part->detach_state = WPN_GATLING_SPIN_MAX_U;
 apply_spin:
                 rot_ptr = &part->rot_x;
             }
         }
-        part->rot_y += part->spin_speed.u;
-        gte_rot_matrix_yxz(rot_ptr, &part->local);
-        part->spin_active = 0;
+        part->rot_y_5a += (u16)part->detach_state;
+        gte_rot_matrix_yxz(rot_ptr, part->local_mtx);
+        part->organ_dir = 0;
     }
 }
 
@@ -1638,12 +1375,12 @@ static __inline__ s16 sub_ang(u16 a, s32 b) {
 
 void wpn_spawn_water_splash_ring(Re2Actor *actor) {
     WpnSplashPos16 sv;
-    WpnSplashPart *p = F5_PTR_GET(actor->parts, WpnSplashPart);
+    Re2PartsWork *p = F5_PTR_GET(actor->parts, Re2PartsWork);
 
     gte_comp_matrix_asm(actor->root_mtx, p->local_mtx, p->world_mtx);
-    sv.vx = p->world_x_lo;
+    sv.vx = p->world_x.u.lo;
     sv.vy = actor->water_y;
-    sv.vz = p->world_z_lo;
+    sv.vz = p->world_z.u.lo;
     esp_spawn_basic(((u8)actor_rand_u8() * 4 + WPN_SPLASH_RING_INNER_BASE) | WPN_SPLASH_ESP_FLAG, sub_ang(actor->rot_y.u, (u8)actor_rand_u8() * 4), &k_gte_identity_mtx, &sv);
     esp_spawn_basic(((u8)actor_rand_u8() * 4 + WPN_SPLASH_RING_INNER_BASE) | WPN_SPLASH_ESP_FLAG, sub_ang(actor->rot_y.u, (u8)actor_rand_u8() * 4 - ANGLE_90), &k_gte_identity_mtx, &sv);
     esp_spawn_basic(((u8)actor_rand_u8() * 4 + WPN_SPLASH_RING_OUTER_BASE) | WPN_SPLASH_ESP_FLAG, sub_ang(actor->rot_y.u, (u8)actor_rand_u8() * 4 - ANGLE_180), &k_gte_identity_mtx, &sv);

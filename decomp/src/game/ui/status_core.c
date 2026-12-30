@@ -114,25 +114,50 @@ typedef struct {
     u8 quantity;
     u8 size_flag;
 } StatInitInvEntry;
-typedef struct {
-    u8 a;
-    u8 b;
-    u8 c;
-    u8 pad;
-} StatSessionInvSlot;
-typedef struct {
-    u8 pad0[0x19A3C];
+typedef struct StatusCoreGameState {
+    u8 pad0[0x1827C];
+    F5_PTR_CELL(Re2RdtHeader) rdt_hdr;
+    u8 pad18280[0x1853A - 0x18280];
+    u8 saved_equip_slot;
+    u8 saved_max_slots;
+    StatInvSlot saved_inv_slots[12];
+    u8 pad1856C[0x19A3C - 0x1856C];
     u32 system_flg;
     u8 pad19A40[0x19A5C - 0x19A40];
     s32 status_flg;
-    u8 pad19A60[0x19C70 - 0x19A60];
+    u8 pad19A60[0x19C2A - 0x19A60];
+    union {
+        u16 h;
+        struct {
+            u8 hi;
+            u8 lo;
+        } b;
+    } equip_wpn_word;
+    u8 pad19C2C[0x19C70 - 0x19C2C];
     u16 weapon_ready_flg;
-    u8 pad19C72[0x2148E - 0x19C72];
+    s16 hp;
+    u8 pad19C74[0x19C7E - 0x19C74];
+    s16 max_hp;
+    u8 pad19C80[0x19D34 - 0x19C80];
+    u16 poison_flag;
+    u8 pad19D36[0x21488 - 0x19D36];
+    u8 max_inv_slots;
+    u8 pad21489[0x2148E - 0x21489];
     u8 map_init_flg;
     u8 pad2148F[0x214A8 - 0x2148F];
-    u8 map_flags[0x21818 - 0x214A8];
-    StatSessionInvSlot inv_slots[12];
-} StatSessionGameState;
+    u8 map_flags[0x215CC - 0x214A8];
+    s16 cur_room_id;
+    u8 pad215CE[0x215FC - 0x215CE];
+    union {
+        u16 cam_cut_word;
+        struct {
+            u8 cam_cut_hi;
+            u8 cam_cut_lo;
+        } b;
+    } cam_cut_union;
+    u8 pad215FE[0x21818 - 0x215FE];
+    StatInvSlot inv_slots[12];
+} StatusCoreGameState;
 typedef struct StatusCoreStatusWork {
     u8 mode_substates[8];
     u8 equip_slot_idx;
@@ -159,162 +184,20 @@ typedef struct StatusCoreStatusWork {
     u8 saved_equip_item;
 } StatusCoreStatusWork;
 typedef struct {
-    u8 pad0[0xF];
-    u8 room0_hidden;
-    u8 pad10[0xF];
-    u8 room1_hidden;
-    u8 pad20[0xF];
-    u8 room2_hidden;
-    u8 pad30[0x50];
-    u8 room8_x;
-    u8 room8_y;
-    u8 room8_w;
-    u8 room8_h;
-    s16 room8_u;
-    s16 room8_v;
-    u8 pad88[0x9F - 0x88];
-    u8 room9_hidden;
-    u8 padA0[0xF];
-    u8 room10_hidden;
-} MapFloorRoomDesc;
+    u8 x;
+    u8 y;
+    u8 w;
+    u8 h;
+    s16 u;
+    s16 v;
+    u8 pad08[7];
+    u8 hidden;
+} MapRoomEntry;
 typedef struct {
-    F5_PTR_CELL(MapFloorRoomDesc) arr[1];
+    F5_PTR_CELL(MapRoomEntry) arr[1];
     u8 pad04[4];
 } MapFloorDescEntry;
 typedef void (*StatModeHandlerFn)(void);
-typedef struct {
-    u8 item_id;
-    u8 quantity;
-    u8 size_flag;
-    u8 reserved;
-} StatMainInvSlot;
-typedef struct StatusCoreRdtHeader {
-    u8 pad_0[0x24];
-    F5_PTR_CELL(void) cam_list;
-    u8 pad_28[0x4];
-    F5_PTR_CELL(void) room_light_ptr;
-} StatusCoreRdtHeader;
-typedef struct {
-    u8 pad0[0x1827C];
-    F5_PTR_CELL(StatusCoreRdtHeader) rdt_hdr;
-    u8 pad18280[0x17DC];
-    s32 status_flg;
-    u8 pad19A60[0x7A28];
-    u8 max_inv_slots;
-    u8 pad21489[0x173];
-    union {
-        u16 cam_cut_word;
-        struct {
-            u8 cam_cut_hi;
-            u8 cam_cut_lo;
-        } b;
-    } cam_cut_union;
-    u8 pad215FE[0x21A];
-    StatMainInvSlot slots[10];
-    u8 special_item_id;
-} StatMainGameState;
-typedef struct {
-    u8 pad0[2];
-    u8 attr_flags;
-    u8 pad3[5];
-} StatItemAttrEntry;
-typedef struct {
-    u8 value;
-} StatUnusedFlagByte;
-typedef struct {
-    u8 item_id;
-    u8 quantity;
-    u8 size_flag;
-    u8 reserved;
-} StatExitInvSlot;
-typedef struct {
-    u8 pad0[2];
-    u16 fov_fixed;
-    u8 pad4[0x1C];
-} StatRdtCamEntry;
-typedef struct {
-    u8 pad0[0x1827C];
-    F5_PTR_CELL(StatusCoreRdtHeader) rdt_hdr;
-    u8 pad18280[0x17DC];
-    u32 status_flg;
-    u8 pad19A60[0x1CA];
-    union {
-        u16 h;
-        struct {
-            u8 hi;
-            u8 lo;
-        } b;
-    } equip_wpn_word;
-    u8 pad19C2C[0x44];
-    u16 weapon_ready_flg;
-    u8 pad19C72[0x795A];
-    s16 cur_room_id;
-    u8 pad215CE[0x2E];
-    s16 cur_cam_cut;
-    u8 pad215FE[0x21A];
-    StatExitInvSlot inv_slots[16];
-} StatExitGameState;
-typedef struct {
-    u8 a;
-    u8 b;
-    u8 c;
-    u8 pad;
-} StatPartnerInvSlot;
-typedef struct {
-    u8 a;
-    u8 b;
-    u8 c;
-} StatPartnerInitSlot;
-typedef struct {
-    u8 pad0[0x1853A];
-    u8 saved_equip_slot;
-    u8 saved_max_slots;
-    StatPartnerInvSlot saved_inv_slots[12];
-    u8 pad1856C[0x21488 - 0x1856C];
-    u8 max_inv_slots;
-    u8 pad21489[0x21818 - 0x21489];
-    StatPartnerInvSlot inv_slots[12];
-} StatPartnerGameState;
-typedef struct {
-    u8 pad0[1];
-    u8 examine_flag_idx;
-    u8 pad1[6];
-} StatItemNameAttr;
-typedef struct {
-    u8 pad[0x21818];
-    struct {
-        s8 a;
-        s8 b;
-        s8 c;
-        s8 d;
-    } arr[16];
-} StatSetSlotGameState;
-typedef struct {
-    u8 item_id;
-    s8 quantity;
-    u8 size_flag;
-    u8 reserved;
-} StatQtyInvSlot;
-typedef struct {
-    u8 pad[0x21818];
-    StatQtyInvSlot arr[32];
-} StatSetQtyGameState;
-typedef struct {
-    u8 pad0[0x19C72];
-    s16 hp;
-    u8 pad1[0xA];
-    s16 max_hp;
-    u8 pad2[0xB4];
-    u16 poison_flag;
-} StatHealthGameState;
-typedef struct {
-    u8 item_id;
-    u8 pad[3];
-} StatCombineInvSlot;
-typedef struct {
-    u8 pad0[0x21818];
-    StatCombineInvSlot inv_slots[32];
-} StatCombineGameState;
 typedef struct {
     u8 partner_item_id;
     u8 result_item_id;
@@ -322,43 +205,19 @@ typedef struct {
     u8 result_size;
 } StatCombineRecipePair;
 typedef struct {
-    u8 pad0[3];
-    u8 cnt;
-    F5_PTR_CELL(StatCombineRecipePair) pairs;
-} StatCombineAttrEntry;
+    u8 type_id;
+    u8 examine_flag_idx;
+    u8 attr_flags;
+    u8 combine_cnt;
+    F5_PTR_CELL(StatCombineRecipePair) combine_pairs;
+} StatItemAttrEntry;
 typedef struct {
-    u8 pad0[0x21818];
-    struct {
-        u8 item_id;
-        u8 pad[3];
-    } arr[256];
-} StatEmptySlotGameState;
-typedef struct {
-    u8 item_id;
-    u8 pad[3];
-} StatFindInvSlot;
-typedef struct {
-    u8 pad[0x21818];
-    StatFindInvSlot arr[32];
-} StatFindItemGameState;
-typedef struct {
-    u8 id;
-    u8 qty;
-    u8 size_flag;
-    u8 pad;
-} StatCompactInvSlot;
-typedef struct {
-    u8 pad0[0x21488];
-    u8 max_inv_slots;
-    u8 pad21489[0x38F];
-    StatCompactInvSlot inv_slots[12];
-} StatCompactGameState;
-typedef struct {
-    u8 pad0[0x21488];
-    u8 max_inv_slots;
-    u8 pad21489[0x38F];
-    StatExitInvSlot inv_slots[16];
-} StatShiftGameState;
+    u16 end_flg;
+    u16 fov_fixed;
+    s32 eye[3];
+    s32 at[3];
+    u32 mask_ofs;
+} StatRdtCamEntry;
 
 extern s32 g_gfx_bg_color_buf_0;
 extern s32 g_stat_ui_main_tex;
@@ -391,7 +250,7 @@ extern s32 g_main_cached_bg1_id;
 extern u8 g_cam_cut_pending_flag;
 extern s32 g_main_active_bg_id;
 extern u8 g_stat_work_substate;
-extern StatPartnerInitSlot k_stat_partner_inventory_table[];
+extern StatInitInvEntry k_stat_partner_inventory_table[];
 extern s32 g_map_visited_area_flags;
 extern s32 g_map_visited_room_flags;
 extern s32 g_item_examined_flags;
@@ -580,80 +439,80 @@ void statcore_init_session_flags(void) {
     ((StatusCoreStatusWork *)g_stat_work)->mode_substates[5] = 0;
     ((StatusCoreStatusWork *)g_stat_work)->mode_substates[6] = 0;
     ((StatusCoreStatusWork *)g_stat_work)->mode_substates[7] = 0;
-    if (((StatSessionGameState *)g_game_state)->inv_slots[((StatusCoreStatusWork *)g_stat_work)->equip_slot_idx].b != 0) {
-        ((StatSessionGameState *)g_game_state)->weapon_ready_flg |= 1;
+    if (((StatusCoreGameState *)g_game_state)->inv_slots[((StatusCoreStatusWork *)g_stat_work)->equip_slot_idx].quantity != 0) {
+        ((StatusCoreGameState *)g_game_state)->weapon_ready_flg |= 1;
     }
-    if (((StatSessionGameState *)g_game_state)->map_init_flg & 1) {
-        bitflag_clear(((StatSessionGameState *)g_game_state)->map_flags, STAT_MAP_FLAG_INIT_BIT);
+    if (((StatusCoreGameState *)g_game_state)->map_init_flg & 1) {
+        bitflag_clear(((StatusCoreGameState *)g_game_state)->map_flags, STAT_MAP_FLAG_INIT_BIT);
     } else {
-        bitflag_set(((StatSessionGameState *)g_game_state)->map_flags, STAT_MAP_FLAG_INIT_BIT);
+        bitflag_set(((StatusCoreGameState *)g_game_state)->map_flags, STAT_MAP_FLAG_INIT_BIT);
     }
-    if (((StatSessionGameState *)g_game_state)->status_flg & STAT_STATUS_FLAG_SCENARIO_B) {
+    if (((StatusCoreGameState *)g_game_state)->status_flg & STAT_STATUS_FLAG_SCENARIO_B) {
         F5_PTR_GET(g_mapui_scenario_room_ptr, u8)[STAT_MAP_SCENARIO_ROOM_IDX] = STAT_MAP_ROOM_SCENARIO_B;
     } else {
         F5_PTR_GET(g_mapui_scenario_room_ptr, u8)[STAT_MAP_SCENARIO_ROOM_IDX] = STAT_MAP_ROOM_SCENARIO_A;
     }
-    if (((StatSessionGameState *)g_game_state)->status_flg >= 0) {
-        if (((StatSessionGameState *)g_game_state)->status_flg & STAT_STATUS_FLAG_EXTRA_MAP) {
-            MapFloorRoomDesc *p = F5_PTR_GET(g_mapui_floor_desc_tbl[6].arr[0], MapFloorRoomDesc);
-            if ((((StatSessionGameState *)g_game_state)->system_flg & STAT_SYS_FLAG_ALT_FILES) == 0) {
+    if (((StatusCoreGameState *)g_game_state)->status_flg >= 0) {
+        if (((StatusCoreGameState *)g_game_state)->status_flg & STAT_STATUS_FLAG_EXTRA_MAP) {
+            MapRoomEntry *p = F5_PTR_GET(g_mapui_floor_desc_tbl[6].arr[0], MapRoomEntry);
+            if ((((StatusCoreGameState *)g_game_state)->system_flg & STAT_SYS_FLAG_ALT_FILES) == 0) {
                 bitflag_set(&g_map_special_icon_flags, 4);
             }
-            p->room0_hidden = 0;
-            p->room1_hidden = 0;
-            p->room2_hidden = 0;
-            p->room9_hidden = 0;
-            p = F5_PTR_GET(g_mapui_floor_desc_tbl[5].arr[0], MapFloorRoomDesc);
-            p->room1_hidden = 0;
-            p->room9_hidden = 0;
-            p->room10_hidden = 0;
+            p[0].hidden = 0;
+            p[1].hidden = 0;
+            p[2].hidden = 0;
+            p[9].hidden = 0;
+            p = F5_PTR_GET(g_mapui_floor_desc_tbl[5].arr[0], MapRoomEntry);
+            p[1].hidden = 0;
+            p[9].hidden = 0;
+            p[10].hidden = 0;
         } else {
-            MapFloorRoomDesc *p = F5_PTR_GET(g_mapui_floor_desc_tbl[6].arr[0], MapFloorRoomDesc);
-            p->room0_hidden = 1;
-            p->room1_hidden = 1;
-            p->room2_hidden = 1;
-            p->room9_hidden = 1;
-            p = F5_PTR_GET(g_mapui_floor_desc_tbl[5].arr[0], MapFloorRoomDesc);
-            p->room1_hidden = 1;
-            p->room9_hidden = 1;
-            p->room10_hidden = 1;
+            MapRoomEntry *p = F5_PTR_GET(g_mapui_floor_desc_tbl[6].arr[0], MapRoomEntry);
+            p[0].hidden = 1;
+            p[1].hidden = 1;
+            p[2].hidden = 1;
+            p[9].hidden = 1;
+            p = F5_PTR_GET(g_mapui_floor_desc_tbl[5].arr[0], MapRoomEntry);
+            p[1].hidden = 1;
+            p[9].hidden = 1;
+            p[10].hidden = 1;
         }
     } else {
-        if (((StatSessionGameState *)g_game_state)->status_flg & (STAT_STATUS_FLAG_SCENARIO_B | STAT_STATUS_FLAG_EXTRA_MAP)) {
-            MapFloorRoomDesc *p = F5_PTR_GET(g_mapui_floor_desc_tbl[6].arr[0], MapFloorRoomDesc);
-            p->room8_x = STAT_MAP_ROOM8_CLAIRE_B_X;
-            p->room8_y = STAT_MAP_ROOM8_CLAIRE_B_Y;
-            p->room8_w = STAT_MAP_ROOM8_CLAIRE_B_W;
-            p->room8_h = STAT_MAP_ROOM8_CLAIRE_B_H;
-            p->room8_u = STAT_MAP_ROOM8_CLAIRE_B_U;
-            p->room8_v = STAT_MAP_ROOM8_CLAIRE_B_V;
-            if ((((StatSessionGameState *)g_game_state)->system_flg & STAT_SYS_FLAG_ALT_FILES) == 0) {
+        if (((StatusCoreGameState *)g_game_state)->status_flg & (STAT_STATUS_FLAG_SCENARIO_B | STAT_STATUS_FLAG_EXTRA_MAP)) {
+            MapRoomEntry *p = F5_PTR_GET(g_mapui_floor_desc_tbl[6].arr[0], MapRoomEntry);
+            p[8].x = STAT_MAP_ROOM8_CLAIRE_B_X;
+            p[8].y = STAT_MAP_ROOM8_CLAIRE_B_Y;
+            p[8].w = STAT_MAP_ROOM8_CLAIRE_B_W;
+            p[8].h = STAT_MAP_ROOM8_CLAIRE_B_H;
+            p[8].u = STAT_MAP_ROOM8_CLAIRE_B_U;
+            p[8].v = STAT_MAP_ROOM8_CLAIRE_B_V;
+            if ((((StatusCoreGameState *)g_game_state)->system_flg & STAT_SYS_FLAG_ALT_FILES) == 0) {
                 bitflag_set(&g_map_special_icon_flags, 4);
             }
-            p->room0_hidden = 0;
-            p->room1_hidden = 0;
-            p->room2_hidden = 0;
-            p->room9_hidden = 0;
-            p = F5_PTR_GET(g_mapui_floor_desc_tbl[5].arr[0], MapFloorRoomDesc);
-            p->room1_hidden = 0;
-            p->room9_hidden = 0;
-            p->room10_hidden = 0;
+            p[0].hidden = 0;
+            p[1].hidden = 0;
+            p[2].hidden = 0;
+            p[9].hidden = 0;
+            p = F5_PTR_GET(g_mapui_floor_desc_tbl[5].arr[0], MapRoomEntry);
+            p[1].hidden = 0;
+            p[9].hidden = 0;
+            p[10].hidden = 0;
         } else {
-            MapFloorRoomDesc *p = F5_PTR_GET(g_mapui_floor_desc_tbl[6].arr[0], MapFloorRoomDesc);
-            p->room8_x = STAT_MAP_ROOM8_CLAIRE_A_X;
-            p->room8_y = STAT_MAP_ROOM8_CLAIRE_A_Y;
-            p->room8_w = STAT_MAP_ROOM8_CLAIRE_A_W;
-            p->room8_h = STAT_MAP_ROOM8_CLAIRE_A_H;
-            p->room8_u = STAT_MAP_ROOM8_CLAIRE_A_U;
-            p->room8_v = STAT_MAP_ROOM8_CLAIRE_A_V;
-            p->room0_hidden = 1;
-            p->room1_hidden = 1;
-            p->room2_hidden = 1;
-            p->room9_hidden = 1;
-            p = F5_PTR_GET(g_mapui_floor_desc_tbl[5].arr[0], MapFloorRoomDesc);
-            p->room1_hidden = 1;
-            p->room9_hidden = 1;
-            p->room10_hidden = 1;
+            MapRoomEntry *p = F5_PTR_GET(g_mapui_floor_desc_tbl[6].arr[0], MapRoomEntry);
+            p[8].x = STAT_MAP_ROOM8_CLAIRE_A_X;
+            p[8].y = STAT_MAP_ROOM8_CLAIRE_A_Y;
+            p[8].w = STAT_MAP_ROOM8_CLAIRE_A_W;
+            p[8].h = STAT_MAP_ROOM8_CLAIRE_A_H;
+            p[8].u = STAT_MAP_ROOM8_CLAIRE_A_U;
+            p[8].v = STAT_MAP_ROOM8_CLAIRE_A_V;
+            p[0].hidden = 1;
+            p[1].hidden = 1;
+            p[2].hidden = 1;
+            p[9].hidden = 1;
+            p = F5_PTR_GET(g_mapui_floor_desc_tbl[5].arr[0], MapRoomEntry);
+            p[1].hidden = 1;
+            p[9].hidden = 1;
+            p[10].hidden = 1;
         }
     }
 }
@@ -662,7 +521,7 @@ void statcore_main_entry(void) {
 
 
     StatusCoreStatusWork *bf = (StatusCoreStatusWork *)g_stat_work;
-    StatMainGameState *g = (StatMainGameState *)g_game_state;
+    StatusCoreGameState *g = (StatusCoreGameState *)g_game_state;
     u32 i;
 
     task_suspend(0);
@@ -684,19 +543,19 @@ void statcore_main_entry(void) {
         i = STAT_MAX_INV_SLOTS;
         do {
             i--;
-            if (g->slots[i].size_flag == 2) {
-                statmenu_upload_inv_icon((i >> 1) + i, (void *)(F5_PTR_GET(g_arena_asset_work_buf, u8) + STAT_ICON_WORK_BUF_OFS + (g->slots[i].item_id + STAT_TWO_SLOT_ICON_OFFSET) * STAT_ICON_TILE_BYTES));
+            if (g->inv_slots[i].size_flag == 2) {
+                statmenu_upload_inv_icon((i >> 1) + i, (void *)(F5_PTR_GET(g_arena_asset_work_buf, u8) + STAT_ICON_WORK_BUF_OFS + (g->inv_slots[i].item_id + STAT_TWO_SLOT_ICON_OFFSET) * STAT_ICON_TILE_BYTES));
             } else {
-                statmenu_upload_inv_icon((i >> 1) + i, (void *)(F5_PTR_GET(g_arena_asset_work_buf, u8) + STAT_ICON_WORK_BUF_OFS + g->slots[i].item_id * STAT_ICON_TILE_BYTES));
+                statmenu_upload_inv_icon((i >> 1) + i, (void *)(F5_PTR_GET(g_arena_asset_work_buf, u8) + STAT_ICON_WORK_BUF_OFS + g->inv_slots[i].item_id * STAT_ICON_TILE_BYTES));
             }
         } while (i != 0);
         bf->icon_reload_req = 0;
     }
     if (bitflag_test(&g_item_picked_flags_a, STAT_PICKED_FLAG_SIDE_PACK) != 0) {
-        ((StatMainGameState *)g_game_state)->max_inv_slots = STAT_MAX_INV_SLOTS;
+        ((StatusCoreGameState *)g_game_state)->max_inv_slots = STAT_MAX_INV_SLOTS;
     }
-    if (((StatMainGameState *)g_game_state)->status_flg >= 0 && bitflag_test(&g_scenario_flags, STAT_SCENARIO_FLAG_LIGHTER) != 0) {
-        ((StatMainGameState *)g_game_state)->special_item_id = STAT_ITEM_ID_LIGHTER;
+    if (((StatusCoreGameState *)g_game_state)->status_flg >= 0 && bitflag_test(&g_scenario_flags, STAT_SCENARIO_FLAG_LIGHTER) != 0) {
+        ((StatusCoreGameState *)g_game_state)->inv_slots[10].item_id = STAT_ITEM_ID_LIGHTER;
     }
     for (i = 1; i < STAT_WEAPON_TABLE_COUNT_U; i++) {
         if (bitflag_test(&g_inf_ammo_weapon_flags, i) != 0) {
@@ -705,10 +564,10 @@ void statcore_main_entry(void) {
             ((StatItemAttrEntry *)g_stat_item_attr_tbl)[i].attr_flags &= ~STAT_ITEM_ATTR_INF_AMMO;
         }
     }
-    g_stat_saved_cam_cut = ((StatMainGameState *)g_game_state)->cam_cut_union.b.cam_cut_lo;
-    F5_PTR_SET(g_stat_saved_room_light_ptr, void, F5_PTR_GET(F5_PTR_GET(((StatMainGameState *)g_game_state)->rdt_hdr, StatusCoreRdtHeader)->room_light_ptr, void));
-    ((StatMainGameState *)g_game_state)->cam_cut_union.cam_cut_word = 0;
-    F5_PTR_SET(F5_PTR_GET(((StatMainGameState *)g_game_state)->rdt_hdr, StatusCoreRdtHeader)->room_light_ptr, void, &k_stat_dummy_room_header);
+    g_stat_saved_cam_cut = ((StatusCoreGameState *)g_game_state)->cam_cut_union.b.cam_cut_lo;
+    F5_PTR_SET(g_stat_saved_room_light_ptr, void, F5_PTR_GET(F5_PTR_GET(((StatusCoreGameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->light_cuts, void));
+    ((StatusCoreGameState *)g_game_state)->cam_cut_union.cam_cut_word = 0;
+    F5_PTR_SET(F5_PTR_GET(((StatusCoreGameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->light_cuts, void, &k_stat_dummy_room_header);
     statdraw_init_inv_grid_frame();
     statdraw_init_qty_digit_sprites();
     statdraw_init_equip_box_sprites();
@@ -758,7 +617,7 @@ void statcore_exit_cleanup(void) {
     n64_sched_set_audio_pause(0);
     m = (StatusCoreStatusWork *)g_stat_work;
     statmenu_vram_clear_stub(1);
-    if (((StatExitGameState *)g_game_state)->cur_room_id == STAT_NO_EQUIP_ROOM_A || ((StatExitGameState *)g_game_state)->cur_room_id == STAT_NO_EQUIP_ROOM_B || ((StatExitGameState *)g_game_state)->cur_room_id == STAT_NO_EQUIP_ROOM_C) {
+    if (((StatusCoreGameState *)g_game_state)->cur_room_id == STAT_NO_EQUIP_ROOM_A || ((StatusCoreGameState *)g_game_state)->cur_room_id == STAT_NO_EQUIP_ROOM_B || ((StatusCoreGameState *)g_game_state)->cur_room_id == STAT_NO_EQUIP_ROOM_C) {
         u8 t0 = m->equip_slot_idx;
         u8 t1 = m->equip_item_id;
         ((StatusCoreStatusWork *)g_stat_work)->equip_slot_idx = STAT_EQUIP_SLOT_NONE;
@@ -773,22 +632,22 @@ void statcore_exit_cleanup(void) {
         wpn_load_model_and_anim(&g_player_actor);
     }
     if (m->prev_equip_item != m->equip_item_id) {
-        ((StatExitGameState *)g_game_state)->equip_wpn_word.h &= STAT_EQUIP_WPN_FLAGS_MASK;
+        ((StatusCoreGameState *)g_game_state)->equip_wpn_word.h &= STAT_EQUIP_WPN_FLAGS_MASK;
         if (m->equip_item_id != 0) {
-            ((StatExitGameState *)g_game_state)->equip_wpn_word.h |= ((StatExitGameState *)g_game_state)->inv_slots[m->equip_slot_idx].item_id;
+            ((StatusCoreGameState *)g_game_state)->equip_wpn_word.h |= ((StatusCoreGameState *)g_game_state)->inv_slots[m->equip_slot_idx].item_id;
         } else {
-            ((StatExitGameState *)g_game_state)->equip_wpn_word.h &= STAT_EQUIP_WPN_FLAGS_MASK;
+            ((StatusCoreGameState *)g_game_state)->equip_wpn_word.h &= STAT_EQUIP_WPN_FLAGS_MASK;
         }
         wpn_unload_parts(&g_player_actor);
         wpn_load_model_and_anim(&g_player_actor);
-        if (((StatExitGameState *)g_game_state)->status_flg & STAT_STATUS_FLAG_MIRROR_ROOM) {
+        if (((StatusCoreGameState *)g_game_state)->status_flg & STAT_STATUS_FLAG_MIRROR_ROOM) {
 #if defined(__mips__) || defined(_MIPS_SZPTR)
             ((void (*)(void *))mirror_pre_pass_noop)(&g_player_actor);
 #else
             mirror_pre_pass_noop();
 #endif
         }
-        bgm_ctrl_load_weapon_se_bank(((StatExitGameState *)g_game_state)->equip_wpn_word.b.lo);
+        bgm_ctrl_load_weapon_se_bank(((StatusCoreGameState *)g_game_state)->equip_wpn_word.b.lo);
     }
     if (m->screen_mode == 2) {
         g_cam_cut_pending_flag = 1;
@@ -796,18 +655,18 @@ void statcore_exit_cleanup(void) {
         g_cam_cut_pending_flag = 2;
     }
     m->screen_mode = 0;
-    if (((StatExitGameState *)g_game_state)->inv_slots[m->equip_slot_idx].quantity != 0) {
-        ((StatExitGameState *)g_game_state)->weapon_ready_flg |= 1;
+    if (((StatusCoreGameState *)g_game_state)->inv_slots[m->equip_slot_idx].quantity != 0) {
+        ((StatusCoreGameState *)g_game_state)->weapon_ready_flg |= 1;
     }
     g_screen_overlay_mode = 2;
     main_queue_video_mode(g_stat_saved_video_mode);
     fade_set_bg_clear_mode(0, 0);
     {
         s32 cam = g_stat_saved_cam_cut;
-        ((StatExitGameState *)g_game_state)->cur_cam_cut = cam;
-        gfx_cam_set_projection(F5_PTR_GET(F5_PTR_GET(((StatExitGameState *)g_game_state)->rdt_hdr, StatusCoreRdtHeader)->cam_list, StatRdtCamEntry)[cam].fov_fixed >> 7);
+        ((StatusCoreGameState *)g_game_state)->cam_cut_union.cam_cut_word = cam;
+        gfx_cam_set_projection(F5_PTR_GET(F5_PTR_GET(((StatusCoreGameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->cam_list, StatRdtCamEntry)[cam].fov_fixed >> 7);
     }
-    F5_PTR_SET(F5_PTR_GET(((StatExitGameState *)g_game_state)->rdt_hdr, StatusCoreRdtHeader)->room_light_ptr, void, F5_PTR_GET(g_stat_saved_room_light_ptr, void));
+    F5_PTR_SET(F5_PTR_GET(((StatusCoreGameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->light_cuts, void, F5_PTR_GET(g_stat_saved_room_light_ptr, void));
     task_resume(0);
     g_main_cached_bg1_id = -1;
     g_main_cached_bg0_id = -1;
@@ -833,7 +692,7 @@ void statcore_wait_fade_out(void) {
 
 void statcore_swap_partner_inventory(s32 partner_id) {
 
-    StatPartnerGameState *g = (StatPartnerGameState *)g_game_state;
+    StatusCoreGameState *g = (StatusCoreGameState *)g_game_state;
     Re2StatusWork *m = (Re2StatusWork *)g_stat_work;
     u32 i = 0;
 
@@ -855,35 +714,35 @@ void statcore_swap_partner_inventory(s32 partner_id) {
         }
         g->max_inv_slots = 8;
         while (i < STAT_INIT_INV_STRIDE) {
-            g->saved_inv_slots[i].a = g->inv_slots[i].a;
-            g->saved_inv_slots[i].b = g->inv_slots[i].b;
-            g->saved_inv_slots[i].c = g->inv_slots[i].c;
-            g->inv_slots[i].a = k_stat_partner_inventory_table[base + i].a;
-            g->inv_slots[i].b = k_stat_partner_inventory_table[base + i].b;
-            g->inv_slots[i].c = k_stat_partner_inventory_table[base + i].c;
+            g->saved_inv_slots[i].item_id = g->inv_slots[i].item_id;
+            g->saved_inv_slots[i].quantity = g->inv_slots[i].quantity;
+            g->saved_inv_slots[i].size_flag = g->inv_slots[i].size_flag;
+            g->inv_slots[i].item_id = k_stat_partner_inventory_table[base + i].item_id;
+            g->inv_slots[i].quantity = k_stat_partner_inventory_table[base + i].quantity;
+            g->inv_slots[i].size_flag = k_stat_partner_inventory_table[base + i].size_flag;
             i++;
         }
     } else {
         if (bitflag_test(&g_common_flags, STAT_COMMON_FLAG_PARTNER_SWAP) != 0) {
             for (i = 0; i < STAT_MAX_INV_SLOTS; i++) {
-                g->inv_slots[i].a = g->saved_inv_slots[i].a;
-                g->inv_slots[i].b = g->saved_inv_slots[i].b;
-                g->inv_slots[i].c = g->saved_inv_slots[i].c;
+                g->inv_slots[i].item_id = g->saved_inv_slots[i].item_id;
+                g->inv_slots[i].quantity = g->saved_inv_slots[i].quantity;
+                g->inv_slots[i].size_flag = g->saved_inv_slots[i].size_flag;
             }
             g->max_inv_slots = g->saved_max_slots;
             if ((m->equip_slot_idx = g->saved_equip_slot) != STAT_EQUIP_SLOT_NONE) {
-                m->equip_item_id = g->inv_slots[g->saved_equip_slot].a;
+                m->equip_item_id = g->inv_slots[g->saved_equip_slot].item_id;
             } else {
                 m->equip_item_id = 0;
             }
             if (partner_id & 1) {
-                g->inv_slots[10].a = STAT_ITEM_ID_LOCKPICK;
-                g->inv_slots[10].b = 1;
-                g->inv_slots[10].c = 0;
+                g->inv_slots[10].item_id = STAT_ITEM_ID_LOCKPICK;
+                g->inv_slots[10].quantity = 1;
+                g->inv_slots[10].size_flag = 0;
             } else {
-                g->inv_slots[10].a = STAT_ITEM_ID_LIGHTER;
-                g->inv_slots[10].b = 1;
-                g->inv_slots[10].c = 0;
+                g->inv_slots[10].item_id = STAT_ITEM_ID_LIGHTER;
+                g->inv_slots[10].quantity = 1;
+                g->inv_slots[10].size_flag = 0;
             }
         }
         bitflag_clear(&g_common_flags, STAT_COMMON_FLAG_PARTNER_SWAP);
@@ -968,7 +827,7 @@ void statcore_draw_item_name(s32 pos_x, s32 pos_y, s32 color_flags, u32 item_id)
     s32 v = 0;
 
     if (item_id < STAT_ITEM_ATTR_COUNT_U) {
-        v = ((StatItemNameAttr *)g_stat_item_attr_tbl)[item_id].examine_flag_idx & BIT_MASK_4;
+        v = ((StatItemAttrEntry *)g_stat_item_attr_tbl)[item_id].examine_flag_idx & BIT_MASK_4;
     }
     color_flags |= STAT_FONT_FLAG_ENGLISH;
     if (v != 0 && bitflag_test(&g_item_examined_flags, v) != 0) {
@@ -980,27 +839,27 @@ void statcore_draw_item_name(s32 pos_x, s32 pos_y, s32 color_flags, u32 item_id)
 
 void statcore_set_inv_slot(s32 slot_idx, s8 item_id, s8 quantity, s8 size_flag) {
 
-    ((StatSetSlotGameState *)g_game_state)->arr[slot_idx].a = item_id;
-    ((StatSetSlotGameState *)g_game_state)->arr[slot_idx].b = quantity;
-    ((StatSetSlotGameState *)g_game_state)->arr[slot_idx].c = size_flag;
+    ((StatusCoreGameState *)g_game_state)->inv_slots[slot_idx].item_id = item_id;
+    ((StatusCoreGameState *)g_game_state)->inv_slots[slot_idx].quantity = quantity;
+    ((StatusCoreGameState *)g_game_state)->inv_slots[slot_idx].size_flag = size_flag;
 }
 
 void statcore_set_inv_slot_qty(s32 slot_idx, s8 quantity) {
 
-    if (((StatSetQtyGameState *)g_game_state)->arr[slot_idx].size_flag == 1) {
-        ((StatSetQtyGameState *)g_game_state)->arr[slot_idx + 1].quantity = quantity;
+    if (((StatusCoreGameState *)g_game_state)->inv_slots[slot_idx].size_flag == 1) {
+        ((StatusCoreGameState *)g_game_state)->inv_slots[slot_idx + 1].quantity = quantity;
     }
-    if (((StatSetQtyGameState *)g_game_state)->arr[slot_idx].size_flag == 2) {
-        ((StatSetQtyGameState *)g_game_state)->arr[slot_idx - 1].quantity = quantity;
+    if (((StatusCoreGameState *)g_game_state)->inv_slots[slot_idx].size_flag == 2) {
+        ((StatusCoreGameState *)g_game_state)->inv_slots[slot_idx - 1].quantity = quantity;
     }
-    ((StatSetQtyGameState *)g_game_state)->arr[slot_idx].quantity = quantity;
+    ((StatusCoreGameState *)g_game_state)->inv_slots[slot_idx].quantity = quantity;
 }
 
 s32 statcore_get_health_grade(void) {
 
-    u32 hp = ((StatHealthGameState *)g_game_state)->hp;
-    u32 max_hp = ((StatHealthGameState *)g_game_state)->max_hp;
-    if (((StatHealthGameState *)g_game_state)->poison_flag != 0) {
+    u32 hp = ((StatusCoreGameState *)g_game_state)->hp;
+    u32 max_hp = ((StatusCoreGameState *)g_game_state)->max_hp;
+    if (((StatusCoreGameState *)g_game_state)->poison_flag != 0) {
         return 4;
     }
     if ((max_hp >> 1) < hp) {
@@ -1024,15 +883,15 @@ u8 statcore_find_combine_recipe(void) {
     Re2StatusWork *m = (Re2StatusWork *)g_stat_work;
     u32 c = m->cursor_slot;
     u32 d = m->combine_slot;
-    u32 vc = ((StatCombineGameState *)g_game_state)->inv_slots[c].item_id;
-    u32 vd = ((StatCombineGameState *)g_game_state)->inv_slots[d].item_id;
+    u32 vc = ((StatusCoreGameState *)g_game_state)->inv_slots[c].item_id;
+    u32 vd = ((StatusCoreGameState *)g_game_state)->inv_slots[d].item_id;
     u32 i = 0;
     StatCombineRecipePair *p;
 
     if (d != c && vd != 0) {
-        u32 cnt = ((StatCombineAttrEntry *)g_stat_item_attr_tbl)[vc].cnt;
+        u32 cnt = ((StatItemAttrEntry *)g_stat_item_attr_tbl)[vc].combine_cnt;
         if (cnt != 0) {
-            p = F5_PTR_GET(((StatCombineAttrEntry *)g_stat_item_attr_tbl)[vc].pairs, StatCombineRecipePair);
+            p = F5_PTR_GET(((StatItemAttrEntry *)g_stat_item_attr_tbl)[vc].combine_pairs, StatCombineRecipePair);
             do {
                 i++;
                 if (p->partner_item_id == vd) {
@@ -1055,7 +914,7 @@ s32 statcore_find_or_count_empty(s32 count_all) {
     u32 cnt = 0;
 
     do {
-        if (((StatEmptySlotGameState *)g_game_state)->arr[i].item_id == 0) {
+        if (((StatusCoreGameState *)g_game_state)->inv_slots[i].item_id == 0) {
             cnt++;
             if (count_all == 0) {
                 return i;
@@ -1071,7 +930,7 @@ u32 statcore_find_item_slot(s32 item_id) {
     u32 i = 0;
 
     do {
-        if (((StatFindItemGameState *)g_game_state)->arr[i].item_id == item_id) {
+        if (((StatusCoreGameState *)g_game_state)->inv_slots[i].item_id == item_id) {
             return i;
         }
         i++;
@@ -1081,23 +940,23 @@ u32 statcore_find_item_slot(s32 item_id) {
 
 void statcore_compact_inventory(void) {
 
-    StatCompactGameState *g = (StatCompactGameState *)g_game_state;
+    StatusCoreGameState *g = (StatusCoreGameState *)g_game_state;
     StatusCoreStatusWork *m = (StatusCoreStatusWork *)g_stat_work;
     s32 slot = statcore_find_or_count_empty(0);
     u32 i = slot + 1;
 
     if (slot == 9) {
         statmenu_clear_inv_icon_tile(STAT_ICON_TILE_LAST_SLOT);
-        g->inv_slots[slot].id = 0;
-        g->inv_slots[slot].qty = 0;
+        g->inv_slots[slot].item_id = 0;
+        g->inv_slots[slot].quantity = 0;
         g->inv_slots[slot].size_flag = 0;
         return;
     }
     if (slot >= 0 && i < STAT_MAX_INV_SLOTS) {
         do {
             statmenu_copy_inv_icon_tile((i >> 1) + i, ((i - 1) >> 1) + (i - 1));
-            g->inv_slots[i - 1].id = g->inv_slots[i].id;
-            g->inv_slots[i - 1].qty = g->inv_slots[i].qty;
+            g->inv_slots[i - 1].item_id = g->inv_slots[i].item_id;
+            g->inv_slots[i - 1].quantity = g->inv_slots[i].quantity;
             g->inv_slots[i - 1].size_flag = g->inv_slots[i].size_flag;
             if (m->equip_slot_idx == i) {
                 m->equip_slot_idx = i - 1;
@@ -1108,15 +967,15 @@ void statcore_compact_inventory(void) {
             i++;
         } while (i < g->max_inv_slots);
         statmenu_clear_inv_icon_tile(((i - 1) >> 1) + (i - 1));
-        g->inv_slots[i - 1].id = 0;
-        g->inv_slots[i - 1].qty = 0;
+        g->inv_slots[i - 1].item_id = 0;
+        g->inv_slots[i - 1].quantity = 0;
         g->inv_slots[i - 1].size_flag = 0;
     }
 }
 
 void statcore_shift_inv_two_slots(s32 shift_down) {
 
-    StatShiftGameState *g = (StatShiftGameState *)g_game_state;
+    StatusCoreGameState *g = (StatusCoreGameState *)g_game_state;
     Re2StatusWork *m = (Re2StatusWork *)g_stat_work;
     u32 i;
 

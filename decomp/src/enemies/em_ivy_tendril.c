@@ -336,30 +336,39 @@ typedef struct {
     u8 pad294[0x20];
     IvyTendrilSub sub;
 } IvyTendrilActor;
-typedef struct {
-    u8 pad00[4];
-    u8 routine_0;
-    u8 pad05[0x19F];
+typedef struct IvyTendrilActorView2 {
+    u8 pad_0[0x4];
+    Re2RoutineState routine_0;
+    u8 pad_8[0x24];
+    s32 pos_y;
+    u8 pad_30[0x174];
     s32 anim_data_ptr;
-    u8 pad1A8[0x70];
+    u8 pad_1a8[0x3a];
+    s16 vel_y;
+    u8 pad_1e4[0x4];
+    s32 anim_cmd;
+    u8 pad_1ec[0x6];
+    s16 hp;
+    u8 pad_1f4[0x24];
     s32 anim_work_ptr;
-    u8 pad21C[0x34];
-    F5_PTR_CELL(IvyParentWork) parent_actor;
-    u8 pad254[0x1B];
+    u8 pad_21c[0x34];
+    F5_PTR_CELL(void) parent_actor;
+    u8 pad_254[0xa];
+    s16 floor_y;
+    u8 pad_260[0xf];
     u8 invuln_timer;
-    u8 pad270[0x4E];
+    u8 pad_270[0x4c];
+    s16 yaw_offset;
     u8 attack_cooldown;
-    u8 pad2BF[7];
+    u16 base_yaw_offset;
+    s16 pitch_offset;
+    u8 pad_2c4[0x2];
     u8 fade_active;
-    u8 pad2C7;
+    u8 pad_2c7[0x1];
     u8 is_shaft_tendril;
-} IvyTendrilWork;
-typedef struct {
-    u32 flags;
-    u8 pad04[0x48];
-    s32 world_pos_x;
-    u8 pad50[0x128];
-} IvyBonePart;
+    u8 saved_sub_state;
+    u8 saved_step;
+} IvyTendrilActorView2;
 typedef void (*IvyRenderCbFn)(void *);
 typedef struct {
     u32 flags;
@@ -389,7 +398,7 @@ typedef struct {
     s16 hp;
     u8 pad1F4[0x14];
     u8 shadow_work[0x2C];
-    F5_PTR_CELL(IvyBonePart) parts_work;
+    F5_PTR_CELL(Re2PartsWork) parts_work;
     u8 pad238[0x24];
     s8 part_count_flag;
     s8 shadow_flag;
@@ -459,32 +468,6 @@ struct IvyCollapseWork {
     s8 lash_charges;
 };
 typedef struct {
-    u8 pad0[6];
-    u8 sub_state;
-    u8 pad7[0x25];
-    s32 pos_y;
-    u8 pad30[0x1B2];
-    s16 vel_y;
-    u8 pad1E4[4];
-    s32 anim_cmd;
-    u8 pad1EC[0x72];
-    s16 floor_y;
-    u8 pad260[0x5C];
-    s16 yaw_offset;
-    u8 pad2BE[2];
-    u16 base_yaw_offset;
-    s16 pitch_offset;
-} IvyDropWork;
-typedef struct {
-    u8 pad0[4];
-    s32 state_word;
-    u8 pad8[0x1EA];
-    s16 hp;
-    u8 pad1F4[0xD5];
-    u8 saved_sub_state;
-    u8 saved_step;
-} IvyShaftResistWork;
-typedef struct {
     s16 x, y, z, pad;
 } SVECTOR;
 typedef struct {
@@ -520,7 +503,7 @@ typedef struct {
     u16 esp_param;
 } IvyEspDef;
 
-typedef void (*k_ivy_tendril_main_state_tbl_PcFn)(IvyTendrilWork *, s32, s32);
+typedef void (*k_ivy_tendril_main_state_tbl_PcFn)(IvyTendrilActorView2 *, s32, s32);
 extern F5_FPTR_CELL(k_ivy_tendril_main_state_tbl_PcFn) k_ivy_tendril_main_state_tbl[];
 extern s32 g_ivy_tendril_shaft_resist_cnt;
 typedef s32 (*IvyTendrilStateFn)();
@@ -541,8 +524,8 @@ extern IvyEspDef k_ivy_tendril_esp_def_tbl[];
 extern s32 g_ivy_tendril_skin_joint_0;
 extern s32 g_ivy_tendril_skin_joint_1;
 
-extern void col_resolve_actor_all(IvyTendrilWork *);
-extern void col_check_actor_bg(IvyTendrilWork *, s32);
+extern void col_resolve_actor_all(IvyTendrilActorView2 *);
+extern void col_check_actor_bg(IvyTendrilActorView2 *, s32);
 extern void shadow_alloc_slot(void *, s32, s32, s32, void *);
 extern s32 actor_calc_turn_step_xz(void *, s32, s32, s32);
 extern void actor_trigger_anim_sfx(void *);
@@ -577,7 +560,7 @@ void ivy_tendril_spawn_esp(Re2Actor *actor, u8 part_idx, u8 esp_idx);
 s32 ivy_tendril_register_mesh(IvyTendrilActor *actor, s32 heap_cursor);
 void ivy_tendril_draw_mesh(IvyTendrilActor *actor);
 
-void ivy_tendril_update(IvyTendrilWork *work) {
+void ivy_tendril_update(IvyTendrilActorView2 *work) {
 
     if (!(((Re2GameState *)g_game_state)->scenario_flags & IVY_GAME_PAUSE_MASK)) {
         if (work->invuln_timer & BIT_MASK_7) {
@@ -586,7 +569,7 @@ void ivy_tendril_update(IvyTendrilWork *work) {
         if (work->attack_cooldown != 0) {
             work->attack_cooldown--;
         }
-        F5_FPTR_GET(k_ivy_tendril_main_state_tbl[work->routine_0], k_ivy_tendril_main_state_tbl_PcFn)(work, work->anim_data_ptr, work->anim_work_ptr);
+        F5_FPTR_GET(k_ivy_tendril_main_state_tbl[work->routine_0.bytes.routine_0], k_ivy_tendril_main_state_tbl_PcFn)(work, work->anim_data_ptr, work->anim_work_ptr);
         if (work->is_shaft_tendril == 0) {
             IvyParentCtrl *p = &F5_PTR_GET(work->parent_actor, IvyParentWork)->ctrl;
             if (work->fade_active != 0 && p->fade_trigger != 0) {
@@ -606,7 +589,7 @@ void ivy_tendril_init(IvyTendrilInitWork *work) {
 
 
     u32 i;
-    IvyBonePart *p;
+    Re2PartsWork *p;
 
     work->state.w = RE2_RTN_MOVE_0;
     work->hp = -1;
@@ -623,7 +606,7 @@ void ivy_tendril_init(IvyTendrilInitWork *work) {
     work->is_downed = 0;
     work->flags |= IVY_BE_FLAG_INIT;
     for (i = 1; i < 3; i++) {
-        p = &F5_PTR_GET(work->parts_work, IvyBonePart)[i];
+        p = &F5_PTR_GET(work->parts_work, Re2PartsWork)[i];
         p->flags |= IVY_PART_FLAG_ACTIVE;
     }
     work->target_mask = 1;
@@ -639,14 +622,14 @@ void ivy_tendril_init(IvyTendrilInitWork *work) {
     work->anim_cmd = ((actor_rand_u8() & BIT_MASK_4) << 16) + IVY_ANIM_FLAGS_NORMAL;
     work->type_flags |= IVY_TYPE_FLAG_INIT;
     if ((work->type_flags & BYTE_MASK) == 0) {
-        shadow_alloc_slot(work->shadow_work, 0, IVY_SHADOW_SIZE_PACKED, 0, &p->world_pos_x);
+        shadow_alloc_slot(work->shadow_work, 0, IVY_SHADOW_SIZE_PACKED, 0, &p->world_x.w);
         ((Re2GameState *)g_game_state)->morph_pool_ptr = ivy_tendril_register_mesh((IvyTendrilActor *)work, ((Re2GameState *)g_game_state)->morph_pool_ptr);
         g_ivy_tendril_shaft_resist_cnt = 0;
         work->flags |= IVY_BE_FLAG_MASTER;
         work->type_flags |= IVY_TYPE_FLAG_NO_TARGET;
         return;
     }
-    p = F5_PTR_GET(work->parts_work, IvyBonePart);
+    p = F5_PTR_GET(work->parts_work, Re2PartsWork);
     p->flags |= IVY_PART_FLAG_ROOT_SKIN;
     F5_FPTR_SET(work->render_cb, IvyRenderCbFn, ivy_tendril_render_cb);
     work->is_shaft_tendril = 0;
@@ -661,7 +644,7 @@ void ivy_tendril_init(IvyTendrilInitWork *work) {
     work->state.b.b1 = 9;
     work->is_shaft_tendril = 1;
     work->flags |= IVY_BE_FLAG_SHAFT;
-    shadow_alloc_slot(work->shadow_work, 0, IVY_SHADOW_SIZE_PACKED, 0, &p->world_pos_x);
+    shadow_alloc_slot(work->shadow_work, 0, IVY_SHADOW_SIZE_PACKED, 0, &p->world_x.w);
     if (work->type_flags == IVY_TYPE_SHAFT_INVINCIBLE) {
         work->hp = -1;
     } else {
@@ -1030,11 +1013,11 @@ void ivy_tendril_collapse(IvyCollapseWork *work, s32 anim_data, s32 anim_work) {
     ivy_tendril_attach_to_parent((IvyAttachWork *)work, 0);
 }
 
-void ivy_tendril_drop_to_floor(IvyDropWork *work, s32 anim_data, s32 anim_work) {
+void ivy_tendril_drop_to_floor(IvyTendrilActorView2 *work, s32 anim_data, s32 anim_work) {
 
-    switch (work->sub_state) {
+    switch (work->routine_0.bytes.routine_2) {
     case IVY_DROP_INIT:
-        work->sub_state = 1;
+        work->routine_0.bytes.routine_2 = 1;
         work->yaw_offset = work->base_yaw_offset + ANGLE_90;
         work->pitch_offset = (actor_rand_u8() & 1) ? ANGLE_90 : -ANGLE_90;
         work->vel_y = IVY_DROP_GRAVITY;
@@ -1044,7 +1027,7 @@ void ivy_tendril_drop_to_floor(IvyDropWork *work, s32 anim_data, s32 anim_work) 
         work->pos_y += work->vel_y;
         work->vel_y += IVY_DROP_GRAVITY;
         if (work->pos_y >= work->floor_y) {
-            work->sub_state = 2;
+            work->routine_0.bytes.routine_2 = 2;
             work->pos_y = work->floor_y;
             work->anim_cmd = ((actor_rand_u8() & BIT_MASK_5) << 16) + IVY_ANIM_CMD_FLOOR_WRITHE;
         }
@@ -1312,7 +1295,7 @@ void ivy_tendril_shaft_damage(IvyTendrilActor *actor) {
     }
 }
 
-void ivy_tendril_shaft_hit_resist(IvyShaftResistWork *work, s32 anim_data, s32 anim_work) {
+void ivy_tendril_shaft_hit_resist(IvyTendrilActorView2 *work, s32 anim_data, s32 anim_work) {
     s32 a;
     s32 b;
 
@@ -1324,7 +1307,7 @@ void ivy_tendril_shaft_hit_resist(IvyShaftResistWork *work, s32 anim_data, s32 a
     work->hp = 1;
     a = work->saved_sub_state << 8;
     b = work->saved_step + IVY_SUB_SHAFT_PACKED;
-    work->state_word = (a + b) + RE2_RTN_MOVE_0;
+    work->routine_0.s_word = (a + b) + RE2_RTN_MOVE_0;
     ivy_tendril_shaft_update((IvyTendrilActor *)work, anim_data, anim_work);
 }
 

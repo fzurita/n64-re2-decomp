@@ -1,6 +1,6 @@
 --- a/enemies/alligator/em_alligator_main.c
 +++ b/enemies/alligator/em_alligator_main.c
-@@ -819,16 +819,16 @@
+@@ -897,16 +897,16 @@
      union {
          s32 w;
          struct {
@@ -19,7 +19,7 @@
          } h;
      } pos_z;
      u8 pad_34[0x32];
-@@ -890,8 +890,8 @@
+@@ -968,8 +968,8 @@
      union {
          u16 word;
          struct {
@@ -393,7 +393,7 @@
          } player_pos_z;
          u8 pad1AB4[0x32];
          s16 player_rot_y;
-@@ -1118,12 +1118,12 @@
+@@ -1114,12 +1114,12 @@
          u8 pad00[0x1AA8];
          union {
              s32 w;
@@ -408,7 +408,7 @@
          } player_pos_z;
          u8 pad1AB4[0x32];
          s16 player_rot_y;
-@@ -1138,8 +1138,8 @@
+@@ -1134,8 +1134,8 @@
  } BirkinG1CounterGameState;
  typedef struct {
      u8 pad_00[0x4C];
@@ -418,7 +418,7 @@
      union {
          struct {
              s16 hi;
-@@ -1150,8 +1150,8 @@
+@@ -1146,8 +1146,8 @@
              u16 lo;
          } u;
      } pos_y;
@@ -428,7 +428,7 @@
      u8 pad_58[0xC8];
      F5_PTR_CELL(BirkinG1MorphWeights) morph;
      u8 pad_124[0x54];
-@@ -1177,16 +1177,16 @@
+@@ -1173,16 +1173,16 @@
      union {
          s32 w;
          struct {
@@ -447,7 +447,7 @@
          } s;
      } pos_z;
      u8 pad_34[0x178];
-@@ -1316,8 +1316,8 @@
+@@ -1312,8 +1312,8 @@
  typedef union {
      s16 s;
      struct {
@@ -520,7 +520,7 @@
          } b;
      } form_flags;
      u8 pad_1AC[0x34];
-@@ -768,11 +768,11 @@
+@@ -764,11 +764,11 @@
      s32 header_0C;
      s32 header_10;
      u8 pad_14[0x14];
@@ -534,7 +534,7 @@
      u8 pad_34[0x32];
      u16 yaw;
      u8 pad_68[0x144];
-@@ -1017,16 +1017,16 @@
+@@ -1009,16 +1009,16 @@
      union {
          s32 w;
          struct {
@@ -553,7 +553,7 @@
          } s;
      } pos_z;
      u8 pad34[0x66 - 0x34];
-@@ -1114,16 +1114,16 @@
+@@ -1106,16 +1106,16 @@
      union {
          s32 w;
          struct {
@@ -572,7 +572,7 @@
          } h;
      } pos_z;
      u8 pad34[0x200];
-@@ -1140,16 +1140,16 @@
+@@ -1132,16 +1132,16 @@
      union {
          s32 w;
          struct {
@@ -749,7 +749,7 @@
          } pl_pos_z;
          u8 pad1AB4[0x32];
          s16 pl_cdir_y;
-@@ -361,11 +361,11 @@
+@@ -353,11 +353,11 @@
          } b;
      } routine_word;
      u8 pad08[0x20];
@@ -763,7 +763,7 @@
      u8 pad34[0x32];
      u16 cdir_y;
      u8 pad68[0x180];
-@@ -497,12 +497,12 @@
+@@ -483,12 +483,12 @@
          u8 pad00[0x1AA8];
          union {
              s32 w;
@@ -778,7 +778,7 @@
          } pl_pos_z;
      } s18000;
  } GAdultDmgGameState;
-@@ -663,8 +663,8 @@
+@@ -637,8 +637,8 @@
  typedef union {
      s16 val;
      struct {
@@ -788,7 +788,7 @@
      } bytes;
  } GAdultEyeUvVel;
  extern GAdultEyeUvVel g_g_adult_eye_uv_vel_x;
-@@ -769,22 +769,22 @@
+@@ -743,22 +743,22 @@
              union {
                  s32 full;
                  struct {
@@ -814,7 +814,7 @@
                  } half;
              } tz;
          } mtx;
-@@ -794,22 +794,22 @@
+@@ -768,22 +768,22 @@
      union {
          s32 full;
          struct {
@@ -958,7 +958,7 @@
      u8 pad1AC[0x3C];
 --- a/enemies/em_ivy_vine.c
 +++ b/enemies/em_ivy_vine.c
-@@ -246,8 +246,8 @@
+@@ -241,8 +241,8 @@
      union {
          u16 word;
          struct {
@@ -980,7 +980,7 @@
          } h;
      } routine_word;
      u8 pad08[0x5C];
-@@ -955,12 +955,12 @@
+@@ -917,12 +917,12 @@
      u8 reserved_a[4];
      u8 local_mtx[0x30];
      u8 world_mtx[0x14];
@@ -996,7 +996,7 @@
      struct {
          s16 rx;
          s16 ry;
-@@ -1003,7 +1003,7 @@
+@@ -965,7 +965,7 @@
      } pos_x;
      union {
          s32 w;
@@ -1069,7 +1069,7 @@
      s8 anim_frame;
 --- a/enemies/em_spiderling.c
 +++ b/enemies/em_spiderling.c
-@@ -117,8 +117,8 @@
+@@ -104,8 +104,8 @@
      union {
          u16 word;
          struct {
@@ -1092,7 +1092,7 @@
      u32 w;
 --- a/enemies/g5_tentacle/em_g5_tentacle_ai.c
 +++ b/enemies/g5_tentacle/em_g5_tentacle_ai.c
-@@ -195,13 +195,13 @@
+@@ -187,13 +187,13 @@
      union {
          s32 l;
          struct {
@@ -1108,7 +1108,7 @@
          } s;
      } world_z;
      s16 rot_x;
-@@ -313,13 +313,13 @@
+@@ -305,13 +305,13 @@
      union {
          s32 l;
          struct {
@@ -1124,7 +1124,7 @@
          } s;
      } world_z;
  } G5PlayerRootPart;
-@@ -336,13 +336,13 @@
+@@ -328,13 +328,13 @@
      union {
          s32 l;
          struct {
@@ -1140,7 +1140,7 @@
          } s;
      } pos_z;
      u8 pad34[0x30];
-@@ -370,13 +370,13 @@
+@@ -362,13 +362,13 @@
      union {
          s32 l;
          struct {
@@ -1194,7 +1194,7 @@
          } u;
      } pos_z;
      u8 pad_58[4];
-@@ -385,8 +385,8 @@
+@@ -397,8 +397,8 @@
      union {
          s32 w;
          struct {
@@ -1204,7 +1204,7 @@
          } u;
      } pos_x;
      s32 pos_y;
-@@ -517,12 +517,12 @@
+@@ -525,12 +525,12 @@
      u8 pad8[0x20];
      union {
          s32 l;
@@ -1219,7 +1219,7 @@
      } pos_z;
  } G5PlayerHitPosHeader;
  typedef struct {
-@@ -534,12 +534,12 @@
+@@ -542,12 +542,12 @@
      u8 pad8[0x20];
      union {
          s32 l;
@@ -1234,7 +1234,7 @@
      } z;
      u8 pad34[0x170];
      s32 anim_ptr_a;
-@@ -605,12 +605,12 @@
+@@ -599,12 +599,12 @@
      u8 pad08[0x20];
      union {
          s32 w;
@@ -1249,7 +1249,7 @@
      } pos_z;
      u8 pad34[0x170];
      s32 anim_ptr_a;
-@@ -671,16 +671,16 @@
+@@ -665,16 +665,16 @@
      union {
          s32 w;
          struct {
@@ -1268,7 +1268,7 @@
          } h;
      } pos_z;
  } G5BossPosSplitRef;
-@@ -699,16 +699,16 @@
+@@ -693,16 +693,16 @@
      union {
          s32 w;
          struct {
@@ -1287,7 +1287,7 @@
          } h;
      } pos_z;
      u8 pad34[0x170];
-@@ -739,8 +739,8 @@
+@@ -733,8 +733,8 @@
  typedef union {
      s32 l;
      struct {
@@ -1388,7 +1388,7 @@
      } z;
      u8 pad34[0x3C];
      s32 local_rot_mtx;
-@@ -260,8 +260,8 @@
+@@ -248,8 +248,8 @@
      union {
          u32 w;
          struct {
@@ -1398,7 +1398,7 @@
          } h;
      } noise_flags;
      u8 pad19A7C[9];
-@@ -455,8 +455,8 @@
+@@ -439,8 +439,8 @@
  extern union {
      s32 l;
      struct {
@@ -1410,7 +1410,7 @@
  
 --- a/enemies/licker_lab/em_licker_lab_main.c
 +++ b/enemies/licker_lab/em_licker_lab_main.c
-@@ -273,7 +273,7 @@
+@@ -269,7 +269,7 @@
      union {
          s32 l;
          struct {
@@ -1421,7 +1421,7 @@
      u8 pad30[0x1B0];
 --- a/enemies/spider/em_spider_ai.c
 +++ b/enemies/spider/em_spider_ai.c
-@@ -732,12 +732,13 @@
+@@ -750,12 +750,13 @@
      union {
          MATRIX mat;
          struct {
@@ -1438,7 +1438,7 @@
          } pos;
      } xform;
      u8 pad58[0x120];
-@@ -907,12 +908,12 @@
+@@ -890,12 +891,12 @@
              s32 z;
          } w;
          struct {
@@ -1454,7 +1454,7 @@
          } h;
      } pos;
      u8 pad34[0x30];
-@@ -953,15 +954,15 @@
+@@ -936,15 +937,15 @@
      union {
          u32 w;
          struct {
@@ -1486,7 +1486,7 @@
      u8 pad_1AC[0x3C];
 --- a/enemies/super_tyrant/em_super_tyrant_combat.c
 +++ b/enemies/super_tyrant/em_super_tyrant_combat.c
-@@ -487,14 +487,14 @@
+@@ -479,14 +479,14 @@
      union {
          s32 l;
          struct {
@@ -1505,7 +1505,7 @@
      u8 pad34[0x32];
 --- a/enemies/super_tyrant/em_super_tyrant_core.c
 +++ b/enemies/super_tyrant/em_super_tyrant_core.c
-@@ -199,8 +199,8 @@
+@@ -179,8 +179,8 @@
  typedef union {
      s32 l;
      struct {
@@ -1515,7 +1515,7 @@
      } h;
  } PosWord;
  typedef struct {
-@@ -305,12 +305,12 @@
+@@ -269,12 +269,12 @@
      u8 pad8[0x20];
      union {
          s32 l;
@@ -1530,7 +1530,7 @@
      } z;
      u8 pad34[0x170];
      s32 anim_data_ptr;
-@@ -925,22 +925,22 @@
+@@ -889,22 +889,22 @@
      union {
          s32 full;
          struct {
@@ -1581,7 +1581,7 @@
      u8 pad44[6];
 --- a/game/esp/esp_mgr.c
 +++ b/game/esp/esp_mgr.c
-@@ -152,8 +152,8 @@
+@@ -147,8 +147,8 @@
      union {
          s32 w;
          struct {
@@ -1591,7 +1591,7 @@
          } h;
      } offset_z_clut;
      s32 world_pos_xy;
-@@ -261,8 +261,8 @@
+@@ -256,8 +256,8 @@
      union {
          s32 w;
          struct {
@@ -1601,7 +1601,7 @@
          } h;
      } offset_z_clut;
      s32 world_pos_xy;
-@@ -295,8 +295,8 @@
+@@ -290,8 +290,8 @@
      union {
          s32 w;
          struct {
@@ -1611,7 +1611,7 @@
          } h;
      } offset_z_clut;
      s32 world_pos_xy;
-@@ -390,8 +390,8 @@
+@@ -349,8 +349,8 @@
      union {
          u16 h;
          struct {
@@ -1623,7 +1623,7 @@
      u8 pad1A[2];
 --- a/game/partners/npc_partner_ai.c
 +++ b/game/partners/npc_partner_ai.c
-@@ -561,7 +561,7 @@
+@@ -549,7 +549,7 @@
  } NpcPartnerAiActor;
  typedef struct {
      u8 pad0[0x1AA];
@@ -1751,7 +1751,7 @@
      u8 pad04[0x54];
      u16 rot_x;
      u16 rot_y;
-@@ -987,8 +987,8 @@
+@@ -965,8 +965,8 @@
  void scd_apply_alu_op(u32 alu_op, u16 *dst_ptr, s32 rhs_val);
  void scd_set_active_cut(s32 cut_id);
  typedef struct {
@@ -1787,17 +1787,7 @@
  
 --- a/game/ui/status_core.c
 +++ b/game/ui/status_core.c
-@@ -205,8 +205,8 @@
-     union {
-         u16 cam_cut_word;
-         struct {
-+            u8 cam_cut_lo;
-             u8 cam_cut_hi;
--            u8 cam_cut_lo;
-         } b;
-     } cam_cut_union;
-     u8 pad215FE[0x21A];
-@@ -241,8 +241,8 @@
+@@ -129,8 +129,8 @@
      union {
          u16 h;
          struct {
@@ -1806,10 +1796,20 @@
 -            u8 lo;
          } b;
      } equip_wpn_word;
-     u8 pad19C2C[0x44];
+     u8 pad19C2C[0x19C70 - 0x19C2C];
+@@ -151,8 +151,8 @@
+     union {
+         u16 cam_cut_word;
+         struct {
++            u8 cam_cut_lo;
+             u8 cam_cut_hi;
+-            u8 cam_cut_lo;
+         } b;
+     } cam_cut_union;
+     u8 pad215FE[0x21818 - 0x215FE];
 --- a/game/ui/status_ui_draw.c
 +++ b/game/ui/status_ui_draw.c
-@@ -955,8 +955,8 @@
+@@ -637,8 +637,8 @@
  typedef union {
      s16 s;
      struct {
@@ -1855,7 +1855,7 @@
  typedef struct {
 --- a/game/world/door_transition.c
 +++ b/game/world/door_transition.c
-@@ -182,8 +182,8 @@
+@@ -140,8 +140,8 @@
  typedef union {
      s32 word;
      struct {
@@ -1867,7 +1867,7 @@
  typedef struct {
 --- a/game/world/event_actor_ctrl.c
 +++ b/game/world/event_actor_ctrl.c
-@@ -207,8 +207,8 @@
+@@ -201,8 +201,8 @@
      union {
          u16 h;
          struct {
@@ -1879,7 +1879,21 @@
      u8 pad26A[6];
 --- a/game/world/omodel_col.c
 +++ b/game/world/omodel_col.c
-@@ -256,8 +256,8 @@
+@@ -91,11 +91,11 @@
+ typedef union {
+     s32 w;
+     struct {
++        s16 lo;
+         s16 hi;
+-        s16 lo;
+     } s;
+     struct {
++        u16 lo;
+         s16 hi;
+-        u16 lo;
+     } u;
+ } OmodelSplit32;
+@@ -163,8 +163,8 @@
      union {
          s32 l;
          struct {
@@ -1889,59 +1903,6 @@
          } w;
      } y;
      s32 z;
-@@ -311,16 +311,16 @@
-     union {
-         s32 l;
-         struct {
-+            u16 lo;
-             s16 hi;
--            u16 lo;
-         } h;
-     } pos_x;
-     s32 pos_y;
-     union {
-         s32 l;
-         struct {
-+            u16 lo;
-             s16 hi;
--            u16 lo;
-         } h;
-     } pos_z;
-     u8 pad34[0x32];
-@@ -506,16 +506,16 @@
-     union {
-         s32 w;
-         struct {
-+            s16 lo;
-             s16 hi;
--            s16 lo;
-         } h;
-     } pos_x;
-     s32 pos_y;
-     union {
-         s32 w;
-         struct {
-+            s16 lo;
-             s16 hi;
--            s16 lo;
-         } h;
-     } pos_z;
-     u8 pad_34[0xEE];
-@@ -632,12 +632,12 @@
-     u8 local_mtx[0x14];
-     union {
-         s32 w;
--        struct { s16 hi; s16 lo; } h;
-+        struct { s16 lo; s16 hi; } h;
-     } pos_x;
-     s32 pos_y;
-     union {
-         s32 w;
--        struct { s16 hi; s16 lo; } h;
-+        struct { s16 lo; s16 hi; } h;
-     } pos_z;
-     s16 prev_x;
-     s16 prev_y;
 --- a/menus/save/saveui_render.c
 +++ b/menus/save/saveui_render.c
 @@ -183,8 +183,8 @@

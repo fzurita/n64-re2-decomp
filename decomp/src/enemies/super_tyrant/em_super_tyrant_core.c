@@ -134,10 +134,6 @@ typedef struct SuperTyrantCorePart {
     u8 pad_tail[0x3a];
 } SuperTyrantCorePart;
 typedef struct {
-    u8 pad00[0x234];
-    F5_PTR_CELL(SuperTyrantCorePart) parts;
-} SuperTyrantGibWork;
-typedef struct {
     u16 part_id;
     s16 yaw_ofs;
     u16 horiz_vel;
@@ -149,12 +145,6 @@ typedef struct {
     s16 flip_side;
     s16 blood_active;
 } SuperTyrantGibInitState;
-typedef struct {
-    u8 pad0[0x66];
-    s16 rot_y;
-    u8 pad68[0x1CC];
-    F5_PTR_CELL(u8) parts;
-} SuperTyrantGibUpdateWork;
 typedef struct {
     u8 pad0[0x38];
     u8 world_mtx[0x14];
@@ -178,24 +168,14 @@ typedef struct {
     s16 flip_side;
     s16 pad;
 } SuperTyrantGibState;
-typedef struct {
+typedef struct SuperTyrantCoreSuperTyrantGibStates {
     u16 part_id;
-    u8 pad[0x10];
+    u8 pad_2[0x10];
     s16 blood_active;
-} SuperTyrantGibBloodEntry;
+} SuperTyrantCoreSuperTyrantGibStates;
 typedef struct {
     s32 vx, vy, vz, pad;
 } VECTOR;
-typedef struct {
-    u8 pad00[0x1A2];
-    u8 col_floor_idx;
-    u8 pad1A3[0x91];
-    F5_PTR_CELL(Re2PartsWork) parts;
-} SuperTyrantPlaceWork;
-typedef struct {
-    u16 id;
-    u8 pad[18];
-} SuperTyrantGibIdEntry;
 typedef union {
     s32 l;
     struct {
@@ -252,16 +232,6 @@ typedef struct {
     s16 pad;
 } SuperTyrantEspVec;
 typedef struct {
-    u8 pad00[0x234];
-    F5_PTR_CELL(Re2PartsWork) parts;
-} SuperTyrantEspWork;
-typedef struct {
-    u8 pad00[0x66];
-    s16 rot_y;
-    u8 pad68[0x206];
-    u8 hit_zone;
-} SuperTyrantBloodWork;
-typedef struct {
     u8 pad00[6];
     s16 yaw_ofs;
     s32 part_idx;
@@ -272,12 +242,6 @@ typedef struct {
     s16 esp_param;
     s32 part_idx;
 } SuperTyrantBodyFlameEntry;
-typedef struct {
-    u8 pad0[0x66];
-    u16 rot_y;
-    u8 pad68[0x1CC];
-    F5_PTR_CELL(SuperTyrantCorePart) parts;
-} SuperTyrantCharWork;
 typedef struct {
     s16 vx;
     s16 vy;
@@ -528,7 +492,7 @@ extern void actor_turn_toward_xz(void *, s32, s32, s32);
 extern s32 em_util_step_anim_move_xz(void *, s32, s32, s32);
 void super_tyrant_set_part_tint(void *actor, s32 part_idx, s32 tint_r, s32 tint_g, s32 tint_b);
 
-void super_tyrant_init_gibs(SuperTyrantGibWork *work) {
+void super_tyrant_init_gibs(Re2Actor *work) {
     u32 i;
     SuperTyrantGibInitState *p;
     SuperTyrantCorePart *part;
@@ -554,7 +518,7 @@ void super_tyrant_init_gibs(SuperTyrantGibWork *work) {
     }
 }
 
-void super_tyrant_update_gibs(SuperTyrantGibUpdateWork *work) {
+void super_tyrant_update_gibs(Re2Actor *work) {
     SVECTOR step_vel;
     u32 i;
     SuperTyrantGibUpdatePart *p;
@@ -604,7 +568,7 @@ void super_tyrant_update_gibs(SuperTyrantGibUpdateWork *work) {
         }
         step_vel.vx = d->horiz_vel;
         step_vel.vz = 0;
-        camutil_rotate_vec_y((s16)(work->rot_y + d->yaw_ofs), &step_vel, &step_vel);
+        camutil_rotate_vec_y((s16)(work->rot_y.s + d->yaw_ofs), &step_vel, &step_vel);
         p->world_x += step_vel.vx;
         p->world_y += d->vert_vel;
         p->world_z += step_vel.vz;
@@ -620,12 +584,12 @@ void super_tyrant_update_gibs(SuperTyrantGibUpdateWork *work) {
 void super_tyrant_spawn_gib_blood(void *actor) {
     SuperTyrantCoreWork *work = (SuperTyrantCoreWork *)actor;
     s16 ofs[3];
-    SuperTyrantGibBloodEntry *p;
+    SuperTyrantCoreSuperTyrantGibStates *p;
     Re2PartsWork *part;
     u32 i;
 
     i = 0;
-    p = (SuperTyrantGibBloodEntry *)g_super_tyrant_gib_states;
+    p = (SuperTyrantCoreSuperTyrantGibStates *)g_super_tyrant_gib_states;
     for (; i < STYR_GIB_PART_COUNT; i++, p++) {
         part = &F5_PTR_GET(work->parts, Re2PartsWork)[p->part_id];
         if (p->blood_active != 0) {
@@ -637,7 +601,7 @@ void super_tyrant_spawn_gib_blood(void *actor) {
     }
 }
 
-void super_tyrant_place_gibs(SuperTyrantPlaceWork *work, s16 base_x, s16 base_z) {
+void super_tyrant_place_gibs(Re2Actor *work, s16 base_x, s16 base_z) {
     s32 pad[2];
     VECTOR v;
     u32 i;
@@ -646,16 +610,16 @@ void super_tyrant_place_gibs(SuperTyrantPlaceWork *work, s16 base_x, s16 base_z)
     for (i = 0; i < STYR_GIB_PART_COUNT; i++) {
         s32 x = base_x + STYR_GIB_ARENA_ORIGIN_X;
         s32 z = base_z + STYR_GIB_ARENA_ORIGIN_Z;
-        p = &F5_PTR_GET(work->parts, Re2PartsWork)[((SuperTyrantGibIdEntry *)g_super_tyrant_gib_states)[i].id];
+        p = &F5_PTR_GET(work->parts, Re2PartsWork)[((SuperTyrantCoreSuperTyrantGibStates *)g_super_tyrant_gib_states)[i].part_id];
         p->world_x.w = x + p->world_x.w;
         p->world_z.w = z + p->world_z.w;
         v.vx = p->world_x.w;
         v.vy = 0;
         v.vz = p->world_z.w;
-        if (sca_check_actor_collision(&v, 0, 1 << work->col_floor_idx, STYR_GIB_COL_MASK) != 0) {
+        if (sca_check_actor_collision(&v, 0, 1 << work->floor_no, STYR_GIB_COL_MASK) != 0) {
             p->flags = 0;
         }
-        super_tyrant_set_part_tint(work, ((SuperTyrantGibIdEntry *)g_super_tyrant_gib_states)[i].id, STYR_GIB_TINT_GRAY, STYR_GIB_TINT_GRAY, STYR_GIB_TINT_GRAY);
+        super_tyrant_set_part_tint(work, ((SuperTyrantCoreSuperTyrantGibStates *)g_super_tyrant_gib_states)[i].part_id, STYR_GIB_TINT_GRAY, STYR_GIB_TINT_GRAY, STYR_GIB_TINT_GRAY);
     }
 }
 
@@ -830,7 +794,7 @@ u32 super_tyrant_roll_flinch_bag(s32 bag_size, u32 *rem_ptr, u32 *bits_ptr) {
     return bits >> 31;
 }
 
-void super_tyrant_spawn_world_esp(SuperTyrantEspWork *work, s32 esp_bank, s32 esp_id, s32 esp_param, s32 yaw, s32 part_idx, void *local_ofs_ptr) {
+void super_tyrant_spawn_world_esp(Re2Actor *work, s32 esp_bank, s32 esp_id, s32 esp_param, s32 yaw, s32 part_idx, void *local_ofs_ptr) {
     SuperTyrantEspVec sv;
     Re2PartsWork *p;
 
@@ -847,7 +811,7 @@ void super_tyrant_spawn_part_esp(void *actor, s32 esp_bank, s32 esp_id, s32 esp_
     esp_spawn_basic((esp_bank << 24) | (esp_id << 16) | esp_param, (s16)yaw, F5_PTR_GET(work->parts, Re2PartsWork)[part_idx].world_mtx, F5_PTR(void, local_ofs_ptr));
 }
 
-void super_tyrant_spawn_hit_blood(SuperTyrantBloodWork *work, s32 count, s32 esp_bank, s32 esp_id, s32 esp_param, s32 flags) {
+void super_tyrant_spawn_hit_blood(Re2Actor *work, s32 count, s32 esp_bank, s32 esp_id, s32 esp_param, s32 flags) {
     s32 base;
     u32 n;
     SuperTyrantHitBloodEntry *e;
@@ -867,9 +831,9 @@ void super_tyrant_spawn_hit_blood(SuperTyrantBloodWork *work, s32 count, s32 esp
     while (count--) {
         e = &k_super_tyrant_hit_blood_tbl[base + (u32)(actor_rand_u8() & BYTE_MASK) % n];
         if (flags & 4) {
-            super_tyrant_spawn_part_esp(work, esp_bank, esp_id, esp_param, work->rot_y + e->yaw_ofs, e->part_idx, (s32)F5_PTR_ADDR(e));
+            super_tyrant_spawn_part_esp(work, esp_bank, esp_id, esp_param, work->rot_y.s + e->yaw_ofs, e->part_idx, (s32)F5_PTR_ADDR(e));
         } else {
-            super_tyrant_spawn_world_esp((SuperTyrantEspWork *)work, esp_bank, esp_id, esp_param, work->rot_y + e->yaw_ofs, e->part_idx, e);
+            super_tyrant_spawn_world_esp((Re2Actor *)work, esp_bank, esp_id, esp_param, work->rot_y.s + e->yaw_ofs, e->part_idx, e);
         }
     }
 }
@@ -881,7 +845,7 @@ void super_tyrant_tick_bleed_fx(SuperTyrantCoreWork *work) {
     switch (step) {
     case STYR_BLEED_TICK_START:
         g_super_tyrant_bleed_hit_zone_word = (s32) work->hit_zone;
-        super_tyrant_spawn_hit_blood((SuperTyrantBloodWork *)work, 1, 0, 6, STYR_BLEED_SCALE_INIT, 3);
+        super_tyrant_spawn_hit_blood((Re2Actor *)work, 1, 0, 6, STYR_BLEED_SCALE_INIT, 3);
         F5_FPTR_SET(work->fx_cb_primary, SuperTyrantCoreFxFn, (SuperTyrantCoreFxFn)super_tyrant_tick_bleed_fx);
         work->fx_step_a++;
         return;
@@ -891,7 +855,7 @@ void super_tyrant_tick_bleed_fx(SuperTyrantCoreWork *work) {
         g_super_tyrant_bleed_saved_zone.word = (s32) work->hit_zone;
         work->hit_zone = g_super_tyrant_bleed_hit_zone;
         if (((Re2GameState *)g_game_state)->key_held & STYR_STATUS_FLAG_HIT_WINDOW) {
-            super_tyrant_spawn_hit_blood((SuperTyrantBloodWork *)work, 1, 0, 6, STYR_BLEED_SCALE_TICK, 3);
+            super_tyrant_spawn_hit_blood((Re2Actor *)work, 1, 0, 6, STYR_BLEED_SCALE_TICK, 3);
         }
         work->hit_zone = g_super_tyrant_bleed_saved_zone.bytes.low;
         if (work->fx_step_a == STYR_BLEED_TICK_FINAL) {
@@ -1006,12 +970,12 @@ void super_tyrant_spawn_body_flames(void *actor) {
     }
 }
 
-void super_tyrant_char_part(SuperTyrantCharWork *work, s32 part_idx) {
+void super_tyrant_char_part(Re2Actor *work, s32 part_idx) {
     SuperTyrantCorePart *p = &F5_PTR_GET(work->parts, SuperTyrantCorePart)[part_idx];
     u16 rot;
 
     p->be_flg |= STYR_CHAR_PART_FLAGS;
-    rot = work->rot_y;
+    rot = work->rot_y.u;
     p->char_flags = S16_SIGN_BIT;
     p->char_ofs_z = 0;
     p->char_ofs_y = -STYR_CHAR_PART_OFS_Y;

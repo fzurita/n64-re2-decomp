@@ -282,22 +282,10 @@ typedef struct {
     u8 padCF[0xA9];
 } ScdPartSlot;
 typedef struct {
-    u8 pad0[0x1C];
-    F5_PTR_CELL(ScdPartsSetCmd) pc;
-    u8 pad20[0x134];
-    F5_PTR_CELL(Re2Actor) target_actor;
-} ScdPartsSetThread;
-typedef struct {
     u8 op;
     u8 member_id;
     s16 value;
 } ScdMemberSetCmd;
-typedef struct {
-    u8 pad0[0x1C];
-    F5_PTR_CELL(ScdMemberSetCmd) pc;
-    u8 pad20[0x134];
-    F5_PTR_CELL(u8) target_actor;
-} ScdMemberSetThread;
 typedef struct {
     u8 op;
     u16 op_and_member;
@@ -309,12 +297,6 @@ typedef struct {
     s16 target_z;
     s16 cone_half;
 } ScdDirCkCmd;
-typedef struct {
-    u8 pad0[0x1C];
-    F5_PTR_CELL(ScdDirCkCmd) pc;
-    u8 pad20[0x134];
-    F5_PTR_CELL(void) target_actor;
-} ScdDirCkThread;
 typedef struct {
     u8 flags;
     s8 active;
@@ -629,10 +611,6 @@ typedef struct {
     u8 omodel_id;
     u8 glint_flags;
 } ScdItemAotCmd;
-typedef struct {
-    u8 pad0[0x1C];
-    F5_PTR_CELL(ScdItemAotCmd) pc;
-} ScriptObj;
 typedef struct {
     u8 op;
     u8 aot_idx;
@@ -2190,7 +2168,7 @@ s32 scd_op_door_aot_set_4p(Re2ScdThread *thread) {
     return 1;
 }
 
-s32 scd_op_item_aot_set(ScriptObj *thread) {
+s32 scd_op_item_aot_set(Re2ScdThread *thread) {
 
     s32 pad[2];
     ScdItemAotGameState *g = ((ScdItemAotGameState *)g_game_state);
@@ -2200,7 +2178,7 @@ s32 scd_op_item_aot_set(ScriptObj *thread) {
     u32 aot_idx;
     s32 tbl;
 
-    F5_PTR_POSTINC(thread->pc, ScdItemAotCmd);
+    F5_PTR_ADD(thread->pc, u8, sizeof(ScdItemAotCmd));
     aot_idx = cmd->aot_idx;
     if (F5_PTR_GET(g->aot_ptrs[aot_idx], u8) == NULL) {
         g->aot_count++;
@@ -2612,7 +2590,7 @@ s32 scd_op_work_set(ScdWorkSetThread *thread) {
     return 1;
 }
 
-s32 scd_op_parts_set(ScdPartsSetThread *thread) {
+s32 scd_op_parts_set(Re2ScdThread *thread) {
 
     s8 field_kind;
     u16 value;
@@ -2648,7 +2626,7 @@ s32 scd_op_parts_set(ScdPartsSetThread *thread) {
         part->rot_z = value;
         break;
     }
-    F5_PTR_POSTINC(thread->pc, ScdPartsSetCmd);
+    F5_PTR_ADD(thread->pc, u8, sizeof(ScdPartsSetCmd));
     return 1;
 }
 
@@ -2719,12 +2697,12 @@ s32 scd_op_dir_set(Re2ScdThread *thread) {
     return 1;
 }
 
-s32 scd_op_member_set(ScdMemberSetThread *thread) {
+s32 scd_op_member_set(Re2ScdThread *thread) {
     ScdMemberSetCmd *cmd;
 
     cmd = F5_PTR_GET(thread->pc, ScdMemberSetCmd);
     scd_write_actor_member(F5_PTR_GET(thread->target_actor, u8), cmd->member_id, cmd->value);
-    F5_PTR_POSTINC(thread->pc, ScdMemberSetCmd);
+    F5_PTR_ADD(thread->pc, u8, sizeof(ScdMemberSetCmd));
     return 1;
 }
 
@@ -3134,10 +3112,10 @@ void *scd_get_actor_member_ptr(u8 *actor_raw, s32 member_id) {
     }
 }
 
-s32 scd_op_dir_ck(ScdDirCkThread *thread) {
+s32 scd_op_dir_ck(Re2ScdThread *thread) {
     ScdDirCkCmd *cmd;
 
-    cmd = F5_PTR_ADD(thread->pc, ScdDirCkCmd, 1);
+    cmd = (ScdDirCkCmd *)F5_PTR_ADD(thread->pc, u8, sizeof(ScdDirCkCmd));
     return actor_calc_turn_step_xz(F5_PTR_GET(thread->target_actor, void), cmd[-1].target_x, cmd[-1].target_z, cmd[-1].cone_half) == 0;
 }
 

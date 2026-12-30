@@ -131,10 +131,23 @@ typedef struct {
     s32 z;
     u8 pad34[0x334];
 } ScdPosActor;
-typedef struct {
-    u8 pad0[0x19D38];
-    F5_PTR_CELL(ScdPosActor) ptrs[34];
-} ScdSeOnGameState;
+typedef struct ScdOpcodesExtGameStateView2 {
+    u32 default_shadow_col;
+    u8 pad_4[0x18278];
+    F5_PTR_CELL(void) rdt_hdr;
+    u8 pad_18280[0x4];
+    u32 arena_cursor;
+    u8 pad_18288[0x4];
+    F5_PTR_CELL(void) enemy_list_end;
+    u8 pad_18290[0x17cc];
+    u32 status_flg;
+    u8 pad_19a60[0x16];
+    u8 enemy_count;
+    u8 pad_19a77[0x2c1];
+    F5_PTR_CELL(void) ptrs[34];
+    u8 pad_19dc0[0x7838];
+    s16 scenario_id;
+} ScdOpcodesExtGameStateView2;
 typedef struct {
     u8 pad[8];
     u16 col_flags;
@@ -209,10 +222,6 @@ typedef struct {
     F5_PTR_CELL(ScdOpcodesExtPart) parts;
 } ScdParentActor;
 typedef struct {
-    u8 pad00[0x19D38];
-    F5_PTR_CELL(ScdParentActor) actor_ptrs[18];
-} ScdParentGameState;
-typedef struct {
     u8 data[0x368];
 } ScdOmodelMatSlot;
 typedef struct {
@@ -221,12 +230,6 @@ typedef struct {
     u8 anim_id;
     u8 flags;
 } ScdPlcMotionCmd;
-typedef struct {
-    u8 pad0[0x1C];
-    F5_PTR_CELL(ScdPlcMotionCmd) pc;
-    u8 pad20[0x134];
-    F5_PTR_CELL(Re2Actor) target;
-} ScdPlcMotionCtx;
 typedef struct {
     u8 a;
     u8 b;
@@ -247,22 +250,10 @@ typedef struct {
     s16 spd_pair;
 } ScdPlcNeckCmd;
 typedef struct {
-    u8 pad0[0x1C];
-    F5_PTR_CELL(ScdPlcNeckCmd) pc;
-    u8 pad20[0x134];
-    F5_PTR_CELL(Re2Actor) target;
-} ScdPlcNeckCtx;
-typedef struct {
     u8 opcode;
     u8 op;
     u16 val;
 } ScdPlcFlgCmd;
-typedef struct {
-    u8 pad0[0x1C];
-    F5_PTR_CELL(ScdPlcFlgCmd) pc;
-    u8 pad1[0x134];
-    F5_PTR_CELL(Re2Actor) target;
-} ScdPlcFlgCtx;
 typedef struct {
     u8 pad0[0x1C];
     F5_PTR_CELL(u8) pc;
@@ -277,22 +268,12 @@ typedef struct {
     u16 rot_spd;
 } ScdPlcRotCmd;
 typedef struct {
-    u8 pad0[0x1C];
-    F5_PTR_CELL(ScdPlcRotCmd) pc;
-    u8 pad20[0x134];
-    F5_PTR_CELL(Re2Actor) target;
-} ScdPlcRotCtx;
-typedef struct {
     u8 opcode;
     u8 reserved;
     u16 param_hi;
     u16 param_a;
     u16 param_b;
 } ScdBgmTblSetCmd;
-typedef struct {
-    u8 pad0[0x1C];
-    F5_PTR_CELL(ScdBgmTblSetCmd) pc;
-} ScdBgmTblSetCtx;
 typedef struct {
     u8 opcode;
     u8 chan_id;
@@ -304,18 +285,10 @@ typedef struct {
     u16 voice_id;
 } ScdXaOnCmd;
 typedef struct {
-    u8 pad0[0x1C];
-    F5_PTR_CELL(ScdXaOnCmd) pc;
-} ScdXaOnCtx;
-typedef struct {
     u8 opcode;
     u8 reserved;
     u16 scroll_ofs;
 } ScdScrMoveCmd;
-typedef struct {
-    u8 pad0[0x1C];
-    F5_PTR_CELL(ScdScrMoveCmd) pc;
-} ScdScrMoveCtx;
 typedef struct {
     u8 opcode;
     u8 axis;
@@ -323,10 +296,6 @@ typedef struct {
     u16 min_val;
     u16 max_val;
 } ScdMirrorSetCmd;
-typedef struct {
-    u8 pad0[0x1C];
-    F5_PTR_CELL(ScdMirrorSetCmd) pc;
-} ScdMirrorSetCtx;
 typedef struct {
     u8 opcode;
     u8 part_idx;
@@ -340,31 +309,17 @@ typedef struct {
     u16 rot_z;
 } ScdPartsDownCmd;
 typedef struct {
-    u8 pad_00[0x1C];
-    F5_PTR_CELL(ScdPartsDownCmd) pc;
-    u8 pad_20[0x134];
-    F5_PTR_CELL(Re2Actor) target;
-} ScdPartsDownCtx;
-typedef struct {
     u8 opcode;
     u8 reserved;
     u16 strength;
     u16 duration;
 } ScdRumbleSmallCmd;
 typedef struct {
-    u8 pad_00[0x1C];
-    F5_PTR_CELL(ScdRumbleSmallCmd) pc;
-} ScdRumbleSmallCtx;
-typedef struct {
     u8 opcode;
     u8 mode;
     u16 strength;
     u16 duration;
 } ScdRumbleLargeCmd;
-typedef struct {
-    u8 pad_00[0x1C];
-    F5_PTR_CELL(ScdRumbleLargeCmd) pc;
-} ScdRumbleLargeCtx;
 typedef struct {
     u8 opcode;
     u8 reserved;
@@ -373,10 +328,6 @@ typedef struct {
     u16 strength;
     u16 duration;
 } ScdRumbleRampCmd;
-typedef struct {
-    u8 pad_00[0x1C];
-    F5_PTR_CELL(ScdRumbleRampCmd) pc;
-} ScdRumbleRampCtx;
 typedef struct {
     u8 opcode;
     u8 pad_byte;
@@ -394,10 +345,6 @@ typedef struct {
     u16 init_param_a;
     u16 init_param_b;
 } ScdEmSetCmd;
-typedef struct {
-    u8 pad00[0x4C];
-    u32 em_data_ptr;
-} ScdEmSetRdtHdr;
 typedef struct ScdEnemyWork {
     u32 be_flg;
     u32 routine_word;
@@ -484,22 +431,6 @@ typedef struct ScdEnemyWork {
     s16 ai_state_ext;
 } ScdEnemyWork;
 typedef struct {
-    u8 pad00[0x1827C];
-    F5_PTR_CELL(ScdEmSetRdtHdr) rdt_hdr;
-    u8 pad18280[4];
-    u32 arena_cursor;
-    u8 pad18288[4];
-    F5_PTR_CELL(F5_PTR_CELL(ScdEnemyWork)) enemy_list_end;
-    u8 pad18290[0x17CC];
-    u32 status_flg;
-    u8 pad19A60[0x16];
-    u8 enemy_count;
-    u8 pad19A77[0x2C1];
-    F5_PTR_CELL(ScdEnemyWork) actor_ptrs[32];
-    u8 pad19DB8[0x7840];
-    s16 scenario_id;
-} ScdEmSetGameState;
-typedef struct {
     u8 opcode;
     u8 expect_val;
     u16 key_mask;
@@ -529,10 +460,6 @@ typedef struct {
 typedef struct {
     s32 f[10];
 } ScdVideoModeEntry;
-typedef struct {
-    u8 pad0[0x1C];
-    F5_PTR_CELL(s8) pc;
-} ScdShakeOnCtx;
 typedef struct {
     u8 item_id;
     u8 quantity;
@@ -573,23 +500,6 @@ typedef struct {
     u8 pad0[0x208];
     F5_PTR_CELL(ScdShadowSlot) shadow_slot;
 } ScdKageActor;
-typedef struct ScdOpcodesExtGameState {
-    u32 default_shadow_col;
-    u8 pad_4[0x18278];
-    F5_PTR_CELL(void) rdt_hdr;
-    u8 pad_18280[0x4];
-    u32 arena_cursor;
-    u8 pad_18288[0x4];
-    F5_PTR_CELL(void) enemy_list_end;
-    u8 pad_18290[0x17cc];
-    u32 status_flg;
-    u8 pad_19a60[0x16];
-    u8 enemy_count;
-    u8 pad_19a77[0x2c1];
-    F5_PTR_CELL(void) actor_ptrs[16];
-    u8 pad_19d78[0x7880];
-    s16 scenario_id;
-} ScdOpcodesExtGameState;
 typedef struct {
     u8 opcode;
     u8 actor_kind;
@@ -602,10 +512,6 @@ typedef struct {
     u16 ofs_x;
     u16 ofs_z;
 } ScdKageSetCmd;
-typedef struct {
-    u8 pad0[0x1C];
-    F5_PTR_CELL(ScdKageSetCmd) pc;
-} ScdKageSetCtx;
 typedef struct {
     u8 opcode;
     u8 reserved;
@@ -662,12 +568,14 @@ typedef struct {
     u16 floor_flags;
     u8 pad[0xA];
 } ScdFloorEntry;
-typedef struct {
-    u8 pad0[0x1C];
-    s32 pc;
-    u8 pad1[0x134];
-    F5_PTR_CELL(Re2Actor) target;
-} ScdSplcRetCtx;
+typedef struct ScdOpcodesExtScdThread {
+    u8 pad_0[0x1c];
+    Re2Word32 pc;
+    u8 pad_20[0x134];
+    Re2Word32 target;
+    u8 pad_158[0x18];
+    s32 saved_routine;
+} ScdOpcodesExtScdThread;
 typedef struct ScdSplcSceActor ScdSplcSceActor;
 struct ScdSplcSceActor {
     u8 pad0[4];
@@ -683,12 +591,6 @@ struct ScdSplcSceActor {
     u8 pad5[0x25C - 0x258];
     u8 ik_flg;
 };
-typedef struct {
-    u8 pad0[0x1C];
-    s32 pc;
-    u8 pad1[0x154 - 0x20];
-    F5_PTR_CELL(ScdSplcSceActor) target;
-} ScdSplcSceCtx;
 typedef struct {
     u32 be_flg;
     u8 pad4[0x5C];
@@ -716,12 +618,6 @@ typedef struct {
     u16 vel_y;
     u16 rot_spd_y;
 } ScdPartsBombCmd;
-typedef struct {
-    u8 pad0[0x1C];
-    F5_PTR_CELL(ScdPartsBombCmd) pc;
-    u8 pad20[0x134];
-    F5_PTR_CELL(Re2Actor) target;
-} ScdPartsBombCtx;
 typedef struct { u8 ctrl_mode, param_a, param_b, param_c; u8 pad4[0x14]; s32 owner_actor; } ScdTexAnimEntry;
 typedef struct { ScdTexAnimEntry entries[30]; u8 pad348[2]; u8 count; } ScdTexAnimTable;
 typedef struct { u8 pad0[0x1C]; F5_PTR_CELL(u8) pc; u8 pad20[0x134]; s32 target; } ScdColChgCtx;
@@ -744,10 +640,6 @@ typedef struct {
     u8 ray_mode;
     u16 ray_flags;
 } ScdLosCkCmd;
-typedef struct {
-    u8 pad[0x1C];
-    F5_PTR_CELL(ScdLosCkCmd) pc;
-} ScdLosCkCtx;
 
 extern ScdPosActor g_omodel_array[];
 extern ScdEspPoolSlot g_esp_slot_pool[96];
@@ -834,13 +726,13 @@ s32 scd_op_se_on(Re2ScdThread *ctx) {
         z = y = x = 0;
         goto set_pos;
     case SCD_OWNER_PLAYER:
-        ent = F5_PTR_GET(((ScdSeOnGameState *)g_game_state)->ptrs[0], ScdPosActor);
+        ent = F5_PTR_GET(((ScdOpcodesExtGameStateView2 *)g_game_state)->ptrs[0], ScdPosActor);
         break;
     case SCD_OWNER_PARTNER:
-        ent = F5_PTR_GET(((ScdSeOnGameState *)g_game_state)->ptrs[1], ScdPosActor);
+        ent = F5_PTR_GET(((ScdOpcodesExtGameStateView2 *)g_game_state)->ptrs[1], ScdPosActor);
         break;
     case SCD_OWNER_ENEMY:
-        ent = F5_PTR_GET(((ScdSeOnGameState *)g_game_state)->ptrs[(a1 & BYTE_MASK) + 2], ScdPosActor);
+        ent = F5_PTR_GET(((ScdOpcodesExtGameStateView2 *)g_game_state)->ptrs[(a1 & BYTE_MASK) + 2], ScdPosActor);
         break;
     case SCD_OWNER_OMODEL:
         ent = &g_omodel_array[a1 & BYTE_MASK];
@@ -995,33 +887,33 @@ void *scd_resolve_parent_matrix(s8 owner_code, s8 slot_idx) {
         case SCD_OWNER_WORLD:
             return k_gte_identity_mtx;
         case SCD_OWNER_PLAYER:
-            return F5_PTR_GET(((ScdParentGameState *)g_game_state)->actor_ptrs[0], ScdParentActor)->rot_mat;
+            return F5_PTR_GET(((ScdOpcodesExtGameStateView2 *)g_game_state)->ptrs[0], ScdParentActor)->rot_mat;
         case SCD_OWNER_PARTNER:
-            return F5_PTR_GET(((ScdParentGameState *)g_game_state)->actor_ptrs[1], ScdParentActor)->rot_mat;
+            return F5_PTR_GET(((ScdOpcodesExtGameStateView2 *)g_game_state)->ptrs[1], ScdParentActor)->rot_mat;
         case SCD_OWNER_ENEMY:
-            return F5_PTR_GET(((ScdParentGameState *)g_game_state)->actor_ptrs[slot_idx + 2], ScdParentActor)->rot_mat;
+            return F5_PTR_GET(((ScdOpcodesExtGameStateView2 *)g_game_state)->ptrs[slot_idx + 2], ScdParentActor)->rot_mat;
         case SCD_OWNER_OMODEL:
             return &g_omodel_matrix_slots[slot_idx];
         }
     } else {
         switch ((owner_code & SCD_PART_OWNER_MASK) >> 5) {
         case SCD_PART_OWNER_PLAYER:
-            w = F5_PTR_GET(((ScdParentGameState *)g_game_state)->actor_ptrs[0], ScdParentActor);
+            w = F5_PTR_GET(((ScdOpcodesExtGameStateView2 *)g_game_state)->ptrs[0], ScdParentActor);
             break;
         case SCD_PART_OWNER_PARTNER:
-            w = F5_PTR_GET(((ScdParentGameState *)g_game_state)->actor_ptrs[1], ScdParentActor);
+            w = F5_PTR_GET(((ScdOpcodesExtGameStateView2 *)g_game_state)->ptrs[1], ScdParentActor);
             break;
         case SCD_PART_OWNER_ENEMY:
-            w = F5_PTR_GET(((ScdParentGameState *)g_game_state)->actor_ptrs[slot_idx + 2], ScdParentActor);
+            w = F5_PTR_GET(((ScdOpcodesExtGameStateView2 *)g_game_state)->ptrs[slot_idx + 2], ScdParentActor);
             break;
         }
         return F5_PTR_GET(w->parts, ScdOpcodesExtPart)[owner_code & BIT_MASK_5].world_mat;
     }
 }
 
-s32 scd_op_plc_motion(ScdPlcMotionCtx *ctx) {
+s32 scd_op_plc_motion(Re2ScdThread *ctx) {
     ScdPlcMotionCmd *a = F5_PTR_GET(ctx->pc, ScdPlcMotionCmd);
-    Re2Actor *b = F5_PTR_GET(ctx->target, Re2Actor);
+    Re2Actor *b = F5_PTR_GET(ctx->target_actor, Re2Actor);
     s32 b2 = a->anim_id;
     s32 b3 = a->flags;
     s32 b1 = a->action_id;
@@ -1032,7 +924,7 @@ s32 scd_op_plc_motion(ScdPlcMotionCtx *ctx) {
     b->routine.s_word = (b1 << 16) | SCD_RTN_EVENT_BASE;
     b->anim_state.bytes.routine_0 = b2;
     b->ctrl_flg = b3;
-    F5_PTR_ADD(ctx->pc, ScdPlcMotionCmd, 1);
+    F5_PTR_ADD(ctx->pc, u8, sizeof(ScdPlcMotionCmd));
     return 1;
 }
 
@@ -1116,8 +1008,8 @@ s32 scd_op_plc_gun_eff_noop(Re2ScdThread *ctx) {
     return 1;
 }
 
-s32 scd_op_plc_neck(ScdPlcNeckCtx *ctx) {
-    Re2Actor *obj = F5_PTR_GET(ctx->target, Re2Actor);
+s32 scd_op_plc_neck(Re2ScdThread *ctx) {
+    Re2Actor *obj = F5_PTR_GET(ctx->target_actor, Re2Actor);
     s32 mode = F5_PTR_GET(ctx->pc, ScdPlcNeckCmd)->mode;
     ScdPlcNeckCmd *cmd;
     ScdOpcodesExtPart *sub;
@@ -1176,7 +1068,7 @@ s32 scd_op_plc_neck(ScdPlcNeckCtx *ctx) {
         sub->world_mat[260] = hi;
     }
     sub->world_mat[261] = spd_pair;
-    F5_PTR_POSTINC(ctx->pc, ScdPlcNeckCmd);
+    F5_PTR_ADD(ctx->pc, u8, sizeof(ScdPlcNeckCmd));
     return 1;
 }
 
@@ -1208,38 +1100,38 @@ s32 scd_op_plc_stop(ScdPlcActorCtx *ctx) {
     return 1;
 }
 
-s32 scd_op_plc_flg(ScdPlcFlgCtx *ctx) {
+s32 scd_op_plc_flg(Re2ScdThread *ctx) {
     ScdPlcFlgCmd *cmd = F5_PTR_GET(ctx->pc, ScdPlcFlgCmd);
     u32 op = cmd->op;
     u16 val = cmd->val;
 
     switch (op) {
     case SCD_PLC_FLG_OR:
-        F5_PTR_GET(ctx->target, Re2Actor)->ctrl_flg |= val;
+        F5_PTR_GET(ctx->target_actor, Re2Actor)->ctrl_flg |= val;
         break;
     case SCD_PLC_FLG_SET:
-        F5_PTR_GET(ctx->target, Re2Actor)->ctrl_flg = val;
+        F5_PTR_GET(ctx->target_actor, Re2Actor)->ctrl_flg = val;
         break;
     case SCD_PLC_FLG_XOR:
-        F5_PTR_GET(ctx->target, Re2Actor)->ctrl_flg ^= val;
+        F5_PTR_GET(ctx->target_actor, Re2Actor)->ctrl_flg ^= val;
         break;
     }
-    F5_PTR_ADD(ctx->pc, ScdPlcFlgCmd, 1);
+    F5_PTR_ADD(ctx->pc, u8, sizeof(ScdPlcFlgCmd));
     return 1;
 }
 
-s32 scd_op_plc_rot(ScdPlcRotCtx *ctx) {
+s32 scd_op_plc_rot(Re2ScdThread *ctx) {
     ScdPlcRotCmd *cmd = F5_PTR_GET(ctx->pc, ScdPlcRotCmd);
 
     switch (cmd->axis) {
     case SCD_PLC_ROT_SPEED_X:
-        F5_PTR_GET(ctx->target, Re2Actor)->path_flags = cmd->rot_spd;
+        F5_PTR_GET(ctx->target_actor, Re2Actor)->path_flags = cmd->rot_spd;
         break;
     case SCD_PLC_ROT_SPEED_Y:
-        F5_PTR_GET(ctx->target, Re2Actor)->move_spd_y = cmd->rot_spd;
+        F5_PTR_GET(ctx->target_actor, Re2Actor)->move_spd_y = cmd->rot_spd;
         break;
     }
-    F5_PTR_ADD(ctx->pc, ScdPlcRotCmd, 1);
+    F5_PTR_ADD(ctx->pc, u8, sizeof(ScdPlcRotCmd));
     return 1;
 }
 
@@ -1250,7 +1142,7 @@ s32 scd_op_plc_cnt(ScdPlcActorCtx *ctx) {
 }
 
 s32 scd_op_em_set(Re2ScdThread *ctx) {
-    ScdEmSetGameState *g = (ScdEmSetGameState *)g_game_state;
+    ScdOpcodesExtGameStateView2 *g = (ScdOpcodesExtGameStateView2 *)g_game_state;
     u8 *tbl;
     s32 idx;
     ScdEnemyWork *obj;
@@ -1271,11 +1163,11 @@ s32 scd_op_em_set(Re2ScdThread *ctx) {
         g->enemy_count++;
     }
 
-    obj = F5_PTR_SET(g->actor_ptrs[idx], ScdEnemyWork, F5_PTR(ScdEnemyWork, g->arena_cursor = (g->arena_cursor + 7) & ~7));
+    obj = F5_PTR_SET(g->ptrs[idx], ScdEnemyWork, F5_PTR(ScdEnemyWork, g->arena_cursor = (g->arena_cursor + 7) & ~7));
     obj->slot_id = idx;
     g->arena_cursor += SCD_ENEMY_WORK_SIZE;
-    if (F5_PTR_GET(g->enemy_list_end, F5_PTR_CELL(ScdEnemyWork)) < &g->actor_ptrs[idx + 1]) {
-        F5_PTR_SET(g->enemy_list_end, F5_PTR_CELL(ScdEnemyWork), &g->actor_ptrs[idx + 1]);
+    if (F5_PTR_GET(g->enemy_list_end, F5_PTR_CELL(ScdEnemyWork)) < &g->ptrs[idx + 1]) {
+        F5_PTR_SET(g->enemy_list_end, F5_PTR_CELL(ScdEnemyWork), &g->ptrs[idx + 1]);
     }
     mem = g->arena_cursor;
 
@@ -1354,7 +1246,7 @@ s32 scd_op_em_set(Re2ScdThread *ctx) {
         ((Re2ScdVmWork *)g_scd_vm_work)->last_motion_grp = v;
         mem = em_mgr_load_enemy_assets(((Re2ScdVmWork *)g_scd_vm_work)->last_em_id, obj, mem);
         ((Re2ScdVmWork *)g_scd_vm_work)->sub_mode = 0;
-        ((Re2ScdVmWork *)g_scd_vm_work)->script_base_ptr = F5_PTR_GET(((ScdEmSetGameState *)g_game_state)->rdt_hdr, ScdEmSetRdtHdr)->em_data_ptr;
+        ((Re2ScdVmWork *)g_scd_vm_work)->script_base_ptr = F5_PTR_GET(((ScdOpcodesExtGameStateView2 *)g_game_state)->rdt_hdr, Re2RdtHeader)->main_script_ptr;
         if (obj->model_flags & SCD_EM_MODEL_SHARE_ANIMS) {
             obj->extra_anim_0 = prev->extra_anim_0;
             obj->extra_anim_1 = prev->extra_anim_1;
@@ -1420,11 +1312,11 @@ s32 scd_op_sce_bgm_control(Re2ScdThread *ctx) {
     return 1;
 }
 
-s32 scd_op_sce_bgmtbl_set(ScdBgmTblSetCtx *ctx) {
+s32 scd_op_sce_bgmtbl_set(Re2ScdThread *ctx) {
     ScdBgmTblSetCmd *cmd = F5_PTR_GET(ctx->pc, ScdBgmTblSetCmd);
 
     sndmgr_set_bank_param_be((cmd->param_hi << 16) | cmd->param_a | cmd->param_b);
-    F5_PTR_ADD(ctx->pc, ScdBgmTblSetCmd, 1);
+    F5_PTR_ADD(ctx->pc, u8, sizeof(ScdBgmTblSetCmd));
     return 1;
 }
 
@@ -1464,12 +1356,12 @@ s32 scd_op_fade_adjust(Re2ScdThread *ctx) {
     return 1;
 }
 
-s32 scd_op_xa_on(ScdXaOnCtx *ctx) {
+s32 scd_op_xa_on(Re2ScdThread *ctx) {
     ScdXaOnCmd *cmd = F5_PTR_GET(ctx->pc, ScdXaOnCmd);
 
     rom_voice_play(cmd->chan_id, cmd->voice_id);
     ((Re2GameState *)g_game_state)->status_flg |= SCD_STATUS_XA_ACTIVE;
-    F5_PTR_ADD(ctx->pc, ScdXaOnCmd, 1);
+    F5_PTR_ADD(ctx->pc, u8, sizeof(ScdXaOnCmd));
     return 1;
 }
 
@@ -1496,7 +1388,7 @@ s32 scd_op_se_vol(Re2ScdThread *ctx) {
     return 1;
 }
 
-s32 scd_op_sce_shake_on(ScdShakeOnCtx *ctx) {
+s32 scd_op_sce_shake_on(Re2ScdThread *ctx) {
     ScdVideoModeEntry *base = g_gfx_video_mode_table;
     ScdVideoModeEntry *l = &base[g_main_active_video_mode];
     s8 *p = F5_PTR_GET(ctx->pc, s8);
@@ -1634,26 +1526,26 @@ s32 scd_op_sce_item_get(Re2ScdThread *ctx) {
     return 1;
 }
 
-s32 scd_op_kage_set(ScdKageSetCtx *ctx) {
+s32 scd_op_kage_set(Re2ScdThread *ctx) {
     ScdShadowSlot *s0;
     u32 a1, a3, a2;
 
     switch (F5_PTR_GET(ctx->pc, ScdKageSetCmd)->actor_kind) {
     case SCD_OWNER_PLAYER:
-        s0 = F5_PTR_GET(F5_PTR_GET(((ScdOpcodesExtGameState *)g_game_state)->actor_ptrs[0], ScdKageActor)->shadow_slot, ScdShadowSlot);
+        s0 = F5_PTR_GET(F5_PTR_GET(((ScdOpcodesExtGameStateView2 *)g_game_state)->ptrs[0], ScdKageActor)->shadow_slot, ScdShadowSlot);
         break;
     case SCD_OWNER_PARTNER:
-        s0 = F5_PTR_GET(F5_PTR_GET(((ScdOpcodesExtGameState *)g_game_state)->actor_ptrs[1], ScdKageActor)->shadow_slot, ScdShadowSlot);
+        s0 = F5_PTR_GET(F5_PTR_GET(((ScdOpcodesExtGameStateView2 *)g_game_state)->ptrs[1], ScdKageActor)->shadow_slot, ScdShadowSlot);
         break;
     case SCD_OWNER_ENEMY:
-        s0 = F5_PTR_GET(F5_PTR_GET(((ScdOpcodesExtGameState *)g_game_state)->actor_ptrs[F5_PTR_GET(ctx->pc, ScdKageSetCmd)->actor_idx + 2], ScdKageActor)->shadow_slot, ScdShadowSlot);
+        s0 = F5_PTR_GET(F5_PTR_GET(((ScdOpcodesExtGameStateView2 *)g_game_state)->ptrs[F5_PTR_GET(ctx->pc, ScdKageSetCmd)->actor_idx + 2], ScdKageActor)->shadow_slot, ScdShadowSlot);
         break;
     }
     a3 = F5_PTR_GET(ctx->pc, ScdKageSetCmd)->col_g;
     a1 = F5_PTR_GET(ctx->pc, ScdKageSetCmd)->col_r;
     a2 = F5_PTR_GET(ctx->pc, ScdKageSetCmd)->col_b;
     if ((a1 | (a3 << 8) | (a2 << 16)) == SCD_SHADOW_DEFAULT_SENTINEL) {
-        shadow_set_slot_color(s0, ((ScdOpcodesExtGameState *)g_game_state)->default_shadow_col);
+        shadow_set_slot_color(s0, ((ScdOpcodesExtGameStateView2 *)g_game_state)->default_shadow_col);
     } else {
         shadow_set_slot_color(s0, (a1 << 24) | (a3 << 16) | (a2 << 8));
     }
@@ -1661,7 +1553,7 @@ s32 scd_op_kage_set(ScdKageSetCtx *ctx) {
     s0->radius_z = F5_PTR_GET(ctx->pc, ScdKageSetCmd)->radius_z;
     s0->ofs_x = F5_PTR_GET(ctx->pc, ScdKageSetCmd)->ofs_x;
     s0->ofs_z = F5_PTR_GET(ctx->pc, ScdKageSetCmd)->ofs_z;
-    F5_PTR_ADD(ctx->pc, ScdKageSetCmd, 1);
+    F5_PTR_ADD(ctx->pc, u8, sizeof(ScdKageSetCmd));
     return 1;
 }
 
@@ -1739,9 +1631,9 @@ s32 scd_op_light_color_set2(Re2ScdThread *ctx) {
     return 1;
 }
 
-s32 scd_op_sce_scr_move(ScdScrMoveCtx *ctx) {
+s32 scd_op_sce_scr_move(Re2ScdThread *ctx) {
     ((Re2GameState *)g_game_state)->bg_scroll_y = F5_PTR_GET(ctx->pc, ScdScrMoveCmd)->scroll_ofs;
-    F5_PTR_ADD(ctx->pc, ScdScrMoveCmd, 1);
+    F5_PTR_ADD(ctx->pc, u8, sizeof(ScdScrMoveCmd));
     return 1;
 }
 
@@ -1768,8 +1660,8 @@ s32 scd_op_movie_on(Re2ScdThread *ctx) {
     return 1;
 }
 
-s32 scd_op_splc_ret(ScdSplcRetCtx *ctx) {
-    Re2Actor *p = F5_PTR_GET(ctx->target, Re2Actor);
+s32 scd_op_splc_ret(ScdOpcodesExtScdThread *ctx) {
+    Re2Actor *p = F5_PTR_GET(ctx->target.p, Re2Actor);
     p->routine.s_word = RE2_RTN_MOVE_0;
     F5_PTR_SET(p->hit_col_ptr, s32, (s32 *)g_player_actor);
     p->ik_flg = 0;
@@ -1780,12 +1672,12 @@ s32 scd_op_splc_ret(ScdSplcRetCtx *ctx) {
     if (p->id == SCD_ACTOR_ID_ADA || p->id == SCD_ACTOR_ID_SHERRY) {
         p->ai_flags_2b8 &= SCD_PARTNER_FLG_CLR_EVENT;
     }
-    ctx->pc++;
+    ctx->pc.s++;
     return 1;
 }
 
-s32 scd_op_splc_sce(ScdSplcSceCtx *ctx) {
-    ScdSplcSceActor *sub = F5_PTR_GET(ctx->target, ScdSplcSceActor);
+s32 scd_op_splc_sce(ScdOpcodesExtScdThread *ctx) {
+    ScdSplcSceActor *sub = F5_PTR_GET(ctx->target.p, ScdSplcSceActor);
 
     sub->routine_word = SCD_RTN_PARTNER_EVENT;
     sub->ik_flg = SCD_IK_EVENT_LOCK;
@@ -1794,7 +1686,7 @@ s32 scd_op_splc_sce(ScdSplcSceCtx *ctx) {
     ((Re2GameState *)g_game_state)->status_flg &= SCD_STATUS_CLR_PARTNER;
     sub->hp = -1;
     sub->max_hp = -1;
-    ctx->pc++;
+    ctx->pc.s++;
     return 1;
 }
 
@@ -1807,19 +1699,19 @@ s32 scd_op_splc_hp_reset(Re2ScdThread *ctx) {
     return 1;
 }
 
-s32 scd_op_mirror_set(ScdMirrorSetCtx *ctx) {
+s32 scd_op_mirror_set(Re2ScdThread *ctx) {
     ((Re2GameState *)g_game_state)->status_flg |= SCD_STATUS_MIRROR_ENABLE;
     ((Re2GameState *)g_game_state)->mirror_axis = F5_PTR_GET(ctx->pc, ScdMirrorSetCmd)->axis;
     ((Re2GameState *)g_game_state)->mirror_plane_coord = F5_PTR_GET(ctx->pc, ScdMirrorSetCmd)->pos;
     ((Re2GameState *)g_game_state)->mirror_min = F5_PTR_GET(ctx->pc, ScdMirrorSetCmd)->min_val;
     ((Re2GameState *)g_game_state)->mirror_max = F5_PTR_GET(ctx->pc, ScdMirrorSetCmd)->max_val;
-    F5_PTR_ADD(ctx->pc, ScdMirrorSetCmd, 1);
+    F5_PTR_ADD(ctx->pc, u8, sizeof(ScdMirrorSetCmd));
     return 1;
 }
 
-s32 scd_op_sce_parts_bomb(ScdPartsBombCtx *ctx) {
+s32 scd_op_sce_parts_bomb(Re2ScdThread *ctx) {
     ScdPartsBombCmd *p = F5_PTR_GET(ctx->pc, ScdPartsBombCmd);
-    ScdBombPart *e = &F5_PTR_GET(F5_PTR_GET(ctx->target, Re2Actor)->parts, ScdBombPart)[p->part_idx];
+    ScdBombPart *e = &F5_PTR_GET(F5_PTR_GET(ctx->target_actor, Re2Actor)->parts, ScdBombPart)[p->part_idx];
     u32 flags = e->be_flg;
     u32 col;
 
@@ -1835,14 +1727,14 @@ s32 scd_op_sce_parts_bomb(ScdPartsBombCtx *ctx) {
     e->rot_spd_x = p->rot_spd_x;
     e->vel_y = p->vel_y;
     e->rot_spd_y = p->rot_spd_y;
-    F5_PTR_POSTINC(ctx->pc, ScdPartsBombCmd);
+    F5_PTR_ADD(ctx->pc, u8, sizeof(ScdPartsBombCmd));
     return 1;
 }
 
-s32 scd_op_sce_parts_down(ScdPartsDownCtx *ctx) {
+s32 scd_op_sce_parts_down(Re2ScdThread *ctx) {
     s32 flags;
     ScdPartsDownCmd *cmd = F5_PTR_GET(ctx->pc, ScdPartsDownCmd);
-    Re2PartsWork *part = &F5_PTR_GET(F5_PTR_GET(ctx->target, Re2Actor)->parts, Re2PartsWork)[cmd->part_idx];
+    Re2PartsWork *part = &F5_PTR_GET(F5_PTR_GET(ctx->target_actor, Re2Actor)->parts, Re2PartsWork)[cmd->part_idx];
 
     flags = part->flags;
     if (((Re2GameState *)g_game_state)->opt_flags & 8) {
@@ -1857,7 +1749,7 @@ s32 scd_op_sce_parts_down(ScdPartsDownCtx *ctx) {
     part->scatter_vel_z = cmd->rot_x;
     part->rot_y = cmd->rot_y;
     part->scatter_roll = cmd->rot_z;
-    F5_PTR_ADD(ctx->pc, ScdPartsDownCmd, 1);
+    F5_PTR_ADD(ctx->pc, u8, sizeof(ScdPartsDownCmd));
     return 1;
 }
 
@@ -1904,20 +1796,20 @@ s32 scd_op_file_open(Re2ScdThread *ctx) {
     return 1;
 }
 
-s32 scd_op_los_ck(ScdLosCkCtx *ctx) {
+s32 scd_op_los_ck(Re2ScdThread *ctx) {
     s32 pos_a[3];
     s32 pos_b[3];
     ScdLosCkCmd *cmd = F5_PTR_GET(ctx->pc, ScdLosCkCmd);
     s32 i1 = cmd->actor_a;
     s32 i2 = cmd->actor_b;
 
-    pos_a[0] = F5_PTR_GET(((ScdOpcodesExtGameState *)g_game_state)->actor_ptrs[i1], ScdLosActor)->x;
-    pos_a[1] = F5_PTR_GET(((ScdOpcodesExtGameState *)g_game_state)->actor_ptrs[i1], ScdLosActor)->y;
-    pos_a[2] = F5_PTR_GET(((ScdOpcodesExtGameState *)g_game_state)->actor_ptrs[i1], ScdLosActor)->z;
-    pos_b[0] = F5_PTR_GET(((ScdOpcodesExtGameState *)g_game_state)->actor_ptrs[i2], ScdLosActor)->x;
-    pos_b[1] = F5_PTR_GET(((ScdOpcodesExtGameState *)g_game_state)->actor_ptrs[i2], ScdLosActor)->y;
-    pos_b[2] = F5_PTR_GET(((ScdOpcodesExtGameState *)g_game_state)->actor_ptrs[i2], ScdLosActor)->z;
-    F5_PTR_ADD(ctx->pc, ScdLosCkCmd, 1);
+    pos_a[0] = F5_PTR_GET(((ScdOpcodesExtGameStateView2 *)g_game_state)->ptrs[i1], ScdLosActor)->x;
+    pos_a[1] = F5_PTR_GET(((ScdOpcodesExtGameStateView2 *)g_game_state)->ptrs[i1], ScdLosActor)->y;
+    pos_a[2] = F5_PTR_GET(((ScdOpcodesExtGameStateView2 *)g_game_state)->ptrs[i1], ScdLosActor)->z;
+    pos_b[0] = F5_PTR_GET(((ScdOpcodesExtGameStateView2 *)g_game_state)->ptrs[i2], ScdLosActor)->x;
+    pos_b[1] = F5_PTR_GET(((ScdOpcodesExtGameStateView2 *)g_game_state)->ptrs[i2], ScdLosActor)->y;
+    pos_b[2] = F5_PTR_GET(((ScdOpcodesExtGameStateView2 *)g_game_state)->ptrs[i2], ScdLosActor)->z;
+    F5_PTR_ADD(ctx->pc, u8, sizeof(ScdLosCkCmd));
     return sca_raycast_los(pos_a, pos_b, cmd->ray_flags, cmd->ray_mode) == 0;
 }
 
@@ -1934,26 +1826,26 @@ s32 scd_op_pl_reset_poison(Re2ScdThread *ctx) {
     return 1;
 }
 
-s32 scd_op_rumble_small(ScdRumbleSmallCtx *ctx) {
+s32 scd_op_rumble_small(Re2ScdThread *ctx) {
     ScdRumbleSmallCmd *cmd = F5_PTR_GET(ctx->pc, ScdRumbleSmallCmd);
 
     pad_rumble_add_small(cmd->strength, cmd->duration);
-    F5_PTR_ADD(ctx->pc, ScdRumbleSmallCmd, 1);
+    F5_PTR_ADD(ctx->pc, u8, sizeof(ScdRumbleSmallCmd));
     return 1;
 }
 
-s32 scd_op_rumble_large(ScdRumbleLargeCtx *ctx) {
+s32 scd_op_rumble_large(Re2ScdThread *ctx) {
     ScdRumbleLargeCmd *cmd = F5_PTR_GET(ctx->pc, ScdRumbleLargeCmd);
 
     pad_rumble_add_large(cmd->strength, cmd->mode, cmd->duration);
-    F5_PTR_ADD(ctx->pc, ScdRumbleLargeCmd, 1);
+    F5_PTR_ADD(ctx->pc, u8, sizeof(ScdRumbleLargeCmd));
     return 1;
 }
 
-s32 scd_op_rumble_ramp(ScdRumbleRampCtx *ctx) {
+s32 scd_op_rumble_ramp(Re2ScdThread *ctx) {
     ScdRumbleRampCmd *cmd = F5_PTR_GET(ctx->pc, ScdRumbleRampCmd);
 
     pad_rumble_add_ramp(cmd->strength, cmd->start_val, cmd->end_val, cmd->duration);
-    F5_PTR_ADD(ctx->pc, ScdRumbleRampCmd, 1);
+    F5_PTR_ADD(ctx->pc, u8, sizeof(ScdRumbleRampCmd));
     return 1;
 }

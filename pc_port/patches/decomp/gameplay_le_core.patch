@@ -87,7 +87,7 @@
  } ZombiePosBox;
  typedef struct ZombieWorkHeader ZombieWorkHeader;
  struct ZombieWorkHeader {
-@@ -1330,12 +1330,12 @@
+@@ -1316,12 +1316,12 @@
  
      switch (actor->state.b.sub) {
      case ZOMBIE_GRAB_LATCH_INIT:
@@ -102,7 +102,7 @@
          if (idx & 1) {
              ((ZombieMainGameState *)g_game_state)->player_routine_1 += 2;
          }
-@@ -1356,7 +1356,7 @@
+@@ -1342,7 +1342,7 @@
          actor->state.b.sub += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), ZMB_ANIM_SPEED_NORMAL);
          break;
      case ZOMBIE_GRAB_BITE_INIT:
@@ -111,7 +111,7 @@
          actor->state.b.sub = 3;
          actor->timer_a = ZMB_BITE_STRUGGLE_INIT;
          /* fallthrough */
-@@ -1386,13 +1386,13 @@
+@@ -1372,13 +1372,13 @@
              }
              if (res & 2) {
                  actor->state.u = ZMB_RTN_BITE_RELEASE;
@@ -127,7 +127,7 @@
          actor->state.b.sub = 5;
          actor->timer_a = 0;
          actor->sway_timer = 0;
-@@ -1771,9 +1771,9 @@
+@@ -1757,9 +1757,9 @@
          }
          break;
      case ZOMBIE_PLAY_DEAD_RISE_INIT:

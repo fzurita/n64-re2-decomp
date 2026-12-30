@@ -398,14 +398,6 @@ struct EnemyWork {
     s8 attack_cooldown;
 };
 typedef struct {
-    u8 pad0[6];
-    u8 routine_2;
-    u8 pad7[0x23];
-    s16 pos_x_lo;
-    u8 pad2C[6];
-    s16 pos_z_lo;
-} TyrantVictoryWork;
-typedef struct {
     s16 vx, vy, vz, pad;
 } TyrantAlignVec16;
 typedef struct {
@@ -525,19 +517,6 @@ typedef struct {
 typedef struct {
     s16 vx, vy, vz, pad;
 } TyrantImpaledVec16;
-typedef struct {
-    u8 pad00[6];
-    u8 routine_2;
-    u8 pad07[0x5F];
-    s16 rot_y;
-    u8 pad68[0x180];
-    s32 anim_state;
-    u8 pad1EC[8];
-    s16 blood_side_toggle;
-    s16 blood_tick_cnt;
-    u8 pad1F8[0x3C];
-    F5_PTR_CELL(Re2PartsWork) parts;
-} TyrantPlayerImpaledWork;
 typedef struct TyrantKnockbackFrontWork TyrantKnockbackFrontWork;
 struct TyrantKnockbackFrontWork {
     u8 pad00[4];
@@ -888,11 +867,11 @@ void super_tyrant_victory_walk_think(void) {
 
 }
 
-void super_tyrant_victory_walk_exec(TyrantVictoryWork *work) {
+void super_tyrant_victory_walk_exec(Re2Actor *work) {
     s32 away_yaw;
 
-    away_yaw = actor_atan2_xz((s32) ((Re2GameState *)g_game_state)->player_pos_x.s.lo, (s32) ((Re2GameState *)g_game_state)->player_pos_z.s.lo, (s32) work->pos_x_lo, (s32) work->pos_z_lo);
-    if (work->routine_2 == 0) {
+    away_yaw = actor_atan2_xz((s32) ((Re2GameState *)g_game_state)->player_pos_x.s.lo, (s32) ((Re2GameState *)g_game_state)->player_pos_z.s.lo, (s32) work->pos_x.s.lo, (s32) work->pos_z.s.lo);
+    if (work->routine.bytes.routine_2 == 0) {
         if (((Re2GameState *)g_game_state)->frame_toggle != 0) {
             em_util_step_anim_move_xz((void *)work, 1, 3, 0);
         }
@@ -1368,52 +1347,52 @@ void super_tyrant_player_grab_update(TyrantDamageDispatchWork *work) {
     F5_FPTR_GET(k_super_tyrant_pl_grab_tbl[work->routine.b.routine_1], SuperTyrantDispatchFn)();
 }
 
-void super_tyrant_player_impaled(TyrantPlayerImpaledWork *work, s32 anim_bank_a, s32 anim_bank_b) {
+void super_tyrant_player_impaled(Re2Actor *work, s32 anim_bank_a, s32 anim_bank_b) {
     Re2PartsWork *parts = F5_PTR_GET(work->parts, Re2PartsWork);
     TyrantImpaledVec16 sv;
 
     sv.vy = ST_PL_IMPALED_BLOOD_Y;
     sv.vz = 0;
-    switch (work->routine_2) {
+    switch (work->routine.bytes.routine_2) {
     case ST_PL_IMPALED_INIT:
-        work->blood_side_toggle = 0;
-        work->blood_tick_cnt = 0;
+        work->timer = 0;
+        work->turn_step = 0;
         sv.vx = ST_PL_IMPALED_BLOOD_X;
         esp_spawn_basic(ST_ESP_IMPALE_SPRAY, 0, &parts->world_mtx[0], &sv);
         esp_spawn_basic(ST_ESP_IMPALE_SPRAY, 0, &parts->world_mtx[0], &sv);
         sv.vx = ST_PL_IMPALED_BLOOD_X;
         esp_spawn_basic(ST_ESP_IMPALE_SPRAY, ANGLE_180, &parts->world_mtx[0], &sv);
         esp_spawn_basic(ST_ESP_IMPALE_SPRAY, ANGLE_180, &parts->world_mtx[0], &sv);
-        work->routine_2++;
+        work->routine.bytes.routine_2++;
     case ST_PL_IMPALED_START_ANIM:
-        work->anim_state = 0;
+        work->anim_state.s_word = 0;
         skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), FX_ONE);
-        work->rot_y += ANGLE_180;
+        work->rot_y.s += ANGLE_180;
         actor_apply_grapple_offset(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-        work->rot_y -= ANGLE_180;
-        work->routine_2++;
+        work->rot_y.s -= ANGLE_180;
+        work->routine.bytes.routine_2++;
         break;
     case ST_PL_IMPALED_BLEED_LOOP:
         skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), FX_ONE);
-        if (((u8 *)&work->anim_state)[1] == ST_PL_IMPALED_END_FRAME) {
-            work->routine_2++;
+        if (((u8 *)&work->anim_state.s_word)[1] == ST_PL_IMPALED_END_FRAME) {
+            work->routine.bytes.routine_2++;
         }
-        if (++work->blood_tick_cnt == 2) {
-            if (work->blood_side_toggle != 0) {
+        if (++work->turn_step == 2) {
+            if (work->timer != 0) {
                 sv.vx = ST_PL_IMPALED_BLOOD_X;
             } else {
                 sv.vx = -ST_PL_IMPALED_BLOOD_X;
             }
-            work->blood_tick_cnt = 0;
-            work->blood_side_toggle ^= 1;
+            work->turn_step = 0;
+            work->timer ^= 1;
         }
-        if (((u8 *)&work->anim_state)[1] < ST_PL_IMPALED_BLEED_END) {
+        if (((u8 *)&work->anim_state.s_word)[1] < ST_PL_IMPALED_BLEED_END) {
             esp_spawn_basic(ST_ESP_IMPALE_DRIP_A, 0, &parts->world_mtx[0], &sv);
             esp_spawn_basic(ST_ESP_IMPALE_DRIP_B, 0, &parts->world_mtx[0], &sv);
         }
-        work->rot_y += ANGLE_180;
+        work->rot_y.s += ANGLE_180;
         actor_apply_grapple_offset(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
-        work->rot_y -= ANGLE_180;
+        work->rot_y.s -= ANGLE_180;
         break;
     }
 }

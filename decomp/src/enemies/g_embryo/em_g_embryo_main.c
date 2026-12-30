@@ -112,19 +112,6 @@ typedef struct {
 } Vec3s;
 typedef struct {
     u32 be_flg;
-    u8 pad04[0x34];
-    u8 rot_mtx_raw[0x14];
-    s32 world_x;
-    s32 world_y;
-    s32 world_z;
-    u8 pad58[0x120];
-} GEmbryoBodyPart;
-typedef struct {
-    u8 pad0[0xE];
-    u8 flags;
-} GEmbryoShadowSlot;
-typedef struct {
-    u32 be_flg;
     union {
         u32 word;
         struct {
@@ -157,14 +144,14 @@ typedef struct {
     u8 pad1EC[6];
     s16 ai_variant;
     u8 pad1F4[0x14];
-    F5_PTR_CELL(GEmbryoShadowSlot) shadow;
+    F5_PTR_CELL(Re2ShadowSlot) shadow;
     u8 pad20C[6];
     s16 body_radius;
     u8 pad214[0x10];
     u32 model_ptr;
     u32 tex_ptr;
     u8 pad22C[8];
-    F5_PTR_CELL(GEmbryoBodyPart) parts;
+    F5_PTR_CELL(Re2PartsWork) parts;
     u8 pad238[0x24];
     s8 floor_no;
     s8 room_flg;
@@ -389,7 +376,7 @@ void g_embryo_update(GEmbryoActor *actor) {
 void g_embryo_init(GEmbryoInitActor *actor, s32 anim_hdr, s32 anim_data) {
     Vec3s spawn_ofs;
     s32 pad[10];
-    GEmbryoBodyPart *part;
+    Re2PartsWork *part;
     s32 i;
     s32 r;
     s16 c200;
@@ -423,15 +410,15 @@ void g_embryo_init(GEmbryoInitActor *actor, s32 anim_hdr, s32 anim_data) {
     actor->anim_cmd = 0;
     actor->be_flg |= GEMBRYO_BE_FLAG_COL;
     skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_hdr), F5_PTR(void, anim_data), GEMBRYO_ANIM_SPEED_NORMAL);
-    shadow_alloc_slot(&actor->shadow, 0, GEMBRYO_SHADOW_SIZE_PACKED, 0, &F5_PTR_GET(actor->parts, GEmbryoBodyPart)->world_x);
+    shadow_alloc_slot(&actor->shadow, 0, GEMBRYO_SHADOW_SIZE_PACKED, 0, &F5_PTR_GET(actor->parts, Re2PartsWork)->world_x.w);
     if ((actor->spawn_flg & GEMBRYO_SPAWN_TYPE_MASK) == 0) {
         actor->active_flg = 0;
         actor->be_flg &= GEMBRYO_BE_FLAG_COL_CLEAR;
         actor->spawn_flg |= GEMBRYO_FLAG_HIDDEN;
-        F5_PTR_GET(actor->shadow, GEmbryoShadowSlot)->flags |= 8;
-        part = F5_PTR_GET(actor->parts, GEmbryoBodyPart);
+        F5_PTR_GET(actor->shadow, Re2ShadowSlot)->active |= 8;
+        part = F5_PTR_GET(actor->parts, Re2PartsWork);
         for (i = GEMBRYO_PART_COUNT; i != 0; i--, part++) {
-            part->be_flg |= GEMBRYO_FLAG_HIDDEN;
+            part->flags |= GEMBRYO_FLAG_HIDDEN;
         }
     }
     if ((actor->spawn_flg & GEMBRYO_SPAWN_TYPE_MASK) == 1) {
@@ -442,30 +429,30 @@ void g_embryo_init(GEmbryoInitActor *actor, s32 anim_hdr, s32 anim_data) {
         actor->be_flg &= GEMBRYO_BE_FLAG_COL_CLEAR;
         actor->active_flg = 0;
         actor->spawn_flg |= GEMBRYO_FLAG_HIDDEN;
-        F5_PTR_GET(actor->shadow, GEmbryoShadowSlot)->flags |= 8;
-        part = F5_PTR_GET(actor->parts, GEmbryoBodyPart);
+        F5_PTR_GET(actor->shadow, Re2ShadowSlot)->active |= 8;
+        part = F5_PTR_GET(actor->parts, Re2PartsWork);
         for (i = GEMBRYO_PART_COUNT; i != 0; i--, part++) {
-            part->be_flg |= GEMBRYO_FLAG_HIDDEN;
+            part->flags |= GEMBRYO_FLAG_HIDDEN;
         }
     }
     if ((actor->spawn_flg & GEMBRYO_SPAWN_TYPE_MASK) == 2) {
         actor->routine.b.r1 = 6;
         actor->be_flg &= GEMBRYO_BE_FLAG_COL_CLEAR;
-        F5_PTR_GET(actor->parts, GEmbryoBodyPart)[4].be_flg |= GEMBRYO_FLAG_HIDDEN;
-        F5_PTR_GET(actor->parts, GEmbryoBodyPart)[5].be_flg |= GEMBRYO_FLAG_HIDDEN;
-        F5_PTR_GET(actor->parts, GEmbryoBodyPart)[6].be_flg |= GEMBRYO_FLAG_HIDDEN;
-        F5_PTR_GET(actor->parts, GEmbryoBodyPart)[7].be_flg |= GEMBRYO_FLAG_HIDDEN;
-        F5_PTR_GET(actor->parts, GEmbryoBodyPart)[8].be_flg |= GEMBRYO_FLAG_HIDDEN;
-        F5_PTR_GET(actor->parts, GEmbryoBodyPart)[9].be_flg |= GEMBRYO_FLAG_HIDDEN;
-        F5_PTR_GET(actor->parts, GEmbryoBodyPart)[1].be_flg |= GEMBRYO_FLAG_HIDDEN;
-        part = &F5_PTR_GET(F5_PTR_GET(((GEmbryoInitGameState *)g_game_state)->host_actor, GEmbryoInitActor)->parts, GEmbryoBodyPart)[4];
+        F5_PTR_GET(actor->parts, Re2PartsWork)[4].flags |= GEMBRYO_FLAG_HIDDEN;
+        F5_PTR_GET(actor->parts, Re2PartsWork)[5].flags |= GEMBRYO_FLAG_HIDDEN;
+        F5_PTR_GET(actor->parts, Re2PartsWork)[6].flags |= GEMBRYO_FLAG_HIDDEN;
+        F5_PTR_GET(actor->parts, Re2PartsWork)[7].flags |= GEMBRYO_FLAG_HIDDEN;
+        F5_PTR_GET(actor->parts, Re2PartsWork)[8].flags |= GEMBRYO_FLAG_HIDDEN;
+        F5_PTR_GET(actor->parts, Re2PartsWork)[9].flags |= GEMBRYO_FLAG_HIDDEN;
+        F5_PTR_GET(actor->parts, Re2PartsWork)[1].flags |= GEMBRYO_FLAG_HIDDEN;
+        part = &F5_PTR_GET(F5_PTR_GET(((GEmbryoInitGameState *)g_game_state)->host_actor, GEmbryoInitActor)->parts, Re2PartsWork)[4];
         spawn_ofs.x = 0;
         spawn_ofs.y = GEMBRYO_HOST_SPAWN_Y_OFS;
         spawn_ofs.z = 0;
-        gte_apply_matrix_sv_asm(part->rot_mtx_raw, &spawn_ofs, &spawn_ofs);
-        actor->pos_x = spawn_ofs.x + part->world_x;
-        actor->pos_y = spawn_ofs.y + part->world_y;
-        actor->pos_z = spawn_ofs.z + part->world_z;
+        gte_apply_matrix_sv_asm(part->world_mtx, &spawn_ofs, &spawn_ofs);
+        actor->pos_x = spawn_ofs.x + part->world_x.w;
+        actor->pos_y = spawn_ofs.y + part->world_y.w;
+        actor->pos_z = spawn_ofs.z + part->world_z.w;
         actor->be_flg |= GEMBRYO_BE_FLAG_HOST_ATTACH;
         actor->body_radius = GEMBRYO_HOST_BODY_RADIUS;
         actor->invuln_timer = GEMBRYO_INVULN_LOCK_BIT;

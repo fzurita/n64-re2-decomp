@@ -57,7 +57,7 @@ typedef struct {
     u8 pad4[2];
     u16 bone_count;
 } MorphBoneTableHdr;
-typedef struct MorphVertexAnimActor {
+typedef struct MorphVertexAnimActorView2 {
     u8 pad_0[0xc8];
     F5_PTR_CELL(void) model;
     u8 pad_cc[0x44];
@@ -69,8 +69,8 @@ typedef struct MorphVertexAnimActor {
     u8 pad_1a8[0x8c];
     F5_PTR_CELL(void) bones;
     u8 pad_238[0x20];
-    F5_PTR_CELL(void) morph_data;
-} MorphVertexAnimActor;
+    Re2Word32 morph_data;
+} MorphVertexAnimActorView2;
 typedef struct {
     u8 pad0[0xC];
     s32 vert_table;
@@ -275,7 +275,7 @@ void morph_anim_init_actor_data(Re2Actor *actor, u32 *morph_buf) {
     }
 }
 
-void morph_anim_eval_part_and_bones(MorphVertexAnimActor *actor, MorphVertexAnimActor *target) {
+void morph_anim_eval_part_and_bones(MorphVertexAnimActorView2 *actor, MorphVertexAnimActorView2 *target) {
     s32 count;
     s32 frame_stride;
     u16 *base;
@@ -308,7 +308,7 @@ void morph_anim_eval_part_and_bones(MorphVertexAnimActor *actor, MorphVertexAnim
         return;
     }
     sub120 = F5_PTR_GET(target->blend_hdr, MorphEvalBlendHdr);
-    p258 = F5_PTR_GET(actor->morph_data, Re2MorphWork);
+    p258 = F5_PTR_GET(actor->morph_data.p, Re2MorphWork);
     t = (u32)sub120->base_offset + F5_PTR_ADDR(p258);
     base = F5_PTR(u16, t | ((t << 1) & 1U));
     morph_anim_apply_base_verts((Re2Actor *)target, F5_PTR(void, t));
@@ -397,8 +397,8 @@ outer_loop:
     if (((u32)off << 1) & 1U) { *F5_PTR(u32, off) = F5_PTR_ADDR(frames); }
 }
 
-void morph_anim_eval_bones_only(MorphVertexAnimActor *actor, MorphVertexAnimActor *target) {
-    Re2MorphWork *s258 = F5_PTR_GET(actor->morph_data, Re2MorphWork);
+void morph_anim_eval_bones_only(MorphVertexAnimActorView2 *actor, MorphVertexAnimActorView2 *target) {
+    Re2MorphWork *s258 = F5_PTR_GET(actor->morph_data.p, Re2MorphWork);
     Part178 *parts = F5_PTR_GET(actor->bones, Part178);
     u32 num = F5_PTR_GET(actor->bone_table, MorphBoneCountHdr)->bone_count;
     u8 *anim = F5_PTR(u8, (u32)s258->frames_offset + F5_PTR_ADDR(s258));
@@ -460,10 +460,6 @@ void morph_anim_eval_bones_only(MorphVertexAnimActor *actor, MorphVertexAnimActo
 }
 
 typedef struct {
-    u8 pad_actor[0x258];
-    s32 morph_data_base;
-} MorphVertActor;
-typedef struct {
     s32 base_offset;
     u32 frame_stride;
     union {
@@ -475,12 +471,12 @@ typedef struct {
     } track;
 } MorphBlendTrack;
 
-void morph_anim_eval_verts_only(MorphVertActor *actor, void *target_ptr, void *unused_param, MorphBlendTrack *blend_track) {
+void morph_anim_eval_verts_only(MorphVertexAnimActorView2 *actor, void *target_ptr, void *unused_param, MorphBlendTrack *blend_track) {
     s32 pad[2];
     s32 i = 1;
     s32 base;
     s32 a = blend_track->base_offset;
-    s32 b = actor->morph_data_base;
+    s32 b = actor->morph_data.s;
     s32 t = a + b;
     s32 cnt;
     u32 step, off;

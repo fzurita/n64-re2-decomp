@@ -109,26 +109,37 @@ typedef struct {
     u8 spd_val;
     u8 spd_alt;
 } EvtAvoidWalkSpeedEntry;
-typedef struct {
-    u8 pad0[5];
-    s8 routine_1;
+typedef struct EventActorCtrlActor {
+    u8 pad_0[0x5];
+    Re2I8 routine_1;
     u8 routine_2;
-    u8 pad07;
+    u8 pad_7[0x1];
     u8 actor_id;
-    u8 pad09[0x1A3];
+    u8 pad_9[0x1f];
+    s32 pos_x;
+    s32 pos_y;
+    s32 pos_z;
+    u8 pad_34[0x178];
     u16 sca_flg;
-    u8 pad1AE[0x32];
-    s16 spd_x;
-    u8 pad1E2[2];
+    u8 pad_1ae[0x32];
+    Re2I16 spd_x;
+    u8 pad_1e2[0x2];
     s16 spd_z;
     s32 anim_ctrl;
-    u8 pad1EC[0x30];
+    u8 pad_1ec[0x28];
+    F5_PTR_CELL(u32) keyframe_flg_ptr;
+    u8 pad_218[0x4];
     s32 anim_tbl;
     s32 anim_data;
-    u8 pad224[0x43];
+    u8 pad_224[0x3c];
+    s16 dest_x;
+    s16 dest_z;
+    u8 pad_264[0x3];
     u8 done_flag_bit;
     u16 ctrl_flg;
-} EvtActAvoidWalkWork;
+    u8 pad_26a[0x6];
+    s16 turn_step;
+} EventActorCtrlActor;
 typedef struct {
     s16 a[3];
 } EvtAngleAnimIds;
@@ -178,23 +189,6 @@ typedef struct {
     u8 fx_flg;
 } EvtActBurnWork;
 typedef struct {
-    u8 pad0[5];
-    u8 routine_1;
-    u8 pad6[0x22];
-    s32 pos_x;
-    s32 pos_y;
-    s32 pos_z;
-    u8 pad34[0x1AC];
-    u16 spd_x;
-    u8 pad1E2[0x32];
-    F5_PTR_CELL(u32) keyframe_flg_ptr;
-    u8 pad218[0x48];
-    s16 dest_x;
-    s16 dest_z;
-    u8 pad264[0xC];
-    s16 turn_step;
-} EvtActMovePointWork;
-typedef struct {
     u8 pad0[6];
     u8 routine_2;
     u8 pad7[0x5F];
@@ -237,12 +231,12 @@ extern void sndmgr_play_footstep_sfx(s32, u32, void *);
 
 extern void actor_pin_foot_ik_anchor(Re2Actor *, s32, s32);
 extern s32 blk_path_update_enemy_route(Re2Actor *, s32 *, s32, s32);
-extern s32 sca_trigger_stairs(EvtActAvoidWalkWork *, s32, void *);
+extern s32 sca_trigger_stairs(EventActorCtrlActor *, s32, void *);
 extern void actor_apply_grapple_offset(EvtActBurnWork *, void *, void *, s32);
 extern u8 actor_rand_u8(void);
 extern s32 esp_spawn_basic(s32, s32, void *, SVECTOR *);
 extern s32 actor_calc_turn_step_xz(Re2Actor *, s16, s16, s32);
-extern void actor_apply_local_vel_xz(EvtActMovePointWork *, s32);
+extern void actor_apply_local_vel_xz(EventActorCtrlActor *, s32);
 extern s32 gte_sqrt_u32(s32);
 extern void actor_turn_toward_yaw(Re2Actor *, s32, s32);
 extern s32 actor_calc_turn_step_yaw(Re2Actor *, s32, s32);
@@ -252,7 +246,7 @@ extern void *memcpy(void *, const void *, unsigned long);
 extern u8 *arena_malloc_wrap(s32);
 void evtact_step_anim(Re2Actor *actor, s32 anim_tbl, s32 anim_data);
 u8 evtact_turn_toward_point(Re2Actor *actor, s32 anim_tbl, s32 anim_data);
-u8 evtact_move_toward_point(EvtActMovePointWork *actor, s32 anim_tbl, s32 anim_data);
+u8 evtact_move_toward_point(EventActorCtrlActor *actor, s32 anim_tbl, s32 anim_data);
 u8 evtact_rotate_toward_yaw(Re2Actor *actor, s32 anim_tbl, s32 anim_data);
 void evtact_step_rootmot_anim(EvtActRootmotWork *actor, s32 anim_tbl, s32 anim_data);
 s32 re2_strlen(u8 *str);
@@ -335,7 +329,7 @@ void evtact_walk_to_waypoint(Re2Actor *actor) {
         break;
     case EVTACT_WP_MOVE:
         col_em_check_climb_drop(actor);
-        if (evtact_move_toward_point((EvtActMovePointWork *)actor, actor->anim_tbl, actor->anim_data)) {
+        if (evtact_move_toward_point((EventActorCtrlActor *)actor, actor->anim_tbl, actor->anim_data)) {
             bitflag_set(g_room_flags, actor->done_flag_bit);
             actor->routine.bytes.routine_1 = EVTACT_RTN_IDLE;
             actor->routine.bytes.routine_2 = EVTACT_WP_INIT;
@@ -371,7 +365,7 @@ void evtact_run_to_waypoint(Re2Actor *actor) {
         break;
     case EVTACT_WP_MOVE:
         col_em_check_climb_drop(actor);
-        if (evtact_move_toward_point((EvtActMovePointWork *)actor, actor->anim_tbl, actor->anim_data)) {
+        if (evtact_move_toward_point((EventActorCtrlActor *)actor, actor->anim_tbl, actor->anim_data)) {
             bitflag_set(g_room_flags, actor->done_flag_bit);
             actor->routine.sbytes.routine_1 = EVTACT_RTN_IDLE;
             actor->routine.bytes.routine_2 = EVTACT_WP_INIT;
@@ -409,7 +403,7 @@ void evtact_walk_back_to_waypoint(Re2Actor *actor, s32 anim_tbl, s32 anim_data) 
         actor->spd_z = 0;
         actor->routine.bytes.routine_2 = EVTACT_ANIM_ACTIVE;
     case EVTACT_ANIM_ACTIVE:
-        if (evtact_move_toward_point((EvtActMovePointWork *)actor, anim_tbl, anim_data)) {
+        if (evtact_move_toward_point((EventActorCtrlActor *)actor, anim_tbl, anim_data)) {
             bitflag_set(g_room_flags, actor->done_flag_bit);
             actor->routine.sbytes.routine_1 = EVTACT_RTN_IDLE;
             actor->routine.bytes.routine_2 = EVTACT_ANIM_INIT;
@@ -436,7 +430,7 @@ void evtact_limp_back_to_waypoint(Re2Actor *actor, s32 anim_tbl, s32 anim_data) 
         actor->spd_z = 0;
         actor->routine.bytes.routine_2 = EVTACT_ANIM_ACTIVE;
     case EVTACT_ANIM_ACTIVE:
-        if (evtact_move_toward_point((EvtActMovePointWork *)actor, anim_tbl, anim_data)) {
+        if (evtact_move_toward_point((EventActorCtrlActor *)actor, anim_tbl, anim_data)) {
             bitflag_set(g_room_flags, actor->done_flag_bit);
             actor->routine.sbytes.routine_1 = EVTACT_RTN_IDLE;
             actor->routine.bytes.routine_2 = EVTACT_ANIM_INIT;
@@ -501,16 +495,16 @@ void evtact_noop_slot_17(void) {
 
 }
 
-void evtact_walk_avoid_obstacle(EvtActAvoidWalkWork *actor) {
+void evtact_walk_avoid_obstacle(EventActorCtrlActor *actor) {
     EvtWalkAnimIds s = k_evtact_walk_anim_ids;
     s32 st = actor->routine_2;
 
     switch (st) {
     case EVTACT_WP_INIT:
         if (actor->actor_id < EVTACT_PLAYER_ID_LIMIT_U) {
-            actor->spd_x = k_evtact_walk_speed_table[actor->actor_id + EVTACT_SPEED_TBL_PL_OFS].spd_fwd;
+            actor->spd_x.s = k_evtact_walk_speed_table[actor->actor_id + EVTACT_SPEED_TBL_PL_OFS].spd_fwd;
         } else {
-            actor->spd_x = k_evtact_walk_speed_table[actor->actor_id - EVTACT_SPEED_TBL_NPC_OFS].spd_fwd;
+            actor->spd_x.s = k_evtact_walk_speed_table[actor->actor_id - EVTACT_SPEED_TBL_NPC_OFS].spd_fwd;
         }
         actor->spd_z = 0;
         actor->anim_ctrl = (s.a[0] << 24) + EVTACT_ANIM_BLEND_INIT;
@@ -522,12 +516,12 @@ void evtact_walk_avoid_obstacle(EvtActAvoidWalkWork *actor) {
         break;
     case EVTACT_WP_MOVE:
         if ((!(actor->sca_flg & EVTACT_SCA_STAIRS_FLAG) || sca_trigger_stairs(actor, EVTACT_STAIR_TRIGGER_DIST, F5_PTR(void, g_sca_last_hit_col_ptr)) == 0) &&
-            evtact_move_toward_point((EvtActMovePointWork *)actor, actor->anim_tbl, actor->anim_data)) {
+            evtact_move_toward_point((EventActorCtrlActor *)actor, actor->anim_tbl, actor->anim_data)) {
             bitflag_set(g_room_flags, actor->done_flag_bit);
-            actor->routine_1 = EVTACT_RTN_IDLE;
+            actor->routine_1.s = EVTACT_RTN_IDLE;
             actor->routine_2 = EVTACT_WP_INIT;
             if (actor->ctrl_flg & EVTACT_CTRL_LOOP) {
-                actor->routine_1 = EVTACT_RTN_WALK_AVOID;
+                actor->routine_1.s = EVTACT_RTN_WALK_AVOID;
                 actor->routine_2 = st;
             }
         }
@@ -694,16 +688,16 @@ u8 evtact_turn_toward_point(Re2Actor *actor, s32 anim_tbl, s32 anim_data) {
     return 1;
 }
 
-u8 evtact_move_toward_point(EvtActMovePointWork *actor, s32 anim_tbl, s32 anim_data) {
+u8 evtact_move_toward_point(EventActorCtrlActor *actor, s32 anim_tbl, s32 anim_data) {
     u32 flags;
     s32 dx;
     s32 dz;
 
-    actor_turn_toward_xz(actor, actor->dest_x, actor->dest_z, (s16)((1 - ((actor->spd_x >> 15) * 2)) * actor->turn_step));
+    actor_turn_toward_xz(actor, actor->dest_x, actor->dest_z, (s16)((1 - ((actor->spd_x.u >> 15) * 2)) * actor->turn_step));
     actor_apply_local_vel_xz(actor, 0);
     flags = *F5_PTR_GET(actor->keyframe_flg_ptr, u32);
     if (flags & EVTACT_KF_FOOTSTEP_BIT) {
-        if (actor->routine_1 == EVTACT_RTN_RUN) {
+        if (actor->routine_1.u == EVTACT_RTN_RUN) {
             sndmgr_play_footstep_sfx(1, (((flags & EVTACT_KF_RIGHT_FOOT_BIT) >> 13) * 3) + 4, actor);
             g_game_state.hud_flg |= 4;
         } else {

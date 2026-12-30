@@ -402,14 +402,6 @@ typedef struct {
 } NpcFadeActor;
 typedef void (*NpcUpdateHandlerFn)(Re2Actor *);
 typedef struct {
-    s32 be_flag;
-    u8 pad04[0xA4];
-    s32 tex_param_0; s32 tex_param_1; s32 tex_param_2; s32 tex_param_3;
-    u8 padb8[0xC];
-    u16 clut_x; u16 clut_y; s32 vtx_ptr; s32 prim_ptr;
-    u8 padd0[0x178 - 0xD0];
-} NpcIronsBloodyPart;
-typedef struct {
     u8 pad_00[4];
     union {
         s32 w;
@@ -471,10 +463,6 @@ typedef struct {
     s32 saved_pos_z;
     F5_PTR_CELL(NpcPartnerAiPart) parts;
 } NpcIronsBurstActor;
-typedef struct {
-    u8 pad0[6];
-    u8 r_no_2;
-} NpcBurstEventActor;
 typedef struct {
     s16 x, y, z;
 } Vec3s;
@@ -1417,9 +1405,9 @@ void npcai_kendo_clear_flag(Re2Actor *actor) {
 void npcai_irons_alt_bloody_swap(Re2Actor *actor) {
 
     if (actor->status_flags & NPC_STATUS_TEX_SWAP_A) {
-        NpcIronsBloodyPart *arr = F5_PTR_GET(actor->parts, NpcIronsBloodyPart);
-        NpcIronsBloodyPart *src = &arr[16];
-        NpcIronsBloodyPart *dst = &arr[1];
+        Re2PartsWork *arr = F5_PTR_GET(actor->parts, Re2PartsWork);
+        Re2PartsWork *src = &arr[16];
+        Re2PartsWork *dst = &arr[1];
         actor->status_flags &= NPC_STATUS_TEX_SWAP_A_CLR;
         dst->tex_param_0 = src->tex_param_0;
         dst->tex_param_1 = src->tex_param_1;
@@ -1429,20 +1417,20 @@ void npcai_irons_alt_bloody_swap(Re2Actor *actor) {
         dst->clut_y = src->clut_y;
         dst->prim_ptr = src->prim_ptr;
         dst->vtx_ptr = src->vtx_ptr;
-        if ((F5_PTR_ADDR(dst) << 1) & 1U) { dst->be_flag = 0; }
-        arr[16].be_flag = 0;
-        F5_PTR_GET(actor->parts, NpcIronsBloodyPart)[2].be_flag = 0;
-        F5_PTR_GET(actor->parts, NpcIronsBloodyPart)[3].be_flag = 0;
-        F5_PTR_GET(actor->parts, NpcIronsBloodyPart)[4].be_flag = 0;
-        F5_PTR_GET(actor->parts, NpcIronsBloodyPart)[5].be_flag = 0;
-        do { F5_PTR_GET(actor->parts, NpcIronsBloodyPart)[6].be_flag = 0; } while (0);
-        F5_PTR_GET(actor->parts, NpcIronsBloodyPart)[7].be_flag = 0;
-        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, NpcIronsBloodyPart)[8], 1);
-        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, NpcIronsBloodyPart)[0], 1);
-        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, NpcIronsBloodyPart)[9], 1);
-        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, NpcIronsBloodyPart)[10], 1);
-        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, NpcIronsBloodyPart)[12], 1);
-        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, NpcIronsBloodyPart)[13], 1);
+        if ((F5_PTR_ADDR(dst) << 1) & 1U) { dst->flags = 0; }
+        arr[16].flags = 0;
+        F5_PTR_GET(actor->parts, Re2PartsWork)[2].flags = 0;
+        F5_PTR_GET(actor->parts, Re2PartsWork)[3].flags = 0;
+        F5_PTR_GET(actor->parts, Re2PartsWork)[4].flags = 0;
+        F5_PTR_GET(actor->parts, Re2PartsWork)[5].flags = 0;
+        do { F5_PTR_GET(actor->parts, Re2PartsWork)[6].flags = 0; } while (0);
+        F5_PTR_GET(actor->parts, Re2PartsWork)[7].flags = 0;
+        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, Re2PartsWork)[8], 1);
+        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, Re2PartsWork)[0], 1);
+        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, Re2PartsWork)[9], 1);
+        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, Re2PartsWork)[10], 1);
+        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, Re2PartsWork)[12], 1);
+        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, Re2PartsWork)[13], 1);
     }
 }
 
@@ -1656,7 +1644,7 @@ void npcai_irons_chestburst_seq(NpcIronsBurstActor *actor) {
                 esp_spawn_basic(NPC_ESP_BURST_GUSH, actor->rot_y, F5_PTR_GET(actor->parts, NpcPartnerAiPart)[0].world_mtx, NULL);
             }
             if (actor->anim_state.b[1] == NPC_BURST_FRAME_EVT_ADV) {
-                F5_PTR_GET(((Re2GameState *)g_game_state)->tentacle_0, NpcBurstEventActor)->r_no_2 = 5;
+                F5_PTR_GET(((Re2GameState *)g_game_state)->tentacle_0, Re2Actor)->routine.bytes.routine_2 = 5;
             }
             actor->r_no_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, s3), F5_PTR(void, s4), NPC_ANIM_SPEED_NORMAL);
             break;
@@ -1665,7 +1653,7 @@ void npcai_irons_chestburst_seq(NpcIronsBurstActor *actor) {
             actor->r_no_2 = 3;
         case NPC_CHESTBURST_HOLD_WAIT:
             if (actor->target_yaw == NPC_BURST_HOLD_EVT_TICK) {
-                F5_PTR_GET(((Re2GameState *)g_game_state)->tentacle_0, NpcBurstEventActor)->r_no_2++;
+                F5_PTR_GET(((Re2GameState *)g_game_state)->tentacle_0, Re2Actor)->routine.bytes.routine_2++;
             }
             if (((Re2GameState *)g_game_state)->opt_flags & 8) {
                 if (actor->target_yaw >= NPC_BURST_HOLD_PULSE1_LO && actor->target_yaw < NPC_BURST_HOLD_EVT_TICK) {
@@ -1707,7 +1695,7 @@ void npcai_irons_chestburst_seq(NpcIronsBurstActor *actor) {
             actor->target_yaw--;
             if (actor->target_yaw == -1) {
                 actor->r_no_2 = 4;
-                F5_PTR_GET(((Re2GameState *)g_game_state)->tentacle_0, NpcBurstEventActor)->r_no_2++;
+                F5_PTR_GET(((Re2GameState *)g_game_state)->tentacle_0, Re2Actor)->routine.bytes.routine_2++;
             }
             break;
         case NPC_CHESTBURST_DONE:

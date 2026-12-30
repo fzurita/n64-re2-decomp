@@ -743,10 +743,6 @@ typedef struct {
 } BirkinG3PlayerWork;
 
 
-typedef struct {
-    u8 pad_00[0x1E9];
-    u8 anim_frame;
-} BirkinG3GrappleOwner;
 
 typedef struct {
     u32 flags;
@@ -999,10 +995,6 @@ typedef struct {
     s16 coords[4];
 } BirkinG3ZoneRect;
 typedef struct {
-    u8 pad_00[0x38];
-    F5_PTR_CELL(BirkinG3ZoneRect) zones;
-} BirkinG3RoomHdr;
-typedef struct {
     u32 flags;
     u8 pad04;
     s8 sub_state;
@@ -1165,11 +1157,6 @@ typedef struct {
     u16 c;
     u16 d;
 } BirkinG3PartFxOffsetEntry;
-typedef struct {
-    u8 pad0[0x224];
-    s32 grapple_anim_a;
-    s32 grapple_anim_b;
-} BirkinG3SpecialSourceWork;
 typedef struct {
     u8 pad00[0x28];
     s32 pos_x;
@@ -2428,7 +2415,7 @@ void birkin_g3_leap_drop_slam(BirkinG3DropSlamWork *work, s32 anim_bank_a, s32 a
         tbl = k_birkin_g3_leap_zone_target_tbl;
         {
             s32 idx = tbl[blk_path_find_zone_at_pos(pl->pos_x.s.lo, pl->pos_z.s.lo) & BYTE_MASK];
-            p = F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, BirkinG3RoomHdr)->zones, BirkinG3ZoneRect)[idx].coords;
+            p = F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->floor_data, BirkinG3ZoneRect)[idx].coords;
         }
         work->target_x = (p[0] + p[2]) >> 1;
         work->target_z = (p[1] + p[3]) >> 1;
@@ -3304,17 +3291,17 @@ void birkin_g3_player_hit_pinned(BirkinG3PlayerWork *pl) {
 void birkin_g3_player_dead_exec(BirkinG3PlayerWork *pl, s32 anim_bank_a, s32 anim_bank_b) {
 
 
-    BirkinG3GrappleOwner *owner;
+    Re2Actor *owner;
     u32 i;
     BirkinG3BodyPart *parts;
     BirkinG3BodyPart *part;
-    owner = (BirkinG3GrappleOwner *)F5_PTR_GET(pl->target_actor, BirkinG3Work);
+    owner = (Re2Actor *)F5_PTR_GET(pl->target_actor, BirkinG3Work);
     switch (pl->state.b.sub) {
     case BIRKIN_G3_PLDEAD_INIT:
         pl->state.b.sub = 1;
         pl->life = -1;
         pl->render_flags |= 1;
-        pl->anim_state = ((owner->anim_frame - 1) << 16) + G3_ANIM_ROAR;
+        pl->anim_state = ((owner->anim_state.bytes.routine_1 - 1) << 16) + G3_ANIM_ROAR;
         pad_rumble_add_small(8, 0);
         pad_rumble_add_large(G3_RUMBLE_KILL_L1_DUR, G3_RUMBLE_HIT_POWER, 4);
         pad_rumble_add_ramp(G3_RUMBLE_KILL_R1_DUR, G3_RUMBLE_HIT_POWER, G3_RUMBLE_KILL_R1_END, G3_RUMBLE_KILL_R1_DELAY);
@@ -3594,14 +3581,14 @@ void birkin_g3_set_player_damage(s32 hit_dir) {
     p->routine.sbytes.routine_3 = 0;
 }
 
-void birkin_g3_set_player_special_hit(BirkinG3SpecialSourceWork *work, s32 base_sub, s32 hemi_dir) {
+void birkin_g3_set_player_special_hit(Re2Actor *work, s32 base_sub, s32 hemi_dir) {
 
     s32 x;
     F5_PTR_SET(((Re2Actor *)g_player_actor)->target_actor, void, work);
-    x = work->grapple_anim_a;
+    x = work->sec_anim_tbl;
     ((Re2Actor *)g_player_actor)->routine.s_word = G3_PL_RTN_SPECIAL_HIT;
     ((Re2Actor *)g_player_actor)->sec_anim_tbl = x;
-    ((Re2Actor *)g_player_actor)->sec_anim_data = work->grapple_anim_b;
+    ((Re2Actor *)g_player_actor)->sec_anim_data = work->sec_anim_data;
     ((u8 *)(Re2Actor *)g_player_actor)[5] = base_sub + hemi_dir;
 }
 
@@ -3648,7 +3635,7 @@ s32 birkin_g3_apply_slash_hit(BirkinG3Work *work, s32 attack_idx) {
             part = &F5_PTR_GET(work->parts, BirkinG3BodyPart)[3];
             ((Re2Actor *)g_player_actor)->timer = actor_atan2_xz(part->pos_x.s.lo, part->pos_z.s.lo, ((Re2Actor *)g_player_actor)->pos_x.s.lo, ((Re2Actor *)g_player_actor)->pos_z.s.lo);
             if (work->sub.fall_phase == 0) {
-                birkin_g3_set_player_special_hit((BirkinG3SpecialSourceWork *)work, 0, actor_same_facing_hemi(work, (Re2Actor *)g_player_actor) & BYTE_MASK);
+                birkin_g3_set_player_special_hit((Re2Actor *)work, 0, actor_same_facing_hemi(work, (Re2Actor *)g_player_actor) & BYTE_MASK);
             } else {
                 birkin_g3_set_player_damage(actor_same_facing_hemi(work, (Re2Actor *)g_player_actor) & BYTE_MASK);
             }

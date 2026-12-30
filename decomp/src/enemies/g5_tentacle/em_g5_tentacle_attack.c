@@ -365,10 +365,22 @@ typedef struct {
     u8 pad_12A[0x4E];
 } G5TentacleSegment;
 
-typedef struct {
-    u8 pad_00[0x2C4];
+typedef struct G5TentacleAttackActorView2 {
+    u8 pad_0[0x2a];
+    s16 pos_x_lo;
+    u8 pad_2c[0x6];
+    s16 pos_z_lo;
+    u8 pad_34[0x200];
+    F5_PTR_CELL(void) parts;
+    u8 pad_238[0x7c];
+    u8 tentacle_idx;
+    u8 pad_2b5[0x9];
+    u8 shake_timer;
+    u8 tip_vis_state;
+    u16 tip_vis_timer;
+    u8 pad_2c2[0x2];
     u8 tentacle_mask;
-} G5BossOwner;
+} G5TentacleAttackActorView2;
 
 typedef struct {
     u32 flags;
@@ -500,10 +512,6 @@ typedef struct G5TentacleAttackGameState {
     F5_PTR_CELL(u32) enemy_slots[16];
 } G5TentacleAttackGameState;
 typedef struct {
-    u8 pad00[0x124];
-    s16 scale_x;
-} G5DormantPartScale;
-typedef struct {
     u8 pad00[0x19D38];
     F5_PTR_CELL(u32) enemy_slots[32];
 } G5DormantGameState;
@@ -585,20 +593,6 @@ typedef struct {
     u8 pad25D[0x12];
     u8 invuln_timer;
 } G5PlayerLaunchActor;
-typedef struct G5TentacleAttackActor {
-    u8 pad_0[0x2a];
-    s16 pos_x_lo;
-    u8 pad_2c[0x6];
-    s16 pos_z_lo;
-    u8 pad_34[0x200];
-    F5_PTR_CELL(void) parts;
-    u8 pad_238[0x7c];
-    u8 tentacle_idx;
-    u8 pad_2b5[0x9];
-    u8 shake_timer;
-    u8 tip_vis_state;
-    u16 tip_vis_timer;
-} G5TentacleAttackActor;
 typedef struct {
     u32 flags;
     s32 state_word;
@@ -919,13 +913,6 @@ typedef struct {
     u8 pad19A77[0x2C8];
     F5_PTR_CELL(G5TipHitboxCloneActor) enemy_slots[32];
 } G5SpawnHitboxGameState;
-typedef struct {
-    u8 pad0[0x2B4];
-    u8 tentacle_idx;
-    u8 pad1[9];
-    u8 shake_timer;
-    u8 rumble_mask;
-} G5RumbleActor;
 
 extern G5AnchorAnimIdTable k_g5_tentacle_anchor_anim_ids;
 extern s32 g_player_actor;
@@ -1302,7 +1289,7 @@ void g5_tentacle_wall_pull(G5TentacleActor *actor, s32 anim_a, s32 anim_b) {
         p->scale_x.u = 0;
         p->flags |= BE_FLAG_ALIVE;
         sndmgr_queue_actor_sfx(0, actor);
-        ((G5BossOwner *)F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, u8))->tentacle_mask &= ~(1 << (actor->tentacle_idx + 4));
+        ((G5TentacleAttackActorView2 *)F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, u8))->tentacle_mask &= ~(1 << (actor->tentacle_idx + 4));
     }
     case G5_TENT_WPULL_GROW:
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_SLOW);
@@ -1533,7 +1520,7 @@ void g5_tentacle_track_smash(G5TentacleActor *actor, s32 anim_a, s32 anim_b) {
         actor->rot_x.s = 0;
         {
             s32 bit = actor->tentacle_idx + 4;
-            G5BossOwner *q = (G5BossOwner *)F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, u8);
+            G5TentacleAttackActorView2 *q = (G5TentacleAttackActorView2 *)F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, u8);
             q->tentacle_mask |= 1 << bit;
             sndmgr_queue_actor_sfx(0, actor);
         }
@@ -1601,7 +1588,7 @@ void g5_tentacle_track_smash(G5TentacleActor *actor, s32 anim_a, s32 anim_b) {
         if (p->scale_x.s < 0) {
             p->scale_x.u = 0;
             actor->state.word = RE2_RTN_MOVE_0;
-            ((G5BossOwner *)F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, u8))->tentacle_mask &= ~(1 << (actor->tentacle_idx + 4));
+            ((G5TentacleAttackActorView2 *)F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, u8))->tentacle_mask &= ~(1 << (actor->tentacle_idx + 4));
             actor->flags &= ~G5_ACTOR_FLAG_SMASHING;
         }
         break;
@@ -1627,7 +1614,7 @@ void g5_tentacle_death_thrash(G5TentacleActor *actor, s32 anim_a, s32 anim_b) {
         actor->rot_z.s = 0;
         actor->rot_y.s = 0;
         actor->rot_x.s = 0;
-        ((G5BossOwner *)F5_PTR_GET(((G5TentacleAttackGameState *)g_game_state)->enemy_slots[2], u32))->tentacle_mask |= 1 << (actor->tentacle_idx + 4);
+        ((G5TentacleAttackActorView2 *)F5_PTR_GET(((G5TentacleAttackGameState *)g_game_state)->enemy_slots[2], u32))->tentacle_mask |= 1 << (actor->tentacle_idx + 4);
         actor->flags |= BE_FLAG_VISIBLE;
         *F5_PTR_GET(((G5TentacleAttackGameState *)g_game_state)->enemy_slots[actor->tentacle_idx + 7], u32) |= BE_FLAG_VISIBLE;
         /* fallthrough */
@@ -1761,7 +1748,7 @@ void g5_tentacle_dormant_think_noop(void) {
 
 void g5_tentacle_dormant_pose(Re2Actor *actor, s32 anim_a, s32 anim_b) {
 
-    G5DormantPartScale *sub = (G5DormantPartScale *)F5_PTR_GET(actor->parts, void);
+    Re2PartsWork *sub = (Re2PartsWork *)F5_PTR_GET(actor->parts, void);
 
     switch (((u8 *)actor)[6]) {
     case G5_TENT_DORMANT_WAIT:
@@ -1934,7 +1921,7 @@ void g5_tentacle_player_hit_slam_a(G5PlayerSlamAActor *player, s32 anim_a, s32 a
         player->invuln_timer |= S8_SIGN_BIT;
         sndmgr_queue_sfx_3d(G5_SFX3D_PL_SLAM, &player->pos_x);
         player->room_flags |= G5_PL_ROOM_HIT_BITS;
-        sv.vy = actor_atan2_xz(((s16 *)&player->pos_x)[1], ((s16 *)&player->pos_z)[1], F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, G5TentacleAttackActor)->pos_x_lo, F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, G5TentacleAttackActor)->pos_z_lo);
+        sv.vy = actor_atan2_xz(((s16 *)&player->pos_x)[1], ((s16 *)&player->pos_z)[1], F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, G5TentacleAttackActorView2)->pos_x_lo, F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, G5TentacleAttackActorView2)->pos_z_lo);
         sv.vx = 0;
         sv.vz = 0;
         gte_rot_matrix_yxz(&sv, &mtx);
@@ -2294,21 +2281,21 @@ G5TipHitboxCloneActor *g5_tentacle_spawn_tip_hitbox(s32 spawn_id, G5TipHitboxClo
     return dst;
 }
 
-void g5_tentacle_update_rumble(G5RumbleActor *actor) {
+void g5_tentacle_update_rumble(Re2Actor *actor) {
 
-    G5RumbleActor *p;
+    Re2Actor *p;
     u32 tmp;
     u32 f;
 
-    F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, G5RumbleActor)->rumble_mask &= ~(2 << actor->tentacle_idx);
-    tmp = actor->shake_timer;
+    F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, Re2Actor)->ai_sub_id &= ~(2 << actor->target_partner);
+    tmp = actor->spider_ai_state;
     if (tmp != 0) {
-        actor->shake_timer = tmp - 1;
-        p = F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, G5RumbleActor);
-        tmp = actor->tentacle_idx;
-        f = p->rumble_mask;
+        actor->spider_ai_state = tmp - 1;
+        p = F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, Re2Actor);
+        tmp = actor->target_partner;
+        f = p->ai_sub_id;
         f |= (2 << tmp);
-        p->rumble_mask = f;
+        p->ai_sub_id = f;
 #if defined(__mips__) || defined(_MIPS_SZPTR)
         ((void (*)(s32, s32, s32, void *))pad_rumble_add_large)(3, G5_RUMBLE_SHAKE_POWER, 0, p);
 #else
@@ -2316,12 +2303,12 @@ void g5_tentacle_update_rumble(G5RumbleActor *actor) {
 #endif
         pad_rumble_add_ramp(G5_RUMBLE_SHAKE_RAMP_DUR, G5_RUMBLE_SHAKE_POWER, 0, 3);
     } else if (((F5_PTR_ADDR(actor) << 1) & 1U) != 0) {
-        f = actor->tentacle_idx;
-        actor->rumble_mask = f;
+        f = actor->target_partner;
+        actor->ai_sub_id = f;
     }
 }
 
-void g5_tentacle_update_tip_vis(G5TentacleAttackActor *actor) {
+void g5_tentacle_update_tip_vis(G5TentacleAttackActorView2 *actor) {
     switch (actor->tip_vis_state) {
     case G5_TENT_TIP_VIS_HIDDEN:
         break;

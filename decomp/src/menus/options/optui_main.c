@@ -102,49 +102,31 @@ enum OptuiSoundCursorItem {
 };
 
 typedef struct {
-    u8 pad0[0xA];
-    s16 top_v;
-    u8 padC[0x5A - 0xC];
-    s16 bot_v;
-    u8 pad5C[0x6E - 0x5C];
-    s16 left_v;
-    u8 pad70[0x82 - 0x70];
-    s16 right_v;
-    u8 pad84[0x8C - 0x84];
+    u32 rgba_cmd;
+    s16 x;
+    s16 y;
+    u8 u;
+    u8 v;
+    s16 clut;
+    F5_PTR_CELL(void) tex;
+    s16 w;
+    s16 h;
+} OptuiKeycfgSprt;
+typedef struct {
+    OptuiKeycfgSprt spr[7];
 } OptuiKeycfgArrowGroup;
-typedef struct {
-    u8 pad0[0x2C];
-    s32 cam_ptr;
-} OptuiCamState;
-typedef struct {
-    u8 pad0[0x1827C];
-    F5_PTR_CELL(OptuiCamState) cam_state;
-    u8 pad1[0x18538 - 0x18280];
-    u8 frame_parity;
-    u8 pad2[0x215FD - 0x18539];
-    u8 room_light_idx;
-} OptuiInitGameState;
 typedef struct {
     u8 base_idx;
     u8 count;
 } OptuiPageRange;
 typedef struct {
-    u8 raw[0x14];
-} OptuiKeycfgSprt;
-typedef struct {
-    u8 pad00[2];
+    u8 play_state;
+    u8 track_id;
     s8 slot_id;
+    u8 flags;
     s16 vol_l;
     s16 vol_r;
 } OptuiBgmSlotState;
-typedef struct {
-    u8 base_idx;
-    u8 count;
-} OptuiQuitPageRange;
-typedef struct {
-    u8 pad00[2];
-    u8 sound_cursor;
-} OptuiCursorSet;
 typedef struct {
     u8 u;
     u8 v;
@@ -180,34 +162,12 @@ typedef struct {
     s16 y3;
     u8 u3;
     u8 v3;
+    u16 pad22;
     F5_PTR_CELL(void) tex;
 } OptuiTextPoly;
 typedef struct {
     u16 v[6];
 } Arr6;
-typedef struct {
-    u8 u, v, w, h;
-} TexInfo;
-typedef struct {
-    u32 tag;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad1A;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 pad22;
-    F5_PTR_CELL(void) tex_info;
-} PolyFT4;
-typedef struct {
-    u8 base_idx;
-    u8 count;
-} OptuiVolPageRange;
 
 extern u8 g_game_state[];
 extern u8 g_game_state_hi[];
@@ -297,32 +257,32 @@ void optui_draw_volume_digits(void *cursor_set);
 void optui_format_volume_digits(s32 digit_base_idx, u32 volume, s32 page_idx);
 
 void optui_update_keycfg_arrows(void) {
-    g_optui_keycfg_arrows[3].left_v = 0;
-    g_optui_keycfg_arrows[2].left_v = 0;
-    g_optui_keycfg_arrows[1].left_v = 0;
-    g_optui_keycfg_arrows[0].left_v = 0;
-    g_optui_keycfg_arrows[3].right_v = 0;
-    g_optui_keycfg_arrows[2].right_v = 0;
-    g_optui_keycfg_arrows[1].right_v = 0;
-    g_optui_keycfg_arrows[0].right_v = 0;
+    g_optui_keycfg_arrows[3].spr[5].clut = 0;
+    g_optui_keycfg_arrows[2].spr[5].clut = 0;
+    g_optui_keycfg_arrows[1].spr[5].clut = 0;
+    g_optui_keycfg_arrows[0].spr[5].clut = 0;
+    g_optui_keycfg_arrows[3].spr[6].clut = 0;
+    g_optui_keycfg_arrows[2].spr[6].clut = 0;
+    g_optui_keycfg_arrows[1].spr[6].clut = 0;
+    g_optui_keycfg_arrows[0].spr[6].clut = 0;
     if (g_optui_page_cursors[g_optui_cur_page] == 4) {
-        g_optui_keycfg_arrows[3].top_v = 0;
-        g_optui_keycfg_arrows[2].top_v = 0;
-        g_optui_keycfg_arrows[1].top_v = 0;
-        g_optui_keycfg_arrows[0].top_v = 0;
-        g_optui_keycfg_arrows[3].bot_v = OPTUI_ARROW_ACTIVE_V;
-        g_optui_keycfg_arrows[2].bot_v = OPTUI_ARROW_ACTIVE_V;
-        g_optui_keycfg_arrows[1].bot_v = OPTUI_ARROW_ACTIVE_V;
-        g_optui_keycfg_arrows[0].bot_v = OPTUI_ARROW_ACTIVE_V;
+        g_optui_keycfg_arrows[3].spr[0].clut = 0;
+        g_optui_keycfg_arrows[2].spr[0].clut = 0;
+        g_optui_keycfg_arrows[1].spr[0].clut = 0;
+        g_optui_keycfg_arrows[0].spr[0].clut = 0;
+        g_optui_keycfg_arrows[3].spr[4].clut = OPTUI_ARROW_ACTIVE_V;
+        g_optui_keycfg_arrows[2].spr[4].clut = OPTUI_ARROW_ACTIVE_V;
+        g_optui_keycfg_arrows[1].spr[4].clut = OPTUI_ARROW_ACTIVE_V;
+        g_optui_keycfg_arrows[0].spr[4].clut = OPTUI_ARROW_ACTIVE_V;
     } else {
-        g_optui_keycfg_arrows[3].top_v = OPTUI_ARROW_ACTIVE_V;
-        g_optui_keycfg_arrows[2].top_v = OPTUI_ARROW_ACTIVE_V;
-        g_optui_keycfg_arrows[1].top_v = OPTUI_ARROW_ACTIVE_V;
-        g_optui_keycfg_arrows[0].top_v = OPTUI_ARROW_ACTIVE_V;
-        g_optui_keycfg_arrows[3].bot_v = 0;
-        g_optui_keycfg_arrows[2].bot_v = 0;
-        g_optui_keycfg_arrows[1].bot_v = 0;
-        g_optui_keycfg_arrows[0].bot_v = 0;
+        g_optui_keycfg_arrows[3].spr[0].clut = OPTUI_ARROW_ACTIVE_V;
+        g_optui_keycfg_arrows[2].spr[0].clut = OPTUI_ARROW_ACTIVE_V;
+        g_optui_keycfg_arrows[1].spr[0].clut = OPTUI_ARROW_ACTIVE_V;
+        g_optui_keycfg_arrows[0].spr[0].clut = OPTUI_ARROW_ACTIVE_V;
+        g_optui_keycfg_arrows[3].spr[4].clut = 0;
+        g_optui_keycfg_arrows[2].spr[4].clut = 0;
+        g_optui_keycfg_arrows[1].spr[4].clut = 0;
+        g_optui_keycfg_arrows[0].spr[4].clut = 0;
     }
 }
 
@@ -442,22 +402,22 @@ void optui_init(void) {
     g_optui_saved_video_mode = gfx_get_video_mode_idx();
     main_queue_video_mode(0);
     fade_set_bg_clear_mode(4, 1);
-    saved = ((OptuiInitGameState *)g_game_state)->frame_parity;
-    ((OptuiInitGameState *)g_game_state)->frame_parity = 0;
+    saved = ((Re2GameState *)g_game_state)->frame_toggle;
+    ((Re2GameState *)g_game_state)->frame_toggle = 0;
     fade_set_channel_rect(0, S16_MAX_VAL, 1, NULL);
-    ((OptuiInitGameState *)g_game_state)->frame_parity = 1;
+    ((Re2GameState *)g_game_state)->frame_toggle = 1;
     fade_set_channel_rect(0, S16_MAX_VAL, 1, NULL);
     {
         u8 cb = ((Re2ScreenFadeCtrl *)g_screen_fade_ctrl)->pad_cb_flag;
         ((Re2ScreenFadeCtrl *)g_screen_fade_ctrl)->pad_cb_flag = 0;
-        ((OptuiInitGameState *)g_game_state)->frame_parity = saved;
+        ((Re2GameState *)g_game_state)->frame_toggle = saved;
         g_optui_saved_pad_cb = cb;
     }
     pad_ctrl_set_repeat_config(OPTUI_PAD_REPEAT_MASK, OPTUI_PAD_REPEAT_TIMING);
     ((Re2ScreenFadeCtrl *)g_screen_fade_ctrl)->fade_mode = 0;
-    g_optui_saved_room_light_idx = ((OptuiInitGameState *)g_game_state)->room_light_idx;
-    if (F5_PTR_GET(((OptuiInitGameState *)g_game_state)->cam_state, OptuiCamState) != NULL) {
-        g_optui_saved_cam_ptr = F5_PTR_GET(((OptuiInitGameState *)g_game_state)->cam_state, OptuiCamState)->cam_ptr;
+    g_optui_saved_room_light_idx = ((Re2GameState *)g_game_state)->cam_id;
+    if (F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader) != NULL) {
+        g_optui_saved_cam_ptr = F5_PTR_ADDR(F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->light_cuts, void));
     }
     g_optui_main_state = 0;
     g_optui_highlight_phase = 0;
@@ -487,8 +447,8 @@ void optui_exit(void) {
         ((Re2GameState *)g_game_state)->sys_flags |= OPTUI_SYS_FLAG_RESET_TITLE;
     }
     if (!(((Re2GameState *)g_game_state)->sys_flags & OPTUI_SYS_FLAG_FROM_TITLE)) {
-        if (F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, OptuiCamState) != NULL) {
-            F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, OptuiCamState)->cam_ptr = g_optui_saved_cam_ptr;
+        if (F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader) != NULL) {
+            F5_PTR_SET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->light_cuts, void, F5_PTR(void, g_optui_saved_cam_ptr));
         }
         ((Re2ScreenFadeCtrl *)g_screen_fade_ctrl)->fade_mode = 2;
         ((Re2GameState *)g_game_state)->cam_id = g_optui_saved_room_light_idx;
@@ -658,16 +618,16 @@ void optui_page_key_config(void) {
         }
     }
     if ((((Re2GameState *)g_game_state)->pad_repeat & OPTUI_PAD_LEFT) && g_optui_page_cursors[g_optui_cur_page] != 4) {
-        g_optui_keycfg_arrows[3].left_v = OPTUI_ARROW_ACTIVE_V;
-        g_optui_keycfg_arrows[2].left_v = OPTUI_ARROW_ACTIVE_V;
-        g_optui_keycfg_arrows[1].left_v = OPTUI_ARROW_ACTIVE_V;
-        g_optui_keycfg_arrows[0].left_v = OPTUI_ARROW_ACTIVE_V;
+        g_optui_keycfg_arrows[3].spr[5].clut = OPTUI_ARROW_ACTIVE_V;
+        g_optui_keycfg_arrows[2].spr[5].clut = OPTUI_ARROW_ACTIVE_V;
+        g_optui_keycfg_arrows[1].spr[5].clut = OPTUI_ARROW_ACTIVE_V;
+        g_optui_keycfg_arrows[0].spr[5].clut = OPTUI_ARROW_ACTIVE_V;
     }
     if ((((Re2GameState *)g_game_state)->pad_repeat & OPTUI_PAD_RIGHT) && g_optui_page_cursors[g_optui_cur_page] != 4) {
-        g_optui_keycfg_arrows[3].right_v = OPTUI_ARROW_ACTIVE_V;
-        g_optui_keycfg_arrows[2].right_v = OPTUI_ARROW_ACTIVE_V;
-        g_optui_keycfg_arrows[1].right_v = OPTUI_ARROW_ACTIVE_V;
-        g_optui_keycfg_arrows[0].right_v = OPTUI_ARROW_ACTIVE_V;
+        g_optui_keycfg_arrows[3].spr[6].clut = OPTUI_ARROW_ACTIVE_V;
+        g_optui_keycfg_arrows[2].spr[6].clut = OPTUI_ARROW_ACTIVE_V;
+        g_optui_keycfg_arrows[1].spr[6].clut = OPTUI_ARROW_ACTIVE_V;
+        g_optui_keycfg_arrows[0].spr[6].clut = OPTUI_ARROW_ACTIVE_V;
     }
     optui_draw_keycfg_sprites();
 }
@@ -955,7 +915,7 @@ void optui_refresh_page_labels(void) {
     s32 i;
     s32 base;
     s32 idx;
-    OptuiCursorSet *p;
+    u8 *p;
 
     switch (g_optui_cur_page) {
     case OPTUI_PAGE_MAIN:
@@ -979,12 +939,12 @@ void optui_refresh_page_labels(void) {
         } while (i != 0);
         break;
     case OPTUI_PAGE_SOUND:
-        p = (OptuiCursorSet *)g_optui_page_cursors;
-        if (p->sound_cursor == OPTUI_SND_CURSOR_STEREO) {
+        p = g_optui_page_cursors;
+        if (p[OPTUI_PAGE_SOUND] == OPTUI_SND_CURSOR_STEREO) {
             if (((Re2GameState *)g_game_state)->sound_mode != 0) {
-                p->sound_cursor = OPTUI_SND_CURSOR_MONO;
+                p[OPTUI_PAGE_SOUND] = OPTUI_SND_CURSOR_MONO;
             } else {
-                p->sound_cursor = OPTUI_SND_CURSOR_STEREO;
+                p[OPTUI_PAGE_SOUND] = OPTUI_SND_CURSOR_STEREO;
             }
         }
         optui_draw_volume_digits(p);
@@ -1118,7 +1078,7 @@ void optui_draw_volume_digits(void *cursor_set) {
             i -= 2;
         } else {
             Glyph4 *t = &k_optui_glyph_uv_table[g_optui_vol_digit_glyphs[i]];
-            PolyFT4 *p = (PolyFT4 *)F5_PTR_GET(g_optui_poly_cursor, OptuiTextPoly);
+            OptuiTextPoly *p = F5_PTR_GET(g_optui_poly_cursor, OptuiTextPoly);
             s32 x0 = x.v[i];
             s32 y0 = y.v[i];
             s32 u = t->u;
@@ -1127,7 +1087,7 @@ void optui_draw_volume_digits(void *cursor_set) {
             s32 h = t->h;
             s32 x1, y2, u1, v2;
 
-            p->tag = OPTUI_VOL_DIGIT_RGBA_TAG;
+            p->rgba_tag = OPTUI_VOL_DIGIT_RGBA_TAG;
             p->x0 = x.v[i];
             p->y0 = y.v[i];
             p->u0 = t->u;
@@ -1151,7 +1111,7 @@ void optui_draw_volume_digits(void *cursor_set) {
             p->u3 = u1;
             p->v3 = v2;
             ((u8 *)p)[3] = 0;
-            F5_PTR_SET(p->tex_info, void, g_optui_font_tex_info);
+            F5_PTR_SET(p->tex, void, g_optui_font_tex_info);
             p->pad1A = 0;
             ((Re2GameStateHi *)g_game_state_hi)->ot_cur = (s32)F5_PTR_ADDR(prim_draw_poly_ft4_quad(F5_PTR(void, ((Re2GameStateHi *)g_game_state_hi)->ot_cur), p, 0));
             F5_PTR_POSTINC(g_optui_poly_cursor, OptuiTextPoly);

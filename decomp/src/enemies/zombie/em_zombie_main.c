@@ -277,20 +277,6 @@ typedef struct {
 } ZombieGaitTable;
 typedef struct {
     u32 flags;
-    u32 tex_slot;
-    u8 pad08[0x44];
-    s32 world_x;
-    u8 pad50[0xE0];
-    s16 col_ofs_x;
-    s16 col_ofs_z;
-    s16 col_ofs_y;
-    s16 col_w;
-    s16 col_d;
-    s16 col_h;
-    u8 pad13C[0x3C];
-} ZombieInitPart;
-typedef struct {
-    u32 flags;
     u32 state_word;
     u8 actor_id;
     u8 pad09[0x123];
@@ -320,7 +306,7 @@ typedef struct {
     u8 pad20C[0x20];
     s32 crawl_anim_a;
     s32 crawl_anim_b;
-    F5_PTR_CELL(ZombieInitPart) parts;
+    F5_PTR_CELL(Re2PartsWork) parts;
     u8 pad238[0x24];
     s8 room_flags;
     s8 head_part_idx;
@@ -591,7 +577,7 @@ extern void zombie_spawn_water_splash(ZombieUpdateActor *);
 extern void zombie_update_severed_arm(ZombieUpdateActor *);
 extern void shadow_alloc_slot(void **, s32, s32, s32, void *);
 extern void shadow_post_render_noop(void *, s32, s32, s32);
-extern void t64rq_bind_secondary_tex_variant(ZombieInitActor *, ZombieInitPart *, s32);
+extern void t64rq_bind_secondary_tex_variant(ZombieInitActor *, Re2PartsWork *, s32);
 extern void zombie_apply_burn_fx(ZombieInitActor *);
 extern void zombie_pl_bite_dispatch(void *);
 extern void zombie_pl_death_dispatch(void *);
@@ -707,7 +693,7 @@ void zombie_init(ZombieInitActor *actor, s32 anim_hdr, s32 anim_data) {
     s32 pad_sp[2];
     ZombieGaitTable tbl = k_zombie_init_gait_tbl;
     s32 tex_variant;
-    ZombieInitPart *p;
+    Re2PartsWork *p;
 
     actor->state_word = RE2_RTN_MOVE_0;
     actor->ofs_z = 0;
@@ -721,18 +707,18 @@ void zombie_init(ZombieInitActor *actor, s32 anim_hdr, s32 anim_data) {
     if (!(((ZombieMainGameState *)g_game_state)->difficulty_flg & ZMB_DIFFICULTY_EASY_BIT) && ((ZombieMainGameState *)g_game_state)->stage_no < 4) {
         actor->hp += ZMB_EARLY_STAGE_HP_BONUS;
     }
-    p = &F5_PTR_GET(actor->parts, ZombieInitPart)[8];
+    p = &F5_PTR_GET(actor->parts, Re2PartsWork)[8];
     actor->neck_bone_a = ZMB_NECK_BONE_IDX;
     actor->neck_bone_b = ZMB_NECK_BONE_IDX;
     actor->neck_bone_c = ZMB_NECK_BONE_IDX;
     actor->head_part_idx = 8;
     actor->room_flags = 0;
-    p->col_ofs_y = ZMB_HEAD_COL_SIZE;
-    p->col_w = ZMB_HEAD_COL_SIZE;
-    p->col_d = ZMB_HEAD_COL_DEPTH;
+    p->cur_rot_z = ZMB_HEAD_COL_SIZE;
+    p->ang_vel_x = ZMB_HEAD_COL_SIZE;
+    p->ik_limit_c = ZMB_HEAD_COL_DEPTH;
     p->col_ofs_x = 0;
-    p->col_ofs_z = 0;
-    p->col_h = ZMB_HEAD_COL_HEIGHT;
+    p->vel_y = 0;
+    p->ik_limit_d = ZMB_HEAD_COL_HEIGHT;
 
     actor->walk_anim_base = tbl.b[((actor_rand_u8() & BYTE_MASK) >> (actor_rand_u8() & 3)) & 7];
     actor->ai_flags = 0;
@@ -790,14 +776,14 @@ void zombie_init(ZombieInitActor *actor, s32 anim_hdr, s32 anim_data) {
         actor->attr_flags = ZMB_ATTR_CORPSE_UP;
         actor->hp = -1;
         actor->ai_flags |= 4;
-        F5_PTR_GET(actor->parts, ZombieInitPart)[8].flags |= ZMB_PART_FLAG_HEAD_LOCK;
+        F5_PTR_GET(actor->parts, Re2PartsWork)[8].flags |= ZMB_PART_FLAG_HEAD_LOCK;
     }
     if ((actor->attr_flags & BIT_MASK_6) == 7) {
         actor->anim_state = ZMB_ANIM_LYING_FACE_DOWN;
         actor->state_word = ZMB_RTN_PLAY_DEAD;
         actor->attr_flags = ZMB_ATTR_CORPSE_DOWN;
         actor->hp = -1;
-        F5_PTR_GET(actor->parts, ZombieInitPart)[8].flags |= ZMB_PART_FLAG_HEAD_LOCK;
+        F5_PTR_GET(actor->parts, Re2PartsWork)[8].flags |= ZMB_PART_FLAG_HEAD_LOCK;
     }
     if ((actor->attr_flags & BIT_MASK_6) == 6) {
         actor->state_word = RE2_RTN_MOVE_1;
@@ -842,29 +828,29 @@ void zombie_init(ZombieInitActor *actor, s32 anim_hdr, s32 anim_data) {
         actor->flags |= 8;
         skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->crawl_anim_a), F5_PTR(void, actor->crawl_anim_b), ZMB_ANIM_SPEED_NORMAL);
     }
-    shadow_alloc_slot((void **)&actor->shadow_slot, 0, ZMB_SHADOW_SIZE_PACKED, 0, &F5_PTR_GET(actor->parts, ZombieInitPart)[0].world_x);
+    shadow_alloc_slot((void **)&actor->shadow_slot, 0, ZMB_SHADOW_SIZE_PACKED, 0, &F5_PTR_GET(actor->parts, Re2PartsWork)[0].world_x.w);
 
     if (actor->actor_id == EM_ID_ZOMBIE_GUY1) {
         if (actor_rand_u8() & 1) {
-            shadow_post_render_noop(&F5_PTR_GET(actor->parts, ZombieInitPart)[8].tex_slot, actor->tex_page_base + 2, 0, actor->clut_base + ZMB_CLUT_VARIANT_A);
+            shadow_post_render_noop(&F5_PTR_GET(actor->parts, Re2PartsWork)[8].render_flags, actor->tex_page_base + 2, 0, actor->clut_base + ZMB_CLUT_VARIANT_A);
         }
         if (!(actor_rand_u8() & 1)) {
-            p = F5_PTR_GET(actor->parts, ZombieInitPart);
-            shadow_post_render_noop(&p->tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
-            shadow_post_render_noop(&F5_PTR_GET(actor->parts, ZombieInitPart)[16].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
-            shadow_post_render_noop(&F5_PTR_GET(actor->parts, ZombieInitPart)[1].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
-            shadow_post_render_noop(&F5_PTR_GET(actor->parts, ZombieInitPart)[2].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
-            shadow_post_render_noop(&F5_PTR_GET(actor->parts, ZombieInitPart)[3].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
-            shadow_post_render_noop(&F5_PTR_GET(actor->parts, ZombieInitPart)[4].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
-            shadow_post_render_noop(&F5_PTR_GET(actor->parts, ZombieInitPart)[5].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
-            shadow_post_render_noop(&F5_PTR_GET(actor->parts, ZombieInitPart)[6].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
-            shadow_post_render_noop(&F5_PTR_GET(actor->parts, ZombieInitPart)[7].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
-            shadow_post_render_noop(&F5_PTR_GET(actor->parts, ZombieInitPart)[9].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
-            shadow_post_render_noop(&F5_PTR_GET(actor->parts, ZombieInitPart)[10].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
-            shadow_post_render_noop(&F5_PTR_GET(actor->parts, ZombieInitPart)[11].tex_slot, actor->tex_page_base + 2, 0, actor->clut_base + ZMB_CLUT_VARIANT_A);
-            shadow_post_render_noop(&F5_PTR_GET(actor->parts, ZombieInitPart)[12].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
-            shadow_post_render_noop(&F5_PTR_GET(actor->parts, ZombieInitPart)[13].tex_slot, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
-            shadow_post_render_noop(&F5_PTR_GET(actor->parts, ZombieInitPart)[14].tex_slot, actor->tex_page_base + 2, 0, actor->clut_base + ZMB_CLUT_VARIANT_A);
+            p = F5_PTR_GET(actor->parts, Re2PartsWork);
+            shadow_post_render_noop(&p->render_flags, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
+            shadow_post_render_noop(&F5_PTR_GET(actor->parts, Re2PartsWork)[16].render_flags, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
+            shadow_post_render_noop(&F5_PTR_GET(actor->parts, Re2PartsWork)[1].render_flags, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
+            shadow_post_render_noop(&F5_PTR_GET(actor->parts, Re2PartsWork)[2].render_flags, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
+            shadow_post_render_noop(&F5_PTR_GET(actor->parts, Re2PartsWork)[3].render_flags, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
+            shadow_post_render_noop(&F5_PTR_GET(actor->parts, Re2PartsWork)[4].render_flags, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
+            shadow_post_render_noop(&F5_PTR_GET(actor->parts, Re2PartsWork)[5].render_flags, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
+            shadow_post_render_noop(&F5_PTR_GET(actor->parts, Re2PartsWork)[6].render_flags, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
+            shadow_post_render_noop(&F5_PTR_GET(actor->parts, Re2PartsWork)[7].render_flags, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
+            shadow_post_render_noop(&F5_PTR_GET(actor->parts, Re2PartsWork)[9].render_flags, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
+            shadow_post_render_noop(&F5_PTR_GET(actor->parts, Re2PartsWork)[10].render_flags, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
+            shadow_post_render_noop(&F5_PTR_GET(actor->parts, Re2PartsWork)[11].render_flags, actor->tex_page_base + 2, 0, actor->clut_base + ZMB_CLUT_VARIANT_A);
+            shadow_post_render_noop(&F5_PTR_GET(actor->parts, Re2PartsWork)[12].render_flags, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
+            shadow_post_render_noop(&F5_PTR_GET(actor->parts, Re2PartsWork)[13].render_flags, actor->tex_page_base + 3, 0, actor->clut_base + ZMB_CLUT_VARIANT_B);
+            shadow_post_render_noop(&F5_PTR_GET(actor->parts, Re2PartsWork)[14].render_flags, actor->tex_page_base + 2, 0, actor->clut_base + ZMB_CLUT_VARIANT_A);
         }
     }
     if (actor->actor_id == EM_ID_ZOMBIE_1F) {
@@ -876,25 +862,25 @@ void zombie_init(ZombieInitActor *actor, s32 anim_hdr, s32 anim_data) {
         if (actor->tex_variant_flg & BIT_MASK_6) {
             tex_variant = (actor->tex_variant_flg & BIT_MASK_6) - 1;
         }
-        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, ZombieInitPart)[0], tex_variant);
-        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, ZombieInitPart)[1], tex_variant);
-        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, ZombieInitPart)[2], tex_variant);
-        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, ZombieInitPart)[3], tex_variant);
-        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, ZombieInitPart)[4], tex_variant);
-        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, ZombieInitPart)[5], tex_variant);
-        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, ZombieInitPart)[6], tex_variant);
-        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, ZombieInitPart)[7], tex_variant);
-        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, ZombieInitPart)[9], tex_variant);
-        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, ZombieInitPart)[10], tex_variant);
-        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, ZombieInitPart)[12], tex_variant);
-        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, ZombieInitPart)[13], tex_variant);
-        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, ZombieInitPart)[16], tex_variant);
+        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, Re2PartsWork)[0], tex_variant);
+        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, Re2PartsWork)[1], tex_variant);
+        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, Re2PartsWork)[2], tex_variant);
+        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, Re2PartsWork)[3], tex_variant);
+        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, Re2PartsWork)[4], tex_variant);
+        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, Re2PartsWork)[5], tex_variant);
+        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, Re2PartsWork)[6], tex_variant);
+        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, Re2PartsWork)[7], tex_variant);
+        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, Re2PartsWork)[9], tex_variant);
+        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, Re2PartsWork)[10], tex_variant);
+        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, Re2PartsWork)[12], tex_variant);
+        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, Re2PartsWork)[13], tex_variant);
+        t64rq_bind_secondary_tex_variant(actor, &F5_PTR_GET(actor->parts, Re2PartsWork)[16], tex_variant);
     }
     if (actor->attr_flags & ZMB_ATTR_BURNING) {
         zombie_apply_burn_fx(actor);
     }
-    F5_PTR_GET(actor->parts, ZombieInitPart)[15].flags = 0;
-    F5_PTR_GET(actor->parts, ZombieInitPart)[16].flags = 0;
+    F5_PTR_GET(actor->parts, Re2PartsWork)[15].flags = 0;
+    F5_PTR_GET(actor->parts, Re2PartsWork)[16].flags = 0;
     F5_PTR_SET(((ZombieMainGameState *)g_game_state)->em_pl_bite_tbl[actor->actor_id - EM_ID_ZOMBIE_COP], void, (void *)zombie_pl_bite_dispatch);
     F5_PTR_SET(((ZombieMainGameState *)g_game_state)->em_pl_death_tbl[actor->actor_id - EM_ID_ZOMBIE_COP], void, (void *)zombie_pl_death_dispatch);
 }

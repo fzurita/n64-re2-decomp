@@ -29,7 +29,7 @@
                      F5_FPTR_GET(((RdtEnemyInitGameState *)&g_game_state)->fn_tbl[ent->actor_id - EM_ID_ZOMBIE_COP], RdtEnemyInitFn)(ent);
 --- a/game/world/bg_mask_zbuf.c
 +++ b/game/world/bg_mask_zbuf.c
-@@ -449,13 +449,13 @@
+@@ -441,13 +441,13 @@
      dst = F5_PTR(u8, (F5_PTR_ADDR(src + src_size + 7)) & ~7);
      dst_start = dst;
  
@@ -46,7 +46,7 @@
      src += 2;
      *(u16 *)dst = cnt;
      dst += 2;
-@@ -471,7 +471,8 @@
+@@ -463,7 +463,8 @@
          dst += PR2_MASK_OUT_HDR_SIZE;
  
          {
@@ -56,7 +56,7 @@
              u16 ww = in_hdr->width;
              u16 hh = in_hdr->height;
              x0 = in_hdr->x_lo | ((tmp & PR2_MASK_X_HI_MASK) >> 6);
-@@ -480,7 +481,7 @@
+@@ -472,7 +473,7 @@
              y = y0;
              z = tmp & PR2_MASK_DEPTH_MASK;
              x_end = ww + x0;
@@ -65,7 +65,7 @@
              out_hdr->x = x0;
              out_hdr->y = y0;
              out_hdr->depth = z;
-@@ -489,7 +490,7 @@
+@@ -481,7 +482,7 @@
              y_end = hh + y0;
          }
  
@@ -74,7 +74,7 @@
              s32 zv = (s32)out_hdr->depth << 5;
              has_pal = 1;
              if ((f64)zv < BGMASK_DEPTH_NEAR_MIN_D) {
-@@ -509,7 +510,7 @@
+@@ -501,7 +502,7 @@
          } else {
              while (y < y_end) {
                  while (x != x_end) {

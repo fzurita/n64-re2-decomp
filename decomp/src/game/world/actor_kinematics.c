@@ -244,7 +244,6 @@ typedef struct {
 typedef struct { u16 hdr_a; u16 hdr_b; u16 hdr_c; } KinRootSampleOut;
 typedef struct { u16 hdr_a; u16 hdr_b; u16 hdr_c; } KinRootSampleIn;
 typedef struct { u8 pad0[4]; u16 hdr_c; u8 pad6[2]; u16 hdr_e; u16 hdr_f; } KinRootSampleFrame;
-typedef struct { u8 pad0[0x1E8]; u8 move_no; u8 move_cnt; } KinRootSamplePlayer;
 typedef struct {
     u8 pad0[0x1E0];
     s16 spd_x;
@@ -1119,16 +1118,16 @@ void actor_sample_player_root_pos(KinRootSampleOut *out_pos, s32 reverse_flg, Ki
     u8 *fr_base;
     u16 hdr_c;
     u32 off;
-    p = &anim_tbl[F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, KinRootSamplePlayer)->move_no];
+    p = &anim_tbl[F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, Re2Actor)->anim_state.bytes.routine_0];
     entry = *p;
     cnt = entry & HALFWORD_MASK;
     if (reverse_flg != 0) {
         off = entry >> 16;
-        idx = cnt - F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, KinRootSamplePlayer)->move_cnt - 1;
+        idx = cnt - F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, Re2Actor)->anim_state.bytes.routine_1 - 1;
         base = (u8 *)anim_tbl + off;
     } else {
         off = entry >> 16;
-        idx = F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, KinRootSamplePlayer)->move_cnt;
+        idx = F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, Re2Actor)->anim_state.bytes.routine_1;
         base = (u8 *)anim_tbl + off;
     }
     p = (u32 *)(base + idx * 4);

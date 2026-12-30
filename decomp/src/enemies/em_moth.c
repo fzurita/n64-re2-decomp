@@ -546,12 +546,29 @@ typedef struct {
     u8 pad0C[8];
     u8 attack_cooldown;
 } MothCrawlPursueSub;
-typedef struct {
-    u8 pad00[0x28];
+typedef struct MothActor {
+    u8 pad_0[0x5];
+    u8 routine_1;
+    s16 routine_sub;
+    u8 pad_8[0x20];
     s32 pos[3];
-    u8 pad34[0x23B];
+    u8 pad_34[0x200];
+    F5_PTR_CELL(void) parts;
+    u8 pad_238[0x37];
     u8 invuln_flags;
-} MothCrawlPursuePlayer;
+    u8 pad_270[0x4c];
+    u8 airborne_flag;
+    u8 wing_state;
+    u8 pad_2be[0x7];
+    u8 perched_flag;
+    u8 pad_2c6[0x5];
+    s8 scorch_hp;
+    u8 pad_2cc[0x2];
+    u8 burn_sfx_timer;
+    u8 pad_2cf[0x7];
+    u8 prev_weapon_id;
+    u8 same_wpn_flag;
+} MothActor;
 typedef struct {
     u8 pad00[5];
     s8 routine_1;
@@ -656,24 +673,6 @@ typedef struct {
     u8 prev_weapon_id;
     u8 same_wpn_flag;
 } MothFallSetupWork;
-typedef struct MothFlameScorchWork {
-    u8 pad_0[0x5];
-    u8 routine_1;
-    s16 routine_sub;
-    u8 pad_1[0x22C];
-    F5_PTR_CELL(u8) parts;
-    u8 pad_2[0x37];
-    u8 invuln_flags;
-    u8 pad_3[0x4C];
-    u8 airborne_flag;
-    u8 wing_state;
-    u8 pad_4[0x7];
-    u8 perched_flag;
-    u8 pad_5[0x5];
-    s8 scorch_hp;
-    u8 pad_6[0xA];
-    u8 prev_weapon_id;
-} MothFlameScorchWork;
 typedef struct {
     s32 tint_color;
     u8 pad4[0x50];
@@ -730,43 +729,6 @@ typedef struct {
     u8 pad270[0x44];
     MothBurnWingsSub ai_sub;
 } MothBurnWingsWork;
-typedef struct {
-    u8 pad00[5];
-    u8 routine_1;
-    s16 routine_sub;
-    u8 pad08[0x22C];
-    F5_PTR_CELL(Re2PartsWork) parts;
-    u8 pad238[0x37];
-    u8 invuln_flags;
-    u8 pad270[0x4C];
-    u8 airborne_flag;
-    u8 wing_state;
-    u8 pad2BE[7];
-    u8 perched_flag;
-    u8 pad2C6[5];
-    s8 scorch_hp;
-    u8 pad2CC[2];
-    u8 burn_sfx_timer;
-    u8 pad2CF[7];
-    u8 prev_weapon_id;
-    u8 same_wpn_flag;
-} MothFlamethrowerWork;
-typedef struct {
-    u8 pad0[0x5];
-    u8 routine_1;
-    u8 routine_2;
-    u8 pad7[0x5F];
-    u16 rot_y;
-    u8 pad68[0x1CC];
-    F5_PTR_CELL(Re2PartsWork) parts;
-    u8 pad238[0x36];
-    u8 hit_count;
-} MothExplosiveWork;
-typedef struct MothCorpseWork {
-    s32 be_flg;
-    u8 pad_0[0x1];
-    u8 routine_1;
-} MothCorpseWork;
 typedef struct {
     u32 be_flg;
     union {
@@ -1917,12 +1879,12 @@ void moth_crawl_pursue(MothCrawlPursueWork *work, s32 anim_bank, s32 anim_data) 
 
 
     MothCrawlPursueSub *sub;
-    MothCrawlPursuePlayer *pl;
+    MothActor *pl;
     s32 dist;
     s32 turn;
 
     sub = &work->sub;
-    pl = (MothCrawlPursuePlayer *)g_player_actor;
+    pl = (MothActor *)g_player_actor;
     if (sub->target_partner != 0) {
         dist = work->dist_to_partner & MOTH_DIST_MASK;
     } else {
@@ -2349,7 +2311,7 @@ void moth_damage_flame_dispatch(MothWork *work, s32 anim_bank, s32 anim_data) {
     work->extra.saved_vel_z = work->vel_z.u;
 }
 
-void moth_damage_flame_scorch(MothFlameScorchWork *work, s32 anim_bank, s32 anim_data) {
+void moth_damage_flame_scorch(MothActor *work, s32 anim_bank, s32 anim_data) {
 
     u32 part_idx;
     s32 off;
@@ -2492,7 +2454,7 @@ void moth_damage_flamethrower_dispatch(MothWork *work, s32 anim_bank, s32 anim_d
     work->extra.saved_vel_z = work->vel_z.u;
 }
 
-void moth_damage_flamethrower_burn(MothFlamethrowerWork *work, s32 anim_bank, s32 anim_data) {
+void moth_damage_flamethrower_burn(MothActor *work, s32 anim_bank, s32 anim_data) {
 
 
     u32 i;
@@ -2585,19 +2547,19 @@ void moth_death_ground_collapse(void *work_ptr, s32 anim_bank, s32 anim_data) {
     }
 }
 
-void moth_death_explosive(MothExplosiveWork *work, s32 anim_bank, s32 anim_data) {
+void moth_death_explosive(Re2Actor *work, s32 anim_bank, s32 anim_data) {
 
     u32 i;
-    u32 id = work->routine_1;
+    u32 id = work->routine.bytes.routine_1;
     Re2PartsWork *base;
     Re2PartsWork *p;
 
-    if (work->routine_2 == 0) {
+    if (work->routine.bytes.routine_2 == 0) {
         if (id == 9) {
             moth_spawn_part_fx(work, 0, 4);
         }
         moth_spawn_part_fx(work, 2, 1);
-        if (work->hit_count < 3 || id != 9) {
+        if (work->hit_zone < 3 || id != 9) {
             if (id == WPN_GRENADE_EXPL || id == WPN_ROCKET_LAUNCHER || id == WPN_BERETTA) {
                 for (i = 0; i < MOTH_PART_COUNT_BODY; i++) {
                     p = &F5_PTR_GET(work->parts, Re2PartsWork)[i];
@@ -2610,7 +2572,7 @@ void moth_death_explosive(MothExplosiveWork *work, s32 anim_bank, s32 anim_data)
             if (((Re2GameState *)g_game_state)->opt_flags & 8) {
                 u16 rot_y;
                 base[2].flags |= MOTH_PART_GIB_LAUNCH_FLG;
-                rot_y = work->rot_y;
+                rot_y = work->rot_y.u;
                 p->cur_rot_z = -MOTH_GIB_VEL_X;
                 p->vel_y = -MOTH_GIB_VEL_Y;
                 p->ang_vel_x = 2;
@@ -2630,7 +2592,7 @@ void moth_death_explosive(MothExplosiveWork *work, s32 anim_bank, s32 anim_data)
         moth_death_start(work, anim_bank, anim_data);
         return;
     }
-    F5_FPTR_GET((&k_moth_death_std_state_tbl)[work->routine_2], MothDeathFn)(work, anim_bank, anim_data);
+    F5_FPTR_GET((&k_moth_death_std_state_tbl)[work->routine.bytes.routine_2], MothDeathFn)(work, anim_bank, anim_data);
 }
 
 void moth_death_flame_dispatch(MothWork *work) {
@@ -2725,10 +2687,10 @@ void moth_attack_noop(void) {
 
 }
 
-void moth_corpse_idle(MothCorpseWork *work) {
+void moth_corpse_idle(Re2Actor *work) {
 
-    if (work->routine_1 == 0) {
-        work->routine_1 = 1U;
+    if (work->routine.bytes.routine_1 == 0) {
+        work->routine.bytes.routine_1 = 1U;
         work->be_flg |= MOTH_BE_FLG_CORPSE;
         ((Re2GameState *)g_game_state)->ivy_global_flg &= MOTH_GLOBAL_GRAB_LOCK_CLR;
     }

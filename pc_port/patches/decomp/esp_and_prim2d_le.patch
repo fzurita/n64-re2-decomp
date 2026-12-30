@@ -1,6 +1,6 @@
 --- a/engine/gfx_prim2d.c
 +++ b/engine/gfx_prim2d.c
-@@ -245,10 +245,10 @@
+@@ -240,10 +240,10 @@
      union {
          u32 w;
          struct {
@@ -14,7 +14,7 @@
          } b;
      } f_0;
      u32 f_4;          /* 0x04 */
-@@ -1039,7 +1039,7 @@
+@@ -1020,7 +1020,7 @@
                  u16 *p;
                  GBI(dl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_XLU_Z_CMP);
                  p = F5_PTR(u16, tex->f_18 + poly->f_A);
@@ -23,7 +23,7 @@
                  a = tex->f_0.b.b1;
                  poly->u.c.r = (c & RGBA5551_R_MASK) >> 8;
                  poly->u.c.g = (c & RGBA5551_G_MASK) >> 3;
-@@ -1072,7 +1072,7 @@
+@@ -1053,7 +1053,7 @@
                  GBI(dl, RDP_CC_SEMI_ALPHA_HI, RDP_CC_SEMI_ALPHA_LO);
              } else {
                  u16 *p = F5_PTR(u16, tex->f_18 + poly->f_A);
@@ -32,7 +32,7 @@
                  u32 a = tex->f_0.b.b1;
                  poly->u.c.r = (c & RGBA5551_R_MASK) >> 8;
                  poly->u.c.g = (c & RGBA5551_G_MASK) >> 3;
-@@ -2065,7 +2065,7 @@
+@@ -2046,7 +2046,7 @@
      dst = (s16 *)(F5_PTR_GET(dst_buf->tlut_ptr, u8) + dst_buf->pitch * rect->y * 2 + rect->x);
      for (y = 0; y < rect->h; y++) {
          for (x = 0; x < rect->w; x += 2) {
@@ -43,7 +43,7 @@
      }
 --- a/game/esp/esp_renderer.c
 +++ b/game/esp/esp_renderer.c
-@@ -437,32 +437,27 @@
+@@ -435,32 +435,27 @@
          sp.a = ya;
          ya >>= ESP_PACKED_HALFWORD_SHIFT;
          {
@@ -91,7 +91,7 @@
          }
          ((s16 *)poly)[ESP_POLY_S16_FLAG_IDX] = 1;
          ((s16 *)poly)[ESP_POLY_S16_DEPTH_IDX] = gte_read_screen_z();
-@@ -529,10 +524,10 @@
+@@ -527,10 +522,10 @@
      v[2].vy = d;
      v[3].vy = d;
  
@@ -106,7 +106,7 @@
  
      gte_rot_trans_pers(&v[0]);
      if ((F5_PTR_ADDR(p) << 1) & 1U) { pp->uv2 = d; }
-@@ -549,16 +544,20 @@
+@@ -547,16 +542,20 @@
          if ((u32)z > ESP_SCREEN_Z_MAX_U) {
              return;
          }
@@ -132,7 +132,7 @@
          if (--quad_count != 0) {
 --- a/game/esp/esp_mgr.c
 +++ b/game/esp/esp_mgr.c
-@@ -1514,17 +1514,17 @@
+@@ -1473,17 +1473,17 @@
          while (count != 0) {
              src_end--;
              dst_end--;

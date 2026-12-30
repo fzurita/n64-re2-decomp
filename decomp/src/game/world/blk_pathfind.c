@@ -28,14 +28,6 @@ typedef struct {
     u32 header;
     s16 v[2][2];
 } BlkZoneArea;
-typedef struct BlkPathfindRdtHeader {
-    u8 pad_0[0x38];
-    F5_PTR_CELL(void) zone_table;
-} BlkPathfindRdtHeader;
-typedef struct {
-    u8 pad[0x38];
-    F5_PTR_CELL(u16) zone_count_ptr;
-} BlkRoomZoneCount;
 typedef struct { u16 x0, y0, x1, y1, p0, p1; } Rect;
 typedef struct { u16 count, pad, x0, y0, x1, y1; } SRect;
 typedef struct {
@@ -49,10 +41,6 @@ typedef struct {
     u16 prev_adj;
     BlkZoneRect rect;
 } BlkZoneRawEntry;
-typedef struct {
-    u8 pad0[0x38];
-    F5_PTR_CELL(BlkZoneRawEntry) nodes_tbl;
-} BlkRoomNodeData;
 typedef struct {
     s16 x;
     s16 z;
@@ -119,7 +107,7 @@ s32 blk_path_update_enemy_route(Re2Actor *actor, VecS32 *target_pos, u8 forced_z
         BlkZoneArea *a;
         s16 *p;
         r2 = forced_zone;
-        a = &F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, BlkPathfindRdtHeader)->zone_table, BlkZoneArea)[r2];
+        a = &F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->floor_data, BlkZoneArea)[r2];
         p = &a->v[0][0];
         tx = (a->v[0][0] + p[2]) >> 1;
         tz = (p[1] + p[3]) >> 1;
@@ -137,7 +125,7 @@ s32 blk_path_update_enemy_route(Re2Actor *actor, VecS32 *target_pos, u8 forced_z
 }
 
 u32 blk_path_pick_random_zone(void) {
-    u16 n = *F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, BlkRoomZoneCount)->zone_count_ptr, u16);
+    u16 n = *F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->floor_data, u16);
     if (n == 0) {
         return INVALID_IDX_U8;
     }
@@ -145,7 +133,7 @@ u32 blk_path_pick_random_zone(void) {
 }
 
 s32 blk_path_find_zone_at_pos(s16 pos_x, s16 pos_z) {
-    SRect *tbl = F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, BlkPathfindRdtHeader)->zone_table, SRect);
+    SRect *tbl = F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->floor_data, SRect);
     u16 i = tbl->count;
     Rect *p = (Rect *)&tbl[i].x0;
     do {
@@ -208,7 +196,7 @@ void blk_path_search_shortest(s32 start_zone, u8 goal_zone, s16 goal_x, s16 goal
     BlkZoneRect *a;
     BlkZoneRect *b;
 
-    tbl = F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, BlkRoomNodeData)->nodes_tbl, BlkZoneRawEntry);
+    tbl = F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->floor_data, BlkZoneRawEntry);
     actor = F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, Re2Actor);
     target_mask = 1 << goal_zone;
     p_adj = stack_adj;

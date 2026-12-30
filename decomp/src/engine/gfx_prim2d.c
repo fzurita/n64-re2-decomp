@@ -1,5 +1,6 @@
 /* engine/gfx_prim2d.c (3 TUs, profile=gcc281_o2_nofix4300_asn64) */
 #include "types.h"
+#include "re2_types.h"
 #include "re2_constants.h"
 
 /* 2D primitive projection, buffer, and stride constants */
@@ -187,12 +188,13 @@ typedef struct {
 typedef struct {
     s16 x, y, z;
 } GteInputVec16;
-typedef struct {
-    u8 pad0[4];
+typedef struct GfxPrim2dTex {
+    Re2Word32 fmt;
     u32 pitch;
-    u8 pad8[0xC];
-    s32 img_addr;
-} PrimSortTex;
+    u8 pad_8[0xc];
+    Re2Word32 img;
+    u32 tlut;
+} GfxPrim2dTex;
 typedef struct {
     u8 pad0[3];
     u8 mode;
@@ -201,7 +203,7 @@ typedef struct {
     u8 v0;
     u8 padA[0x18];
     u16 active;
-    F5_PTR_CELL(PrimSortTex) tex;
+    F5_PTR_CELL(GfxPrim2dTex) tex;
 } PrimSortFt4Item;
 typedef struct {
     s32 w0;
@@ -215,13 +217,6 @@ typedef struct {
     u32 w0;
     u32 w1;
 } Gfx;
-typedef struct {
-    s32 fmt;
-    u32 pitch;
-    u8 pad8[0xC];
-    u32 img;
-    u32 tlut;
-} Tex43988;
 typedef struct {
     union {
         s32 word;
@@ -237,7 +232,7 @@ typedef struct {
     u8 u;
     u8 v;
     u16 tlut_off;
-    F5_PTR_CELL(Tex43988) tex;
+    F5_PTR_CELL(GfxPrim2dTex) tex;
     u16 w;
     u16 h;
 } Spr43988;
@@ -278,13 +273,6 @@ typedef struct {
     F5_PTR_CELL(Tex44) tex;       /* 0x24 */
 } Spr44;
 typedef struct {
-    u32 f_0;          /* 0x00 */
-    u32 f_4;          /* 0x04 */
-    u8 pad_8[0xC];
-    u32 f_14;         /* 0x14 */
-    u32 f_18;         /* 0x18 */
-} PrimQuadTex;
-typedef struct {
     union {
         u32 rgba;
         struct {
@@ -311,15 +299,8 @@ typedef struct {
     u8 u3;            /* 0x20 */
     u8 v3;            /* 0x21 */
     u16 f_22;         /* 0x22 */
-    F5_PTR_CELL(PrimQuadTex) tex; /* 0x24 */
+    F5_PTR_CELL(GfxPrim2dTex) tex; /* 0x24 */
 } PrimQuadFt4;
-typedef struct {
-    s32 fmt;
-    u32 pitch;
-    u8 pad8[0xC];
-    F5_PTR_CELL(u8) img;
-    u32 tlut;
-} Tex46208;
 typedef struct {
     union {
         s32 word;
@@ -351,7 +332,7 @@ typedef struct {
     u8 u3;
     u8 v3;
     u16 pad2E;
-    F5_PTR_CELL(Tex46208) tex;
+    F5_PTR_CELL(GfxPrim2dTex) tex;
 } Poly46208;
 typedef struct {
     u32 tag;
@@ -646,7 +627,7 @@ void prim_reset_rdp_cache(void) {
 s32 prim_draw_ft4_batch_sorted(s32 gdl, PrimSortFt4Item *cur, PrimSortFt4Item *end) {
     PrimSortFt4Item *q;
     PrimSortFt4Item *saved;
-    PrimSortTex *tex;
+    GfxPrim2dTex *tex;
     s32 key;
 
     g_prim2d_cached_rgba_tag = -1;
@@ -654,12 +635,12 @@ s32 prim_draw_ft4_batch_sorted(s32 gdl, PrimSortFt4Item *cur, PrimSortFt4Item *e
     g_prim2d_cached_tile_key = 0;
     saved = cur;
     for (q = cur; cur != end; cur++, q = cur) {
-        tex = F5_PTR_GET(cur->tex, PrimSortTex);
+        tex = F5_PTR_GET(cur->tex, GfxPrim2dTex);
         if (tex != NULL && cur->active != 0 && cur->mode != 2) {
-            key = tex->img_addr + (cur->u0 >> 1) + (tex->pitch >> 1) * cur->v0;
+            key = tex->img.s + (cur->u0 >> 1) + (tex->pitch >> 1) * cur->v0;
             for (; q != end; q++) {
-                tex = F5_PTR_GET(q->tex, PrimSortTex);
-                if (tex != NULL && (tex->img_addr + (q->u0 >> 1) + (tex->pitch >> 1) * q->v0) == key) {
+                tex = F5_PTR_GET(q->tex, GfxPrim2dTex);
+                if (tex != NULL && (tex->img.s + (q->u0 >> 1) + (tex->pitch >> 1) * q->v0) == key) {
                     gdl = F5_PTR_ADDR(prim_draw_poly_ft4_rect(F5_PTR(Gfx, gdl), (Spr44 *)q));
                 }
             }
@@ -670,12 +651,12 @@ s32 prim_draw_ft4_batch_sorted(s32 gdl, PrimSortFt4Item *cur, PrimSortFt4Item *e
     g_prim2d_cached_tile_key = 0;
     cur = saved;
     for (q = cur; cur != end; cur++, q = cur) {
-        tex = F5_PTR_GET(cur->tex, PrimSortTex);
+        tex = F5_PTR_GET(cur->tex, GfxPrim2dTex);
         if (tex != NULL && cur->active != 0) {
-            key = tex->img_addr + (cur->u0 >> 1) + (tex->pitch >> 1) * cur->v0;
+            key = tex->img.s + (cur->u0 >> 1) + (tex->pitch >> 1) * cur->v0;
             for (; q != end; q++) {
-                tex = F5_PTR_GET(q->tex, PrimSortTex);
-                if (tex != NULL && (tex->img_addr + (q->u0 >> 1) + (tex->pitch >> 1) * q->v0) == key) {
+                tex = F5_PTR_GET(q->tex, GfxPrim2dTex);
+                if (tex != NULL && (tex->img.s + (q->u0 >> 1) + (tex->pitch >> 1) * q->v0) == key) {
                     gdl = F5_PTR_ADDR(prim_draw_poly_ft4_rect(F5_PTR(Gfx, gdl), (Spr44 *)q));
                 }
             }
@@ -730,7 +711,7 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 override_w, u16 override_h) {
     u16 dst_h;
     f32 sx;
     f32 sy;
-    Tex43988 *tex;
+    GfxPrim2dTex *tex;
 
     g_prim2d_pipe_synced = 0;
     v = spr->v;
@@ -755,7 +736,7 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 override_w, u16 override_h) {
         } else {
             sy = 1.0f;
         }
-        tex = F5_PTR_GET(spr->tex, Tex43988);
+        tex = F5_PTR_GET(spr->tex, GfxPrim2dTex);
         if ((s16)x < 0) {
             if (w <= -(s16)x) {
                 return gdl;
@@ -767,7 +748,7 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 override_w, u16 override_h) {
             u = spr->u;
         }
 
-        if (tex->fmt == PRIM2D_TEX_FMT_CI8) {
+        if (tex->fmt.s == PRIM2D_TEX_FMT_CI8) {
             u_rem = u & 7;
             tile_w = (u_rem + w + 7) & ~7;
             u &= ~7;
@@ -777,7 +758,7 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 override_w, u16 override_h) {
             } else {
                 tile_h = dst_h = h;
             }
-        } else if (tex->fmt == PRIM2D_TEX_FMT_CI4 || (tex->fmt & BYTE_MASK) == PRIM2D_TEX_FMT_IA4) {
+        } else if (tex->fmt.s == PRIM2D_TEX_FMT_CI4 || (tex->fmt.s & BYTE_MASK) == PRIM2D_TEX_FMT_IA4) {
             u_rem = u & BIT_MASK_4;
             tile_w = (u_rem + w + BIT_MASK_4) & ~BIT_MASK_4;
             u &= ~BIT_MASK_4;
@@ -806,7 +787,7 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 override_w, u16 override_h) {
             EMIT(gdl, GBI_CMD_DL, F5_PTR_ADDR(k_prim2d_dl_setup_fast));
         }
 
-        if (g_prim2d_cached_rgba_tag != spr->tag.word || g_prim2d_cached_tex_fmt != tex->fmt) {
+        if (g_prim2d_cached_rgba_tag != spr->tag.word || g_prim2d_cached_tex_fmt != tex->fmt.s) {
             switch (spr->tag.c.mode) {
                 case PRIM2D_BLEND_SOLID_CLAMP:
                     EMIT(gdl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_SOLID_CLAMP);
@@ -841,7 +822,7 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 override_w, u16 override_h) {
                 }
             }
             g_prim2d_cached_rgba_tag = spr->tag.word;
-            g_prim2d_cached_tex_fmt = tex->fmt;
+            g_prim2d_cached_tex_fmt = tex->fmt.s;
         }
 
         for (;;) {
@@ -860,8 +841,8 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 override_w, u16 override_h) {
             }
             y1 = y + dst_h;
 
-            if (tex->fmt == PRIM2D_TEX_FMT_CI8) {
-                u32 addr = tex->img + u + tex->pitch * v;
+            if (tex->fmt.s == PRIM2D_TEX_FMT_CI8) {
+                u32 addr = tex->img.u + u + tex->pitch * v;
                 if (g_prim2d_cached_tile_key != (addr | ((u32)tile_w << 16))) {
                     EMIT(gdl, RDP_CMD_SET_TIMG_CI8 | ((tex->pitch - 1) & RDP_COORD_12BIT_MASK), addr);
                     EMIT(gdl, ((((s32)(tile_w + 7) >> 3) & RDP_TILE_LINE_MASK) << 9) | RDP_CMD_SET_TILE_CI8, RDP_TILE_LOAD_CLAMP_T7);
@@ -882,8 +863,8 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 override_w, u16 override_h) {
                     EMIT(gdl, RDP_CMD_PIPE_SYNC, 0);
                     g_prim2d_cached_tlut_addr = tex->tlut + spr->tlut_off;
                 }
-            } else if (tex->fmt == PRIM2D_TEX_FMT_CI4) {
-                u32 addr = tex->img + ((u32)u >> 1) + (tex->pitch >> 1) * v;
+            } else if (tex->fmt.s == PRIM2D_TEX_FMT_CI4) {
+                u32 addr = tex->img.u + ((u32)u >> 1) + (tex->pitch >> 1) * v;
                 if (g_prim2d_cached_tile_key != (addr | ((u32)tile_w << 16))) {
                     EMIT(gdl, RDP_CMD_SET_TIMG_CI8 | (((tex->pitch >> 1) - 1) & RDP_COORD_12BIT_MASK), addr);
                     EMIT(gdl, ((((s32)(((u32)tile_w >> 1) + 7) >> 3) & RDP_TILE_LINE_MASK) << 9) | RDP_CMD_SET_TILE_CI8, RDP_TILE_LOAD_CLAMP_T7);
@@ -1158,7 +1139,7 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, PrimQuadFt4 *poly, u8 use_zbuf) {
     s16 u0, v0;
     s16 tw, th;
     s16 dx, dy;
-    PrimQuadTex *tex;
+    GfxPrim2dTex *tex;
     f32 scale_y;
     u16 u_rem;
     u16 load_w;
@@ -1201,7 +1182,7 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, PrimQuadFt4 *poly, u8 use_zbuf) {
         u3 = poly->u3;
         v0 = poly->v0;
         v3 = poly->v3;
-        tex = F5_PTR_GET(poly->tex, PrimQuadTex);
+        tex = F5_PTR_GET(poly->tex, GfxPrim2dTex);
         tw = (u0 < u3) ? (u3 - u0) : (u0 - u3);
         if (tw == 0) {
             return dl;
@@ -1224,7 +1205,7 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, PrimQuadFt4 *poly, u8 use_zbuf) {
 
     scale_y = (g_main_screen_scale_y * (f32)dy) / (f32)th;
 
-    if (tex->f_0 == PRIM2D_TEX_FMT_CI8) {
+    if (tex->fmt.u == PRIM2D_TEX_FMT_CI8) {
         u_rem = u0 & 7;
         u0 &= ~7;
         load_w = (tw + (u_rem + BIT_MASK_4)) & ~7;
@@ -1233,7 +1214,7 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, PrimQuadFt4 *poly, u8 use_zbuf) {
         } else {
             strip_h = th;
         }
-    } else if (tex->f_0 == PRIM2D_TEX_FMT_CI4 || (tex->f_0 & BYTE_MASK) == PRIM2D_TEX_FMT_IA4) {
+    } else if (tex->fmt.u == PRIM2D_TEX_FMT_CI4 || (tex->fmt.u & BYTE_MASK) == PRIM2D_TEX_FMT_IA4) {
         u_rem = u0 & BIT_MASK_4;
         u0 &= ~BIT_MASK_4;
         load_w = (tw + (u_rem + BIT_MASK_4)) & ~BIT_MASK_4;
@@ -1278,7 +1259,7 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, PrimQuadFt4 *poly, u8 use_zbuf) {
         }
     }
 
-    if ((u32)g_prim2d_cached_rgba_tag != poly->u.rgba || (u32)g_prim2d_cached_tex_fmt != tex->f_0) {
+    if ((u32)g_prim2d_cached_rgba_tag != poly->u.rgba || (u32)g_prim2d_cached_tex_fmt != tex->fmt.u) {
         GBI(dl, RDP_CMD_PIPE_SYNC, 0);
         switch (poly->u.c.a) {
         case PRIM2D_BLEND_OPAQUE:
@@ -1322,10 +1303,10 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, PrimQuadFt4 *poly, u8 use_zbuf) {
             } else {
                 GBI(dl, RDP_CMD_SET_OTHERMODE_L, RDP_RM_XLU_Z_CMP);
             }
-            if ((tex->f_0 & BYTE_MASK) == PRIM2D_TEX_FMT_IA4) {
-                u32 p = tex->f_18 + poly->f_A;
-                u16 c = *F5_PTR(u16, ((tex->f_0 >> 24) << 1) + p);
-                u32 a = (tex->f_0 >> 16) & BYTE_MASK;
+            if ((tex->fmt.u & BYTE_MASK) == PRIM2D_TEX_FMT_IA4) {
+                u32 p = tex->tlut + poly->f_A;
+                u16 c = *F5_PTR(u16, ((tex->fmt.u >> 24) << 1) + p);
+                u32 a = (tex->fmt.u >> 16) & BYTE_MASK;
                 poly->u.c.r = ((c & RGBA5551_R_MASK) >> 8) + 1;
                 poly->u.c.g = ((c & RGBA5551_G_MASK) >> 3) + 1;
                 poly->u.c.b = ((c & RGBA5551_B_MASK) << 2) + 1;
@@ -1341,7 +1322,7 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, PrimQuadFt4 *poly, u8 use_zbuf) {
             break;
         }
         g_prim2d_cached_rgba_tag = poly->u.rgba;
-        g_prim2d_cached_tex_fmt = tex->f_0;
+        g_prim2d_cached_tex_fmt = tex->fmt.u;
     }
 
     {
@@ -1376,14 +1357,14 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, PrimQuadFt4 *poly, u8 use_zbuf) {
                 py3 = sy3;
             }
 
-            if (tex->f_0 == PRIM2D_TEX_FMT_CI8) {
-                u32 addr = tex->f_14 + u0 + tex->f_4 * v0;
+            if (tex->fmt.u == PRIM2D_TEX_FMT_CI8) {
+                u32 addr = tex->img.u + u0 + tex->pitch * v0;
                 u_shift = (u_rem + addr) & 7;
                 addr &= ~7;
                 if (g_prim2d_cached_tile_key != (addr | ((u32)load_w << 16))) {
                     u32 line = ((((load_w) + 7) >> 3) & RDP_TILE_LINE_MASK) << 9;
                     u32 lrs, lrt, lrt7;
-                    GBI(dl, RDP_CMD_SET_TIMG_CI8 | ((tex->f_4 - 1) & RDP_COORD_12BIT_MASK), addr);
+                    GBI(dl, RDP_CMD_SET_TIMG_CI8 | ((tex->pitch - 1) & RDP_COORD_12BIT_MASK), addr);
                     GBI(dl, RDP_CMD_SET_TILE_CI8 | line, RDP_TILE_LOAD_CLAMP_T7);
                     g_prim2d_cached_tile_key = addr | ((u32)load_w << 16);
                     GBI(dl, RDP_CMD_LOAD_SYNC, 0);
@@ -1396,23 +1377,23 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, PrimQuadFt4 *poly, u8 use_zbuf) {
                     GBI(dl, RDP_CMD_SET_TILE_SIZE,
                         ((((load_w - 1) << 2) & RDP_COORD_12BIT_MASK) << 12) | lrt);
                 }
-                if (g_prim2d_cached_tlut_addr != tex->f_18 + poly->f_A) {
-                    GBI(dl, RDP_CMD_SET_TIMG_RGBA16, tex->f_18 + poly->f_A);
+                if (g_prim2d_cached_tlut_addr != tex->tlut + poly->f_A) {
+                    GBI(dl, RDP_CMD_SET_TIMG_RGBA16, tex->tlut + poly->f_A);
                     GBI(dl, RDP_CMD_TILE_SYNC, 0);
                     GBI(dl, RDP_CMD_SET_TILE_TLUT_256, RDP_TILE_DESC_LOADTILE);
                     GBI(dl, RDP_CMD_LOAD_SYNC, 0);
                     GBI(dl, RDP_CMD_LOAD_TLUT, RDP_LOAD_TLUT_256_T7);
                     GBI(dl, RDP_CMD_PIPE_SYNC, 0);
-                    g_prim2d_cached_tlut_addr = tex->f_18 + poly->f_A;
+                    g_prim2d_cached_tlut_addr = tex->tlut + poly->f_A;
                 }
-            } else if (tex->f_0 == PRIM2D_TEX_FMT_CI4) {
-                u32 addr = tex->f_14 + (u0 >> 1) + (tex->f_4 >> 1) * v0;
+            } else if (tex->fmt.u == PRIM2D_TEX_FMT_CI4) {
+                u32 addr = tex->img.u + (u0 >> 1) + (tex->pitch >> 1) * v0;
                 u_shift = u_rem + ((addr & 7) << 1);
                 addr &= ~7;
                 if (g_prim2d_cached_tile_key != (addr | ((u32)load_w << 16))) {
                     u32 line = (((((load_w >> 1) + 7) >> 3) & RDP_TILE_LINE_MASK) << 9);
                     u32 lrs, lrt, lrt7;
-                    GBI(dl, RDP_CMD_SET_TIMG_CI8 | (((tex->f_4 >> 1) - 1) & RDP_COORD_12BIT_MASK), addr);
+                    GBI(dl, RDP_CMD_SET_TIMG_CI8 | (((tex->pitch >> 1) - 1) & RDP_COORD_12BIT_MASK), addr);
                     GBI(dl, RDP_CMD_SET_TILE_CI8 | line, RDP_TILE_LOAD_CLAMP_T7);
                     g_prim2d_cached_tile_key = addr | ((u32)load_w << 16);
                     GBI(dl, RDP_CMD_LOAD_SYNC, 0);
@@ -1425,17 +1406,17 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, PrimQuadFt4 *poly, u8 use_zbuf) {
                     GBI(dl, RDP_CMD_SET_TILE_SIZE,
                         ((((load_w - 1) << 2) & RDP_COORD_12BIT_MASK) << 12) | lrt);
                 }
-                if (g_prim2d_cached_tlut_addr != tex->f_18 + poly->f_A) {
-                    GBI(dl, RDP_CMD_SET_TIMG_RGBA16, tex->f_18 + poly->f_A);
+                if (g_prim2d_cached_tlut_addr != tex->tlut + poly->f_A) {
+                    GBI(dl, RDP_CMD_SET_TIMG_RGBA16, tex->tlut + poly->f_A);
                     GBI(dl, RDP_CMD_TILE_SYNC, 0);
                     GBI(dl, RDP_CMD_SET_TILE_TLUT_16, RDP_TILE_DESC_LOADTILE);
                     GBI(dl, RDP_CMD_LOAD_SYNC, 0);
                     GBI(dl, RDP_CMD_LOAD_TLUT, RDP_LOAD_TLUT_16_T7);
                     GBI(dl, RDP_CMD_PIPE_SYNC, 0);
-                    g_prim2d_cached_tlut_addr = tex->f_18 + poly->f_A;
+                    g_prim2d_cached_tlut_addr = tex->tlut + poly->f_A;
                 }
-            } else if ((tex->f_0 & BYTE_MASK) == PRIM2D_TEX_FMT_IA4) {
-                u32 raw = tex->f_14 + (u0 >> 1) + (tex->f_4 >> 1) * v0;
+            } else if ((tex->fmt.u & BYTE_MASK) == PRIM2D_TEX_FMT_IA4) {
+                u32 raw = tex->img.u + (u0 >> 1) + (tex->pitch >> 1) * v0;
                 u32 addr;
                 GBI(dl, RDP_CMD_SET_TEXTLUT_NONE, 0);
                 g_prim2d_cached_tlut_addr = (u32)-1;
@@ -1445,7 +1426,7 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, PrimQuadFt4 *poly, u8 use_zbuf) {
                     u32 line = (((((load_w >> 1) + 7) >> 3) & RDP_TILE_LINE_MASK) << 9);
                     u32 lrs, lrt, lrt7;
                     g_prim2d_cached_tile_key = addr | ((u32)load_w << 16);
-                    GBI(dl, RDP_CMD_SET_TIMG_IA8 | (((tex->f_4 >> 1) - 1) & RDP_COORD_12BIT_MASK), addr);
+                    GBI(dl, RDP_CMD_SET_TIMG_IA8 | (((tex->pitch >> 1) - 1) & RDP_COORD_12BIT_MASK), addr);
                     lrs = (((load_w - 1) << 1) & RDP_COORD_12BIT_MASK) << 12;
                     lrt = ((strip_h - 1) << 2) & RDP_COORD_12BIT_MASK;
                     GBI(dl, RDP_CMD_SET_TILE_IA8 | line, RDP_TILE_LOAD_CLAMP_T7);
@@ -1501,7 +1482,7 @@ Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
     u32 w_aligned;
     u16 sx0, sx1, sx2, sx3;
     u16 sy0, sy1, sy2, sy3;
-    Tex46208 *tex;
+    GfxPrim2dTex *tex;
 
     g_prim2d_pipe_synced = 0;
     cur_x = 0;
@@ -1511,7 +1492,7 @@ Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
     } else {
         h = poly->v0 - poly->v3;
     }
-    tex = F5_PTR_GET(poly->tex, Tex46208);
+    tex = F5_PTR_GET(poly->tex, GfxPrim2dTex);
     x0 = poly->x0;
     if (poly->x0 < 0) {
         if (w <= -poly->x0) {
@@ -1602,8 +1583,8 @@ Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
         g_prim2d_cached_rgba_tag = poly->tag.word;
     }
 
-    if (tex->fmt == PRIM2D_TEX_FMT_CI8) {
-        u8 *addr = F5_PTR_GET(tex->img, u8) + (u & ~7) + tex->pitch * poly->v0;
+    if (tex->fmt.s == PRIM2D_TEX_FMT_CI8) {
+        u8 *addr = F5_PTR_GET(tex->img.p, u8) + (u & ~7) + tex->pitch * poly->v0;
         u32 tw = (w_aligned + (u & 7) + 3) & PRIM2D_ALIGN_4_MASK;
         if (g_prim2d_cached_tile_key != (F5_PTR_ADDR(addr) | (tw << 16))) {
             PIPE_SYNC(gdl);
@@ -1629,8 +1610,8 @@ Gfx *prim_draw_poly_gt4_quad(Gfx *gdl, Poly46208 *poly) {
             EMIT(gdl, RDP_CMD_PIPE_SYNC, 0);
             g_prim2d_cached_tlut_addr = tex->tlut + poly->tlut_off;
         }
-    } else if (tex->fmt == PRIM2D_TEX_FMT_CI4) {
-        u8 *addr = F5_PTR_GET(tex->img, u8) + ((u32)(u & ~BIT_MASK_4) >> 1) + (tex->pitch >> 1) * poly->v0;
+    } else if (tex->fmt.s == PRIM2D_TEX_FMT_CI4) {
+        u8 *addr = F5_PTR_GET(tex->img.p, u8) + ((u32)(u & ~BIT_MASK_4) >> 1) + (tex->pitch >> 1) * poly->v0;
         u32 tw = (w_aligned + (u & BIT_MASK_4) + 3) & PRIM2D_ALIGN_4_MASK;
         if (g_prim2d_cached_tile_key != (F5_PTR_ADDR(addr) | (tw << 16))) {
             PIPE_SYNC(gdl);

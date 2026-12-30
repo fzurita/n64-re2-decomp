@@ -77,6 +77,19 @@ typedef union Re2I16 {
     u16 u;
 } Re2I16;
 
+/* 8-bit integer accessed as both signed and unsigned */
+typedef union Re2I8 {
+    s8 s;
+    u8 u;
+} Re2I8;
+
+/* 32-bit word accessed as signed, unsigned, or 32-bit guest pointer cell */
+typedef union Re2Word32 {
+    s32 s;
+    u32 u;
+    F5_PTR_CELL(void) p;
+} Re2Word32;
+
 /*
  * Angel Studios N64 zlib 1.0.4 ROM-streaming inflation context (0x54 bytes).
  * Embeds the standard 0x38-byte zlib 1.0.4 z_stream header followed by the

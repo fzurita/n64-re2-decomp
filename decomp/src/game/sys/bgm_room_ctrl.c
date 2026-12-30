@@ -105,15 +105,6 @@ typedef struct {
     s32 room_dup_ptr;
 } SndEdhBankPtrs;
 typedef struct {
-    u8 state;
-    u8 priority;
-    s16 sfx_id;
-    s16 channel_mode;
-    u8 pad06[0xC];
-    s16 timer;
-    u8 pad14[0x10];
-} SfxChanQueueEntry;
-typedef struct {
     s16 bank_id;
     s16 flags;
     s32 voice_ids[4];
@@ -388,9 +379,9 @@ void bgm_ctrl_clear_non_looping_se(void) {
     }
     for (i = BGM_SFX_CHAN_COUNT; i != 0; ) {
         i--;
-        if (((SfxChanQueueEntry *)g_snd_sfx_chan_queue)[i].channel_mode != 4 || ((SfxChanQueueEntry *)g_snd_sfx_chan_queue)[i].priority != 3) {
-            ((SfxChanQueueEntry *)g_snd_sfx_chan_queue)[i].state = 0;
-            ((SfxChanQueueEntry *)g_snd_sfx_chan_queue)[i].timer = 0;
+        if (((Re2SndChanQueue *)g_snd_sfx_chan_queue)[i].bank_id != 4 || ((Re2SndChanQueue *)g_snd_sfx_chan_queue)[i].sfx_idx != 3) {
+            ((Re2SndChanQueue *)g_snd_sfx_chan_queue)[i].active = 0;
+            ((Re2SndChanQueue *)g_snd_sfx_chan_queue)[i].is_3d = 0;
         }
     }
 }

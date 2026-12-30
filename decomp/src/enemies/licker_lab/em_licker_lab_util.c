@@ -189,14 +189,6 @@ typedef struct {
     s16 pad;
 } LickerBloodVec3s;
 typedef struct {
-    u8 pad0[0x38];
-    u8 world_mtx[0x14];
-    s32 world_x;
-    s32 world_y;
-    s32 world_z;
-    u8 pad58[0x120];
-} LickerRootPart;
-typedef struct {
     u32 r : 8;
     u32 g : 8;
     u32 b : 8;
@@ -597,13 +589,13 @@ enum LickerSenseRangeBand {
 void licker_lab_update_shadow_and_blood(LickerLabUtilActor *actor) {
     LickerBloodVec3s sv;
     Re2ShadowSlot *s0 = F5_PTR_GET(actor->shadow_slot, Re2ShadowSlot);
-    LickerRootPart *s2 = F5_PTR_GET(actor->parts, LickerRootPart);
+    Re2PartsWork *s2 = F5_PTR_GET(actor->parts, Re2PartsWork);
     s32 d;
 
     re2_memset(&sv, 0, sizeof(LickerBloodVec3s));
     switch (actor->blood_pool_state) {
     case LICKER_BLOOD_SHADOW_SCALE:
-        d = LICKER_SHADOW_MAX_HEIGHT - (actor->floor_y - s2->world_y);
+        d = LICKER_SHADOW_MAX_HEIGHT - (actor->floor_y - s2->world_y.w);
         if (d < 0) {
             d = 0;
         }
@@ -611,7 +603,7 @@ void licker_lab_update_shadow_and_blood(LickerLabUtilActor *actor) {
         s0->radius_z = (actor->shadow_base_z * d) / LICKER_SHADOW_MAX_HEIGHT;
         break;
     case LICKER_BLOOD_POOL_INIT:
-        F5_PTR_SET(s0->follow_pos, void, &s2[2].world_x);
+        F5_PTR_SET(s0->follow_pos, void, &s2[2].world_x.w);
         actor->blood_grow_timer = 0;
         actor->flags |= LICKER_BE_FLG_BLOOD_POOL;
         actor->blood_pool_state++;

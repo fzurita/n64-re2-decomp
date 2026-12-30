@@ -98,10 +98,6 @@ typedef struct {
     u8 pad1[0x234 - 0x29];
     F5_PTR_CELL(void) parts_ptr;
 } MirrorRenderActor;
-typedef struct MirrorReflectRdtHeader {
-    u8 pad_0[0x24];
-    F5_PTR_CELL(u8) cam_cuts;
-} MirrorReflectRdtHeader;
 typedef struct {
     u8 pad0[0x24];
     s32 cam_cuts_addr;
@@ -262,7 +258,7 @@ void mirror_render_actor(MirrorRenderActor *actor) {
     s32 pad[24];
     (void)pad;
 
-    if (((Re2GameState *)g_game_state)->mirror_axis == MIRROR_AXIS_Y || mirror_is_point_visible(F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, MirrorReflectRdtHeader)->cam_cuts, u8) + (((Re2GameState *)g_game_state)->cam_id << 5), ((Re2GameState *)g_game_state)->mirror_axis, &actor->pos_x)) {
+    if (((Re2GameState *)g_game_state)->mirror_axis == MIRROR_AXIS_Y || mirror_is_point_visible(F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->cam_list, u8) + (((Re2GameState *)g_game_state)->cam_id << 5), ((Re2GameState *)g_game_state)->mirror_axis, &actor->pos_x)) {
         mirror_cull_actor_parts((Re2Actor *)actor);
         g_t64rq_cur_draw_flags |= MIRROR_DRAW_FLAG_ACTIVE;
         skelanim_render_actor(actor, F5_PTR_GET(actor->parts_ptr, void), actor->actor_flags, &actor->pos_x);
@@ -274,7 +270,7 @@ void mirror_cull_actor_parts(Re2Actor *actor) {
     Re2PartsWork *p = F5_PTR_GET(actor->parts, Re2PartsWork);
     s32 count = actor->part_count;
     u8 axis = ((Re2GameState *)g_game_state)->mirror_axis;
-    u8 *base = F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, MirrorReflectRdtHeader)->cam_cuts, u8) + (((Re2GameState *)g_game_state)->cam_id << 5);
+    u8 *base = F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->cam_list, u8) + (((Re2GameState *)g_game_state)->cam_id << 5);
 
     do {
         if (p->flags & MIRROR_PART_FLAG_CULLABLE) {

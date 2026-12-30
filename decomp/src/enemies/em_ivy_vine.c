@@ -216,11 +216,6 @@ typedef struct {
 typedef struct {
     s16 x, y, z, pad;
 } SVECTOR;
-typedef struct {
-    u8 pad[0x38];
-    u8 world_mtx_base;
-    u8 pad2[0x13F];
-} IvyVineDiePart;
 typedef struct IvyVineExecWork IvyVineExecWork;
 struct IvyVineExecWork {
     u32 active_flags;
@@ -762,7 +757,7 @@ void ivy_vine_die(IvyVineExecWork *actor) {
 
 void ivy_vine_die_retract(Re2Actor *actor) {
     SVECTOR vec;
-    void *ptr = &F5_PTR_GET(actor->parts, IvyVineDiePart)[k_ivy_vine_segment_part_ids[(actor->status_flags & 1) * 7]].world_mtx_base;
+    void *ptr = &F5_PTR_GET(actor->parts, Re2PartsWork)[k_ivy_vine_segment_part_ids[(actor->status_flags & 1) * 7]].world_mtx[0];
 
     vec.x = 0;
     vec.y = 0;

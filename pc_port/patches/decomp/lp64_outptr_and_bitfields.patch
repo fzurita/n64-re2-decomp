@@ -8,10 +8,10 @@
 -typedef struct { u8 pad0[4]; u16 hdr_c; u8 pad6[2]; u16 hdr_e; u16 hdr_f; } KinRootSampleFrame;
 +typedef struct { u16 hdr_b; u16 hdr_a; u16 hdr_d; u16 hdr_c; } KinRootSampleIn;
 +typedef struct { u8 pad0[6]; u16 hdr_c; u16 hdr_f; u16 hdr_e; } KinRootSampleFrame;
- typedef struct { u8 pad0[0x1E8]; u8 move_no; u8 move_cnt; } KinRootSamplePlayer;
  typedef struct {
      u8 pad0[0x1E0];
-@@ -264,24 +264,24 @@
+     s16 spd_x;
+@@ -263,24 +263,24 @@
      s16 root_prev_z;
  } KinRootDeltaActor;
  typedef struct {
@@ -41,7 +41,7 @@
          } h;
      } rng_seed;
  } KinGameStateRand;
-@@ -1177,7 +1177,7 @@
+@@ -1176,7 +1176,7 @@
      {
          u32 off1 = idx * 4;
          mul = stride * (*(u32 *)(base + off1) & ANIM_FRAME_IDX_MASK);
@@ -50,7 +50,7 @@
          frame = (KinRootDeltaFrame *)((u8 *)frame + mul * 4);
      }
      x = frame->hdr_c;
-@@ -1195,7 +1195,7 @@
+@@ -1194,7 +1194,7 @@
              actor->root_prev_z = z;
              off2 = actor->move_no * 4;
              mul = stride * (*(u32 *)(anim_tbl + ((KinRootDeltaHdr *)(anim_tbl + off2))->off) & ANIM_FRAME_IDX_MASK);
@@ -59,7 +59,7 @@
              frame = (KinRootDeltaFrame *)((u8 *)frame + mul * 4);
              actor->root_prev.xy.x += frame->hdr_c;
              actor->root_prev.xy.y += frame->hdr_f;
-@@ -1318,7 +1318,7 @@
+@@ -1317,7 +1317,7 @@
      }
  }
  
@@ -68,7 +68,7 @@
  
      ShadowAllocSlot *slot;
      s32 rem;
-@@ -1331,16 +1331,16 @@
+@@ -1330,16 +1330,16 @@
              rem -= 1;
              slot++;
              if (rem == 0) {
@@ -195,15 +195,15 @@
  } PlayerAimWork;
 --- a/menus/title/title_menus.c
 +++ b/menus/title/title_menus.c
-@@ -242,7 +242,7 @@
-     u8 pad2[0x8];
-     u32 pad_trg;
-     u8 pad3[0x19A3C - 0x1826C];
--    union { u32 w; struct { u32 hi:28; u32 b3:1; u32 b21:2; u32 b0:1; } b; } sys_flags;
-+    union { u32 w; struct { u32 b0:1; u32 b21:2; u32 b3:1; u32 hi:28; } b; } sys_flags;
-     u8 pad4[0x21962 - 0x19A40];
-     u8 opt_flags;
- } TitleExtraLoopGameView;
+@@ -154,7 +154,7 @@
+ 
+ typedef union {
+     u32 w;
+-    struct { u32 hi:28; u32 b3:1; u32 b21:2; u32 b0:1; } b;
++    struct { u32 b0:1; u32 b21:2; u32 b3:1; u32 hi:28; } b;
+ } TitleSysFlagsBits;
+ 
+ typedef struct {
 --- a/engine/asset_tag_lut.c
 +++ b/engine/asset_tag_lut.c
 @@ -7,8 +7,8 @@
@@ -234,9 +234,9 @@
      u8 pad0[0x19A78];
 --- a/enemies/licker_lab/em_licker_lab_util.c
 +++ b/enemies/licker_lab/em_licker_lab_util.c
-@@ -197,10 +197,10 @@
-     u8 pad58[0x120];
- } LickerRootPart;
+@@ -189,10 +189,10 @@
+     s16 pad;
+ } LickerBloodVec3s;
  typedef struct {
 +    u32 a : 8;
 +    u32 b : 8;

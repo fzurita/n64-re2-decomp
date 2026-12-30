@@ -107,11 +107,6 @@ typedef struct {
     s16 pos[3][3];    /* 0x10..0x21 */
     u16 rad[3];       /* 0x22..0x27 */
 } LightRoom;
-typedef struct CameraLightUtilRdtHeader {
-    u8 pad_0[0x28];
-    F5_PTR_CELL(void) cam_zones;
-    F5_PTR_CELL(void) lights;
-} CameraLightUtilRdtHeader;
 typedef struct {
     u8 col1[4];       /* 0x00 */
     u8 col2[4];       /* 0x04 */
@@ -612,7 +607,7 @@ void camutil_calc_actor_lights(LightOut *out_lights, VECTOR *actor_pos) {
     s32 i, j, k;
     s32 cnt;
 
-    lr = &F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, CameraLightUtilRdtHeader)->lights, LightRoom)[((Re2GameState *)g_game_state)->cam_id];
+    lr = &F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->light_cuts, LightRoom)[((Re2GameState *)g_game_state)->cam_id];
     cnt = 0;
 
     i = 0;
@@ -852,7 +847,7 @@ void camutil_switch_camera_cut(s32 cam_id) {
 void *camutil_find_zone_list_for_cam(s32 cam_id) {
     u8 *zone_ptr;
 
-    zone_ptr = (u8 *)F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, CameraLightUtilRdtHeader)->cam_zones, void);
+    zone_ptr = (u8 *)F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->cam_switches, void);
     while (zone_ptr[2] != cam_id) {
         zone_ptr += CAM_ZONE_ENTRY_SIZE;
     }

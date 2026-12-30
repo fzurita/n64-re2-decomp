@@ -395,10 +395,108 @@ typedef struct {
 typedef struct {
     u32 be_flag;
 } OtherWork;
-typedef struct {
-    u8 pad0[0x2B8];
-    F5_PTR_CELL(OtherWork) enemies[1];
-} PlayerArea;
+typedef struct AlligatorMainActor {
+    Re2Word32 be_flag;
+    Re2RoutineState routine;
+    u8 pad_8[0x20];
+    s32 pos_x;
+    s32 pos_y;
+    s32 pos_z;
+    u8 pad_34[0x32];
+    Re2I16 rot_y;
+    u8 pad_68[0xc4];
+    s16 col0_ofs_x;
+    s16 col0_ofs_y;
+    s16 col0_ofs_z;
+    s16 col0_rad_x;
+    s16 col0_rad_y;
+    s16 col0_rad_z;
+    s16 col0_flags_a;
+    s16 col0_flags_b;
+    u8 pad_13c[0x10];
+    s16 col1_ofs_x;
+    s16 col1_ofs_y;
+    s16 col1_ofs_z;
+    s16 col1_rad_x;
+    s16 col1_rad_y;
+    s16 col1_rad_z;
+    s16 col1_flags_a;
+    s16 col1_flags_b;
+    u8 pad_15c[0x10];
+    s16 col2_ofs_x;
+    s16 col2_ofs_y;
+    s16 col2_ofs_z;
+    s16 col2_rad_x;
+    s16 col2_rad_y;
+    s16 col2_rad_z;
+    s16 col2_flags_a;
+    s16 col2_flags_b;
+    u8 pad_17c[0x10];
+    s16 col3_ofs_x;
+    s16 col3_ofs_y;
+    s16 col3_ofs_z;
+    s16 col3_rad_x;
+    s16 col3_rad_y;
+    s16 col3_rad_z;
+    s16 col3_flags_a;
+    s16 col3_flags_b;
+    u8 pad_19c[0xe];
+    u16 status_flags;
+    u8 pad_1ac[0x34];
+    s16 vel_x;
+    u8 pad_1e2[0x6];
+    Re2RoutineState anim_state;
+    u8 pad_1ec[0x6];
+    s16 hp;
+    s16 saved_yaw;
+    s16 canister_timer;
+    u8 pad_1f8[0xf];
+    s8 sub_timer;
+    u8 shadow_work[28];
+    s32 pl_save_x;
+    s32 pl_save_z;
+    u8 pad_22c[0x8];
+    Re2Word32 parts;
+    u8 pad_238[0x1c];
+    F5_PTR_CELL(s32) hit_col_ptr;
+    u8 pad_258[0x4];
+    Re2I8 grapple_flag;
+    s8 hit_zone;
+    u8 pad_25e[0x6];
+    s16 dmg_scale_a;
+    u8 pad_266[0x2];
+    s16 dmg_scale_b;
+    u8 pad_26a[0x2];
+    s16 dmg_scale_c;
+    u8 pad_26e[0x1];
+    u8 invuln_flags;
+    s16 boss_flags;
+    u8 pad_272[0x12];
+    s32 chase_dist;
+    u8 pad_288[0x2];
+    s16 chase_yaw;
+    u8 pad_28c[0x28];
+    Re2I16 gator_flags;
+    s8 gator_phase;
+    F5_PTR_CELL(void) enemies[1];
+    s32 saved_routine_word;
+    s8 jaw_state;
+    s8 retreat_step;
+    Re2I8 canister_state;
+    s8 sub_step;
+    Re2I16 jaw_angle;
+    Re2I16 jaw_target;
+    s8 bite_cooldown;
+    s8 blast_step;
+    s8 sfx_flag;
+    s8 aux_b;
+    s8 aux_c;
+    s8 aux_d;
+    u8 pad_2ce[0x1];
+    s8 aux_f;
+    s32 state_cb;
+    s8 anim_done_flag;
+} AlligatorMainActor;
 typedef struct {
     u32 be_flag;
     s32 routine;
@@ -693,26 +791,6 @@ typedef struct {
     s8 blast_step;
 } AlligatorBlastActor;
 typedef struct {
-    u8 pad0[0x6];
-    u8 r_no_2;
-    u8 pad7[0x21];
-    s32 pos_x;
-    s32 pos_y;
-    s32 pos_z;
-    u8 pad34[0x32];
-    u16 rot_y;
-    u8 pad68[0x142];
-    u16 status_flags;
-    u8 pad1AC[0x5B];
-    s8 sub_timer;
-    u8 pad208[0x67];
-    u8 invuln_flags;
-    u8 pad270[0x44];
-    u16 gator_flags;
-    u8 pad2B6[0xB];
-    s8 retreat_step;
-} AlligatorRetreatActor;
-typedef struct {
     u8 pad0[0x4];
     union {
         u32 w;
@@ -990,7 +1068,7 @@ void alligator_update(Work15 *work) {
         }
         F5_FPTR_GET(k_alligator_main_state_tbl[work->routine], k_alligator_main_state_tbl_PcFn)(work, work->anim_table, work->anim_data);
         em_util_reset_anim_on_state(work, work->saved_routine_word);
-        F5_PTR_SET(work->target_actor, void, (PlayerArea *)g_player_actor);
+        F5_PTR_SET(work->target_actor, void, (AlligatorMainActor *)g_player_actor);
         work->saved_routine_word = ((Work15Hdr *)work)->routine_word;
         pos.vx = parts->jaw_lower_vec.vx;
         pos.vy = parts->jaw_lower_vec.vy;
@@ -1010,7 +1088,7 @@ void alligator_update(Work15 *work) {
         work->be_flag &= ~GATOR_BE_FLAG_JAW_COL;
         F5_PTR_SET(work->model_data, void, &k_gte_identity_mtx);
         work->actor_idx = INVALID_IDX_U8;
-        for (p = ((PlayerArea *)g_player_actor)->enemies; p != F5_PTR_GET(((Re2GameState *)g_game_state)->enemy_list_end, F5_PTR_CELL(OtherWork)); p++) {
+        for (p = ((AlligatorMainActor *)g_player_actor)->enemies; p != F5_PTR_GET(((Re2GameState *)g_game_state)->enemy_list_end, F5_PTR_CELL(OtherWork)); p++) {
             OtherWork *ow = F5_PTR_GET(*p, OtherWork);
             if ((OtherWork *)work != ow && (ow->be_flag & 1)) {
                 col_actor_vs_actor(ow, work);
@@ -1915,16 +1993,16 @@ void alligator_die_canister_blast(AlligatorBlastActor *work) {
     }
 }
 
-void alligator_retreat_cutscene(AlligatorRetreatActor *work) {
-    switch (work->r_no_2) {
+void alligator_retreat_cutscene(AlligatorMainActor *work) {
+    switch (work->routine.bytes.routine_2) {
     case ALLIGATOR_RETREAT_INIT:
         ((Re2GameState *)g_game_state)->status_flg |= GATOR_GAME_FLAG_EVENT_LOCK;
         g_pad_rumble_stop_req = 1;
         ((Re2GameState *)g_game_state)->scenario_flags |= GATOR_ROOM_FLAG_CUTSCENE;
         ((Re2GameState *)g_game_state)->status_flg |= GATOR_GAME_FLAG_NO_PAUSE;
         work->invuln_flags |= GATOR_INVULN_LOCK_BIT;
-        work->gator_flags |= 2;
-        work->r_no_2++;
+        work->gator_flags.u |= 2;
+        work->routine.bytes.routine_2++;
         break;
     case ALLIGATOR_RETREAT_SETUP_CAM:
         if (((Re2GameState *)g_game_state)->status_flg & GATOR_GAME_FLAG_CAM_FADE) {
@@ -1936,25 +2014,25 @@ void alligator_retreat_cutscene(AlligatorRetreatActor *work) {
         if (work->retreat_step != 0) {
             work->pos_x = GATOR_CUTSCENE_POS_X;
             work->pos_z = GATOR_CUTSCENE_POS_Z;
-            work->rot_y = ANGLE_270;
+            work->rot_y.u = ANGLE_270;
         } else {
-            work->rot_y -= ANGLE_90;
+            work->rot_y.u -= ANGLE_90;
         }
-        work->r_no_2++;
+        work->routine.bytes.routine_2++;
     case ALLIGATOR_RETREAT_TURN_AWAY:
         if (em_util_step_anim_move_xz(work, 7, 0, 0) != 0) {
             work->sub_timer = 0;
-            work->r_no_2++;
+            work->routine.bytes.routine_2++;
             sndmgr_queue_sfx_3d(GATOR_SFX_RETREAT_SPLASH, &work->pos_x);
         }
         break;
     case ALLIGATOR_RETREAT_CRAWL_OUT:
         work->sub_timer += em_util_step_anim_move_xz(work, 1, 7, 0);
         if (work->sub_timer == 4) {
-            work->gator_flags |= 8;
+            work->gator_flags.u |= 8;
         }
         if (work->sub_timer == 5) {
-            work->r_no_2++;
+            work->routine.bytes.routine_2++;
             camutil_switch_camera_cut(8);
             g_cam_cut_pending_flag[0] = 1;
             ((Re2GameState *)g_game_state)->status_flg &= ~GATOR_GAME_FLAG_NO_PAUSE;

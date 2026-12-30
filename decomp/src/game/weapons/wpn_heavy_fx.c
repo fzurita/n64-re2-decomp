@@ -286,12 +286,6 @@ typedef struct {
     s16 y;
     s16 z;
 } Vec3s;
-typedef struct {
-    u8 pad00[0x4C];
-    s32 world_x;
-    s32 world_y;
-    u8 pad54[0x124];
-} Part;
 typedef struct WpnTargetActor WpnTargetActor;
 struct WpnTargetActor {
     s32 be_flag;
@@ -308,7 +302,7 @@ struct WpnTargetActor {
     u8 pad1AC[0x46];
     s16 target_hp;
     u8 pad1F4[0x40];
-    F5_PTR_CELL(Part) parts_ptr;
+    F5_PTR_CELL(Re2PartsWork) parts_ptr;
     u8 pad238[0x18];
     F5_PTR_CELL(WpnTargetActor) lock_target;
     u8 pad254[0x9];
@@ -861,11 +855,11 @@ void wpn_select_next_target(WpnTargetActor *actor) {
         if (e->be_flag & 1) {
             s32 ok;
             target_pos[0] = e->center_x;
-            target_pos[1] = F5_PTR_GET(e->parts_ptr, Part)[actor->aim_part_idx].world_y;
+            target_pos[1] = F5_PTR_GET(e->parts_ptr, Re2PartsWork)[actor->aim_part_idx].world_y.w;
             target_pos[2] = e->center_z;
             ok = 0;
             if (e->target_hp >= 0 && actor_calc_turn_step_xz(actor, e->pos_x, e->pos_z, ANGLE_90) == 0) {
-                ok = (sca_raycast_los(&F5_PTR_GET(actor->parts_ptr, Part)[actor->aim_part_idx].world_x, target_pos, WPN_TARGET_LOS_RADIUS, 1) == 0);
+                ok = (sca_raycast_los(&F5_PTR_GET(actor->parts_ptr, Re2PartsWork)[actor->aim_part_idx].world_x.w, target_pos, WPN_TARGET_LOS_RADIUS, 1) == 0);
             }
             if (ok != 0 && !(e->wpn_flags & WPN_TARGET_IGNORE_MASK)) {
                 prev = best;

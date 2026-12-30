@@ -551,19 +551,6 @@ typedef struct {
     u32 color;
 } EmbryoDissolveShadow;
 typedef struct {
-    u8 pad00[5];
-    u8 sub_state;
-    u8 pad06[0x1E2];
-    s32 anim_state;
-    u8 pad1EC[6];
-    s16 life;
-    s16 timer_a;
-    u8 pad1F6[0x12];
-    F5_PTR_CELL(EmbryoDissolveShadow) shadow_slot;
-    u8 pad20C[0x28];
-    F5_PTR_CELL(Re2PartsWork) parts;
-} EmbryoDissolveWork;
-typedef struct {
     u32 flags;
     u8 pad04[0x34];
     u8 world_mtx[0xF8];
@@ -624,7 +611,7 @@ extern void pad_rumble_add_ramp(s32, s32, s32, s32);
 extern s32 pl_apply_damage(s32, s32);
 extern s32 actor_calc_turn_step_xz(void *, s32, s32, s32);
 extern void gte_rot_matrix_yxz(SVECTOR *, MATRIX *);
-extern void em_mgr_free_enemy(EmbryoDissolveWork *);
+extern void em_mgr_free_enemy(Re2Actor *);
 extern void mirror_post_pass_noop(void);
 extern void sndmgr_queue_sfx_3d(s32, s32 *);
 s32 g_embryo_read_struggle_input(void);
@@ -1355,21 +1342,21 @@ void g_embryo_state4_noop(void) {
 
 }
 
-void g_embryo_dead_dissolve(EmbryoDissolveWork *work, s32 anim_bank_a, s32 anim_bank_b) {
+void g_embryo_dead_dissolve(Re2Actor *work, s32 anim_bank_a, s32 anim_bank_b) {
     s32 pad[2];
     EmbryoDissolveShadow *sub = F5_PTR_GET(work->shadow_slot, EmbryoDissolveShadow);
     Re2PartsWork *p;
     s32 i;
 
-    switch (work->sub_state) {
+    switch (work->routine.bytes.routine_1) {
     case EMBRYO_DISSOLVE_INIT:
-        work->life = -1;
-        work->sub_state = EMBRYO_DISSOLVE_FADE;
-        work->anim_state = EMBRYO_ANIM_SPLAT_BASE;
-        work->timer_a = 0;
+        work->hp = -1;
+        work->routine.bytes.routine_1 = EMBRYO_DISSOLVE_FADE;
+        work->anim_state.s_word = EMBRYO_ANIM_SPLAT_BASE;
+        work->timer = 0;
         skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), EMBRYO_SKEL_SPEED_SLOW);
     case EMBRYO_DISSOLVE_FADE:
-        if (++work->timer_a == EMBRYO_DISSOLVE_START_TICK) {
+        if (++work->timer == EMBRYO_DISSOLVE_START_TICK) {
             i = EMBRYO_KILL_PART_COUNT;
             p = F5_PTR_GET(work->parts, Re2PartsWork);
             do {
@@ -1384,7 +1371,7 @@ void g_embryo_dead_dissolve(EmbryoDissolveWork *work, s32 anim_bank_a, s32 anim_
                 i--;
             } while (i != 0);
         }
-        if (work->timer_a >= EMBRYO_DISSOLVE_START_TICK) {
+        if (work->timer >= EMBRYO_DISSOLVE_START_TICK) {
             p = F5_PTR_GET(work->parts, Re2PartsWork);
             i = EMBRYO_KILL_PART_COUNT;
             if ((u8)p->tint_color != 0) {
@@ -1406,7 +1393,7 @@ void g_embryo_dead_dissolve(EmbryoDissolveWork *work, s32 anim_bank_a, s32 anim_
         }
         p = F5_PTR_GET(work->parts, Re2PartsWork);
         if ((p->tint_color & EMBRYO_DISSOLVE_TINT_RGB_MASK) == 0) {
-            work->sub_state = EMBRYO_DISSOLVE_FREE;
+            work->routine.bytes.routine_1 = EMBRYO_DISSOLVE_FREE;
         }
         if (sub->color & EMBRYO_DISSOLVE_SHADOW_R_MASK) {
             sub->color -= EMBRYO_DISSOLVE_SHADOW_R_DEC;

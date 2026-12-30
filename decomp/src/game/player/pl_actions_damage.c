@@ -644,10 +644,6 @@ typedef struct {
     u8 pad1C[4];
 } CamEntry;
 typedef struct {
-    u8 pad0[0x24];
-    F5_PTR_CELL(CamEntry) cam_table;
-} StageInfo;
-typedef struct {
     u8 pad0[0x38];
     MATRIX world_mtx;
 } WeaponMat;
@@ -1644,7 +1640,7 @@ void pl_check_muzzle_screen_flash(Re2Actor *player, WeaponMat *wpn_mat) {
         return;
     }
 
-    cam = &F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, StageInfo)->cam_table, CamEntry)[((Re2GameState *)g_game_state)->cam_id];
+    cam = &F5_PTR_GET(F5_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->cam_list, CamEntry)[((Re2GameState *)g_game_state)->cam_id];
     v50.vx = cam->routine_word.l - wpn_mat->world_mtx.t[0];
     v50.vy = cam->actor_id.l - wpn_mat->world_mtx.t[1];
     v50.vz = cam->cam_eye_z.l - wpn_mat->world_mtx.t[2];

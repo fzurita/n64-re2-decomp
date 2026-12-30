@@ -32,10 +32,12 @@
 #define ESP_QUAD_POOL_SLOT_COUNT    0x300
 #define ESP_PACKED_HALFWORD_SHIFT   16
 
-typedef struct {
-    u8 pad[0x7800];
+typedef struct EspRendererEsprndQuadPoolBuf {
+    u8 pad_0[0x22];
+    s16 active_flag;
+    u8 pad_24[0x77dc];
     F5_PTR_CELL(void) ptr;
-} EspQuadPoolHeader;
+} EspRendererEsprndQuadPoolBuf;
 typedef struct {
     u8 pad0[0x24];
     F5_PTR_CELL(u8) cam_cuts;
@@ -83,10 +85,6 @@ typedef struct {
     F5_PTR_CELL(EspSpriteFrameInfo) frame_info_tbl;
     u8 pad74[8];
 } EspWorkSlot;
-typedef struct {
-    u8 pad0[0x7800];
-    F5_PTR_CELL(void) write_cursor;
-} EspQuadPoolBuf;
 typedef struct {
     u8 pad_0[3];
     u8 clut_code;
@@ -197,7 +195,7 @@ void esprnd_render_if_enabled(void) {
 }
 
 void esprnd_reset_quad_cursor(void) {
-    F5_PTR_SET(((EspQuadPoolHeader *)g_esprnd_quad_pool_buf)->ptr, void, g_esprnd_quad_pool_buf);
+    F5_PTR_SET(((EspRendererEsprndQuadPoolBuf *)g_esprnd_quad_pool_buf)->ptr, void, g_esprnd_quad_pool_buf);
 }
 
 s32 esprnd_build_all_effects(void) {
@@ -329,7 +327,7 @@ loop:
     if (p != g_esp_slot_pool) {
         goto loop;
     }
-    F5_PTR_SET(((EspQuadPoolBuf *)g_esprnd_quad_pool_buf)->write_cursor, void, dst);
+    F5_PTR_SET(((EspRendererEsprndQuadPoolBuf *)g_esprnd_quad_pool_buf)->ptr, void, dst);
     ((Re2GameState *)g_game_state)->ot_cur = prim_draw_ft4_batch_sorted(((Re2GameState *)g_game_state)->ot_cur, g_esprnd_quad_pool_buf, dst);
     return ((Re2GameState *)g_game_state)->ot_cur;
 }

@@ -248,10 +248,6 @@ typedef struct {
     s16 brightness;
 } RoomLightData;
 typedef struct {
-    u8 pad0[0x2C];
-    F5_PTR_CELL(RoomLightData) lights;
-} RdtHeaderLightView;
-typedef struct {
     u8 pad0;
     u8 muzzle_flags;
     u8 flash_frame;
@@ -264,10 +260,6 @@ typedef struct {
     s32 light_y;
     s32 light_z;
 } GameloopMuzzleLightCtrl;
-typedef struct {
-    u8 pad[0x2C];
-    F5_PTR_CELL(u8) lights_raw;
-} RdtHeaderRestoreView;
 
 extern u32 g_boot_build_version_str;
 extern s32 g_debug_hud_enable;
@@ -912,7 +904,7 @@ void gameloop_apply_muzzle_light(void) {
     RoomLightData *lt;
     GameloopMuzzleLightCtrl *p;
 
-    lt = &F5_PTR_GET(F5_PTR_GET(((Re2GameState *)&g_game_state)->rdt_hdr, RdtHeaderLightView)->lights, RoomLightData)[((Re2GameState *)&g_game_state)->cam_id];
+    lt = &F5_PTR_GET(F5_PTR_GET(((Re2GameState *)&g_game_state)->rdt_hdr, Re2RdtHeader)->light_cuts, RoomLightData)[((Re2GameState *)&g_game_state)->cam_id];
     camutil_byte_copy(g_gameloop_saved_room_light, lt, GAMELOOP_ROOM_LIGHT_SIZE);
     p = (GameloopMuzzleLightCtrl *)(g_gameloop_saved_room_light - 8);
     lt->light_type = 0;
@@ -954,7 +946,7 @@ void gameloop_apply_muzzle_light(void) {
 
 void gameloop_restore_room_light(void) {
     u8 *p;
-    camutil_byte_copy(F5_PTR_GET(F5_PTR_GET(((Re2GameState *)&g_game_state)->rdt_hdr, RdtHeaderRestoreView)->lights_raw, u8) + ((Re2GameState *)&g_game_state)->cam_id * GAMELOOP_ROOM_LIGHT_SIZE, g_gameloop_saved_room_light, GAMELOOP_ROOM_LIGHT_SIZE);
+    camutil_byte_copy(F5_PTR_GET(F5_PTR_GET(((Re2GameState *)&g_game_state)->rdt_hdr, Re2RdtHeader)->light_cuts, u8) + ((Re2GameState *)&g_game_state)->cam_id * GAMELOOP_ROOM_LIGHT_SIZE, g_gameloop_saved_room_light, GAMELOOP_ROOM_LIGHT_SIZE);
     p = g_gameloop_saved_room_light - 8;
     if (p[2] >= 2) {
         p[1] = 0;

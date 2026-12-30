@@ -34,10 +34,6 @@ typedef enum EventEntSubStep {
 } EventEntSubStep;
 
 
-typedef struct {
-    u8 pad_00[0xE];
-    s8 alpha_flag;
-} EventEntShadow;
 
 
 typedef struct {
@@ -68,7 +64,7 @@ typedef struct {
         } bytes;
     } anim;
     u8 pad_1EC[0x1C];
-    F5_PTR_CELL(EventEntShadow) shadow;
+    F5_PTR_CELL(Re2ShadowSlot) shadow;
     u8 pad_20C[0xC];
     s32 anim_data;
     u8 pad_21C[0x18];
@@ -107,7 +103,7 @@ s32 event_ent_init(EventEntActor *actor) {
     actor->shadow_mode = 0;
     actor->col_layer_mask = 0;
     shadow_alloc_slot(&actor->shadow, 0, 0, 0, &actor->pos_x);
-    F5_PTR_GET(actor->shadow, EventEntShadow)->alpha_flag = 0;
+    F5_PTR_GET(actor->shadow, Re2ShadowSlot)->active = 0;
     flags = actor->flags | EVENT_ENT_INIT_FLAGS;
     actor->flags = flags;
     actor->attr_flags |= EVENT_ENT_ATTR_ACTIVE;

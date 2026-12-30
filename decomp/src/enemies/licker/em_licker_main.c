@@ -95,10 +95,6 @@ typedef struct {
     s16 vx, vy, vz, pad;
 } SVECTOR;
 typedef struct {
-    u8 pad00[0x66];
-    s16 yaw;
-} Player;
-typedef struct {
     u8 pad00[4];
     union {
         s32 word;
@@ -344,7 +340,7 @@ void licker_state_ceiling_ambush(LickerAmbushActor *actor, s32 anim_hdr, s32 ani
             SVECTOR sv = k_licker_ceiling_drop_vec;
             actor->pos_y += LICKER_DROP_Y_OFFSET;
             camutil_rotate_vec_y_mtx(actor->yaw, F5_PTR(void, actor->local_mtx), &sv, &sv);
-            F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, Player)->yaw = (actor_atan2_xz(0, 0, sv.vx, sv.vz) + ANGLE_22_5) & ANGLE_270;
+            F5_PTR_GET(((Re2GameState *)g_game_state)->cur_actor_ptr, Re2Actor)->rot_y.s = (actor_atan2_xz(0, 0, sv.vx, sv.vz) + ANGLE_22_5) & ANGLE_270;
             em_util_reset_local_rot_mtx(actor);
             actor->state.parts.sub_state++;
         }
@@ -445,33 +441,6 @@ void licker_update(LickerUpdateActor *actor) {
     col_update_actor_cylinders(actor, &v1);
 }
 
-typedef struct {
-    s32 flags;
-    u8 pad04[4];
-    u8 local_mtx[0x14];
-    s32 trans_x;
-    s32 trans_y;
-    s32 trans_z;
-    u8 pad28[0x10];
-    u8 world_mtx[0x14];
-    s32 pos_x;
-    s32 pos_y;
-    s32 pos_z;
-    s16 rot_x;
-    s16 rot_y;
-    s16 rot_z;
-    u8 pad5E[6];
-    F5_PTR_CELL(void) parent_mtx;
-    u8 pad68[0xC4];
-    F5_PTR_CELL(void) parent_part;
-    s16 hb_x;
-    s16 hb_y;
-    s16 hb_z;
-    s16 hb_w;
-    s16 hb_h;
-    s16 hb_d;
-    u8 pad13C[0x3C];
-} LickerModelPart;
 
 typedef struct {
     u32 flags;
@@ -506,7 +475,7 @@ typedef struct {
     u8 wall_dir;
     F5_PTR_CELL(s16) shadow_slot;
     u8 pad20C[0x28];
-    F5_PTR_CELL(LickerModelPart) parts;
+    F5_PTR_CELL(Re2PartsWork) parts;
     u8 pad238[0x24];
     s8 status_flags;
     s8 head_part_idx;
@@ -541,7 +510,7 @@ typedef struct {
 } LickerActor;
 
 void licker_init(LickerActor *actor, s32 anim_hdr, void *anim_data) {
-    LickerModelPart *part;
+    Re2PartsWork *part;
 
     actor->dmg_flags = 0;
     actor->invuln_timer = 0;
@@ -554,23 +523,23 @@ void licker_init(LickerActor *actor, s32 anim_hdr, void *anim_data) {
     actor->status_flags = 0;
     actor->flags |= LICKER_BE_FLG_INIT;
 
-    part = &F5_PTR_GET(actor->parts, LickerModelPart)[8];
-    part->hb_z = LICKER_HEAD_HB_Z;
-    part->hb_w = LICKER_HEAD_HB_W;
-    part->hb_h = LICKER_HEAD_HB_H;
-    part->hb_x = 0;
-    part->hb_y = 0;
-    part->hb_d = LICKER_HEAD_HB_D;
+    part = &F5_PTR_GET(actor->parts, Re2PartsWork)[8];
+    part->cur_rot_z = LICKER_HEAD_HB_Z;
+    part->ang_vel_x = LICKER_HEAD_HB_W;
+    part->ik_limit_c = LICKER_HEAD_HB_H;
+    part->col_ofs_x = 0;
+    part->vel_y = 0;
+    part->ik_limit_d = LICKER_HEAD_HB_D;
 
-    part = &F5_PTR_GET(actor->parts, LickerModelPart)[22];
+    part = &F5_PTR_GET(actor->parts, Re2PartsWork)[22];
     part->flags = 0;
-    F5_PTR_SET(part->parent_mtx, void, F5_PTR_GET(actor->parts, LickerModelPart)[8].world_mtx);
-    F5_PTR_SET(part->parent_part, void, &F5_PTR_GET(actor->parts, LickerModelPart)[8]);
-    part->trans_x = 0;
-    part->trans_y = 0;
-    part->trans_z = 0;
+    F5_PTR_SET(part->parent_mtx, void, F5_PTR_GET(actor->parts, Re2PartsWork)[8].world_mtx);
+    F5_PTR_SET(part->parent_part, void, &F5_PTR_GET(actor->parts, Re2PartsWork)[8]);
+    part->local_tx = 0;
+    part->local_ty = 0;
+    part->local_tz = 0;
     part->rot_x = ANGLE_90;
-    part->rot_y = 0;
+    part->rot_y_5a = 0;
     part->rot_z = ANGLE_90;
     gte_rot_matrix_yxz(&part->rot_x, part->local_mtx);
 
@@ -656,19 +625,19 @@ void licker_init(LickerActor *actor, s32 anim_hdr, void *anim_data) {
     {
         u32 tmp = actor->shadow_w | (actor->shadow_h << 16);
         actor->flags = (actor->flags & LICKER_BE_FLG_SHADOW_MASK) | LICKER_BE_FLG_SHADOW_SET;
-        shadow_alloc_slot(&actor->shadow_slot, 0, tmp, 0, &F5_PTR_GET(actor->parts, LickerModelPart)[2].pos_x);
+        shadow_alloc_slot(&actor->shadow_slot, 0, tmp, 0, &F5_PTR_GET(actor->parts, Re2PartsWork)[2].world_x.w);
     }
     *F5_PTR_GET(actor->shadow_slot, s16) = LICKER_SHADOW_OFS;
 
-    part = &F5_PTR_GET(actor->parts, LickerModelPart)[0];
-    part->pos_x = actor->pos_x;
-    part->pos_y = actor->pos_y;
-    part->pos_z = actor->pos_z;
+    part = &F5_PTR_GET(actor->parts, Re2PartsWork)[0];
+    part->world_x.w = actor->pos_x;
+    part->world_y.w = actor->pos_y;
+    part->world_z.w = actor->pos_z;
 
-    part = &F5_PTR_GET(actor->parts, LickerModelPart)[1];
-    part->pos_x = actor->pos_x;
-    part->pos_y = actor->pos_y;
-    part->pos_z = actor->pos_z;
+    part = &F5_PTR_GET(actor->parts, Re2PartsWork)[1];
+    part->world_x.w = actor->pos_x;
+    part->world_y.w = actor->pos_y;
+    part->world_z.w = actor->pos_z;
 
     F5_PTR_SET(actor->post_update_cb, void, (void *)&licker_update_shadow_and_blood);
 }

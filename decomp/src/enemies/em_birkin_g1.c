@@ -777,10 +777,6 @@ typedef struct {
 typedef struct {
     s16 vx, vy, vz, pad;
 } BirkinG1JabVec3s;
-typedef struct {
-    u8 pad0[0x38];
-    u8 world_mtx_raw[0x140];
-} BirkinG1JabPart;
 typedef struct BirkinG1PipeJabActor {
     u8 pad0[0x4];
     union {
@@ -795,7 +791,7 @@ typedef struct BirkinG1PipeJabActor {
     s32 grapple_anim_a;
     s32 grapple_anim_b;
     u8 pad22C[0x8];
-    F5_PTR_CELL(BirkinG1JabPart) parts;
+    F5_PTR_CELL(Re2PartsWork) parts;
     u8 pad238[0x7E];
     s8 attack_cooldown;
     u8 pad2B7[0x1];
@@ -2065,7 +2061,7 @@ void birkin_g1_pipe_jab_exec(BirkinG1PipeJabActor *actor, s32 anim_hdr, s32 anim
             pipe_tip_ofs.vx = G1_PIPE_JAB_TIP_X;
             pipe_tip_ofs.vy = G1_PIPE_OFS_Y;
             pipe_tip_ofs.vz = 0;
-            m = &F5_PTR_GET(actor->parts, BirkinG1JabPart)[6].world_mtx_raw;
+            m = &F5_PTR_GET(actor->parts, Re2PartsWork)[6].world_mtx;
             if (actor_offset_within_xz_dist(m, &g_player_pos, G1_PIPE_JAB_HIT_RAD, &pipe_mid_ofs) != 0 ||
                 actor_offset_within_xz_dist(m, &g_player_pos, G1_PIPE_JAB_HIT_RAD, &pipe_tip_ofs) != 0) {
                 hit = 1;

@@ -82,19 +82,6 @@ typedef enum SpiderlingSubStep {
 
 typedef struct {
     u32 flags;
-    u8 main_state;
-    u8 pad05[0x27];
-    s32 pos_y;
-    u8 pad30[0x172];
-    s8 floor_idx;
-    s32 anim_bank_a;
-    u8 pad1A8[0x70];
-    s32 anim_bank_b;
-    u8 pad21C[0x53];
-    u8 invuln_flags;
-} SpiderlingActor;
-typedef struct {
-    u32 flags;
     u32 state_word;
     u8 pad08[0x20];
     s32 pos_x;
@@ -251,16 +238,6 @@ typedef struct {
     s16 pad;
 } SVECTOR;
 typedef struct {
-    u8 pad00[0x66];
-    s16 rot_y;
-    u8 pad68[0x140];
-    s16 water_y;
-    u8 pad1AA[0x8A];
-    F5_PTR_CELL(Re2PartsWork) parts;
-    u8 pad238[0x26];
-    s16 floor_y;
-} SpiderlingFxActor;
-typedef struct {
     u8 a;
     u8 b;
     u16 c;
@@ -337,7 +314,7 @@ struct SpiderlingWork {
 
 typedef s32 (*SpiderlingAiStateFn)(void);
 
-typedef void (*k_spiderling_main_state_tbl_PcFn)(SpiderlingActor *, s32, s32);
+typedef void (*k_spiderling_main_state_tbl_PcFn)(Re2Actor *, s32, s32);
 extern F5_FPTR_CELL(k_spiderling_main_state_tbl_PcFn) k_spiderling_main_state_tbl[];
 extern u8 k_spiderling_init_state_tbl[];
 extern F5_FPTR_CELL(SpiderlingAiStateFn) k_spiderling_ai_state_tbl[];
@@ -349,8 +326,8 @@ extern SpiderlingFxDesc k_spiderling_fx_desc_tbl[];
 extern u8 g_game_state[];
 extern u8 g_player_actor[];
 
-extern void col_resolve_actor_all(SpiderlingActor *);
-extern void col_check_actor_bg(SpiderlingActor *, s32);
+extern void col_resolve_actor_all(Re2Actor *);
+extern void col_check_actor_bg(Re2Actor *, s32);
 extern void shadow_alloc_slot(void *, s32, s32, s32, void *);
 extern void pad_rumble_add_small(s32, s32);
 extern void pad_rumble_add_large(s32, s32, s32);
@@ -371,18 +348,18 @@ extern s32 skelanim_step_euler_keyframe(void *, void *, void *, s32);
 void spiderling_die_splat(SpiderlingWork *work, s32 anim_a, s32 anim_b);
 void spiderling_die_sink(SpiderlingWork *work, s32 anim_a, s32 anim_b);
 s32 spiderling_apply_bite_hit(SpiderlingBiteActor *work, s32 is_partner);
-void spiderling_spawn_fx(SpiderlingFxActor *work, u8 part_idx, s32 fx_id);
+void spiderling_spawn_fx(Re2Actor *work, u8 part_idx, s32 fx_id);
 void spiderling_set_player_flinch(SpiderlingWork *target, u8 hemi);
 s32 spiderling_check_floor_or_water(SpiderlingWork *work);
 
-void spiderling_update(SpiderlingActor *work) {
+void spiderling_update(Re2Actor *work) {
     if (!(((Re2GameState *)g_game_state)->scenario_flags & SPIDERLING_SYS_FLAG_PAUSED)) {
-        if (work->invuln_flags & BIT_MASK_7) {
-            work->invuln_flags--;
+        if (work->invuln_timer & BIT_MASK_7) {
+            work->invuln_timer--;
         }
-        F5_FPTR_GET(k_spiderling_main_state_tbl[work->main_state], k_spiderling_main_state_tbl_PcFn)(work, work->anim_bank_a, work->anim_bank_b);
-        work->floor_idx = -work->pos_y / SPIDERLING_FLOOR_HEIGHT_UNIT;
-        if (work->flags != 0) {
+        F5_FPTR_GET(k_spiderling_main_state_tbl[work->routine.bytes.routine_0], k_spiderling_main_state_tbl_PcFn)(work, work->anim_chunk_ptr, work->anim_delta_ptr);
+        work->floor_no = -work->pos_y.w / SPIDERLING_FLOOR_HEIGHT_UNIT;
+        if (work->be_flg != 0) {
             col_resolve_actor_all(work);
             col_check_actor_bg(work, SPIDERLING_BG_CHECK_FLAG);
         }
@@ -582,7 +559,7 @@ void spiderling_state_drop_fall(SpiderlingWork *work, s32 anim_a, s32 anim_b) {
         if (surface_res < 0) {
             work->pos_y = surface_res + SPIDERLING_WATER_SURFACE_Y_OFS;
             work->state.sbytes.sub_state = SPIDERLING_AI_WATER_FLOAT;
-            spiderling_spawn_fx((SpiderlingFxActor *)work, 0, SPIDERLING_FX_WATER_SPLASH);
+            spiderling_spawn_fx((Re2Actor *)work, 0, SPIDERLING_FX_WATER_SPLASH);
             work->flags |= SPIDERLING_FLAG_IN_WATER;
         } else {
             work->state.sbytes.sub_state = SPIDERLING_AI_SCURRY;
@@ -617,7 +594,7 @@ void spiderling_state_jump_attack(SpiderlingWork *work) {
         work->flags &= SPIDERLING_FLAG_JUMPING_CLEAR;
         jump_state->airborne_flag = 0;
         if (surface_res < 0) {
-            spiderling_spawn_fx((SpiderlingFxActor *)work, 0, SPIDERLING_FX_WATER_SPLASH);
+            spiderling_spawn_fx((Re2Actor *)work, 0, SPIDERLING_FX_WATER_SPLASH);
             work->hp = -1;
             work->pos_y = surface_res + SPIDERLING_WATER_SURFACE_Y_OFS;
             work->state.word = RE2_RTN_DEAD_0;
@@ -649,7 +626,7 @@ void spiderling_state_water_float(SpiderlingWaterActor *work, s32 anim_a, s32 an
     skelanim_step_euler_keyframe(work, F5_PTR(void, anim_a), F5_PTR(void, anim_b), SPIDERLING_ANIM_STEP_SPEED);
     work->ripple_timer++;
     if (!(work->ripple_timer & BIT_MASK_4)) {
-        spiderling_spawn_fx((SpiderlingFxActor *)work, 0, SPIDERLING_FX_WATER_SPLASH);
+        spiderling_spawn_fx((Re2Actor *)work, 0, SPIDERLING_FX_WATER_SPLASH);
         work->ripple_timer += actor_rand_u8() & 7;
     }
     {
@@ -714,7 +691,7 @@ void spiderling_die_splat(SpiderlingWork *work, s32 anim_a, s32 anim_b) {
             work->flags |= SPIDERLING_FLAG_IN_WATER;
         }
         sndmgr_queue_actor_sfx(7, work);
-        spiderling_spawn_fx((SpiderlingFxActor *)work, 0, k_spiderling_splat_fx_ids[work->state.parts.sub_state]);
+        spiderling_spawn_fx((Re2Actor *)work, 0, k_spiderling_splat_fx_ids[work->state.parts.sub_state]);
         return;
     }
     em_mgr_free_enemy(work);
@@ -764,7 +741,7 @@ s32 spiderling_apply_bite_hit(SpiderlingBiteActor *work, s32 is_partner) {
         } else {
             partner_ai_apply_damage(work, 1, 1);
         }
-        spiderling_spawn_fx((SpiderlingFxActor *)work, 0, 1);
+        spiderling_spawn_fx((Re2Actor *)work, 0, 1);
         s->bite_hit_flag = 1;
         work->vel_x = SPIDERLING_BITE_BOUNCE_VEL;
         work->rot_y += ANGLE_180;
@@ -773,7 +750,7 @@ s32 spiderling_apply_bite_hit(SpiderlingBiteActor *work, s32 is_partner) {
     return 0;
 }
 
-void spiderling_spawn_fx(SpiderlingFxActor *work, u8 part_idx, s32 fx_id) {
+void spiderling_spawn_fx(Re2Actor *work, u8 part_idx, s32 fx_id) {
     SVECTOR sv;
     Re2PartsWork *p;
     SpiderlingFxDesc *e;
@@ -782,10 +759,10 @@ void spiderling_spawn_fx(SpiderlingFxActor *work, u8 part_idx, s32 fx_id) {
     p = F5_PTR_GET(work->parts, Re2PartsWork);
     p += part_idx;
     e = &k_spiderling_fx_desc_tbl[fx_id & BIT_MASK_7];
-    ang = work->rot_y + e->c;
+    ang = work->rot_y.s + e->c;
     sv.vx = p->world_x.u.lo;
     sv.vy = p->world_y.u.lo;
-    if ((fx_id & SPIDERLING_FX_WATER_SURFACE_BIT) && work->water_y < work->floor_y) {
+    if ((fx_id & SPIDERLING_FX_WATER_SURFACE_BIT) && work->water_y < work->ground_y) {
         sv.vy = work->water_y + SPIDERLING_WATER_SURFACE_Y_OFS;
     }
     sv.vz = p->world_z.u.lo;
