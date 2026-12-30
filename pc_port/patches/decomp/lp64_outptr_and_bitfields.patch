@@ -215,9 +215,9 @@
  extern Entry g_asset_tag_lut[];
 --- a/enemies/licker/em_licker_util.c
 +++ b/enemies/licker/em_licker_util.c
-@@ -230,10 +230,10 @@
-     s16 pad;
- } LickerFxVec;
+@@ -128,10 +128,10 @@
+     s16 param;
+ } LickerMorphWeight;
  typedef struct {
 +    u32 a : 8;
 +    u32 b : 8;
@@ -227,8 +227,8 @@
 -    u32 b : 8;
 -    u32 a : 8;
  } GameStateBloodColor;
- typedef struct {
-     u8 pad0[0x19A78];
+ typedef union {
+     Re2GameState gs;
 --- a/enemies/licker_lab/em_licker_lab_util.c
 +++ b/enemies/licker_lab/em_licker_lab_util.c
 @@ -100,10 +100,10 @@

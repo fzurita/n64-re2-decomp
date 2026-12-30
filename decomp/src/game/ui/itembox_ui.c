@@ -75,7 +75,7 @@ typedef struct {
     u8 id;
     u8 qty;
     u8 flag;
-    u8 pad;
+    u8 reserved;
 } ItemSlot;
 typedef struct {
     u8 pad00[0x1825C];
@@ -92,24 +92,62 @@ typedef struct {
 } GameStateItemBox;
 typedef struct {
     u8 max_qty;
-    u8 pad[7];
+    u8 examine_flag_idx;
+    u8 attr_flags;
+    u8 combine_cnt;
+    F5_PTR_CELL(void) combine_pairs;
 } StatItemAttr;
 typedef struct {
-    u8 pad0[0xA];
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 code;
+    s16 x0;
+    s16 y0;
+    u8 u0;
+    u8 v0;
     s16 ot_z;
     F5_PTR_CELL(void) tex_ptr;
-    u8 pad10[4];
+    u16 w;
+    u16 h;
 } UiSpritePrim;
 typedef struct {
-    u8 pad0[0xA];
+    u8 r;
+    u8 g;
+    u8 b;
+    u8 code;
+    s16 x0;
+    s16 y0;
+    u8 u0;
+    u8 v0;
     s16 ot_z;
-    u8 padC[0x18];
+    s16 x1;
+    s16 y1;
+    u8 u1;
+    u8 v1;
+    u16 clut1;
+    s16 x2;
+    s16 y2;
+    u8 u2;
+    u8 v2;
+    u16 clut2;
+    s16 x3;
+    s16 y3;
+    u8 u3;
+    u8 v3;
+    u16 clut3;
     F5_PTR_CELL(void) tex_ptr;
 } UiFt4Prim;
 typedef struct {
-    u8 pad0[3];
+    u8 r;
+    u8 g;
+    u8 b;
     s8 code;
-    u8 pad4[0xC];
+    s16 x0;
+    s16 y0;
+    s16 x1;
+    s16 y1;
+    u32 reserved_0c;
 } UiTilePrim;
 typedef struct {
     u8 u;

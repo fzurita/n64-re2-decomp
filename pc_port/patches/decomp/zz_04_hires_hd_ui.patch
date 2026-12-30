@@ -1,6 +1,6 @@
 --- a/game/world/camera_light_util.c
 +++ b/game/world/camera_light_util.c
-@@ -1026,6 +1026,12 @@
+@@ -961,6 +961,12 @@
  
      score = CAM_LOD_MAX_SCORE;
      {
@@ -11,7 +11,7 @@
 +    }
 +    {
          s32 sub = (s32)(factor * sum);
-         tbl = F5_PTR_GET(F5_PTR_GET(k_camutil_room_lod_bias_ptrs[g->stage_id], F5_PTR_CELL(s8))[g->room_id], s8);
+         tbl = F5_PTR_GET(F5_PTR_GET(k_camutil_room_lod_bias_ptrs[g->stage_no], F5_PTR_CELL(s8))[g->room_no], s8);
          score -= sub;
 --- a/engine/gfx_task.c
 +++ b/engine/gfx_task.c

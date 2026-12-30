@@ -447,8 +447,16 @@ enum TyrantKnockbackBackStep {
 
 typedef union {
     s32 w;
-    struct { s16 hi, lo; } h;
+    struct {
+        s16 hi;
+        s16 lo;
+    } h;
+    struct {
+        u16 hi;
+        u16 lo;
+    } u;
 } WordHalf;
+
 typedef union {
     u32 w;
     struct {
@@ -458,87 +466,12 @@ typedef union {
         u8 b3;
     } b;
 } U32Parts;
+
+typedef struct TyrantActor TyrantActor;
 typedef void (*TyrantFxCb)(void *);
-typedef struct {
-    u32 flags;
-    u8 pad04[0x34];
-    u8 world_mtx[0x14];
-    WordHalf world_x;
-    WordHalf world_y;
-    WordHalf world_z;
-    u8 pad58[0xD8];
-    s16 off_x;
-    s16 off_z;
-    s16 half_x;
-    s16 half_z;
-    s16 height;
-    s16 depth;
-    u8 pad13C[0x3C];
-} TyrantPart;
-typedef struct {
-    s32 be_flg;
-    U32Parts routine;
-    u8 pad08[8];
-    s32 disp_flags;
-    u8 pad14[0x14];
-    WordHalf pos_x;
-    s32 pos_y;
-    WordHalf pos_z;
-    u8 pad34[0x32];
-    u16 rot_y;
-    u8 pad68[0x13C];
-    s32 anim_data_ptr;
-    u8 pad1A8[2];
-    u16 type_flags;
-    u8 pad1AC[4];
-    F5_PTR_CELL(void) avoid_rect;
-    u8 pad1B4[0x2C];
-    s16 vel_x;
-    s16 vel_y;
-    s16 vel_z;
-    u8 pad1E6[2];
-    U32Parts anim_state;
-    u8 pad1EC[6];
-    s16 hp;
-    s16 state_timer;
-    s16 walk_timer;
-    u8 pad1F8[0x20];
-    s32 bone_data_ptr;
-    u8 pad21C[8];
-    s32 grab_anim_a;
-    s32 grab_anim_b;
-    u8 pad22C[8];
-    F5_PTR_CELL(TyrantPart) parts;
-    u8 pad238[0x24];
-    u8 sub_flags;
-    u8 pad25D;
-    s16 ground_y;
-    s16 nav_target_x;
-    s16 nav_target_z;
-    u8 pad264[8];
-    u16 damage_flags;
-    u8 hit_zone;
-    u8 hit_cooldown;
-    union {
-        s16 s;
-        u16 u;
-    } script_trigger;
-    s16 script_done;
-    u8 pad274[0x18];
-    u32 player_dist;
-    u8 pad290[8];
-    s32 saved_routine;
-    u8 pad29C[0x18];
-    s32 prev_state_word;
-    s16 prev_hand_x;
-    s16 prev_hand_z;
-    F5_FPTR_CELL(TyrantFxCb) fx_cb;
-    u8 pad2C0[4];
-    u8 fx_step;
-    u8 hit_weapon_id;
-    s8 punch_cooldown;
-    u8 charge_cooldown;
-} TyrantActor;
+typedef void (*TyrantPlGrabCb)(void);
+typedef void (*TyrantRenderCb)(TyrantActor *);
+
 typedef struct {
     s16 x;
     s16 y;
@@ -546,6 +479,7 @@ typedef struct {
     u16 yaw_ofs;
     s32 part_idx;
 } TyrantEspEntry;
+
 typedef struct {
     s16 x;
     s16 y;
@@ -553,500 +487,124 @@ typedef struct {
     s16 param;
     s32 part_idx;
 } TyrantFlameFxEntry;
-typedef struct { u8 pad[4]; U32Parts routine; u8 pad2[0x248]; F5_PTR_CELL(void) attacker; } TyrantStaggerPlayer;
+
 typedef struct {
-    u8 pad0[4];
-    U32Parts routine;
-    u8 pad8[0x22];
-    s16 pos_x_lo;
-    u8 pad2C[6];
-    s16 pos_z_lo;
-    s16 prev_pos_x;
-    s16 prev_pos_y;
-    s16 prev_pos_z;
-    u8 pad3A[0x2C];
-    s16 rot_y;
-    u8 pad68[0x1BC];
-    s32 grab_anim_a;
-    s32 grab_anim_b;
-    u8 pad22C[8];
-    F5_PTR_CELL(Re2PartsWork) parts;
-    u8 pad238[0x18];
-    F5_PTR_CELL(void) attacker;
-} TyrantKnockbackWork;
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 unused;
+    u16 part_idx;
+    u16 flags;
+} TyrantSparkFxEntry;
+
 typedef struct {
     s16 x;
     s16 y;
     s16 z;
 } SVec;
+
 typedef struct {
-    u8 pad0[6];
-    u16 yaw_ofs;
-    s32 part_idx;
-} TyrantHitBloodEntry;
-typedef struct TyrantActorView2 {
-    u8 pad_0[0x4];
-    Re2RoutineState routine_0;
-    u8 pad_8[0x20];
-    Re2Split32 pos_x;
-    u8 pad_2c[0x4];
-    Re2Split32 pos_z;
-    s16 prev_pos_x;
-    u8 pad_36[0x2];
-    s16 prev_pos_z;
-    u8 pad_3a[0x16a];
-    s32 anim_data_ptr;
-    u8 pad_1a8[0x2];
-    u16 type_flags;
-    u8 pad_1ac[0x6c];
-    s32 bone_data_ptr;
-    u8 pad_21c[0x44];
-    s16 nav_target_x;
-    s16 nav_target_z;
-    u8 pad_264[0xa];
-    u8 hit_zone;
-    u8 hit_cooldown;
-    u8 pad_270[0x1c];
-    u32 player_dist;
-    u8 pad_290[0x2c];
-    F5_PTR_CELL(void) fx_cb;
-    u16 ai_flags;
-    s16 move_delta;
-    u8 fx_step;
-    u8 pad_2c5[0x1];
-    u8 punch_cooldown;
-    u8 charge_cooldown;
-    u8 grab_cooldown;
-    u8 heavy_cooldown;
-} TyrantActorView2;
-typedef struct {
-    u8 pad[8];
-    u16 part_idx;
-    u16 flags;
-} TyrantSparkFxEntry;
+    s32 x;
+    s32 y;
+    s32 z;
+} Vec32;
+
 typedef struct {
     u16 x;
     u16 z;
     u16 w;
     u16 d;
 } Rect;
-typedef struct {
-    u8 pad0[4];
-    u8 routine_0;
-    u8 pad5[0x23];
-    s32 pos_x;
-    u8 pad2C[4];
-    s32 pos_z;
+
+struct TyrantActor {
+    Re2Word32 be_flg;
+    Re2RoutineState routine;
+    u8 pad_08[0x8];
+    s32 disp_flags;
+    u8 pad_14[0x14];
+    WordHalf pos_x;
+    WordHalf pos_y;
+    WordHalf pos_z;
     s16 prev_pos_x;
-    u8 pad36[2];
+    s16 prev_pos_y;
     s16 prev_pos_z;
-    u8 pad3A[0x16A];
-    s32 anim_data_ptr;
-    u8 pad1A8[0x70];
-    s32 bone_data_ptr;
-    u8 pad21C[0x53];
-    u8 hit_cooldown;
-    u8 pad270[0x4C];
-    F5_FPTR_CELL(TyrantFxCb) fx_cb;
-    u16 ai_flags;
-    s16 move_delta;
-    u8 pad2C4[2];
-    u8 punch_cooldown;
-    u8 charge_cooldown;
-    u8 grab_cooldown;
-    u8 heavy_cooldown;
-} TyrantUpdateWork;
-typedef void (*TyrantPlGrabCb)(void);
-
-
-
-typedef struct {
-    u8 pad_00[0x28];
-    s32 pos_x;
-    s32 pos_y;
-    s32 pos_z;
-    u8 pad_34[0x102];
-    u16 hit_radius;
-} TyrantTargetPlayer;
-
-typedef struct {
-    u8 pad_00[0x11EE];
-    u16 hand_x;
-    u16 pad_11F0;
-    u16 hand_y;
-    u16 pad_11F4;
-    u16 hand_z;
-} TyrantHandParts;
-
-typedef void (*TyrantRenderCb)(TyrantActor *);
-typedef struct {
-    u32 be_flg;
-    union {
-        s32 word;
-        struct {
-            u8 routine;
-            u8 sub_routine;
-            u8 step;
-            u8 sub_step;
-        } bytes;
-    } state;
-    u8 pad08[0x20];
-    s32 pos_x;
-    u8 pad2C[0x100];
+    u8 pad_3a[0x2C];
+    Re2I16 rot_y;
+    u8 pad_68[0xC4];
     s16 col_ofs_x;
     s16 col_ofs_y;
     s16 col_ofs_z;
     s16 col_rad_x;
     s16 col_rad_y;
-    s16 col_rad_z;
+    Re2I16 col_rad_z;
     s16 col_floor;
     s16 col_ceil;
-    u8 pad13C[0x68];
+    u8 pad_13c[0x68];
     s32 anim_data_ptr;
-    u8 pad1A8[2];
+    u8 pad_1a8[0x2];
     u16 type_flags;
-    u8 pad1AC[0x3C];
-    s32 anim_state;
-    u8 pad1EC[6];
+    u8 pad_1ac[0x4];
+    F5_PTR_CELL(void) avoid_rect;
+    u8 pad_1b4[0x2C];
+    s16 vel_x;
+    s16 vel_y;
+    s16 vel_z;
+    u8 pad_1e6[0x2];
+    Re2RoutineState anim_state;
+    u8 pad_1ec[0x6];
     s16 hp;
-    u8 pad1F4[0x14];
+    s16 state_timer;
+    s16 walk_timer;
+    u8 pad_1f8[0x10];
     u8 shadow_work[0x10];
     s32 bone_data_ptr;
     s32 alt_anim_data_ptr;
     s32 alt_bone_data_ptr;
     s32 grab_anim_a;
     s32 grab_anim_b;
-    u8 pad22C[8];
-    F5_PTR_CELL(TyrantPart) parts;
-    u8 pad238[0x1C];
+    s32 scene_anim_a;
+    s32 scene_anim_b;
+    F5_PTR_CELL(Re2PartsWork) parts;
+    u8 pad_238[0x18];
+    F5_PTR_CELL(TyrantActor) attacker;
     F5_PTR_CELL(void) target_actor;
-    u8 pad258[4];
-    s8 sub_flags;
+    u8 pad_258[0x4];
+    Re2I8 sub_flags;
     s8 floor_id;
-    u8 pad25E[6];
-    s16 ai_var_0;
-    u8 pad266[2];
-    s16 ai_var_1;
-    u8 pad26A[2];
-    s16 ai_var_2;
-    u8 pad26E[0x16];
-    s32 scale_param;
-    u8 pad288[2];
-    s16 sight_range;
-    u8 pad28C[0x18];
-    F5_FPTR_CELL(TyrantRenderCb) render_cb;
-    u8 pad2A8[0x10];
-    s16 prev_hand_x;
-    s16 prev_hand_z;
-    s32 fx_cb;
-    u16 ai_flags;
-    u8 pad2C2[2];
-    s8 fx_step;
-    u8 pad2C5[1];
-    s8 punch_cooldown;
-    s8 charge_cooldown;
-    s8 grab_cooldown;
-    s8 heavy_cooldown;
-} TyrantInitWork;
-typedef struct {
-    s16 vx, vy, vz, pad;
-} SVECTOR;
-typedef struct {
-    s32 vx, vy, vz, pad;
-} VECTOR;
-typedef struct {
-    u8 pad0[0x19A84];
-    u8 pl_routine_0;
-    u8 pl_routine_1;
-    u8 pad19A86[0x22];
-    WordHalf pl_pos_x;
-    s32 pl_pos_y;
-    WordHalf pl_pos_z;
-    u8 pad19AB4[0x102];
-    u16 pl_hit_radius;
-    u8 pad19BB8[0x6A];
-    u8 pl_floor_idx;
-    u8 pad19C23[0x4F];
-    s16 pl_hp;
-} TyrantSelectGameState;
-typedef struct {
-    u8 pad0[4];
-    U32Parts routine;
-    u8 pad8[0x20];
-    s32 pos_x;
-    u8 pad2C[0x3A];
-    u16 rot_y;
-    u8 pad68[0x142];
-    u16 type_flags;
-    u8 pad1AC[4];
-    F5_PTR_CELL(void) avoid_rect;
-    u8 pad1B4[0x35];
-    s8 anim_frame;
-    u8 pad1EA[0xA];
-    s16 state_timer;
-    s16 walk_timer;
-    u8 pad1F8[0x68];
+    s16 ground_y;
     s16 nav_target_x;
     s16 nav_target_z;
-    u8 pad264[0x28];
-    u32 player_dist;
-} TyrantWalkWork;
-typedef struct {
-    u8 pad00[0x11EE];
-    s16 rhand_x;
-    u8 pad11F0[2];
-    s16 rhand_y;
-    u8 pad11F4[2];
-    s16 rhand_z;
-} TyrantRightHandParts;
-typedef struct {
-    u8 pad00[4];
-    union {
-        s32 word;
-        struct {
-            u8 routine;
-            u8 sub_routine;
-            u8 step;
-            u8 sub_step;
-        } bytes;
-    } state;
-    u8 pad08[0x1E1];
-    u8 anim_frame;
-    u8 pad1EA[0xA];
-    s16 state_timer;
-    u8 pad1F6[0x3E];
-    F5_PTR_CELL(TyrantRightHandParts) parts;
-    u8 pad238[0x26];
-    s16 ground_y;
-    u8 pad260[0x2C];
-    u32 player_dist;
-    u8 pad290[0x28];
-    s16 prev_hand_x;
-    s16 prev_hand_z;
-    u8 pad2BC[0xD];
-    s8 heavy_cooldown;
-} TyrantSmashWork;
-typedef struct {
-    s16 vx;
-    s16 vy;
-    s16 vz;
-    s16 pad;
-} TyrantRightHookVec;
-typedef struct {
-    s16 vx;
-    s16 vy;
-    s16 vz;
-    s16 pad;
-} TyrantLeftHookVec;
-typedef struct {
-    u8 pad0[0x1656];
-    s16 lhand_x;
-    u8 pad1658[2];
-    s16 lhand_y;
-    u8 pad165C[2];
-    s16 lhand_z;
-} TyrantLeftHandParts;
-typedef struct {
-    u8 pad0[4];
-    U32Parts routine;
-    u8 pad8[0x20];
-    s32 pos_x;
-    u8 pad2C[4];
-    s32 pos_z;
-    u8 pad34[0x102];
-    u16 hit_radius;
-    u8 pad138[0xBC];
-    s16 state_timer;
-    u8 pad1F6[0x3E];
-    F5_PTR_CELL(TyrantLeftHandParts) parts;
-    u8 pad238[0x26];
-    s16 ground_y;
-    u8 pad260[0x58];
-    s16 prev_hand_x;
-    s16 prev_hand_z;
-    u8 pad2BC[0xA];
-    s8 punch_cooldown;
-} TyrantLeftHookWork;
-typedef struct {
-    s16 vx;
-    s16 vy;
-    s16 vz;
-    s16 pad;
-} TyrantCornerSlamVec;
-typedef struct {
-    u8 pad0[0x11EE];
-    s16 rhand_x;
-    u8 pad11F0[2];
-    s16 rhand_y;
-    u8 pad11F4[2];
-    s16 rhand_z;
-} TyrantSlamHandParts;
-typedef struct {
-    u32 be_flg;
-    U32Parts routine;
-    u8 pad8[0x1EC];
-    s16 state_timer;
-    u8 pad1F6[0x3E];
-    F5_PTR_CELL(TyrantSlamHandParts) parts;
-    u8 pad238[0x26];
-    s16 ground_y;
-    u8 pad260[0x68];
-    s8 grab_cooldown;
-} TyrantCornerSlamWork;
-typedef struct {
-    s16 vx;
-    s16 vy;
-    s16 vz;
-    s16 pad;
-} TyrantComboPunchVec;
-typedef struct {
-    u8 pad00[0x1656];
-    s16 lhand_x;
-    u8 pad1658[2];
-    s16 lhand_y;
-    u8 pad165C[2];
-    s16 lhand_z;
-} TyrantComboHandParts;
-typedef struct {
-    u8 pad00[4];
-    union {
-        s32 w;
-        struct {
-            u8 b0, b1, b2, b3;
-        } b;
-    } routine;
-    u8 pad08[0x20];
-    s32 pos_x;
-    s32 pos_y;
-    s32 pos_z;
-    u8 pad34[0x1B4];
-    s8 anim_state;
-    u8 anim_frame;
-    u8 pad1EA[0xA];
-    s16 state_timer;
-    u8 pad1F6[0x3E];
-    F5_PTR_CELL(TyrantComboHandParts) parts;
-    u8 pad238[0x26];
-    s16 ground_y;
-    u8 pad260[0x58];
-    u16 prev_hand_x;
-    u16 prev_hand_z;
-    u8 pad2BC[4];
-    u16 ai_flags;
-} TyrantComboPunchWork;
-typedef struct {
-    s16 vx;
-    s16 vy;
-    s16 vz;
-    s16 pad;
-} TyrantLungePunchVec;
-typedef struct {
-    u32 be_flg;
-    U32Parts routine;
-    u8 pad8[0x20];
-    s32 pos_x;
-    s32 pos_y;
-    s32 pos_z;
-    u8 pad34[0x32];
-    s16 rot_y;
-    u8 pad68[0x142];
-    u16 type_flags;
-    u8 pad1AC[0x3D];
-    u8 anim_frame;
-    u8 pad1EA[0xA];
-    s16 state_timer;
-    u8 pad1F6[0x7A];
-    s16 script_trigger;
+    s16 ai_var_0;
+    u8 pad_266[0x2];
+    s16 ai_var_1;
+    u8 pad_26a[0x2];
+    Re2I16 damage_flags;
+    u8 hit_zone;
+    u8 hit_cooldown;
+    Re2I16 script_trigger;
     s16 script_done;
-} TyrantHeliDropWork;
-typedef struct {
-    s32 be_flg;
-    u8 pad4[2];
-    u8 routine_2;
-    u8 pad7[0x1E1];
-    union {
-        s32 w;
-        u8 b;
-    } anim_state;
-    u8 pad1EC[0x40];
-    s32 scene_anim_a;
-    s32 scene_anim_b;
-    u8 pad234[0x28];
-    u8 sub_flags;
-    u8 pad25D[0x13];
-    u16 script_trigger;
-} TyrantScriptWalkWork;
-typedef struct {
-    u32 be_flg;
-    u8 pad04[2];
-    u8 routine_2;
-    u8 pad07[0x25];
-    s32 pos_y;
-    u8 pad30[0x36];
-    u16 rot_y;
-    u8 pad68[0x180];
-    union {
-        s32 w;
-        struct {
-            u8 b0, b1, b2, b3;
-        } b;
-    } anim_state;
-    u8 pad1EC[8];
-    s16 state_timer;
-    u8 pad1F6[0x36];
-    s32 scene_anim_a;
-    s32 scene_anim_b;
-    u8 pad234[0x3C];
-    s16 script_trigger;
-} TyrantFoundrySceneAWork;
-typedef struct {
-    /* 0x000 */ u32 be_flg;
-    /* 0x004 */ U32Parts routine;
-    /* 0x008 */ u8 pad08[0x5E];
-    /* 0x066 */ u16 rot_y;
-    /* 0x068 */ u8 pad68[0x180];
-    /* 0x1E8 */ U32Parts anim_state;
-    /* 0x1EC */ u8 pad1EC[0x40];
-    /* 0x22C */ s32 scene_anim_a;
-    /* 0x230 */ s32 scene_anim_b;
-    /* 0x234 */ u8 pad234[0x3C];
-    /* 0x270 */ s16 script_trigger;
-} TyrantFoundrySceneBWork;
-typedef struct {
-    s16 x, y, z, pad;
-} TyrantFinisherVec;
-typedef struct {
-    s32 x, y, z;
-} Vec32;
-typedef struct TyrantPlayerDeathWork TyrantPlayerDeathWork;
-struct TyrantPlayerDeathWork {
-    u32 be_flg;
-    union {
-        s32 w;
-        struct {
-            u8 b0, b1, b2, b3;
-        } b;
-    } routine;
-    u8 pad08[0x20];
-    s32 pos_x;
-    s32 pos_y;
-    s32 pos_z;
-    u8 pad34[0x1B4];
-    union {
-        s32 w;
-        struct {
-            u8 b0, b1, b2, b3;
-        } b;
-    } anim_state;
-    u8 pad1EC[8];
-    s16 state_timer;
-    u8 pad1F6[0x2E];
-    s32 grab_anim_a;
-    s32 grab_anim_b;
-    u8 pad22C[0x24];
-    F5_PTR_CELL(TyrantPlayerDeathWork) attacker;
-    u8 pad254[8];
-    u8 sub_flags;
+    u8 pad_274[0x10];
+    s32 scale_param;
+    u8 pad_288[0x2];
+    s16 sight_range;
+    u32 player_dist;
+    u8 pad_290[0x8];
+    s32 saved_routine;
+    u8 pad_29c[0x8];
+    F5_FPTR_CELL(TyrantRenderCb) render_cb;
+    u8 pad_2a8[0xC];
+    s32 prev_state_word;
+    Re2I16 prev_hand_x;
+    Re2I16 prev_hand_z;
+    F5_FPTR_CELL(TyrantFxCb) fx_cb;
+    u16 ai_flags;
+    s16 move_delta;
+    Re2I8 fx_step;
+    u8 hit_weapon_id;
+    Re2I8 punch_cooldown;
+    Re2I8 charge_cooldown;
+    Re2I8 grab_cooldown;
+    Re2I8 heavy_cooldown;
 };
 
 extern s32 g_tyrant_coat_skin_joint_0;
@@ -1056,7 +614,7 @@ extern s32 g_tyrant_coat_skin_joint_3;
 extern s32 g_tyrant_coat_skin_joint_4;
 extern s32 g_player_pos;
 extern s32 g_player_state_word;
-extern TyrantHitBloodEntry k_tyrant_hit_blood_tbl[];
+extern TyrantEspEntry k_tyrant_hit_blood_tbl[];
 extern s32 g_tyrant_bleed_hit_zone_word;
 extern u8 g_tyrant_bleed_hit_zone;
 extern U32Parts g_tyrant_bleed_saved_zone;
@@ -1093,7 +651,7 @@ extern s32 em_util_move_toward_xz(void *, Vec32 *, s32);
 extern s32 em_util_approach_s32(s32 *, s32, s32);
 extern void actor_set_defeated_flag(void *);
 void tyrant_spawn_hit_blood(TyrantActor *actor, s32 count, s32 esp_type, s32 esp_seq, s32 esp_param, s32 zone_flags);
-void tyrant_tick_bleed_fx(TyrantActorView2 *actor);
+void tyrant_tick_bleed_fx(TyrantActor *actor);
 void tyrant_spawn_flame_fx(TyrantActor *actor);
 void tyrant_tick_spark_fx(TyrantActor *actor);
 void tyrant_player_grab_update(TyrantActor *player);
@@ -1122,16 +680,16 @@ extern void sndmgr_queue_actor_sfx(s32, void *);
 extern void sndmgr_queue_sfx_3d(s32, void *);
 
 s32 tyrant_register_coat_mesh(TyrantActor *actor, s32 blend_buf) {
-    return F5_PTR_ADDR(skin_alloc_joint_blend_bufs(actor, F5_PTR_GET(actor->parts, TyrantPart), &g_tyrant_coat_skin_joint_4, skin_alloc_joint_blend_bufs(actor, F5_PTR_GET(actor->parts, TyrantPart), &g_tyrant_coat_skin_joint_3, skin_alloc_joint_blend_bufs(actor, F5_PTR_GET(actor->parts, TyrantPart), &g_tyrant_coat_skin_joint_2, skin_alloc_joint_blend_bufs(actor, F5_PTR_GET(actor->parts, TyrantPart), &g_tyrant_coat_skin_joint_1, skin_alloc_joint_blend_bufs(actor, F5_PTR_GET(actor->parts, TyrantPart), &g_tyrant_coat_skin_joint_0, F5_PTR(void, blend_buf)))))));
+    return F5_PTR_ADDR(skin_alloc_joint_blend_bufs(actor, F5_PTR_GET(actor->parts, Re2PartsWork), &g_tyrant_coat_skin_joint_4, skin_alloc_joint_blend_bufs(actor, F5_PTR_GET(actor->parts, Re2PartsWork), &g_tyrant_coat_skin_joint_3, skin_alloc_joint_blend_bufs(actor, F5_PTR_GET(actor->parts, Re2PartsWork), &g_tyrant_coat_skin_joint_2, skin_alloc_joint_blend_bufs(actor, F5_PTR_GET(actor->parts, Re2PartsWork), &g_tyrant_coat_skin_joint_1, skin_alloc_joint_blend_bufs(actor, F5_PTR_GET(actor->parts, Re2PartsWork), &g_tyrant_coat_skin_joint_0, F5_PTR(void, blend_buf)))))));
 }
 
 void tyrant_draw_coat_mesh(TyrantActor *actor) {
-    skin_blend_joint_vertices(actor, F5_PTR_GET(actor->parts, TyrantPart), &g_tyrant_coat_skin_joint_0);
-    skin_blend_joint_vertices(actor, F5_PTR_GET(actor->parts, TyrantPart), &g_tyrant_coat_skin_joint_1);
-    skin_blend_joint_vertices(actor, F5_PTR_GET(actor->parts, TyrantPart), &g_tyrant_coat_skin_joint_2);
-    skin_blend_joint_vertices(actor, F5_PTR_GET(actor->parts, TyrantPart), &g_tyrant_coat_skin_joint_3);
-    skin_blend_joint_vertices(actor, F5_PTR_GET(actor->parts, TyrantPart), &g_tyrant_coat_skin_joint_4);
-    skin_submit_scaled_part_dl(actor, F5_PTR_GET(actor->parts, TyrantPart));
+    skin_blend_joint_vertices(actor, F5_PTR_GET(actor->parts, Re2PartsWork), &g_tyrant_coat_skin_joint_0);
+    skin_blend_joint_vertices(actor, F5_PTR_GET(actor->parts, Re2PartsWork), &g_tyrant_coat_skin_joint_1);
+    skin_blend_joint_vertices(actor, F5_PTR_GET(actor->parts, Re2PartsWork), &g_tyrant_coat_skin_joint_2);
+    skin_blend_joint_vertices(actor, F5_PTR_GET(actor->parts, Re2PartsWork), &g_tyrant_coat_skin_joint_3);
+    skin_blend_joint_vertices(actor, F5_PTR_GET(actor->parts, Re2PartsWork), &g_tyrant_coat_skin_joint_4);
+    skin_submit_scaled_part_dl(actor, F5_PTR_GET(actor->parts, Re2PartsWork));
 }
 
 s32 tyrant_check_punch_hit(TyrantActor *actor, s32 part_idx, s32 min_frame, s32 max_frame, u32 hit_radius) {
@@ -1141,15 +699,15 @@ s32 tyrant_check_punch_hit(TyrantActor *actor, s32 part_idx, s32 min_frame, s32 
     s32 dz;
     s32 dist;
     u8 frame;
-    TyrantPart *part;
+    Re2PartsWork *part;
 
-    part = F5_PTR(TyrantPart, (u32)(part_idx * sizeof(TyrantPart)) + F5_PTR_ADDR(F5_PTR_GET(actor->parts, TyrantPart)));
+    part = F5_PTR(Re2PartsWork, (u32)(part_idx * sizeof(Re2PartsWork)) + F5_PTR_ADDR(F5_PTR_GET(actor->parts, Re2PartsWork)));
     dx = p58[0] - part->world_x.w;
     dz = p58[2] - part->world_z.w;
     dist = gte_sqrt_u32((dx * dx) + (dz * dz));
-    actor->prev_hand_x = part->world_x.h.lo;
-    actor->prev_hand_z = part->world_z.h.lo;
-    frame = actor->anim_state.b.b1;
+    actor->prev_hand_x.s = ((WordHalf *)&part->world_x)->h.lo;
+    actor->prev_hand_z.s = ((WordHalf *)&part->world_z)->h.lo;
+    frame = actor->anim_state.bytes.routine_1;
     if (frame >= (u32) (min_frame & HALFWORD_MASK)) {
         if (((u32) (max_frame & HALFWORD_MASK) >= frame) && (actor->state_timer == 0)) {
             if (hit_radius >= (u32) dist) {
@@ -1256,33 +814,33 @@ void tyrant_stagger_player(void *attacker) {
 
 
     s32 hemi;
-    TyrantStaggerPlayer *p = (TyrantStaggerPlayer *)g_player_actor;
-    p->routine.w = RE2_RTN_DAMAGE_0;
+    TyrantActor *p = (TyrantActor *)g_player_actor;
+    p->routine.word = RE2_RTN_DAMAGE_0;
     hemi = actor_same_facing_hemi(p, attacker);
-    F5_PTR_SET(p->attacker, void, attacker);
-    p->routine.b.b1 += hemi;
+    F5_PTR_SET(p->attacker, TyrantActor, (TyrantActor *)attacker);
+    p->routine.bytes.routine_1 += hemi;
 }
 
-void tyrant_knockback_player(TyrantKnockbackWork *actor, SVec *hand_pos, s32 part_idx) {
+void tyrant_knockback_player(TyrantActor *actor, SVec *hand_pos, s32 part_idx) {
 
-    TyrantKnockbackWork *pl = (TyrantKnockbackWork *)g_player_actor;
+    TyrantActor *pl = (TyrantActor *)g_player_actor;
     s32 x = hand_pos->x;
     s32 z = hand_pos->z;
     Re2PartsWork *part;
 
-    pl->routine.w = PL_RTN_EVENT_0;
+    pl->routine.word = PL_RTN_EVENT_0;
     part = &F5_PTR_GET(actor->parts, Re2PartsWork)[part_idx];
-    if ((((s16)actor_atan2_xz(x, z, pl->prev_pos_x, pl->prev_pos_z) - pl->rot_y + ANGLE_90) & ANGLE_MASK) < ANGLE_180) {
-        actor_turn_toward_yaw(pl, actor->rot_y, ANGLE_45);
-        hand_pos->x = pl->pos_x_lo + (part->world_x.s.lo - hand_pos->x);
-        hand_pos->z = pl->pos_z_lo + (part->world_z.s.lo - hand_pos->z);
-        pl->routine.b.b1 += 1;
+    if ((((s16)actor_atan2_xz(x, z, pl->prev_pos_x, pl->prev_pos_z) - pl->rot_y.s + ANGLE_90) & ANGLE_MASK) < ANGLE_180) {
+        actor_turn_toward_yaw(pl, actor->rot_y.s, ANGLE_45);
+        hand_pos->x = pl->pos_x.h.lo + (((WordHalf *)&part->world_x)->h.lo - hand_pos->x);
+        hand_pos->z = pl->pos_z.h.lo + (((WordHalf *)&part->world_z)->h.lo - hand_pos->z);
+        pl->routine.bytes.routine_1 += 1;
     } else {
-        actor_turn_toward_yaw(pl, actor->rot_y - ANGLE_180, ANGLE_45);
-        hand_pos->x = pl->pos_x_lo - (part->world_x.s.lo - hand_pos->x);
-        hand_pos->z = pl->pos_z_lo - (part->world_z.s.lo - hand_pos->z);
+        actor_turn_toward_yaw(pl, actor->rot_y.s - ANGLE_180, ANGLE_45);
+        hand_pos->x = pl->pos_x.h.lo - (((WordHalf *)&part->world_x)->h.lo - hand_pos->x);
+        hand_pos->z = pl->pos_z.h.lo - (((WordHalf *)&part->world_z)->h.lo - hand_pos->z);
     }
-    F5_PTR_SET(pl->attacker, void, actor);
+    F5_PTR_SET(pl->attacker, TyrantActor, actor);
     pl->grab_anim_a = actor->grab_anim_a;
     pl->grab_anim_b = actor->grab_anim_b;
 }
@@ -1291,7 +849,7 @@ void tyrant_spawn_weapon_hit_fx(TyrantActor *actor) {
     s32 v0;
 
     v0 = actor->hit_weapon_id;
-    actor->fx_step = 0;
+    actor->fx_step.u = 0;
     switch (v0) {
     case WPN_KNIFE:
         break;
@@ -1334,7 +892,7 @@ void tyrant_spawn_weapon_hit_fx(TyrantActor *actor) {
         break;
     case WPN_SMG:
     case WPN_GATLING_GUN:
-        tyrant_tick_bleed_fx((TyrantActorView2 *)actor);
+        tyrant_tick_bleed_fx(actor);
         break;
     case WPN_ROCKET_LAUNCHER:
     case WPN_BERETTA:
@@ -1346,13 +904,13 @@ void tyrant_spawn_hit_blood(TyrantActor *actor, s32 count, s32 esp_type, s32 esp
 
 
     s32 pad[2];
-    TyrantPart *s5;
+    Re2PartsWork *s5;
     s32 s2;
     u32 s1;
-    TyrantHitBloodEntry *a3;
+    TyrantEspEntry *a3;
 
     s2 = 0;
-    s5 = F5_PTR_GET(actor->parts, TyrantPart);
+    s5 = F5_PTR_GET(actor->parts, Re2PartsWork);
     s1 = TYRANT_BLOOD_TBL_TOTAL;
     if (zone_flags & 2) {
         if (actor_same_facing_hemi(actor, (s32 *)g_player_actor) & BYTE_MASK) {
@@ -1368,20 +926,20 @@ void tyrant_spawn_hit_blood(TyrantActor *actor, s32 count, s32 esp_type, s32 esp
         a3 = &k_tyrant_hit_blood_tbl[s2 + ((u32)(actor_rand_u8() & BYTE_MASK) % s1)];
         esp_spawn_basic(
             (esp_type << TYRANT_ESP_TYPE_SHIFT) | (esp_seq << TYRANT_ESP_SEQ_SHIFT) | esp_param,
-            (s16)(actor->rot_y + a3->yaw_ofs),
+            (s16)(actor->rot_y.u + a3->yaw_ofs),
             s5[a3->part_idx].world_mtx,
             a3);
     }
 }
 
-void tyrant_tick_bleed_fx(TyrantActorView2 *actor) {
+void tyrant_tick_bleed_fx(TyrantActor *actor) {
 
-    switch (actor->fx_step) {
+    switch (actor->fx_step.u) {
     case TYRANT_BLEED_START:
         g_tyrant_bleed_hit_zone_word = actor->hit_zone;
-        tyrant_spawn_hit_blood((TyrantActor *)actor, 1, 0, 6, TYRANT_BLOOD_SCALE_STD, 3);
+        tyrant_spawn_hit_blood(actor, 1, 0, 6, TYRANT_BLOOD_SCALE_STD, 3);
         F5_FPTR_SET(actor->fx_cb, TyrantFxCb, (TyrantFxCb)tyrant_tick_bleed_fx);
-        actor->fx_step++;
+        actor->fx_step.u++;
         return;
     case TYRANT_BLEED_TICK_1:
     case TYRANT_BLEED_TICK_2:
@@ -1389,27 +947,27 @@ void tyrant_tick_bleed_fx(TyrantActorView2 *actor) {
         g_tyrant_bleed_saved_zone.w = actor->hit_zone;
         actor->hit_zone = g_tyrant_bleed_hit_zone;
         if (((Re2GameState *)g_game_state)->key_held & TYRANT_BLEED_STATUS_FLAG) {
-            tyrant_spawn_hit_blood((TyrantActor *)actor, 1, 0, 6, TYRANT_BLOOD_SCALE_STD, 3);
+            tyrant_spawn_hit_blood(actor, 1, 0, 6, TYRANT_BLOOD_SCALE_STD, 3);
         }
         actor->hit_zone = g_tyrant_bleed_saved_zone.b.b3;
-        if (actor->fx_step == TYRANT_BLEED_END) {
+        if (actor->fx_step.u == TYRANT_BLEED_END) {
             F5_FPTR_SET(actor->fx_cb, TyrantFxCb, NULL);
         }
     default:
-        actor->fx_step++;
+        actor->fx_step.u++;
         return;
     }
 }
 
 void tyrant_spawn_esp_list(TyrantActor *actor, s32 count, s32 esp_type, s32 esp_seq, s32 esp_param, TyrantEspEntry *entries) {
 
-    TyrantPart *parts;
+    Re2PartsWork *parts;
 
-    parts = F5_PTR_GET(actor->parts, TyrantPart);
+    parts = F5_PTR_GET(actor->parts, Re2PartsWork);
     while (count-- != 0) {
         void *mtx = parts[entries->part_idx].world_mtx;
         s32 v = (esp_type << TYRANT_ESP_TYPE_SHIFT) | (esp_seq << TYRANT_ESP_SEQ_SHIFT) | (esp_param + ((actor_rand_u8() & BYTE_MASK) * 2));
-        esp_spawn_basic(v, (s16)(actor->rot_y + entries->yaw_ofs), mtx, entries);
+        esp_spawn_basic(v, (s16)(actor->rot_y.u + entries->yaw_ofs), mtx, entries);
         entries += 1;
     }
 }
@@ -1420,13 +978,13 @@ void tyrant_spawn_flame_fx(TyrantActor *actor) {
     u32 i;
     s32 mask;
     s16 *meta;
-    TyrantPart *parts;
+    Re2PartsWork *parts;
 
     entry = k_tyrant_flame_fx_tbl;
     i = 0;
     mask = TYRANT_FLAME_ESP_BASE;
     meta = &k_tyrant_flame_fx_tbl[0].param;
-    parts = F5_PTR_GET(actor->parts, TyrantPart);
+    parts = F5_PTR_GET(actor->parts, Re2PartsWork);
     do {
         s32 part_idx = ((s32 *)(meta + 1))[0];
         s32 param = meta[0];
@@ -1434,20 +992,20 @@ void tyrant_spawn_flame_fx(TyrantActor *actor) {
         meta += 6;
         entry += 1;
         i += 1;
-        esp_spawn_basic(param | mask, (s16)actor->rot_y, parts[part_idx].world_mtx, cur);
+        esp_spawn_basic(param | mask, (s16)actor->rot_y.u, parts[part_idx].world_mtx, cur);
     } while (i < 7U);
 }
 
 void tyrant_tick_spark_fx(TyrantActor *actor) {
 
     void *mtx;
-    TyrantPart *parts;
+    Re2PartsWork *parts;
 
-    parts = F5_PTR_GET(actor->parts, TyrantPart);
-    if (actor->fx_step == 0) {
+    parts = F5_PTR_GET(actor->parts, Re2PartsWork);
+    if (actor->fx_step.u == 0) {
         F5_PTR_SET(g_tyrant_spark_fx_cursor, TyrantSparkFxEntry, k_tyrant_spark_fx_tbl);
         F5_FPTR_SET(actor->fx_cb, TyrantFxCb, (TyrantFxCb)tyrant_tick_spark_fx);
-        actor->fx_step += 1;
+        actor->fx_step.u += 1;
         return;
     }
     do {
@@ -1456,10 +1014,10 @@ void tyrant_tick_spark_fx(TyrantActor *actor) {
             esp_spawn_basic((((actor_rand_u8() & BYTE_MASK) * 2) + TYRANT_BLOOD_SCALE_STD) | TYRANT_SPARK_ESP_BASE, 0, mtx, F5_PTR_GET(g_tyrant_spark_fx_cursor, TyrantSparkFxEntry));
         }
     } while (F5_PTR_POSTINC(g_tyrant_spark_fx_cursor, TyrantSparkFxEntry)->flags & 1);
-    if (actor->fx_step == TYRANT_SPARK_FX_END_STEP) {
+    if (actor->fx_step.u == TYRANT_SPARK_FX_END_STEP) {
         F5_FPTR_SET(actor->fx_cb, TyrantFxCb, NULL);
     }
-    actor->fx_step += 1;
+    actor->fx_step.u += 1;
 }
 
 void tyrant_turn_away_from(TyrantActor *actor, s32 target_x, s32 target_z, s32 turn_speed) {
@@ -1479,15 +1037,15 @@ void tyrant_turn_away_from(TyrantActor *actor, s32 target_x, s32 target_z, s32 t
         step = -s;
         goal_yaw = (away_yaw + ANGLE_180) & ANGLE_MASK;
     }
-    cur_yaw = actor->rot_y;
+    cur_yaw = actor->rot_y.u;
     angle_diff = (u16)(step + (goal_yaw - cur_yaw)) & ANGLE_MASK;
     if (angle_diff < (step * 2)) {
-        actor->rot_y = goal_yaw;
+        actor->rot_y.u = goal_yaw;
     } else {
         u16 v = cur_yaw - step;
-        actor->rot_y = v;
+        actor->rot_y.u = v;
         if ((u32) angle_diff <= (u32)ANGLE_180) {
-            actor->rot_y = v + (step << 1);
+            actor->rot_y.u = v + (step << 1);
         }
     }
 }
@@ -1507,7 +1065,7 @@ s32 tyrant_get_avoid_turn_dir(Re2Actor *actor) {
     return 1; }
 }
 
-void tyrant_update(TyrantUpdateWork *actor) {
+void tyrant_update(TyrantActor *actor) {
 
     s32 dx;
     s32 dz;
@@ -1517,18 +1075,18 @@ void tyrant_update(TyrantUpdateWork *actor) {
         if (actor->hit_cooldown & BIT_MASK_7) {
             actor->hit_cooldown--;
         }
-        F5_FPTR_GET(k_tyrant_main_state_tbl[actor->routine_0], k_tyrant_main_state_tbl_PcFn)(actor, actor->anim_data_ptr, actor->bone_data_ptr);
-        if (actor->punch_cooldown != 0) {
-            actor->punch_cooldown--;
+        F5_FPTR_GET(k_tyrant_main_state_tbl[actor->routine.bytes.routine_0], k_tyrant_main_state_tbl_PcFn)(actor, actor->anim_data_ptr, actor->bone_data_ptr);
+        if (actor->punch_cooldown.u != 0) {
+            actor->punch_cooldown.u--;
         }
-        if (actor->charge_cooldown != 0) {
-            actor->charge_cooldown--;
+        if (actor->charge_cooldown.u != 0) {
+            actor->charge_cooldown.u--;
         }
-        if (actor->grab_cooldown != 0) {
-            actor->grab_cooldown--;
+        if (actor->grab_cooldown.u != 0) {
+            actor->grab_cooldown.u--;
         }
-        if (actor->heavy_cooldown != 0) {
-            actor->heavy_cooldown--;
+        if (actor->heavy_cooldown.u != 0) {
+            actor->heavy_cooldown.u--;
         }
         if (F5_FPTR_GET(actor->fx_cb, TyrantFxCb) != NULL) {
             F5_FPTR_GET(actor->fx_cb, TyrantFxCb)(actor);
@@ -1538,8 +1096,8 @@ void tyrant_update(TyrantUpdateWork *actor) {
         }
         col_resolve_actor_all(actor);
         col_check_actor_bg(actor, TYRANT_BG_COL_RADIUS);
-        dx = actor->pos_x - actor->prev_pos_x;
-        dz = actor->pos_z - actor->prev_pos_z;
+        dx = actor->pos_x.w - actor->prev_pos_x;
+        dz = actor->pos_z.w - actor->prev_pos_z;
         actor->move_delta = gte_sqrt_u32(dx * dx + dz * dz);
     }
 }
@@ -1548,13 +1106,13 @@ void tyrant_render_cb(TyrantActor *actor) {
     tyrant_draw_coat_mesh(actor);
 }
 
-void tyrant_init(TyrantInitWork *actor, s32 anim_data, s32 bone_data) {
+void tyrant_init(TyrantActor *actor, s32 anim_data, s32 bone_data) {
 
     s32 room;
-    TyrantPart *p2;
-    TyrantPart *parts;
+    Re2PartsWork *p2;
+    Re2PartsWork *parts;
 
-    parts = F5_PTR_GET(actor->parts, TyrantPart);
+    parts = F5_PTR_GET(actor->parts, Re2PartsWork);
     if ((actor->type_flags & BIT_MASK_4) != 7) {
         s32 tmp;
         tmp = actor->alt_anim_data_ptr;
@@ -1568,11 +1126,11 @@ void tyrant_init(TyrantInitWork *actor, s32 anim_data, s32 bone_data) {
     }
 
     F5_FPTR_SET(((Re2GameState *)g_game_state)->pl_grab_cb_18300, TyrantPlGrabCb, (TyrantPlGrabCb)tyrant_player_grab_update);
-    actor->state.word = RE2_RTN_MOVE_1;
+    actor->routine.s_word = RE2_RTN_MOVE_1;
     actor->ai_flags = 0;
-    actor->anim_state = TYRANT_ANIM_STATE_UNSET;
+    actor->anim_state.s_word = TYRANT_ANIM_STATE_UNSET;
     if (actor->type_flags & TYRANT_TYPE_FLAG_SCRIPTED) {
-        actor->state.bytes.sub_routine = k_tyrant_init_substate_tbl[actor->type_flags & BIT_MASK_4];
+        actor->routine.bytes.routine_1 = k_tyrant_init_substate_tbl[actor->type_flags & BIT_MASK_4];
     }
 
     switch ((actor->type_flags & TYRANT_TYPE_TIER_MASK) >> 8) {
@@ -1663,102 +1221,102 @@ void tyrant_init(TyrantInitWork *actor, s32 anim_data, s32 bone_data) {
         actor->type_flags = (actor->type_flags & TYRANT_TYPE_TIER_CLEAR) | TYRANT_TYPE_TIER_2;
     }
 
-    actor->be_flg = 1;
-    actor->ai_var_2 = 0;
+    actor->be_flg.u = 1;
+    actor->damage_flags.s = 0;
     actor->ai_var_1 = 0;
     actor->ai_var_0 = 0;
-    actor->prev_hand_z = 0;
-    actor->prev_hand_x = 0;
-    actor->fx_step = 0;
-    actor->fx_cb = 0;
-    actor->punch_cooldown = 0;
-    actor->charge_cooldown = 0;
-    actor->grab_cooldown = 0;
-    actor->heavy_cooldown = 0;
+    actor->prev_hand_z.s = 0;
+    actor->prev_hand_x.s = 0;
+    actor->fx_step.s = 0;
+    F5_FPTR_SET(actor->fx_cb, TyrantFxCb, NULL);
+    actor->punch_cooldown.s = 0;
+    actor->charge_cooldown.s = 0;
+    actor->grab_cooldown.s = 0;
+    actor->heavy_cooldown.s = 0;
     ((Re2GameState *)g_game_state)->player_grapple_anim_a = actor->grab_anim_a;
     ((Re2GameState *)g_game_state)->player_grapple_anim_b = actor->grab_anim_b;
     actor->floor_id = TYRANT_PART_TORSO;
     F5_PTR_SET(actor->target_actor, void, (s32 *)g_player_actor);
-    actor->sub_flags = 0;
-    p2 = &F5_PTR_GET(actor->parts, TyrantPart)[TYRANT_PART_TORSO];
-    p2->half_x = TYRANT_TORSO_HALF_XZ;
-    p2->half_z = TYRANT_TORSO_HALF_XZ;
-    p2->height = TYRANT_TORSO_HEIGHT;
-    p2->depth = TYRANT_TORSO_DEPTH;
-    p2->off_x = 0;
-    p2->off_z = 0;
-    actor->anim_state = TYRANT_ANIM_STATE_INIT;
+    actor->sub_flags.s = 0;
+    p2 = &F5_PTR_GET(actor->parts, Re2PartsWork)[TYRANT_PART_TORSO];
+    p2->cur_rot_z = TYRANT_TORSO_HALF_XZ;
+    p2->ang_vel_x = TYRANT_TORSO_HALF_XZ;
+    p2->ik_limit_c = TYRANT_TORSO_HEIGHT;
+    p2->ik_limit_d = TYRANT_TORSO_DEPTH;
+    p2->col_ofs_x = 0;
+    p2->vel_y = 0;
+    actor->anim_state.s_word = TYRANT_ANIM_STATE_INIT;
     skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_data), F5_PTR(void, bone_data), TYRANT_SKEL_FLAG_INIT);
     parts->flags |= TYRANT_PART_FLAG_SKINNED;
     F5_FPTR_SET(actor->render_cb, TyrantRenderCb, tyrant_render_cb);
-    ((Re2GameState *)g_game_state)->morph_pool_ptr = tyrant_register_coat_mesh((TyrantActor *)actor, ((Re2GameState *)g_game_state)->morph_pool_ptr);
+    ((Re2GameState *)g_game_state)->morph_pool_ptr = tyrant_register_coat_mesh(actor, ((Re2GameState *)g_game_state)->morph_pool_ptr);
         actor->col_ofs_x = TYRANT_COL_RADIUS;
     actor->col_rad_y = -TYRANT_COL_HEIGHT;
     actor->col_ceil = TYRANT_COL_HEIGHT;
         actor->scale_param = 1;
     actor->sight_range = TYRANT_SIGHT_RANGE;
     {
-        u32 tmp = actor->be_flg;
-        actor->col_rad_z = TYRANT_COL_RADIUS;
+        u32 tmp = actor->be_flg.u;
+        actor->col_rad_z.s = TYRANT_COL_RADIUS;
         actor->col_ofs_y = TYRANT_COL_RADIUS;
         actor->col_floor = TYRANT_COL_RADIUS;
         actor->col_ofs_z = 0;
         actor->col_rad_x = 0;
-        actor->be_flg = tmp | TYRANT_INIT_BE_FLAGS;
+        actor->be_flg.u = tmp | TYRANT_INIT_BE_FLAGS;
     }
     shadow_alloc_slot(actor->shadow_work, 0, TYRANT_SHADOW_PACKED_SIZE, 0, &actor->pos_x);
 }
 
 void tyrant_move(TyrantActor *actor, s32 anim_data, s32 bone_data) {
 
-    F5_FPTR_GET(k_tyrant_move_think_tbl[actor->routine.b.b1], k_tyrant_move_think_tbl_PcFn)(actor, anim_data, bone_data);
-    F5_FPTR_GET(k_tyrant_move_exec_tbl[actor->routine.b.b1], TyrantStateFn)(actor, anim_data, bone_data);
+    F5_FPTR_GET(k_tyrant_move_think_tbl[actor->routine.bytes.routine_1], k_tyrant_move_think_tbl_PcFn)(actor, anim_data, bone_data);
+    F5_FPTR_GET(k_tyrant_move_exec_tbl[actor->routine.bytes.routine_1], TyrantStateFn)(actor, anim_data, bone_data);
     em_util_reset_anim_on_state(actor, actor->prev_state_word);
-    actor->prev_state_word = actor->routine.w;
+    actor->prev_state_word = actor->routine.word;
 }
 
 static inline s32 iabs(s32 x) {
     return x < 0 ? -x : x;
 }
 
-void tyrant_select_attack(TyrantActorView2 *actor) {
+void tyrant_select_attack(TyrantActor *actor) {
 
-    SVECTOR probe_ofs;
-    VECTOR probe_pos;
+    Re2SVec probe_ofs;
+    Re2Vec probe_pos;
     s16 dir;
     s16 ang;
 
-    if (((TyrantSelectGameState *)g_game_state)->pl_routine_0 == 5) {
-        if (((TyrantSelectGameState *)g_game_state)->pl_routine_1 == 1) {
+    if ((u8)((Re2GameState *)g_game_state)->pl_routine_0 == 5) {
+        if (((Re2GameState *)g_game_state)->pl_r_no_1 == 1) {
             return;
         }
     }
-    if (((TyrantSelectGameState *)g_game_state)->pl_hp < 0) {
+    if (((Re2GameState *)g_game_state)->pl_hp < 0) {
         return;
     }
-    dir = actor_atan2_xz(actor->pos_x.s.lo, actor->pos_z.s.lo, ((TyrantSelectGameState *)g_game_state)->pl_pos_x.h.lo, ((TyrantSelectGameState *)g_game_state)->pl_pos_z.h.lo);
+    dir = actor_atan2_xz(actor->pos_x.h.lo, actor->pos_z.h.lo, ((Re2GameState *)g_game_state)->player_pos_x.s.lo, ((Re2GameState *)g_game_state)->player_pos_z.s.lo);
     ang = tyrant_angle_to_player((Re2Actor *)actor);
-    if (iabs(ang) < TYRANT_SEL_SLAM_ANG && actor->player_dist < TYRANT_SEL_SLAM_DIST_U && ((TyrantSelectGameState *)g_game_state)->pl_hp < TYRANT_SEL_SLAM_HP) {
+    if (iabs(ang) < TYRANT_SEL_SLAM_ANG && actor->player_dist < TYRANT_SEL_SLAM_DIST_U && ((Re2GameState *)g_game_state)->pl_hp < TYRANT_SEL_SLAM_HP) {
         probe_ofs.vz = 0;
-        probe_ofs.vx = ((TyrantSelectGameState *)g_game_state)->pl_hit_radius + TYRANT_SEL_SLAM_PROBE_PAD;
+        probe_ofs.vx = ((Re2GameState *)g_game_state)->player_radius + TYRANT_SEL_SLAM_PROBE_PAD;
         camutil_rotate_vec_y(dir, &probe_ofs, &probe_ofs);
-        probe_pos.vx = probe_ofs.vx + ((TyrantSelectGameState *)g_game_state)->pl_pos_x.w;
-        probe_pos.vz = probe_ofs.vz + ((TyrantSelectGameState *)g_game_state)->pl_pos_z.w;
-        if (sca_check_actor_collision(&probe_pos, 0, 1 << ((TyrantSelectGameState *)g_game_state)->pl_floor_idx, TYRANT_SCA_WALL_MASK) != 0) {
-            actor->routine_0.s_word = TYRANT_RTN_CORNER_SLAM;
+        probe_pos.vx = probe_ofs.vx + ((Re2GameState *)g_game_state)->player_pos_x.w;
+        probe_pos.vz = probe_ofs.vz + ((Re2GameState *)g_game_state)->player_pos_z.w;
+        if (sca_check_actor_collision(&probe_pos, 0, 1 << ((Re2GameState *)g_game_state)->player_floor_idx, TYRANT_SCA_WALL_MASK) != 0) {
+            actor->routine.s_word = TYRANT_RTN_CORNER_SLAM;
             return;
         }
     }
-    if (((TyrantSelectGameState *)g_game_state)->pl_hp < TYRANT_SEL_SMASH_HP && actor->heavy_cooldown == 0 && iabs(ang) < TYRANT_SEL_SLAM_ANG && actor->player_dist < TYRANT_SEL_CLOSE_DIST_U) {
-        actor->routine_0.s_word = TYRANT_RTN_HEAVY_SMASH;
+    if (((Re2GameState *)g_game_state)->pl_hp < TYRANT_SEL_SMASH_HP && actor->heavy_cooldown.u == 0 && iabs(ang) < TYRANT_SEL_SLAM_ANG && actor->player_dist < TYRANT_SEL_CLOSE_DIST_U) {
+        actor->routine.s_word = TYRANT_RTN_HEAVY_SMASH;
         return;
     }
-    if (actor->punch_cooldown != 0 && actor->grab_cooldown == 0 && iabs(ang) < TYRANT_SEL_SLAM_ANG && actor->player_dist < TYRANT_SEL_CLOSE_DIST_U) {
-        actor->routine_0.s_word = TYRANT_RTN_CORNER_SLAM;
+    if (actor->punch_cooldown.u != 0 && actor->grab_cooldown.u == 0 && iabs(ang) < TYRANT_SEL_SLAM_ANG && actor->player_dist < TYRANT_SEL_CLOSE_DIST_U) {
+        actor->routine.s_word = TYRANT_RTN_CORNER_SLAM;
         return;
     }
-    if (((TyrantSelectGameState *)g_game_state)->pl_hp >= TYRANT_SEL_HOOK_HP_HIGH) {
-        if (actor->punch_cooldown == 0 && actor->player_dist < TYRANT_SEL_CLOSE_DIST_U) {
+    if (((Re2GameState *)g_game_state)->pl_hp >= TYRANT_SEL_HOOK_HP_HIGH) {
+        if (actor->punch_cooldown.u == 0 && actor->player_dist < TYRANT_SEL_CLOSE_DIST_U) {
             s32 ok = 0;
             if (iabs(ang) < TYRANT_SEL_HOOK_ANG_WIDE) {
                 if (iabs(ang) >= TYRANT_SEL_HOOK_ANG_MIN || actor->player_dist < TYRANT_SEL_HOOK_DIST_NEAR_U) {
@@ -1771,28 +1329,28 @@ void tyrant_select_attack(TyrantActorView2 *actor) {
                 } else {
                     actor->ai_flags |= TYRANT_AI_FLAG_COMBO_READY;
                 }
-                actor->routine_0.s_word = (ang > 0) ? TYRANT_RTN_RIGHT_HOOK : TYRANT_RTN_LEFT_HOOK;
+                actor->routine.s_word = (ang > 0) ? TYRANT_RTN_RIGHT_HOOK : TYRANT_RTN_LEFT_HOOK;
                 return;
             }
             actor_turn_toward_xz(actor, actor->nav_target_x, actor->nav_target_z, TYRANT_SEL_TURN_SPEED);
         }
-    } else if (actor->punch_cooldown == 0 && actor->player_dist < TYRANT_SEL_SLAM_DIST_U) {
+    } else if (actor->punch_cooldown.u == 0 && actor->player_dist < TYRANT_SEL_SLAM_DIST_U) {
         if (iabs(ang) < TYRANT_SEL_HOOK_ANG_LOW) {
-            s32 *state_ptr = &actor->routine_0.s_word;
+            s32 *state_ptr = &actor->routine.s_word;
             actor->ai_flags |= TYRANT_AI_FLAG_COMBO_READY;
             *state_ptr = (ang > 0) ? TYRANT_RTN_RIGHT_HOOK : TYRANT_RTN_LEFT_HOOK;
             return;
         }
         actor_turn_toward_xz(actor, actor->nav_target_x, actor->nav_target_z, TYRANT_SEL_TURN_SPEED);
     }
-    if (actor->charge_cooldown == 0 &&
+    if (actor->charge_cooldown.u == 0 &&
         (actor->type_flags & TYRANT_TYPE_TIER_MASK) != TYRANT_TYPE_TIER_1 &&
         ((Re2Actor *)actor)->routine.bytes.routine_1 != 2 &&
-        ((TyrantSelectGameState *)g_game_state)->pl_hp >= TYRANT_SEL_LUNGE_HP &&
+        ((Re2GameState *)g_game_state)->pl_hp >= TYRANT_SEL_LUNGE_HP &&
         (actor_rand_u8() & BIT_MASK_5) == 8 &&
         (actor->player_dist > TYRANT_SEL_LUNGE_DIST_MIN_U && actor->player_dist < TYRANT_SEL_LUNGE_DIST_MAX_U) &&
         iabs(ang) < TYRANT_SEL_LUNGE_ANG) {
-        actor->routine_0.s_word = TYRANT_RTN_LUNGE_PUNCH;
+        actor->routine.s_word = TYRANT_RTN_LUNGE_PUNCH;
     }
 }
 
@@ -1808,27 +1366,27 @@ void tyrant_walk_think(void) {
 
 }
 
-void tyrant_walk_exec(TyrantWalkWork *actor) {
+void tyrant_walk_exec(TyrantActor *actor) {
 
     s32 ok;
 
-    tyrant_select_attack((TyrantActorView2 *)actor);
+    tyrant_select_attack(actor);
     if ((actor->type_flags & TYRANT_TYPE_TIER_MASK) == TYRANT_TYPE_TIER_1) {
         ok = actor->player_dist < TYRANT_WALK_MAX_DIST_T1_U;
     } else {
         ok = actor->player_dist < TYRANT_WALK_MAX_DIST_STD_U;
     }
     if (!ok) {
-        actor->routine.w = RE2_RTN_MOVE_2;
+        actor->routine.word = RE2_RTN_MOVE_2;
         return;
     }
     tyrant_angle_to_player((Re2Actor *)actor);
-    switch (actor->routine.b.b2) {
+    switch (actor->routine.bytes.routine_2) {
     case TYRANT_WALK_INIT:
         actor->state_timer = 0;
         actor->walk_timer = 0;
-        actor->anim_frame = 0;
-        actor->routine.b.b2++;
+        actor->anim_state.sbytes.routine_1 = 0;
+        actor->routine.bytes.routine_2++;
     case TYRANT_WALK_LOOP:
         em_util_step_anim_move_xz(actor, 1, TYRANT_ANIM_BLEND_STD, 0);
         if (F5_PTR_GET(actor->avoid_rect, void) != NULL) {
@@ -1841,7 +1399,7 @@ void tyrant_walk_exec(TyrantWalkWork *actor) {
         }
         actor_turn_toward_xz(actor, actor->nav_target_x, actor->nav_target_z, TYRANT_WALK_TURN_SPEED);
         if (F5_PTR_GET(actor->avoid_rect, void) != NULL && actor->state_timer >= TYRANT_AVOID_TURN_TICKS) {
-            actor->rot_y += tyrant_get_avoid_turn_dir((Re2Actor *)actor) << 5;
+            actor->rot_y.u += tyrant_get_avoid_turn_dir((Re2Actor *)actor) << 5;
             if (actor->state_timer >= TYRANT_AVOID_WALK_WRAP_TICKS) {
                 actor->state_timer = 0;
             }
@@ -1858,17 +1416,17 @@ void tyrant_approach_exec(TyrantActor *actor) {
 
     void *a1;
 
-    tyrant_select_attack((TyrantActorView2 *)actor);
+    tyrant_select_attack(actor);
     if (((Re2GameState *)g_game_state)->pl_hp >= 0 && actor->player_dist < TYRANT_APPROACH_STOP_DIST_U) {
-        actor->routine.w = RE2_RTN_MOVE_1;
+        actor->routine.word = RE2_RTN_MOVE_1;
         return;
     }
     tyrant_angle_to_player((Re2Actor *)actor);
-    switch (actor->routine.b.b2) {
+    switch (actor->routine.bytes.routine_2) {
     case TYRANT_APPROACH_INIT:
         actor->state_timer = 0;
         actor->walk_timer = 0;
-        actor->routine.b.b2 += 1;
+        actor->routine.bytes.routine_2 += 1;
     case TYRANT_APPROACH_LOOP:
         em_util_step_anim_move_xz(actor, 8, TYRANT_ANIM_BLEND_STD, 0);
         a1 = F5_PTR_GET(actor->avoid_rect, void);
@@ -1882,7 +1440,7 @@ void tyrant_approach_exec(TyrantActor *actor) {
         }
         actor_turn_toward_xz(actor, actor->nav_target_x, actor->nav_target_z, TYRANT_SEL_TURN_SPEED);
         if (actor->state_timer >= TYRANT_AVOID_TURN_TICKS) {
-            actor->rot_y += tyrant_get_avoid_turn_dir((Re2Actor *)actor) << 5;
+            actor->rot_y.u += tyrant_get_avoid_turn_dir((Re2Actor *)actor) << 5;
             if (actor->state_timer >= TYRANT_AVOID_APPR_WRAP_TICKS) {
                 actor->state_timer = 0;
             }
@@ -1895,45 +1453,45 @@ void tyrant_heavy_smash_think(void) {
 
 }
 
-void tyrant_heavy_smash_exec(TyrantSmashWork *actor) {
+void tyrant_heavy_smash_exec(TyrantActor *actor) {
 
-    TyrantRightHandParts *parts = F5_PTR_GET(actor->parts, TyrantRightHandParts);
+    Re2PartsWork *parts = F5_PTR_GET(actor->parts, Re2PartsWork);
     Re2Actor *pl = (Re2Actor *)g_player_actor;
-    SVECTOR sv1;
-    SVECTOR sv2;
+    Re2SVec sv1;
+    Re2SVec sv2;
     s16 ang;
 
-    switch (actor->state.bytes.step) {
+    switch (actor->routine.bytes.routine_2) {
     case TYRANT_SMASH_INIT:
-        actor->state.bytes.step = 1;
+        actor->routine.bytes.routine_2 = 1;
         actor->state_timer = 0;
     case TYRANT_SMASH_SWING:
         ang = tyrant_angle_to_player((Re2Actor *)actor);
-        if ((u32)(actor->anim_frame - 1) < TYRANT_SMASH_ABORT_FRAMES_U) {
+        if ((u32)(actor->anim_state.bytes.routine_1 - 1) < TYRANT_SMASH_ABORT_FRAMES_U) {
             s32 a = ang;
             if (a < 0) {
                 a = -a;
             }
             if (a >= TYRANT_SMASH_ABORT_ANG || actor->player_dist > TYRANT_SMASH_ABORT_DIST_U) {
-                actor->state.bytes.step = 3;
-                actor->heavy_cooldown = TYRANT_SMASH_ABORT_CD;
-                actor->state.word = RE2_RTN_MOVE_1;
+                actor->routine.bytes.routine_2 = 3;
+                actor->heavy_cooldown.s = TYRANT_SMASH_ABORT_CD;
+                actor->routine.s_word = RE2_RTN_MOVE_1;
                 return;
             }
         }
-        actor->state.bytes.step += em_util_step_anim_move_xz(actor, 2, TYRANT_ANIM_BLEND_STD, 0);
+        actor->routine.bytes.routine_2 += em_util_step_anim_move_xz(actor, 2, TYRANT_ANIM_BLEND_STD, 0);
         actor_turn_toward_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, 4);
-        sv1.vx = actor->prev_hand_x;
-        sv1.vz = actor->prev_hand_z;
-        if (tyrant_check_punch_hit((TyrantActor *)actor, TYRANT_PART_RIGHT_HAND, TYRANT_SMASH_HIT_MIN_FRAME, TYRANT_SMASH_HIT_MAX_FRAME, TYRANT_SMASH_HIT_RADIUS) != 0) {
+        sv1.vx = actor->prev_hand_x.s;
+        sv1.vz = actor->prev_hand_z.s;
+        if (tyrant_check_punch_hit(actor, TYRANT_PART_RIGHT_HAND, TYRANT_SMASH_HIT_MIN_FRAME, TYRANT_SMASH_HIT_MAX_FRAME, TYRANT_SMASH_HIT_RADIUS) != 0) {
             sndmgr_queue_actor_sfx(2, actor);
             pad_rumble_add_small(3, 0);
             pad_rumble_add_large(8, BYTE_MASK, 0);
             pad_rumble_add_ramp(4, BYTE_MASK, TYRANT_RUMBLE_RAMP_END, 8);
-            tyrant_knockback_player((TyrantKnockbackWork *)actor, (SVec *)&sv1, TYRANT_PART_RIGHT_HAND);
-            sv2.vx = parts->rhand_x;
-            sv2.vy = parts->rhand_y;
-            sv2.vz = parts->rhand_z;
+            tyrant_knockback_player(actor, (SVec *)&sv1, TYRANT_PART_RIGHT_HAND);
+            sv2.vx = ((WordHalf *)&parts[TYRANT_PART_RIGHT_HAND].world_x)->h.lo;
+            sv2.vy = ((WordHalf *)&parts[TYRANT_PART_RIGHT_HAND].world_y)->h.lo;
+            sv2.vz = ((WordHalf *)&parts[TYRANT_PART_RIGHT_HAND].world_z)->h.lo;
             if (sv2.vy < actor->ground_y - TYRANT_GROUND_CLAMP_OFS) {
                 sv2.vy = actor->ground_y - TYRANT_GROUND_CLAMP_OFS;
             }
@@ -1943,20 +1501,20 @@ void tyrant_heavy_smash_exec(TyrantSmashWork *actor) {
                 ((Re2GameState *)g_game_state)->pl_hp = -1;
                 pl->routine.s_word = PL_RTN_EVENT_FINISHER;
                 ((Re2GameState *)g_game_state)->sys_flags |= TYRANT_FINISHER_GAME_FLAGS;
-                actor->state.word = TYRANT_RTN_FINISHER;
+                actor->routine.s_word = TYRANT_RTN_FINISHER;
             }
         }
         break;
     case TYRANT_SMASH_ABORT:
         actor_turn_toward_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, 4);
-        actor->anim_frame = 0;
+        actor->anim_state.bytes.routine_1 = 0;
         em_util_step_anim_primary(actor, 2, TYRANT_ANIM_BLEND_STD, 0);
         if (--actor->state_timer == 0) {
-            actor->state.word = RE2_RTN_MOVE_1;
+            actor->routine.s_word = RE2_RTN_MOVE_1;
         }
         break;
     case TYRANT_SMASH_FINISH:
-        actor->state.word = RE2_RTN_MOVE_1;
+        actor->routine.s_word = RE2_RTN_MOVE_1;
         break;
     }
 }
@@ -1967,34 +1525,34 @@ void tyrant_right_hook_think(void) {
 
 void tyrant_right_hook_exec(TyrantActor *actor) {
 
-    TyrantRightHookVec prev_hand;
-    TyrantRightHookVec hit_pos;
-    TyrantPart *s1;
-    TyrantTargetPlayer *s2;
+    Re2SVec prev_hand;
+    Re2SVec hit_pos;
+    Re2PartsWork *s1;
+    TyrantActor *s2;
 
-    s2 = (TyrantTargetPlayer *)(s32 *)g_player_actor;
-    s1 = F5_PTR_GET(actor->parts, TyrantPart);
-    switch (actor->routine.b.b2) {
+    s2 = (TyrantActor *)(s32 *)g_player_actor;
+    s1 = F5_PTR_GET(actor->parts, Re2PartsWork);
+    switch (actor->routine.bytes.routine_2) {
     case TYRANT_HOOK_INIT:
         actor->state_timer = 0;
-        actor->routine.b.b2 += 1;
+        actor->routine.bytes.routine_2 += 1;
     case TYRANT_HOOK_SWING:
         if (em_util_step_anim_move_xz(actor, 6, 3, 0) != 0) {
-            actor->punch_cooldown = TYRANT_HOOK_COOLDOWN;
-            actor->routine.w = RE2_RTN_MOVE_1;
+            actor->punch_cooldown.s = TYRANT_HOOK_COOLDOWN;
+            actor->routine.word = RE2_RTN_MOVE_1;
         }
-        actor_turn_toward_xz(actor, s2->pos_x, s2->pos_z, 8);
-        prev_hand.vx = actor->prev_hand_x;
-        prev_hand.vz = actor->prev_hand_z;
-        if (tyrant_check_sweep_hit((Re2Actor *)actor, TYRANT_PART_RIGHT_HAND, 5, TYRANT_HOOK_SWEEP_MAX_FRAME, TYRANT_HOOK_SWEEP_ARC_PAD, s2->hit_radius * 2) != 0) {
+        actor_turn_toward_xz(actor, s2->pos_x.w, s2->pos_z.w, 8);
+        prev_hand.vx = actor->prev_hand_x.s;
+        prev_hand.vz = actor->prev_hand_z.s;
+        if (tyrant_check_sweep_hit((Re2Actor *)actor, TYRANT_PART_RIGHT_HAND, 5, TYRANT_HOOK_SWEEP_MAX_FRAME, TYRANT_HOOK_SWEEP_ARC_PAD, s2->col_rad_z.u * 2) != 0) {
             sndmgr_queue_actor_sfx(2, actor);
             pad_rumble_add_small(3, 0);
             pad_rumble_add_large(5, TYRANT_RUMBLE_HOOK_MAG, 0);
             pad_rumble_add_ramp(4, TYRANT_RUMBLE_HOOK_MAG, TYRANT_RUMBLE_RAMP_END, 5);
-            tyrant_knockback_player((TyrantKnockbackWork *)actor, (SVec *)&prev_hand, TYRANT_PART_RIGHT_HAND);
-            hit_pos.vx = s1[TYRANT_PART_RIGHT_HAND].world_x.h.lo;
-            hit_pos.vy = s1[TYRANT_PART_RIGHT_HAND].world_y.h.lo;
-            hit_pos.vz = s1[TYRANT_PART_RIGHT_HAND].world_z.h.lo;
+            tyrant_knockback_player(actor, (SVec *)&prev_hand, TYRANT_PART_RIGHT_HAND);
+            hit_pos.vx = ((WordHalf *)&s1[TYRANT_PART_RIGHT_HAND].world_x)->h.lo;
+            hit_pos.vy = ((WordHalf *)&s1[TYRANT_PART_RIGHT_HAND].world_y)->h.lo;
+            hit_pos.vz = ((WordHalf *)&s1[TYRANT_PART_RIGHT_HAND].world_z)->h.lo;
             if (hit_pos.vy < actor->ground_y - TYRANT_GROUND_CLAMP_OFS) {
                 hit_pos.vy = actor->ground_y - TYRANT_GROUND_CLAMP_OFS;
             }
@@ -2010,34 +1568,34 @@ void tyrant_left_hook_think(void) {
 
 }
 
-void tyrant_left_hook_exec(TyrantLeftHookWork *actor) {
+void tyrant_left_hook_exec(TyrantActor *actor) {
 
-    TyrantLeftHookVec sv1;
-    TyrantLeftHookVec sv2;
-    TyrantLeftHandParts *s1 = F5_PTR_GET(actor->parts, TyrantLeftHandParts);
-    TyrantLeftHookWork *p = (TyrantLeftHookWork *)g_player_actor;
+    Re2SVec sv1;
+    Re2SVec sv2;
+    Re2PartsWork *s1 = F5_PTR_GET(actor->parts, Re2PartsWork);
+    TyrantActor *p = (TyrantActor *)g_player_actor;
 
-    switch (actor->routine.b.b2) {
+    switch (actor->routine.bytes.routine_2) {
     case TYRANT_HOOK_INIT:
         actor->state_timer = 0;
-        actor->routine.b.b2++;
+        actor->routine.bytes.routine_2++;
     case TYRANT_HOOK_SWING:
         if (em_util_step_anim_move_xz(actor, 7, 3, 0) != 0) {
-            actor->punch_cooldown = TYRANT_HOOK_COOLDOWN;
-            actor->routine.w = RE2_RTN_MOVE_1;
+            actor->punch_cooldown.s = TYRANT_HOOK_COOLDOWN;
+            actor->routine.word = RE2_RTN_MOVE_1;
         }
-        actor_turn_toward_xz(actor, p->pos_x, p->pos_z, 8);
-        sv1.vx = actor->prev_hand_x;
-        sv1.vz = actor->prev_hand_z;
-        if (tyrant_check_sweep_hit((Re2Actor *)actor, TYRANT_PART_LEFT_HAND, 5, TYRANT_HOOK_SWEEP_MAX_FRAME, TYRANT_HOOK_SWEEP_ARC_PAD, p->hit_radius * 2) != 0) {
+        actor_turn_toward_xz(actor, p->pos_x.w, p->pos_z.w, 8);
+        sv1.vx = actor->prev_hand_x.s;
+        sv1.vz = actor->prev_hand_z.s;
+        if (tyrant_check_sweep_hit((Re2Actor *)actor, TYRANT_PART_LEFT_HAND, 5, TYRANT_HOOK_SWEEP_MAX_FRAME, TYRANT_HOOK_SWEEP_ARC_PAD, p->col_rad_z.u * 2) != 0) {
             sndmgr_queue_actor_sfx(2, actor);
             pad_rumble_add_small(3, 0);
             pad_rumble_add_large(5, TYRANT_RUMBLE_HOOK_MAG, 0);
             pad_rumble_add_ramp(4, TYRANT_RUMBLE_HOOK_MAG, TYRANT_RUMBLE_RAMP_END, 5);
-            tyrant_knockback_player((TyrantKnockbackWork *)actor, (SVec *)&sv1, TYRANT_PART_LEFT_HAND);
-            sv2.vx = s1->lhand_x;
-            sv2.vy = s1->lhand_y;
-            sv2.vz = s1->lhand_z;
+            tyrant_knockback_player(actor, (SVec *)&sv1, TYRANT_PART_LEFT_HAND);
+            sv2.vx = ((WordHalf *)&s1[TYRANT_PART_LEFT_HAND].world_x)->h.lo;
+            sv2.vy = ((WordHalf *)&s1[TYRANT_PART_LEFT_HAND].world_y)->h.lo;
+            sv2.vz = ((WordHalf *)&s1[TYRANT_PART_LEFT_HAND].world_z)->h.lo;
             if (sv2.vy < actor->ground_y - TYRANT_GROUND_CLAMP_OFS) {
                 sv2.vy = actor->ground_y - TYRANT_GROUND_CLAMP_OFS;
             }
@@ -2052,26 +1610,26 @@ void tyrant_corner_slam_think(void) {
 
 }
 
-void tyrant_corner_slam_exec(TyrantCornerSlamWork *actor) {
+void tyrant_corner_slam_exec(TyrantActor *actor) {
 
-    TyrantCornerSlamVec sv;
-    TyrantSlamHandParts *s2 = F5_PTR_GET(actor->parts, TyrantSlamHandParts);
+    Re2SVec sv;
+    Re2PartsWork *s2 = F5_PTR_GET(actor->parts, Re2PartsWork);
 
-    switch (actor->routine.b.b2) {
+    switch (actor->routine.bytes.routine_2) {
     case TYRANT_SLAM_INIT:
         actor->state_timer = 0;
-        actor->routine.b.b2++;
-        actor->be_flg |= 4;
+        actor->routine.bytes.routine_2++;
+        actor->be_flg.u |= 4;
     case TYRANT_SLAM_STRIKE:
-        actor->routine.b.b2 += em_util_step_anim_move_xz(actor, TYRANT_ANIM_ID_SMASH_SCRIPT, TYRANT_ANIM_BLEND_STD, 0);
+        actor->routine.bytes.routine_2 += em_util_step_anim_move_xz(actor, TYRANT_ANIM_ID_SMASH_SCRIPT, TYRANT_ANIM_BLEND_STD, 0);
         actor_turn_toward_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, 8);
-        if (tyrant_check_punch_hit((TyrantActor *)actor, TYRANT_PART_RIGHT_HAND, TYRANT_SLAM_HIT_MIN_FRAME, TYRANT_SLAM_HIT_MAX_FRAME, TYRANT_SLAM_HIT_RADIUS) != 0) {
+        if (tyrant_check_punch_hit(actor, TYRANT_PART_RIGHT_HAND, TYRANT_SLAM_HIT_MIN_FRAME, TYRANT_SLAM_HIT_MAX_FRAME, TYRANT_SLAM_HIT_RADIUS) != 0) {
             sndmgr_queue_actor_sfx(2, actor);
             g_player_state_word = RE2_RTN_DAMAGE_0;
-            ((Re2GameState *)g_game_state)->pl_r_no_1 += actor_same_facing_hemi(actor, (TyrantCornerSlamWork *)g_player_actor);
-            sv.vx = s2->rhand_x;
-            sv.vy = s2->rhand_y;
-            sv.vz = s2->rhand_z;
+            ((Re2GameState *)g_game_state)->pl_r_no_1 += actor_same_facing_hemi(actor, (TyrantActor *)g_player_actor);
+            sv.vx = ((WordHalf *)&s2[TYRANT_PART_RIGHT_HAND].world_x)->h.lo;
+            sv.vy = ((WordHalf *)&s2[TYRANT_PART_RIGHT_HAND].world_y)->h.lo;
+            sv.vz = ((WordHalf *)&s2[TYRANT_PART_RIGHT_HAND].world_z)->h.lo;
             if (sv.vy < actor->ground_y - TYRANT_GROUND_CLAMP_OFS) {
                 sv.vy = actor->ground_y - TYRANT_GROUND_CLAMP_OFS;
             }
@@ -2085,9 +1643,9 @@ void tyrant_corner_slam_exec(TyrantCornerSlamWork *actor) {
         }
         break;
     case TYRANT_SLAM_RECOVER:
-        actor->grab_cooldown = TYRANT_SLAM_COOLDOWN;
-        actor->routine.w = RE2_RTN_MOVE_1;
-        actor->be_flg &= ~4;
+        actor->grab_cooldown.s = TYRANT_SLAM_COOLDOWN;
+        actor->routine.word = RE2_RTN_MOVE_1;
+        actor->be_flg.u &= ~4;
         break;
     }
 }
@@ -2096,36 +1654,36 @@ void tyrant_combo_punch_think(void) {
 
 }
 
-void tyrant_combo_punch_exec(TyrantComboPunchWork *actor) {
+void tyrant_combo_punch_exec(TyrantActor *actor) {
 
-    TyrantComboPunchVec sv2;
-    TyrantComboPunchVec sv;
-    TyrantComboHandParts *parts = F5_PTR_GET(actor->parts, TyrantComboHandParts);
-    TyrantComboPunchWork *pl = (TyrantComboPunchWork *)g_player_actor;
+    Re2SVec sv2;
+    Re2SVec sv;
+    Re2PartsWork *parts = F5_PTR_GET(actor->parts, Re2PartsWork);
+    TyrantActor *pl = (TyrantActor *)g_player_actor;
     s16 vy;
 
-    switch (actor->routine.b.b2) {
+    switch (actor->routine.bytes.routine_2) {
     case TYRANT_COMBO_INIT:
         actor->state_timer = 0;
-        actor->routine.b.b2++;
+        actor->routine.bytes.routine_2++;
     case TYRANT_COMBO_FIRST_HIT:
         if (em_util_step_anim_move_xz(actor, TYRANT_ANIM_ID_COMBO, TYRANT_ANIM_BLEND_STD, 0) != 0) {
-            actor->routine.w = RE2_RTN_MOVE_1;
+            actor->routine.s_word = RE2_RTN_MOVE_1;
         }
-        actor_turn_toward_xz(actor, pl->pos_x, pl->pos_z, 8);
-        sv2.vx = actor->prev_hand_x;
-        sv2.vz = actor->prev_hand_z;
-        if (tyrant_check_punch_hit((TyrantActor *)actor, TYRANT_PART_LEFT_HAND, TYRANT_COMBO_HIT_MIN_FRAME, TYRANT_COMBO_HIT_MAX_FRAME, TYRANT_COMBO_HIT_RADIUS) != 0) {
+        actor_turn_toward_xz(actor, pl->pos_x.w, pl->pos_z.w, 8);
+        sv2.vx = actor->prev_hand_x.u;
+        sv2.vz = actor->prev_hand_z.u;
+        if (tyrant_check_punch_hit(actor, TYRANT_PART_LEFT_HAND, TYRANT_COMBO_HIT_MIN_FRAME, TYRANT_COMBO_HIT_MAX_FRAME, TYRANT_COMBO_HIT_RADIUS) != 0) {
             sndmgr_queue_actor_sfx(2, actor);
-            actor_turn_toward_xz(pl, actor->pos_x, actor->pos_z, ANGLE_22_5);
+            actor_turn_toward_xz(pl, actor->pos_x.w, actor->pos_z.w, ANGLE_22_5);
             do {
                 s32 vy32;
-                sv.vx = parts->lhand_x;
-                vy = parts->lhand_y;
+                sv.vx = ((WordHalf *)&parts[TYRANT_PART_LEFT_HAND].world_x)->h.lo;
+                vy = ((WordHalf *)&parts[TYRANT_PART_LEFT_HAND].world_y)->h.lo;
                 sv.vy = vy;
                 vy32 = vy;
-                sv.vz = parts->lhand_z;
-                pl->routine.w = RE2_RTN_DAMAGE_0;
+                sv.vz = ((WordHalf *)&parts[TYRANT_PART_LEFT_HAND].world_z)->h.lo;
+                pl->routine.s_word = RE2_RTN_DAMAGE_0;
                 if (vy32 < actor->ground_y - TYRANT_GROUND_CLAMP_OFS) {
                     sv.vy = actor->ground_y - TYRANT_GROUND_CLAMP_OFS;
                 }
@@ -2139,18 +1697,18 @@ void tyrant_combo_punch_exec(TyrantComboPunchWork *actor) {
         }
         break;
     case TYRANT_COMBO_FOLLOWUP:
-        actor->anim_state = TYRANT_ANIM_ID_COMBO;
+        actor->anim_state.sbytes.routine_0 = TYRANT_ANIM_ID_COMBO;
         if (em_util_step_anim_move_xz(actor, TYRANT_ANIM_ID_COMBO, 0, 1) != 0) {
-            actor->routine.w = RE2_RTN_MOVE_1;
+            actor->routine.s_word = RE2_RTN_MOVE_1;
         }
-        actor_turn_toward_xz(actor, pl->pos_x, pl->pos_z, 8);
-        if (actor->anim_frame == TYRANT_COMBO_FOLLOWUP_FRAME) {
+        actor_turn_toward_xz(actor, pl->pos_x.w, pl->pos_z.w, 8);
+        if (actor->anim_state.bytes.routine_1 == TYRANT_COMBO_FOLLOWUP_FRAME) {
             sndmgr_queue_actor_sfx(2, actor);
-            actor_turn_toward_xz(pl, actor->pos_x, actor->pos_z, ANGLE_22_5);
+            actor_turn_toward_xz(pl, actor->pos_x.w, actor->pos_z.w, ANGLE_22_5);
             tyrant_stagger_player(actor);
-            sv.vx = parts->lhand_x;
-            sv.vy = parts->lhand_y;
-            sv.vz = parts->lhand_z;
+            sv.vx = ((WordHalf *)&parts[TYRANT_PART_LEFT_HAND].world_x)->h.lo;
+            sv.vy = ((WordHalf *)&parts[TYRANT_PART_LEFT_HAND].world_y)->h.lo;
+            sv.vz = ((WordHalf *)&parts[TYRANT_PART_LEFT_HAND].world_z)->h.lo;
             esp_spawn_basic(TYRANT_HIT_ESP_IMPACT, 0, &k_gte_identity_mtx, &sv);
             pad_rumble_add_small(3, 0);
             pad_rumble_add_ramp(TYRANT_RUMBLE_COMBO2_FRAMES, TYRANT_RUMBLE_COMBO2_MAG, TYRANT_RUMBLE_RAMP_END, 0);
@@ -2166,36 +1724,36 @@ void tyrant_lunge_punch_think(void) {
 
 void tyrant_lunge_punch_exec(TyrantActor *actor) {
 
-    TyrantLungePunchVec prev_hand;
-    TyrantLungePunchVec hit_pos;
-    TyrantPart *s1;
+    Re2SVec prev_hand;
+    Re2SVec hit_pos;
+    Re2PartsWork *s1;
 
-    s1 = F5_PTR_GET(actor->parts, TyrantPart);
-    switch (actor->routine.b.b2) {
+    s1 = F5_PTR_GET(actor->parts, Re2PartsWork);
+    switch (actor->routine.bytes.routine_2) {
     case TYRANT_LUNGE_INIT:
-        actor->routine.b.b2 = 1;
-        actor->charge_cooldown = TYRANT_LUNGE_COOLDOWN;
+        actor->routine.bytes.routine_2 = 1;
+        actor->charge_cooldown.u = TYRANT_LUNGE_COOLDOWN;
         actor->state_timer = 0;
     case TYRANT_LUNGE_STRIKE:
-        actor->routine.b.b2 += em_util_step_anim_move_xz(actor, 3, TYRANT_ANIM_BLEND_STD, 0);
+        actor->routine.bytes.routine_2 += em_util_step_anim_move_xz(actor, 3, TYRANT_ANIM_BLEND_STD, 0);
         actor_turn_toward_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, TYRANT_LUNGE_TURN_SPEED);
-        prev_hand.vx = actor->prev_hand_x;
-        prev_hand.vz = actor->prev_hand_z;
+        prev_hand.vx = actor->prev_hand_x.s;
+        prev_hand.vz = actor->prev_hand_z.s;
         if (tyrant_check_punch_hit(actor, TYRANT_PART_RIGHT_HAND, TYRANT_LUNGE_HIT_MIN_FRAME, TYRANT_LUNGE_HIT_MAX_FRAME, TYRANT_LUNGE_HIT_RADIUS) != 0) {
             sndmgr_queue_actor_sfx(2, actor);
             pad_rumble_add_small(3, 0);
             pad_rumble_add_large(8, TYRANT_RUMBLE_HOOK_MAG, 0);
             pad_rumble_add_ramp(4, TYRANT_RUMBLE_HOOK_MAG, TYRANT_RUMBLE_RAMP_END, 8);
-            tyrant_knockback_player((TyrantKnockbackWork *)actor, (SVec *)&prev_hand, TYRANT_PART_RIGHT_HAND);
-            hit_pos.vx = s1[TYRANT_PART_RIGHT_HAND].world_x.h.lo;
-            hit_pos.vy = s1[TYRANT_PART_RIGHT_HAND].world_y.h.lo;
-            hit_pos.vz = s1[TYRANT_PART_RIGHT_HAND].world_z.h.lo;
+            tyrant_knockback_player(actor, (SVec *)&prev_hand, TYRANT_PART_RIGHT_HAND);
+            hit_pos.vx = ((WordHalf *)&s1[TYRANT_PART_RIGHT_HAND].world_x)->h.lo;
+            hit_pos.vy = ((WordHalf *)&s1[TYRANT_PART_RIGHT_HAND].world_y)->h.lo;
+            hit_pos.vz = ((WordHalf *)&s1[TYRANT_PART_RIGHT_HAND].world_z)->h.lo;
             esp_spawn_basic(TYRANT_HIT_ESP_IMPACT, 0, &k_gte_identity_mtx, &hit_pos);
             tyrant_damage_player(TYRANT_LUNGE_DAMAGE);
         }
         break;
     case TYRANT_LUNGE_FINISH:
-        actor->routine.w = RE2_RTN_MOVE_1;
+        actor->routine.word = RE2_RTN_MOVE_1;
         break;
     }
 }
@@ -2204,42 +1762,42 @@ void tyrant_heli_drop_think(void) {
 
 }
 
-void tyrant_heli_drop_exec(TyrantHeliDropWork *actor) {
+void tyrant_heli_drop_exec(TyrantActor *actor) {
 
-    switch (actor->routine.b.b2) {
+    switch (actor->routine.bytes.routine_2) {
     case TYRANT_HELI_INIT:
         actor->state_timer = TYRANT_HELI_HOLD_TICKS;
-        actor->script_trigger = 0;
-        actor->routine.b.b2++;
-        actor->be_flg |= TYRANT_BE_FLAG_HELI;
+        actor->script_trigger.s = 0;
+        actor->routine.bytes.routine_2++;
+        actor->be_flg.u |= TYRANT_BE_FLAG_HELI;
     case TYRANT_HELI_WAIT_TRIGGER:
-        if (actor->script_trigger != 0) {
+        if (actor->script_trigger.s != 0) {
             ((Re2GameState *)g_game_state)->status_flg |= TYRANT_EVENT_FLAG_HELI;
-            actor->pos_x = TYRANT_HELI_START_X;
-            actor->pos_y = TYRANT_HELI_START_Y;
-            actor->pos_z = TYRANT_HELI_START_Z;
-            actor->rot_y = ANGLE_180;
-            actor->routine.b.b2++;
+            actor->pos_x.w = TYRANT_HELI_START_X;
+            actor->pos_y.w = TYRANT_HELI_START_Y;
+            actor->pos_z.w = TYRANT_HELI_START_Z;
+            actor->rot_y.s = ANGLE_180;
+            actor->routine.bytes.routine_2++;
         }
         break;
     case TYRANT_HELI_DESCEND:
         if (em_util_step_anim_move_xz(actor, TYRANT_ANIM_ID_DROP, 0, 0) != 0) {
-            actor->routine.w = RE2_RTN_MOVE_1;
-            actor->be_flg &= ~TYRANT_BE_FLAG_HELI;
+            actor->routine.word = RE2_RTN_MOVE_1;
+            actor->be_flg.u &= ~TYRANT_BE_FLAG_HELI;
         }
-        if (actor->anim_frame == TYRANT_HELI_HOLD_FRAME) {
+        if (actor->anim_state.bytes.routine_1 == TYRANT_HELI_HOLD_FRAME) {
             if (actor->state_timer != 0) {
                 actor->state_timer--;
-                actor->pos_y -= TYRANT_HELI_DESCEND_Y_STEP;
+                actor->pos_y.w -= TYRANT_HELI_DESCEND_Y_STEP;
                 if (actor->state_timer == 0) {
                     actor->script_done = 1;
                 }
-                actor->anim_frame = TYRANT_HELI_LOOP_FRAME;
+                actor->anim_state.bytes.routine_1 = TYRANT_HELI_LOOP_FRAME;
             } else {
-                actor->pos_x = TYRANT_HELI_LAND_X;
-                actor->pos_y = TYRANT_HELI_LAND_Y;
-                actor->pos_z = TYRANT_HELI_LAND_Z;
-                actor->rot_y = TYRANT_HELI_LAND_YAW;
+                actor->pos_x.w = TYRANT_HELI_LAND_X;
+                actor->pos_y.w = TYRANT_HELI_LAND_Y;
+                actor->pos_z.w = TYRANT_HELI_LAND_Z;
+                actor->rot_y.s = TYRANT_HELI_LAND_YAW;
                 actor->type_flags &= ~TYRANT_TYPE_FLAG_SCRIPTED;
             }
         }
@@ -2251,31 +1809,31 @@ void tyrant_script_walk_think(void) {
 
 }
 
-void tyrant_script_walk_exec(TyrantScriptWalkWork *actor) {
+void tyrant_script_walk_exec(TyrantActor *actor) {
 
-    switch (actor->routine_2) {
+    switch (actor->routine.bytes.routine_2) {
     case TYRANT_SWALK_INIT:
-        actor->script_trigger = 0;
-        actor->sub_flags |= 4;
-        actor->routine_2++;
-        actor->be_flg |= 8;
+        actor->script_trigger.u = 0;
+        actor->sub_flags.u |= 4;
+        actor->routine.bytes.routine_2++;
+        actor->be_flg.s |= 8;
     case TYRANT_SWALK_WAIT_START:
-        if (!(actor->script_trigger & 1)) {
+        if (!(actor->script_trigger.u & 1)) {
             break;
         }
-        actor->routine_2++;
+        actor->routine.bytes.routine_2++;
     case TYRANT_SWALK_WALK_IN:
         em_util_step_anim_move_xz(actor, 1, 0, 0);
-        if (actor->script_trigger & 2) {
-            actor->anim_state.w = TYRANT_ANIM_STATE_SWALK_POSE;
-            actor->routine_2++;
+        if (actor->script_trigger.u & 2) {
+            actor->anim_state.s_word = TYRANT_ANIM_STATE_SWALK_POSE;
+            actor->routine.bytes.routine_2++;
         }
         break;
     case TYRANT_SWALK_SCENE_POSE:
-        actor->anim_state.b = 0;
+        actor->anim_state.bytes.routine_0 = 0;
         skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), TYRANT_SKEL_FLAG_POSE);
-        if (actor->script_trigger & 4) {
-            actor->routine_2++;
+        if (actor->script_trigger.u & 4) {
+            actor->routine.bytes.routine_2++;
         }
         break;
     case TYRANT_SWALK_WALK_OUT:
@@ -2293,26 +1851,26 @@ void tyrant_ceiling_drop_exec(TyrantActor *actor, s32 anim_data, s32 bone_data) 
     s32 next_y;
     u8 step;
 
-    step = actor->routine.b.b2;
+    step = actor->routine.bytes.routine_2;
     switch (step) {
     case TYRANT_CEIL_INIT:
         actor->script_trigger.s = 0;
         actor->script_done = 0;
-        actor->routine.b.b2 += 1;
+        actor->routine.bytes.routine_2 += 1;
     case TYRANT_CEIL_WAIT_TRIGGER:
         if (actor->script_trigger.s != 0) {
-            actor->pos_y = TYRANT_CEIL_START_Y;
-            actor->anim_state.w = TYRANT_ANIM_STATE_DROP_HOLD;
+            actor->pos_y.w = TYRANT_CEIL_START_Y;
+            actor->anim_state.word = TYRANT_ANIM_STATE_DROP_HOLD;
             actor->type_flags &= TYRANT_TYPE_FLAG_SCRIPTED_CLR;
-            actor->routine.b.b2 += 1;
+            actor->routine.bytes.routine_2 += 1;
 descend_step:
-            actor->anim_state.b.b0 = TYRANT_ANIM_ID_DROP;
-            actor->anim_state.b.b1 = TYRANT_DROP_FRAME_HOLD;
+            actor->anim_state.bytes.routine_0 = TYRANT_ANIM_ID_DROP;
+            actor->anim_state.bytes.routine_1 = TYRANT_DROP_FRAME_HOLD;
             skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_data), F5_PTR(void, bone_data), TYRANT_SKEL_FLAG_FAST);
-            next_y = actor->pos_y + TYRANT_DROP_FALL_Y_STEP;
-            actor->pos_y = next_y;
+            next_y = actor->pos_y.w + TYRANT_DROP_FALL_Y_STEP;
+            actor->pos_y.w = next_y;
             if (next_y == 0) {
-                actor->routine.b.b2 += 1;
+                actor->routine.bytes.routine_2 += 1;
                 return;
             }
         } else {
@@ -2322,12 +1880,12 @@ descend_step:
     case TYRANT_CEIL_DESCEND:
         goto descend_step;
     case TYRANT_CEIL_LAND:
-        actor->anim_state.b.b0 = TYRANT_ANIM_ID_DROP;
-        actor->routine.b.b2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_data), F5_PTR(void, bone_data), TYRANT_SKEL_FLAG_FAST);
+        actor->anim_state.bytes.routine_0 = TYRANT_ANIM_ID_DROP;
+        actor->routine.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_data), F5_PTR(void, bone_data), TYRANT_SKEL_FLAG_FAST);
         return;
     case TYRANT_CEIL_WAIT_RESUME:
         if (actor->script_done != 0) {
-            actor->routine.w = RE2_RTN_MOVE_1;
+            actor->routine.word = RE2_RTN_MOVE_1;
         }
         break;
     default:
@@ -2344,31 +1902,31 @@ void tyrant_script_smash_exec(TyrantActor *actor) {
     u16 trig;
     u8 step;
 
-    step = actor->routine.b.b2;
+    step = actor->routine.bytes.routine_2;
     switch (step) {
     case TYRANT_SSMASH_INIT:
         actor->script_trigger.u = 0U;
-        actor->routine.b.b2 += 1;
+        actor->routine.bytes.routine_2 += 1;
     case TYRANT_SSMASH_WAIT:
         trig = actor->script_trigger.u;
         if (trig & 8) {
-            actor->routine.b.b2 = 5U;
+            actor->routine.bytes.routine_2 = 5U;
             return;
         }
         if ((trig << TYRANT_HALFWORD_SHIFT) != 0) {
-            actor->routine.b.b2 += 1;
+            actor->routine.bytes.routine_2 += 1;
 smash_walk_step:
             em_util_step_anim_move_xz(actor, 1, TYRANT_ANIM_BLEND_STD, 0);
             if (actor->script_trigger.u & 2) {
-                actor->routine.b.b2 += 1;
+                actor->routine.bytes.routine_2 += 1;
 smash_windup_step:
                 em_util_step_anim_primary(actor, TYRANT_ANIM_ID_SMASH_SCRIPT, TYRANT_ANIM_BLEND_LONG, 0);
-                actor->anim_state.b.b1 = 1;
+                actor->anim_state.bytes.routine_1 = 1;
                 if (actor->script_trigger.u & 4) {
-                    actor->anim_state.b.b1 = 0;
-                    actor->routine.b.b2 += 1;
+                    actor->anim_state.bytes.routine_1 = 0;
+                    actor->routine.bytes.routine_2 += 1;
 smash_strike_step:
-                    actor->routine.b.b2 += em_util_step_anim_move_xz(actor, TYRANT_ANIM_ID_SMASH_SCRIPT, TYRANT_ANIM_BLEND_STD, 0);
+                    actor->routine.bytes.routine_2 += em_util_step_anim_move_xz(actor, TYRANT_ANIM_ID_SMASH_SCRIPT, TYRANT_ANIM_BLEND_STD, 0);
                     return;
                 }
             }
@@ -2384,7 +1942,7 @@ smash_strike_step:
         goto smash_strike_step;
     case TYRANT_SSMASH_FINISH:
         if (actor->script_trigger.u & 8) {
-            actor->routine.w = RE2_RTN_MOVE_1;
+            actor->routine.word = RE2_RTN_MOVE_1;
             actor->type_flags &= TYRANT_TYPE_FLAG_SCRIPTED_CLR;
         }
         break;
@@ -2397,126 +1955,126 @@ void tyrant_foundry_scene_a_think(void) {
 
 }
 
-void tyrant_foundry_scene_a_exec(TyrantFoundrySceneAWork *actor, s32 anim_data, s32 bone_data) {
+void tyrant_foundry_scene_a_exec(TyrantActor *actor, s32 anim_data, s32 bone_data) {
 
-    switch (actor->routine_2) {
+    switch (actor->routine.bytes.routine_2) {
     case TYRANT_FA_INIT:
-        actor->pos_y = TYRANT_FA_INIT_Y;
-        actor->script_trigger = 0;
+        actor->pos_y.w = TYRANT_FA_INIT_Y;
+        actor->script_trigger.s = 0;
         actor->state_timer = 0;
-        actor->be_flg |= TYRANT_BE_FLAG_CUTSCENE;
-        actor->routine_2++;
+        actor->be_flg.u |= TYRANT_BE_FLAG_CUTSCENE;
+        actor->routine.bytes.routine_2++;
     case TYRANT_FA_WAIT_DROP:
-        if (actor->script_trigger != 1) {
+        if (actor->script_trigger.s != 1) {
             break;
         }
-        actor->pos_y = TYRANT_FA_DROP_START_Y;
-        actor->anim_state.w = TYRANT_ANIM_STATE_DROP_HOLD;
-        actor->routine_2++;
+        actor->pos_y.w = TYRANT_FA_DROP_START_Y;
+        actor->anim_state.s_word = TYRANT_ANIM_STATE_DROP_HOLD;
+        actor->routine.bytes.routine_2++;
     case TYRANT_FA_DESCEND:
-        actor->anim_state.b.b0 = TYRANT_ANIM_ID_DROP;
-        actor->anim_state.b.b1 = TYRANT_DROP_FRAME_HOLD;
+        actor->anim_state.bytes.routine_0 = TYRANT_ANIM_ID_DROP;
+        actor->anim_state.bytes.routine_1 = TYRANT_DROP_FRAME_HOLD;
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_data), F5_PTR(void, bone_data), TYRANT_SKEL_FLAG_FAST);
-        actor->pos_y += TYRANT_DROP_FALL_Y_STEP;
-        if (actor->pos_y == TYRANT_FA_LAND_Y) {
-            actor->routine_2++;
+        actor->pos_y.w += TYRANT_DROP_FALL_Y_STEP;
+        if (actor->pos_y.w == TYRANT_FA_LAND_Y) {
+            actor->routine.bytes.routine_2++;
         }
         break;
     case TYRANT_FA_LAND:
-        actor->anim_state.b.b0 = TYRANT_ANIM_ID_DROP;
-        actor->routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_data), F5_PTR(void, bone_data), TYRANT_SKEL_FLAG_FAST);
+        actor->anim_state.bytes.routine_0 = TYRANT_ANIM_ID_DROP;
+        actor->routine.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_data), F5_PTR(void, bone_data), TYRANT_SKEL_FLAG_FAST);
         break;
     case TYRANT_FA_WAIT_WALK:
-        if (actor->script_trigger != 2) {
+        if (actor->script_trigger.s != 2) {
             break;
         }
-        actor->routine_2++;
+        actor->routine.bytes.routine_2++;
     case TYRANT_FA_WALK:
         em_util_step_anim_move_xz(actor, 1, TYRANT_ANIM_BLEND_STD, 0);
-        if (actor->script_trigger == 3) {
-            actor->routine_2++;
+        if (actor->script_trigger.s == 3) {
+            actor->routine.bytes.routine_2++;
         }
         break;
     case TYRANT_FA_STAGGER:
-        actor->routine_2 += em_util_step_anim_move_xz(actor, 9, TYRANT_ANIM_BLEND_STD, 0);
+        actor->routine.bytes.routine_2 += em_util_step_anim_move_xz(actor, 9, TYRANT_ANIM_BLEND_STD, 0);
         break;
     case TYRANT_FA_WAIT_RISE:
-        if (actor->script_trigger != 4) {
+        if (actor->script_trigger.s != 4) {
             break;
         }
-        actor->anim_state.w = TYRANT_ANIM_STATE_FA_RISE;
-        actor->routine_2++;
+        actor->anim_state.s_word = TYRANT_ANIM_STATE_FA_RISE;
+        actor->routine.bytes.routine_2++;
     case TYRANT_FA_RISE:
-        actor->anim_state.b.b0 = 1;
+        actor->anim_state.bytes.routine_0 = 1;
         actor_extract_anim_root_delta(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), 0);
-        actor->routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), TYRANT_SKEL_FLAG_INIT);
+        actor->routine.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), TYRANT_SKEL_FLAG_INIT);
         actor_apply_local_vel_xz(actor, 0);
         break;
     case TYRANT_FA_WAIT_TURN:
-        if (actor->script_trigger != 5) {
+        if (actor->script_trigger.s != 5) {
             break;
         }
-        actor->anim_state.w = TYRANT_ANIM_STATE_INIT;
-        actor->rot_y += ANGLE_180;
-        actor->routine_2++;
+        actor->anim_state.s_word = TYRANT_ANIM_STATE_INIT;
+        actor->rot_y.u += ANGLE_180;
+        actor->routine.bytes.routine_2++;
         skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), TYRANT_SKEL_FLAG_FAST);
         break;
     case TYRANT_FA_APPROACH:
         em_util_step_anim_move_xz(actor, 8, 3, 0);
-        if (actor->script_trigger != 6) {
+        if (actor->script_trigger.s != 6) {
             break;
         }
-        actor->anim_state.w = TYRANT_ANIM_STATE_FA_GRAB;
-        actor->routine_2++;
+        actor->anim_state.s_word = TYRANT_ANIM_STATE_FA_GRAB;
+        actor->routine.bytes.routine_2++;
     case TYRANT_FA_GRAB_HOLD:
-        actor->anim_state.b.b0 = 2;
-        if (actor->script_trigger == 7) {
-            actor->anim_state.w = TYRANT_ANIM_STATE_FA_THROW;
-            actor->routine_2++;
+        actor->anim_state.bytes.routine_0 = 2;
+        if (actor->script_trigger.s == 7) {
+            actor->anim_state.s_word = TYRANT_ANIM_STATE_FA_THROW;
+            actor->routine.bytes.routine_2++;
         }
         actor_extract_anim_root_delta(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), 0);
         if (skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), TYRANT_SKEL_FLAG_STD) != 0) {
-            actor->anim_state.b.b1 = TYRANT_FA_GRAB_LOOP_FRAME;
+            actor->anim_state.bytes.routine_1 = TYRANT_FA_GRAB_LOOP_FRAME;
         }
         break;
     case TYRANT_FA_THROW:
-        actor->anim_state.b.b0 = 3;
+        actor->anim_state.bytes.routine_0 = 3;
         actor_extract_anim_root_delta(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), 0);
         if (skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), TYRANT_SKEL_FLAG_STD) != 0) {
-            actor->routine_2++;
+            actor->routine.bytes.routine_2++;
         }
         actor_apply_local_vel_xz(actor, 0);
         break;
     case TYRANT_FA_WAIT_PUSH:
-        if (actor->script_trigger != 8) {
+        if (actor->script_trigger.s != 8) {
             break;
         }
-        actor->anim_state.w = TYRANT_ANIM_STATE_FA_FALL;
-        actor->rot_y += ANGLE_180;
-        actor->routine_2++;
+        actor->anim_state.s_word = TYRANT_ANIM_STATE_FA_FALL;
+        actor->rot_y.u += ANGLE_180;
+        actor->routine.bytes.routine_2++;
     case TYRANT_FA_PREP_FALL:
         skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), TYRANT_SKEL_FLAG_FAST);
-        if (actor->script_trigger == 8) {
-            actor->anim_state.w = TYRANT_ANIM_STATE_FA_FALL;
-            actor->routine_2++;
+        if (actor->script_trigger.s == 8) {
+            actor->anim_state.s_word = TYRANT_ANIM_STATE_FA_FALL;
+            actor->routine.bytes.routine_2++;
         }
         break;
     case TYRANT_FA_DELAY_FALL:
-        actor->routine_2++;
+        actor->routine.bytes.routine_2++;
         break;
     case TYRANT_FA_FALL_OVER:
-        actor->anim_state.b.b0 = 4;
+        actor->anim_state.bytes.routine_0 = 4;
         actor_extract_anim_root_delta(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), 0);
         if (skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), TYRANT_SKEL_FLAG_FAST) != 0) {
-            actor->anim_state.w = TYRANT_ANIM_STATE_FA_END;
-            actor->routine_2++;
+            actor->anim_state.s_word = TYRANT_ANIM_STATE_FA_END;
+            actor->routine.bytes.routine_2++;
         }
         actor_apply_local_vel_xz(actor, 0);
         break;
     case TYRANT_FA_FALL_END:
-        actor->anim_state.b.b0 = 0;
+        actor->anim_state.bytes.routine_0 = 0;
         actor_extract_anim_root_delta(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), 0);
-        actor->routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), TYRANT_SKEL_FLAG_STD);
+        actor->routine.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), TYRANT_SKEL_FLAG_STD);
         actor_apply_local_vel_xz(actor, 0);
         break;
     }
@@ -2526,77 +2084,77 @@ void tyrant_foundry_scene_b_think(void) {
 
 }
 
-void tyrant_foundry_scene_b_exec(TyrantFoundrySceneBWork *actor) {
+void tyrant_foundry_scene_b_exec(TyrantActor *actor) {
 
-    switch (actor->routine.b.b2) {
+    switch (actor->routine.bytes.routine_2) {
     case TYRANT_FB_INIT:
-        actor->script_trigger = 0;
-        actor->be_flg |= TYRANT_BE_FLAG_CUTSCENE;
-        actor->routine.b.b2++;
+        actor->script_trigger.s = 0;
+        actor->be_flg.u |= TYRANT_BE_FLAG_CUTSCENE;
+        actor->routine.bytes.routine_2++;
     case TYRANT_FB_WAIT_WALK:
-        if (actor->script_trigger != 1) {
+        if (actor->script_trigger.s != 1) {
             break;
         }
-        actor->routine.b.b2++;
+        actor->routine.bytes.routine_2++;
     case TYRANT_FB_WALK_1:
         em_util_step_anim_move_xz(actor, 1, TYRANT_ANIM_BLEND_STD, 0);
-        if (actor->script_trigger != 2) {
+        if (actor->script_trigger.s != 2) {
             break;
         }
-        actor->routine.b.b2++;
+        actor->routine.bytes.routine_2++;
     case TYRANT_FB_SMASH:
-        actor->routine.b.b2 += em_util_step_anim_move_xz(actor, 2, TYRANT_ANIM_BLEND_STD, 0);
+        actor->routine.bytes.routine_2 += em_util_step_anim_move_xz(actor, 2, TYRANT_ANIM_BLEND_STD, 0);
         break;
     case TYRANT_FB_WAIT_WALK_2:
-        if (actor->script_trigger != 6) {
+        if (actor->script_trigger.s != 6) {
             break;
         }
-        actor->routine.b.b2++;
+        actor->routine.bytes.routine_2++;
     case TYRANT_FB_WALK_2:
         em_util_step_anim_move_xz(actor, 1, TYRANT_ANIM_BLEND_STD, 0);
-        if (actor->script_trigger == 3) {
-            actor->anim_state.w = TYRANT_ANIM_STATE_FB_GRAB;
-            actor->routine.b.b2++;
+        if (actor->script_trigger.s == 3) {
+            actor->anim_state.word = TYRANT_ANIM_STATE_FB_GRAB;
+            actor->routine.bytes.routine_2++;
         }
         break;
     case TYRANT_FB_GRAB:
-        actor->anim_state.b.b0 = 1;
+        actor->anim_state.bytes.routine_0 = 1;
         actor_extract_anim_root_delta(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), 0);
-        actor->routine.b.b2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), TYRANT_SKEL_FLAG_FB_GRAB);
+        actor->routine.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), TYRANT_SKEL_FLAG_FB_GRAB);
         actor_apply_local_vel_xz(actor, 0);
     case TYRANT_FB_WAIT_TURN:
-        if (actor->script_trigger == 4) {
-            actor->anim_state.w = TYRANT_ANIM_STATE_INIT;
-            actor->rot_y += ANGLE_180;
-            actor->routine.b.b2++;
+        if (actor->script_trigger.s == 4) {
+            actor->anim_state.word = TYRANT_ANIM_STATE_INIT;
+            actor->rot_y.u += ANGLE_180;
+            actor->routine.bytes.routine_2++;
             skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), TYRANT_SKEL_FLAG_FAST);
         }
         break;
     case TYRANT_FB_WALK_3:
         em_util_step_anim_move_xz(actor, 1, TYRANT_ANIM_BLEND_STD, 0);
-        if (actor->script_trigger != 5) {
+        if (actor->script_trigger.s != 5) {
             break;
         }
-        actor->anim_state.w = TYRANT_ANIM_STATE_FA_FALL;
-        actor->routine.b.b2++;
+        actor->anim_state.word = TYRANT_ANIM_STATE_FA_FALL;
+        actor->routine.bytes.routine_2++;
     case TYRANT_FB_FALL_BACK:
-        actor->anim_state.b.b0 = 4;
+        actor->anim_state.bytes.routine_0 = 4;
         actor_extract_anim_root_delta(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), 0);
         if (skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), TYRANT_SKEL_FLAG_FAST) != 0) {
-            actor->anim_state.w = TYRANT_ANIM_STATE_FB_END;
+            actor->anim_state.word = TYRANT_ANIM_STATE_FB_END;
             actor_extract_anim_root_delta(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), 0);
-            actor->routine.b.b2++;
+            actor->routine.bytes.routine_2++;
         } else {
             actor_apply_local_vel_xz(actor, 0);
         }
         break;
     case TYRANT_FB_ROTATE:
-        actor->rot_y += ANGLE_90;
-        actor->routine.b.b2++;
+        actor->rot_y.u += ANGLE_90;
+        actor->routine.bytes.routine_2++;
     case TYRANT_FB_FALL_END:
-        actor->anim_state.b.b0 = 0;
+        actor->anim_state.bytes.routine_0 = 0;
         actor_extract_anim_root_delta(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), 0);
-        actor->routine.b.b2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), TYRANT_SKEL_FLAG_FAST);
+        actor->routine.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->scene_anim_a), F5_PTR(void, actor->scene_anim_b), TYRANT_SKEL_FLAG_FAST);
         actor_apply_local_vel_xz(actor, 0);
         break;
     }
@@ -2610,30 +2168,30 @@ void tyrant_wall_burst_exec(TyrantActor *actor, s32 anim_data, s32 bone_data) {
 
     u8 step;
 
-    step = actor->routine.b.b2;
+    step = actor->routine.bytes.routine_2;
     switch (step) {
     case TYRANT_WALL_INIT:
         actor->script_trigger.s = 0;
-        actor->anim_state.b.b1 = 0;
-        actor->be_flg |= 8;
-        actor->routine.b.b2 += 1;
+        actor->anim_state.bytes.routine_1 = 0;
+        actor->be_flg.s |= 8;
+        actor->routine.bytes.routine_2 += 1;
     case TYRANT_WALL_WAIT:
         if (actor->script_trigger.s == 1) {
-            actor->anim_state.b.b1 = TYRANT_WALL_BURST_START_FRAME;
-            actor->anim_state.b.b0 = TYRANT_ANIM_ID_WALL_BURST;
+            actor->anim_state.bytes.routine_1 = TYRANT_WALL_BURST_START_FRAME;
+            actor->anim_state.bytes.routine_0 = TYRANT_ANIM_ID_WALL_BURST;
             actor_extract_anim_root_delta(actor, F5_PTR(void, anim_data), F5_PTR(void, bone_data), 0);
-            actor->routine.b.b2 += 1;
+            actor->routine.bytes.routine_2 += 1;
 scene_move_step:
-            actor->anim_state.b.b0 = TYRANT_ANIM_ID_WALL_BURST;
-            actor->routine.b.b2 += em_util_step_anim_move_xz(actor, TYRANT_ANIM_ID_WALL_BURST, 7, 0);
+            actor->anim_state.bytes.routine_0 = TYRANT_ANIM_ID_WALL_BURST;
+            actor->routine.bytes.routine_2 += em_util_step_anim_move_xz(actor, TYRANT_ANIM_ID_WALL_BURST, 7, 0);
             return;
         }
         return;
     case TYRANT_WALL_BURST:
         goto scene_move_step;
     case TYRANT_WALL_DONE:
-        actor->routine.w = RE2_RTN_MOVE_1;
-        actor->be_flg &= ~8;
+        actor->routine.word = RE2_RTN_MOVE_1;
+        actor->be_flg.s &= ~8;
         actor->type_flags &= TYRANT_TYPE_FLAG_SCRIPTED_CLR;
         break;
     }
@@ -2645,20 +2203,20 @@ void tyrant_kill_finisher_think(void) {
 
 void tyrant_kill_finisher_exec(Re2Actor *actor) {
 
-    TyrantFinisherVec align_ofs;
-    TyrantFinisherVec hand_pos;
+    Re2SVec align_ofs;
+    Re2SVec hand_pos;
     Vec32 target_pos;
-    TyrantHandParts *p234;
+    Re2PartsWork *p234;
     s32 ang;
 
-    p234 = (TyrantHandParts *)F5_PTR_GET(actor->parts, u8);
+    p234 = F5_PTR_GET(actor->parts, Re2PartsWork);
     ang = actor_atan2_xz(actor->pos_x.w, actor->pos_z.w, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w);
     if (actor_same_facing_hemi((s32 *)g_player_actor, actor) & BYTE_MASK) {
-        align_ofs.x = TYRANT_FINISH_FRONT_OFS_X;
-        align_ofs.z = TYRANT_FINISH_FRONT_OFS_Z;
+        align_ofs.vx = TYRANT_FINISH_FRONT_OFS_X;
+        align_ofs.vz = TYRANT_FINISH_FRONT_OFS_Z;
     } else {
-        align_ofs.x = TYRANT_FINISH_BACK_OFS_X;
-        align_ofs.z = TYRANT_FINISH_BACK_OFS_Z;
+        align_ofs.vx = TYRANT_FINISH_BACK_OFS_X;
+        align_ofs.vz = TYRANT_FINISH_BACK_OFS_Z;
         em_util_approach_s32(&actor->pos_y.w, ((Re2GameState *)g_game_state)->player_pos_y.w + TYRANT_FINISH_BACK_OFS_Y, 1);
     }
 
@@ -2671,8 +2229,8 @@ void tyrant_kill_finisher_exec(Re2Actor *actor) {
         actor->anim_state.sbytes.routine_0 = 2;
         actor->routine.bytes.routine_2 += em_util_step_anim_move_xz(actor, 2, 3, 0);
         camutil_rotate_vec_y(actor->rot_y.s, &align_ofs, &align_ofs);
-        target_pos.x = actor->pos_x.w + align_ofs.x;
-        target_pos.z = actor->pos_z.w + align_ofs.z;
+        target_pos.x = actor->pos_x.w + align_ofs.vx;
+        target_pos.z = actor->pos_z.w + align_ofs.vz;
         em_util_move_toward_xz(&g_player_pos, &target_pos, TYRANT_FINISH_MOVE_SPEED_ALIGN);
         actor_turn_toward_yaw(actor, ang + TYRANT_FINISH_YAW_OFS, TYRANT_FINISH_YAW_SPEED);
         if (++actor->timer >= 7) {
@@ -2687,13 +2245,13 @@ void tyrant_kill_finisher_exec(Re2Actor *actor) {
             actor->routine.bytes.routine_2++;
         }
         camutil_rotate_vec_y(actor->rot_y.s, &align_ofs, &align_ofs);
-        target_pos.x = actor->pos_x.w + align_ofs.x;
-        target_pos.z = actor->pos_z.w + align_ofs.z;
+        target_pos.x = actor->pos_x.w + align_ofs.vx;
+        target_pos.z = actor->pos_z.w + align_ofs.vz;
         em_util_move_toward_xz(&g_player_pos, &target_pos, TYRANT_FINISH_MOVE_SPEED_CRUSH);
         if (actor->anim_state.bytes.routine_1 == TYRANT_FINISH_CRUSH_ESP_FRAME) {
-            hand_pos.x = p234->hand_x;
-            hand_pos.y = p234->hand_y;
-            hand_pos.z = p234->hand_z;
+            hand_pos.vx = ((WordHalf *)&p234[TYRANT_PART_RIGHT_HAND].world_x)->u.lo;
+            hand_pos.vy = ((WordHalf *)&p234[TYRANT_PART_RIGHT_HAND].world_y)->u.lo;
+            hand_pos.vz = ((WordHalf *)&p234[TYRANT_PART_RIGHT_HAND].world_z)->u.lo;
             esp_spawn_basic(TYRANT_HIT_ESP_CRUSH, 0, &k_gte_identity_mtx, &hand_pos);
         }
         if (actor->anim_state.bytes.routine_1 == TYRANT_FINISH_CRUSH_RMB_FRAME) {
@@ -2723,21 +2281,21 @@ void tyrant_script_stand_exec(TyrantActor *actor) {
 
     u8 step;
 
-    step = actor->routine.b.b2;
+    step = actor->routine.bytes.routine_2;
     switch (step) {
     case TYRANT_STAND_INIT:
         actor->script_trigger.s = 0;
         actor->disp_flags |= TYRANT_DISP_FLAG_STAND;
-        actor->routine.b.b2 += 1;
+        actor->routine.bytes.routine_2 += 1;
         em_util_step_anim_move_xz(actor, 0, 0, 0);
-        actor->be_flg |= 8;
+        actor->be_flg.s |= 8;
     case TYRANT_STAND_WAIT:
         if (actor->script_trigger.s != 0) {
-            actor->routine.b.b2 += 1;
+            actor->routine.bytes.routine_2 += 1;
 stand_idle_step:
             em_util_step_anim_move_xz(actor, 0, 0, 0);
             if (actor->script_trigger.s == 2) {
-                actor->routine.b.b2 += 1;
+                actor->routine.bytes.routine_2 += 1;
             }
         }
         return;
@@ -2746,57 +2304,57 @@ stand_idle_step:
     }
 }
 
-void tyrant_player_finisher_death(TyrantPlayerDeathWork *player, s32 anim_data, s32 bone_data) {
+void tyrant_player_finisher_death(TyrantActor *player, s32 anim_data, s32 bone_data) {
 
-    TyrantPlayerDeathWork *target = F5_PTR_GET(player->attacker, TyrantPlayerDeathWork);
+    TyrantActor *target = F5_PTR_GET(player->attacker, TyrantActor);
     s32 flag = (u8)actor_same_facing_hemi(player, target);
 
-    switch (player->routine.b.b2) {
+    switch (player->routine.bytes.routine_2) {
     case TYRANT_PLDEATH_INIT:
-        player->routine.b.b2 = 1;
+        player->routine.bytes.routine_2 = 1;
         player->state_timer = 0;
-        player->anim_state.w = (((player->routine.b.b1 & 1) + 3) << 24) + TYRANT_ANIM_STATE_FA_END;
-        player->be_flg |= TYRANT_BE_FLAG_CUTSCENE;
+        player->anim_state.s_word = (((player->routine.bytes.routine_1 & 1) + 3) << 24) + TYRANT_ANIM_STATE_FA_END;
+        player->be_flg.u |= TYRANT_BE_FLAG_CUTSCENE;
         sndmgr_queue_sfx_3d(((flag + 1) << 16) | TYRANT_PL_SFX_DEATH_BASE, &player->pos_x);
-        player->sub_flags |= TYRANT_PL_SUB_FLAG_GRABBED;
+        player->sub_flags.u |= TYRANT_PL_SUB_FLAG_GRABBED;
     case TYRANT_PLDEATH_FALL:
         if (flag != 0) {
-            tyrant_turn_away_from((TyrantActor *)player, target->pos_x, target->pos_z, TYRANT_PLDEATH_TURN_FAST);
+            tyrant_turn_away_from(player, target->pos_x.w, target->pos_z.w, TYRANT_PLDEATH_TURN_FAST);
         } else {
-            actor_turn_toward_xz(player, target->pos_x, target->pos_z, TYRANT_PLDEATH_TURN_FAST);
+            actor_turn_toward_xz(player, target->pos_x.w, target->pos_z.w, TYRANT_PLDEATH_TURN_FAST);
         }
-        if (player->anim_state.b.b1 < 6 || ((Re2GameState *)g_game_state)->frame_toggle != 0) {
+        if (player->anim_state.bytes.routine_1 < 6 || ((Re2GameState *)g_game_state)->frame_toggle != 0) {
             skelanim_step_euler_keyframe(player, F5_PTR(void, anim_data), F5_PTR(void, bone_data), TYRANT_SKEL_FLAG_STD);
         }
-        if (player->anim_state.b.b1 == TYRANT_PLDEATH_FALL_END_FRAME) {
-            player->routine.b.b2++;
+        if (player->anim_state.bytes.routine_1 == TYRANT_PLDEATH_FALL_END_FRAME) {
+            player->routine.bytes.routine_2++;
         }
         break;
     case TYRANT_PLDEATH_GRAB_START:
         sndmgr_queue_sfx_3d(((flag + 1) << 16) | TYRANT_PL_SFX_DEATH_BASE, &player->pos_x);
-        player->anim_state.w = TYRANT_ANIM_STATE_PL_LIFT;
-        player->routine.b.b2++;
+        player->anim_state.s_word = TYRANT_ANIM_STATE_PL_LIFT;
+        player->routine.bytes.routine_2++;
     case TYRANT_PLDEATH_LIFT:
         if (flag != 0) {
-            tyrant_turn_away_from((TyrantActor *)player, target->pos_x, target->pos_z, TYRANT_PLDEATH_TURN_SLOW);
+            tyrant_turn_away_from(player, target->pos_x.w, target->pos_z.w, TYRANT_PLDEATH_TURN_SLOW);
         } else {
-            actor_turn_toward_xz(player, target->pos_x, target->pos_z, TYRANT_PLDEATH_TURN_SLOW);
+            actor_turn_toward_xz(player, target->pos_x.w, target->pos_z.w, TYRANT_PLDEATH_TURN_SLOW);
         }
-        player->routine.b.b2 += skelanim_step_euler_keyframe(player, F5_PTR(void, player->grab_anim_a), F5_PTR(void, player->grab_anim_b), TYRANT_SKEL_FLAG_STD);
+        player->routine.bytes.routine_2 += skelanim_step_euler_keyframe(player, F5_PTR(void, player->grab_anim_a), F5_PTR(void, player->grab_anim_b), TYRANT_SKEL_FLAG_STD);
         break;
     case TYRANT_PLDEATH_HOLD:
         if (++player->state_timer >= TYRANT_PLDEATH_HOLD_TICKS) {
-            player->routine.b.b2++;
+            player->routine.bytes.routine_2++;
         }
         break;
     case TYRANT_PLDEATH_DROP_START:
         sndmgr_queue_sfx_3d(((flag + 1) << 16) | TYRANT_PL_SFX_DEATH_BASE, &player->pos_x);
-        player->anim_state.w = TYRANT_ANIM_STATE_PL_DROP;
-        player->routine.b.b2++;
+        player->anim_state.s_word = TYRANT_ANIM_STATE_PL_DROP;
+        player->routine.bytes.routine_2++;
     case TYRANT_PLDEATH_DROP_PLAY:
-        player->routine.b.b2 += skelanim_step_euler_keyframe(player, F5_PTR(void, player->grab_anim_a), F5_PTR(void, player->grab_anim_b), TYRANT_SKEL_FLAG_STD);
-        if (player->anim_state.b.b1 == TYRANT_PLDEATH_DROP_END_FRAME) {
-            player->routine.b.b2++;
+        player->routine.bytes.routine_2 += skelanim_step_euler_keyframe(player, F5_PTR(void, player->grab_anim_a), F5_PTR(void, player->grab_anim_b), TYRANT_SKEL_FLAG_STD);
+        if (player->anim_state.bytes.routine_1 == TYRANT_PLDEATH_DROP_END_FRAME) {
+            player->routine.bytes.routine_2++;
         }
         break;
     }
@@ -2809,7 +2367,7 @@ void tyrant_select_damage_react(TyrantActor *actor) {
         val = 3;
     } else if (tyrant_roll_flinch_bag(4, (u32 *)&g_tyrant_flinch_bag_rem, (u32 *)&g_tyrant_flinch_bag_bits) == 0) {
         val = 4;
-    } else if (actor->damage_flags & TYRANT_DMG_FLAG_HEAVY) {
+    } else if (actor->damage_flags.u & TYRANT_DMG_FLAG_HEAVY) {
         val = 1;
     } else {
         actor->hit_zone = 0;
@@ -2821,11 +2379,11 @@ void tyrant_select_damage_react(TyrantActor *actor) {
 void tyrant_damage(TyrantActor *actor, s32 anim_data, s32 bone_data) {
     u8 weapon_id;
 
-    weapon_id = actor->routine.b.b1;
+    weapon_id = actor->routine.bytes.routine_1;
     if (weapon_id != INVALID_IDX_U8) {
         actor->hit_weapon_id = weapon_id;
         tyrant_spawn_weapon_hit_fx(actor);
-        actor->routine.b.b1 = (u8)INVALID_IDX_U8;
+        actor->routine.bytes.routine_1 = (u8)INVALID_IDX_U8;
         tyrant_select_damage_react(actor);
     }
     F5_FPTR_GET(k_tyrant_damage_react_tbl[actor->hit_zone], TyrantStateFn)(actor, anim_data, bone_data);
@@ -2835,17 +2393,17 @@ void tyrant_damage_flinch_light(TyrantActor *actor) {
 
     u8 step;
 
-    step = actor->routine.b.b3;
+    step = actor->routine.bytes.routine_3;
     switch (step) {
     case TYRANT_FLINCH_LT_INIT:
-        actor->routine.b.b3 = 1U;
+        actor->routine.bytes.routine_3 = 1U;
         actor->state_timer = (s16)(actor_rand_u8() & 1);
     case TYRANT_FLINCH_LT_PLAY:
-        actor->routine.b.b3 += em_util_step_anim_move_xz(actor, actor->state_timer + 4, TYRANT_ANIM_BLEND_STD, 0);
+        actor->routine.bytes.routine_3 += em_util_step_anim_move_xz(actor, actor->state_timer + 4, TYRANT_ANIM_BLEND_STD, 0);
         actor_turn_toward_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, 8);
         return;
     case TYRANT_FLINCH_LT_DONE:
-        actor->routine.w = RE2_RTN_MOVE_1;
+        actor->routine.word = RE2_RTN_MOVE_1;
         return;
     }
 }
@@ -2854,45 +2412,45 @@ void tyrant_damage_flinch_heavy(TyrantActor *actor) {
 
     u8 step;
 
-    step = actor->routine.b.b3;
+    step = actor->routine.bytes.routine_3;
     switch (step) {
     case TYRANT_FLINCH_HV_PLAY:
-        actor->routine.b.b3 += em_util_step_anim_move_xz(actor, 9, TYRANT_ANIM_BLEND_STD, 0);
+        actor->routine.bytes.routine_3 += em_util_step_anim_move_xz(actor, 9, TYRANT_ANIM_BLEND_STD, 0);
         return;
     case TYRANT_FLINCH_HV_DONE:
-        actor->routine.w = RE2_RTN_MOVE_1;
+        actor->routine.word = RE2_RTN_MOVE_1;
         return;
     }
 }
 
 void tyrant_damage_kneel_down(TyrantActor *actor) {
 
-    switch (actor->routine.b.b3) {
+    switch (actor->routine.bytes.routine_3) {
     case TYRANT_KNEEL_INIT:
         actor_set_defeated_flag(actor);
         actor->script_trigger.s = 0;
         actor->hit_cooldown |= S8_SIGN_BIT;
         actor->type_flags |= TYRANT_TYPE_FLAG_SCRIPTED;
-        actor->routine.b.b3 += 1;
+        actor->routine.bytes.routine_3 += 1;
     case TYRANT_KNEEL_FALL:
-        actor->routine.b.b3 += em_util_step_anim_move_xz(actor, TYRANT_ANIM_ID_KNEEL_FALL, TYRANT_ANIM_BLEND_STD, 0);
+        actor->routine.bytes.routine_3 += em_util_step_anim_move_xz(actor, TYRANT_ANIM_ID_KNEEL_FALL, TYRANT_ANIM_BLEND_STD, 0);
         break;
     case TYRANT_KNEEL_DOWN_WAIT:
-        actor->be_flg |= 2;
+        actor->be_flg.s |= 2;
         if (actor->script_trigger.s != 0) {
             actor->script_trigger.s = 0;
-            actor->routine.b.b3 = 3;
+            actor->routine.bytes.routine_3 = 3;
         }
         break;
     case TYRANT_KNEEL_RISE_WAIT:
-        actor->anim_state.b.b1 = 0;
+        actor->anim_state.bytes.routine_1 = 0;
         em_util_step_anim_primary(actor, TYRANT_ANIM_ID_KNEEL_RISE, 0, 0);
         if (actor->script_trigger.s != 0) {
-            actor->routine.b.b3 += 1;
+            actor->routine.bytes.routine_3 += 1;
         }
         break;
     case TYRANT_KNEEL_RISE_PLAY:
-        actor->routine.b.b3 += em_util_step_anim_primary(actor, TYRANT_ANIM_ID_KNEEL_RISE, 0, 0);
+        actor->routine.bytes.routine_3 += em_util_step_anim_primary(actor, TYRANT_ANIM_ID_KNEEL_RISE, 0, 0);
         break;
     case TYRANT_KNEEL_DONE:
         break;
@@ -2901,12 +2459,12 @@ void tyrant_damage_kneel_down(TyrantActor *actor) {
 
 void tyrant_damage_ignore(TyrantActor *actor) {
 
-    actor->routine.w = actor->saved_routine;
-    if (actor->routine.b.b0 == 1) {
-        F5_FPTR_GET(k_tyrant_move_exec_tbl[actor->routine.b.b1], TyrantStateFn)();
+    actor->routine.word = actor->saved_routine;
+    if (actor->routine.bytes.routine_0 == 1) {
+        F5_FPTR_GET(k_tyrant_move_exec_tbl[actor->routine.bytes.routine_1], TyrantStateFn)();
         return;
     }
-    actor->routine.w = RE2_RTN_MOVE_1;
+    actor->routine.word = RE2_RTN_MOVE_1;
 }
 
 void tyrant_select_death_react(TyrantActor *actor) {
@@ -2914,56 +2472,56 @@ void tyrant_select_death_react(TyrantActor *actor) {
 }
 
 s32 tyrant_die(TyrantActor *actor, s32 anim_data, s32 bone_data) {
-    if (actor->routine.b.b1 != INVALID_IDX_U8) {
-        actor->routine.b.b1 = (u8)INVALID_IDX_U8;
+    if (actor->routine.bytes.routine_1 != INVALID_IDX_U8) {
+        actor->routine.bytes.routine_1 = (u8)INVALID_IDX_U8;
         tyrant_select_death_react(actor);
     }
     return F5_FPTR_GET(k_tyrant_death_grab_tbl[actor->hit_zone], TyrantStateFn)(actor, anim_data, bone_data);
 }
 
 void tyrant_player_grab_update(TyrantActor *player) {
-    F5_FPTR_GET(k_tyrant_death_grab_tbl[player->routine.b.b1], TyrantStateFn)();
+    F5_FPTR_GET(k_tyrant_death_grab_tbl[player->routine.bytes.routine_1], TyrantStateFn)();
 }
 
 void tyrant_player_knockback_front(TyrantActor *player) {
 
     s32 r;
 
-    switch (player->routine.b.b2) {
+    switch (player->routine.bytes.routine_2) {
     case TYRANT_KB_FRONT_INIT:
         sndmgr_queue_sfx_3d(TYRANT_PL_SFX_KB_FRONT, &player->pos_x);
-        player->anim_state.w = TYRANT_ANIM_STATE_KB_FRONT;
-        player->routine.b.b2 = 1;
+        player->anim_state.word = TYRANT_ANIM_STATE_KB_FRONT;
+        player->routine.bytes.routine_2 = 1;
         player->vel_x = TYRANT_KB_FRONT_INIT_VEL_X;
         player->vel_y = 0;
         player->vel_z = 0;
         player->hit_cooldown |= S8_SIGN_BIT;
-        player->sub_flags |= TYRANT_PL_SUB_FLAG_GRABBED;
+        player->sub_flags.u |= TYRANT_PL_SUB_FLAG_GRABBED;
     case TYRANT_KB_FRONT_FLY:
-        if (player->anim_state.b.b2 == 0) {
-            player->routine.b.b2 = 2;
+        if (player->anim_state.bytes.routine_2 == 0) {
+            player->routine.bytes.routine_2 = 2;
         }
         actor_apply_local_vel_xz(player, 0);
         skelanim_step_euler_keyframe(player, F5_PTR(void, player->grab_anim_a), F5_PTR(void, player->grab_anim_b), TYRANT_SKEL_FLAG_STD);
         player->vel_x += TYRANT_KB_FRONT_FLY_ACCEL_X;
         break;
     case TYRANT_KB_FRONT_SLIDE_INIT:
-        player->anim_state.w = TYRANT_ANIM_STATE_KB_SLIDE;
-        player->routine.b.b2 = 3;
+        player->anim_state.word = TYRANT_ANIM_STATE_KB_SLIDE;
+        player->routine.bytes.routine_2 = 3;
     case TYRANT_KB_FRONT_SLIDE:
         actor_apply_local_vel_xz(player, 0);
         r = skelanim_step_euler_keyframe(player, F5_PTR(void, player->grab_anim_a), F5_PTR(void, player->grab_anim_b), TYRANT_SKEL_FLAG_STD);
         r += skelanim_step_euler_keyframe(player, F5_PTR(void, player->grab_anim_a), F5_PTR(void, player->grab_anim_b), TYRANT_SKEL_FLAG_STD);
-        player->routine.b.b2 += r;
+        player->routine.bytes.routine_2 += r;
         player->vel_x += TYRANT_KB_FRONT_SLIDE_ACCEL_X;
         if (player->vel_x > 0) {
             player->vel_x = 0;
         }
         break;
     case TYRANT_KB_FRONT_RECOVER:
-        player->routine.w = RE2_RTN_MOVE_0;
+        player->routine.word = RE2_RTN_MOVE_0;
         player->hit_cooldown = 0;
-        player->sub_flags &= TYRANT_PL_SUB_FLAG_GRAB_CLR;
+        player->sub_flags.u &= TYRANT_PL_SUB_FLAG_GRAB_CLR;
         break;
     }
 }
@@ -2973,21 +2531,21 @@ void tyrant_player_knockback_back(TyrantActor *player) {
     s32 anim_done;
     u8 step;
 
-    step = player->routine.b.b2;
+    step = player->routine.bytes.routine_2;
     switch (step) {
     case TYRANT_KB_BACK_INIT:
         sndmgr_queue_sfx_3d(TYRANT_PL_SFX_KB_BACK, &player->pos_x);
-        player->anim_state.w = TYRANT_ANIM_STATE_KB_BACK;
-        player->routine.b.b2 = 1U;
+        player->anim_state.word = TYRANT_ANIM_STATE_KB_BACK;
+        player->routine.bytes.routine_2 = 1U;
         player->vel_x = TYRANT_KB_BACK_INIT_VEL_X;
         player->vel_y = 0;
         player->vel_z = 0;
         player->hit_cooldown |= S8_SIGN_BIT;
-        player->sub_flags |= TYRANT_PL_SUB_FLAG_GRABBED;
+        player->sub_flags.u |= TYRANT_PL_SUB_FLAG_GRABBED;
     case TYRANT_KB_BACK_FLY:
         actor_apply_local_vel_xz(player, 0);
-        player->routine.b.b2 += skelanim_step_euler_keyframe(player, F5_PTR(void, player->grab_anim_a), F5_PTR(void, player->grab_anim_b), TYRANT_SKEL_FLAG_STD);
-        if (player->anim_state.b.b2 != 0) {
+        player->routine.bytes.routine_2 += skelanim_step_euler_keyframe(player, F5_PTR(void, player->grab_anim_a), F5_PTR(void, player->grab_anim_b), TYRANT_SKEL_FLAG_STD);
+        if (player->anim_state.bytes.routine_2 != 0) {
             player->vel_x -= TYRANT_KB_BACK_DECEL_AIR;
         } else {
             player->vel_x -= TYRANT_KB_BACK_DECEL_GND;
@@ -2998,22 +2556,22 @@ void tyrant_player_knockback_back(TyrantActor *player) {
         return;
     case TYRANT_KB_BACK_LAND:
     case TYRANT_KB_BACK_LAND_ALT:
-        player->anim_state.w = TYRANT_ANIM_STATE_KB_ROLL;
-        player->routine.b.b2 = 5U;
+        player->anim_state.word = TYRANT_ANIM_STATE_KB_ROLL;
+        player->routine.bytes.routine_2 = 5U;
         player->hit_cooldown = 0U;
     case TYRANT_KB_BACK_ROLL:
         anim_done = skelanim_step_euler_keyframe(player, F5_PTR(void, player->grab_anim_a), F5_PTR(void, player->grab_anim_b), TYRANT_SKEL_FLAG_STD);
         anim_done += skelanim_step_euler_keyframe(player, F5_PTR(void, player->grab_anim_a), F5_PTR(void, player->grab_anim_b), TYRANT_SKEL_FLAG_STD);
         if (anim_done != 0) {
-            player->routine.b.b2 = 6U;
-            player->anim_state.w = TYRANT_ANIM_STATE_KB_GETUP;
+            player->routine.bytes.routine_2 = 6U;
+            player->anim_state.word = TYRANT_ANIM_STATE_KB_GETUP;
         }
         return;
     case TYRANT_KB_BACK_GETUP:
         if (skelanim_step_euler_keyframe(player, F5_PTR(void, player->anim_data_ptr), F5_PTR(void, player->bone_data_ptr), TYRANT_SKEL_FLAG_PL_GETUP) != 0) {
-            player->routine.w = RE2_RTN_MOVE_0;
+            player->routine.word = RE2_RTN_MOVE_0;
             player->hit_cooldown = 0U;
-            player->sub_flags &= TYRANT_PL_SUB_FLAG_GRAB_CLR;
+            player->sub_flags.u &= TYRANT_PL_SUB_FLAG_GRAB_CLR;
         }
         break;
     default:

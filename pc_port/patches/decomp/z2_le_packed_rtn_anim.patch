@@ -1,6 +1,6 @@
 --- a/enemies/alligator/em_alligator_main.c
 +++ b/enemies/alligator/em_alligator_main.c
-@@ -39,12 +39,12 @@
+@@ -39,13 +39,12 @@
  #define GATOR_PL_KB_GRAPPLE_MASK        0xED
  
  /* Packed routine state words */
@@ -10,16 +10,17 @@
 -#define GATOR_RTN_CANISTER_APPROACH     0x01070000
 -#define GATOR_PL_RTN_CHOMP_DEATH        0x05010000
 -#define GATOR_PL_RTN_KNOCKBACK          0x05020000
+-
 +#define GATOR_RTN_TURN_CORNER           RE2_BE4(0x01030000)
 +#define GATOR_RTN_EAT_PLAYER            RE2_BE4(0x01040000)
 +#define GATOR_RTN_DEAD_IDLE             RE2_BE4(0x01060000)
 +#define GATOR_RTN_CANISTER_APPROACH     RE2_BE4(0x01070000)
 +#define GATOR_PL_RTN_CHOMP_DEATH        RE2_BE4(0x05010000)
 +#define GATOR_PL_RTN_KNOCKBACK          RE2_BE4(0x05020000)
- 
  /* Animation event codes, states, and speeds */
  #define GATOR_ANIM_EVT_CODE_MASK        0xF8000000
-@@ -57,13 +57,13 @@
+ #define GATOR_ANIM_EVT_RUMBLE           0x28000000
+@@ -57,14 +56,13 @@
  #define GATOR_PL_ANIM_SPEED_NORMAL      0x400
  #define GATOR_PL_ANIM_SPEED_GETUP       0x10400
  #define GATOR_PL_ANIM_CHOMPED           0x30000
@@ -30,6 +31,7 @@
 -#define GATOR_PL_ANIM_KB_FRONT_SLIDE    0x12000300
 -#define GATOR_PL_ANIM_KB_FRONT_RECOVER  0x13000300
 -#define GATOR_PL_ANIM_KB_BACK_LAUNCH    0x14000300
+-
 +#define GATOR_PL_ANIM_SWALLOW_CHOMP     RE2_BE4(0x01000000)
 +#define GATOR_PL_ANIM_SWALLOW_WAIT      RE2_BE4(0x02000300)
 +#define GATOR_PL_ANIM_GETUP_DONE        RE2_BE4(0x06000300)
@@ -37,9 +39,9 @@
 +#define GATOR_PL_ANIM_KB_FRONT_SLIDE    RE2_BE4(0x12000300)
 +#define GATOR_PL_ANIM_KB_FRONT_RECOVER  RE2_BE4(0x13000300)
 +#define GATOR_PL_ANIM_KB_BACK_LAUNCH    RE2_BE4(0x14000300)
- 
  /* Boss stats, parts, collision cylinders, and movement tuning */
  #define GATOR_HP_BASE_BONUS             25000
+ #define GATOR_PART_COUNT                0x16
 --- a/enemies/birkin_g4/em_birkin_g4_ai.c
 +++ b/enemies/birkin_g4/em_birkin_g4_ai.c
 @@ -6,25 +6,25 @@
@@ -144,73 +146,73 @@
  #define G4_ANIM_FLG_HIT_WINDOW       0x00010000
  #define G4_SKEL_STEP_RETREAT_BLEND   0x00010080
  
-@@ -2069,7 +2069,7 @@
+@@ -1334,7 +1334,7 @@
          }
-         actor->phase_b = 0;
-         actor->state.b.b2 = G4_SLASH_SWING;
--        actor->anim_state.w = ((actor->phase_a + 3) << 24) + G4_ANIM_BLEND_0F;
-+        actor->anim_state.w = RE2_BE4(((actor->phase_a + 3) << 24) + G4_ANIM_BLEND_0F);
-         actor_turn_toward_xz(actor, ((BirkinG4SlashGameState *)g_game_state)->player_pos_x.w, ((BirkinG4SlashGameState *)g_game_state)->player_pos_z.w, G4_TURN_MED);
-         actor->timer_b = 0;
-         actor->timer_a = 0;
-@@ -2092,7 +2092,7 @@
-             ((BirkinG4SlashGameState *)g_game_state)->player_life >= 0) {
-             actor->timer_b = 1;
-             actor->phase_a = ~actor->phase_a & 1;
--            actor->anim_state.w = ((actor->phase_a + 3) << 24) + (k_birkin_g4_slash_combo_frames[actor->phase_a ^ 1][1] << 16) + G4_ANIM_BLEND_0F;
-+            actor->anim_state.w = RE2_BE4(((actor->phase_a + 3) << 24) + (k_birkin_g4_slash_combo_frames[actor->phase_a ^ 1][1] << 16) + G4_ANIM_BLEND_0F);
+         actor->phase_b.s = 0;
+         actor->routine.state.step = G4_SLASH_SWING;
+-        actor->anim.uword = ((actor->phase_a.s + 3) << 24) + G4_ANIM_BLEND_0F;
++        actor->anim.uword = RE2_BE4(((actor->phase_a.s + 3) << 24) + G4_ANIM_BLEND_0F);
+         actor_turn_toward_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, G4_TURN_MED);
+         actor->timer_b.s = 0;
+         actor->timer_a.s = 0;
+@@ -1357,7 +1357,7 @@
+             ((Re2GameState *)g_game_state)->pl_hp >= 0) {
+             actor->timer_b.s = 1;
+             actor->phase_a.s = ~actor->phase_a.s & 1;
+-            actor->anim.uword = ((actor->phase_a.s + 3) << 24) + (k_birkin_g4_slash_combo_frames[actor->phase_a.s ^ 1][1] << 16) + G4_ANIM_BLEND_0F;
++            actor->anim.uword = RE2_BE4(((actor->phase_a.s + 3) << 24) + (k_birkin_g4_slash_combo_frames[actor->phase_a.s ^ 1][1] << 16) + G4_ANIM_BLEND_0F);
              actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
              actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
-             actor_turn_toward_xz(actor, ((BirkinG4SlashGameState *)g_game_state)->player_pos_x.w, ((BirkinG4SlashGameState *)g_game_state)->player_pos_z.w, G4_TURN_MED);
-@@ -2128,9 +2128,9 @@
+             actor_turn_toward_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, G4_TURN_MED);
+@@ -1393,9 +1393,9 @@
                      dir ^= 1;
                  }
                  if (pl_apply_damage(G4_SLASH_DMG, 0) != 2) {
 -                    g_player_state_word = ((dir | 2) << 16) + RE2_RTN_DAMAGE_0;
 +                    g_player_state_word = (RE2_BE4(((dir | 2) << 16)) + RE2_RTN_DAMAGE_0);
                  } else {
--                    g_player_state_word = (actor->phase_a << 16) + G4_PL_RTN_DEATH_BASE;
-+                    g_player_state_word = (RE2_BE4((actor->phase_a << 16)) + G4_PL_RTN_DEATH_BASE);
-                     actor->damage_cnt |= S8_SIGN_BIT;
-                     ((BirkinG4SlashGameState *)g_game_state)->player_flags |= G4_PL_FLG_DEATH_CAM;
+-                    g_player_state_word = (actor->phase_a.s << 16) + G4_PL_RTN_DEATH_BASE;
++                    g_player_state_word = (RE2_BE4((actor->phase_a.s << 16)) + G4_PL_RTN_DEATH_BASE);
+                     actor->damage_cnt.u |= S8_SIGN_BIT;
+                     ((Re2GameState *)g_game_state)->sys_flags |= G4_PL_FLG_DEATH_CAM;
                  }
-@@ -2482,7 +2482,7 @@
-                 ((BirkinG4AiGameState *)g_game_state)->player_grab_flags |= S8_SIGN_BIT;
+@@ -1747,7 +1747,7 @@
+                 ((Re2GameState *)g_game_state)->player_invuln_flg |= S8_SIGN_BIT;
                  actor->timer_b.s = 6;
                  actor->ai_flags |= G4_AI_FLG_HIT_LANDED;
 -                g_player_state_word = ((side | 2) << 16) + RE2_RTN_DAMAGE_0;
 +                g_player_state_word = (RE2_BE4(((side | 2) << 16)) + RE2_RTN_DAMAGE_0);
-                 actor_turn_toward_xz(actor, ((BirkinG4AiGameState *)g_game_state)->player_pos_x, ((BirkinG4AiGameState *)g_game_state)->player_pos_z, -ANGLE_11_25);
+                 actor_turn_toward_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, -ANGLE_11_25);
                  sndmgr_queue_actor_sfx(7, actor);
                  pad_rumble_add_small(3, 0);
-@@ -2580,7 +2580,7 @@
+@@ -1845,7 +1845,7 @@
                  s32 dir;
-                 dir = ((((BirkinG4LeapPounceGameState *)g_game_state)->player_yaw - actor_atan2_xz(actor->pos_x.h.lo, actor->pos_z.h.lo, ((BirkinG4LeapPounceGameState *)g_game_state)->player_pos_x.h.lo, ((BirkinG4LeapPounceGameState *)g_game_state)->player_pos_z.h.lo) + ANGLE_90) & ANGLE_MASK) < ANGLE_180;
+                 dir = (((s16)((Re2GameState *)g_game_state)->pl_rot_y - actor_atan2_xz(actor->pos_x.s.lo, actor->pos_z.s.lo, ((Re2GameState *)g_game_state)->player_pos_x.s.lo, ((Re2GameState *)g_game_state)->player_pos_z.s.lo) + ANGLE_90) & ANGLE_MASK) < ANGLE_180;
                  pl_apply_damage(G4_SLASH_DMG, 1);
 -                g_player_state_word = (dir << 16) + RE2_RTN_DAMAGE_0;
 +                g_player_state_word = (RE2_BE4((dir << 16)) + RE2_RTN_DAMAGE_0);
-                 F5_PTR_SET(((BirkinG4LeapPounceGameState *)g_game_state)->grabber_work, BirkinG4LeapPounceWork, actor);
-                 ((BirkinG4LeapPounceGameState *)g_game_state)->player_grab_flags |= S8_SIGN_BIT;
-                 actor->phase_a = 6;
-@@ -2648,7 +2648,7 @@
+                 F5_PTR_SET(((Re2GameState *)g_game_state)->grabber_work, BirkinG4Work, actor);
+                 ((Re2GameState *)g_game_state)->player_invuln_flg |= S8_SIGN_BIT;
+                 actor->phase_a.s = 6;
+@@ -1913,7 +1913,7 @@
                  s32 dir;
-                 dir = ((((BirkinG4LeapPounceGameState *)g_game_state)->player_yaw - actor_atan2_xz(actor->pos_x.h.lo, actor->pos_z.h.lo, ((BirkinG4LeapPounceGameState *)g_game_state)->player_pos_x.h.lo, ((BirkinG4LeapPounceGameState *)g_game_state)->player_pos_z.h.lo) + ANGLE_90) & ANGLE_MASK) < ANGLE_180;
+                 dir = (((s16)((Re2GameState *)g_game_state)->pl_rot_y - actor_atan2_xz(actor->pos_x.s.lo, actor->pos_z.s.lo, ((Re2GameState *)g_game_state)->player_pos_x.s.lo, ((Re2GameState *)g_game_state)->player_pos_z.s.lo) + ANGLE_90) & ANGLE_MASK) < ANGLE_180;
                  if (pl_apply_damage(G4_COOLDOWN_MED, 0) != 2) {
 -                    g_player_state_word = ((dir | 2) << 16) + RE2_RTN_DAMAGE_0;
 +                    g_player_state_word = (RE2_BE4(((dir | 2) << 16)) + RE2_RTN_DAMAGE_0);
                  } else {
                      g_player_state_word = RE2_RTN_DEAD_0;
-                     actor->damage_cnt |= S8_SIGN_BIT;
-@@ -2813,7 +2813,7 @@
-             if (actor_offset_within_xz_dist(&p->world_mtx, &g_player_pos, G4_COL_Y_BIPED, &vec) != 0 && ((BirkinG4WallKickGameState *)g_game_state)->player_grab_flags == 0) {
-                 s32 back = (((((BirkinG4WallKickGameState *)g_game_state)->player_yaw - actor_atan2_xz(actor->pos_x.h.lo, actor->pos_z.h.lo, ((BirkinG4WallKickGameState *)g_game_state)->player_pos_x.h.lo, ((BirkinG4WallKickGameState *)g_game_state)->player_pos_z.h.lo)) + ANGLE_90) & ANGLE_MASK) < ANGLE_180;
+                     actor->damage_cnt.u |= S8_SIGN_BIT;
+@@ -2078,7 +2078,7 @@
+             if (actor_offset_within_xz_dist(&p->world_mtx, &g_player_pos, G4_COL_Y_BIPED, &vec) != 0 && ((Re2GameState *)g_game_state)->player_invuln_flg == 0) {
+                 s32 back = ((((s16)((Re2GameState *)g_game_state)->pl_rot_y - actor_atan2_xz(actor->pos_x.s.lo, actor->pos_z.s.lo, ((Re2GameState *)g_game_state)->player_pos_x.s.lo, ((Re2GameState *)g_game_state)->player_pos_z.s.lo)) + ANGLE_90) & ANGLE_MASK) < ANGLE_180;
                  if (pl_apply_damage(G4_COOLDOWN_MED, 0) != 2) {
 -                    g_player_state_word = ((back | 2) << 16) + RE2_RTN_DAMAGE_0;
 +                    g_player_state_word = (RE2_BE4(((back | 2) << 16)) + RE2_RTN_DAMAGE_0);
                  } else {
                      g_player_state_word = RE2_RTN_DEAD_0;
-                     actor->damage_cnt |= S8_SIGN_BIT;
-@@ -3237,7 +3237,7 @@
+                     actor->damage_cnt.u |= S8_SIGN_BIT;
+@@ -2502,7 +2502,7 @@
                          side ^= 1;
                      }
                      if (pl_apply_damage(G4_CHARGE_DMG, 0) != 2) {
@@ -218,7 +220,7 @@
 +                        g_player_state_word = (RE2_BE4(((side | 2) << 16)) + RE2_RTN_DAMAGE_0);
                      } else {
                          g_player_state_word = RE2_RTN_DEAD_0;
-                         actor->damage_cnt |= S8_SIGN_BIT;
+                         actor->damage_cnt.u |= S8_SIGN_BIT;
 --- a/enemies/birkin_g4/em_birkin_g4_sub.c
 +++ b/enemies/birkin_g4/em_birkin_g4_sub.c
 @@ -22,17 +22,17 @@
@@ -330,73 +332,73 @@
  
  /* Birkin G1 movement, timers, morph weights, FX, SFX, and rumble */
  #define G1_TURN_SPD_SLOW               0x10
-@@ -1925,13 +1925,13 @@
+@@ -1400,13 +1400,13 @@
          if (actor->swing_mode == 0) {
              if (actor->anim_cmd.b.b1 == G1_SWING_FOLLOW_FRAME_A) {
                  if (actor->swing_hit_flg == 0 || !(actor_rand_u8() & 3)) {
--                    actor->anim_cmd.w = (tbl.e[actor->ai_flags & 1].anim_blend << 8) + G1_ANIM_SWING_FOLLOW_BASE;
-+                    actor->anim_cmd.w = (RE2_BE4((tbl.e[actor->ai_flags & 1].anim_blend << 8)) + G1_ANIM_SWING_FOLLOW_BASE);
+-                    actor->anim_cmd.w = (tbl.e[actor->ai_flags.u & 1].anim_blend << 8) + G1_ANIM_SWING_FOLLOW_BASE;
++                    actor->anim_cmd.w = (RE2_BE4((tbl.e[actor->ai_flags.u & 1].anim_blend << 8)) + G1_ANIM_SWING_FOLLOW_BASE);
                      actor->swing_hit_flg = 1;
                  }
              }
          } else {
              if (actor->anim_cmd.b.b1 == G1_SWING_FOLLOW_FRAME_B && actor->swing_hit_flg == 0) {
--                actor->anim_cmd.w = (tbl.e[actor->ai_flags & 1].anim_blend << 8) + G1_ANIM_SWING_FOLLOW_BASE;
-+                actor->anim_cmd.w = (RE2_BE4((tbl.e[actor->ai_flags & 1].anim_blend << 8)) + G1_ANIM_SWING_FOLLOW_BASE);
+-                actor->anim_cmd.w = (tbl.e[actor->ai_flags.u & 1].anim_blend << 8) + G1_ANIM_SWING_FOLLOW_BASE;
++                actor->anim_cmd.w = (RE2_BE4((tbl.e[actor->ai_flags.u & 1].anim_blend << 8)) + G1_ANIM_SWING_FOLLOW_BASE);
                  actor->swing_hit_flg = 1;
              }
          }
-@@ -1966,12 +1966,12 @@
+@@ -1441,12 +1441,12 @@
                      }
                      pl_apply_damage(G1_SWING_DAMAGE, 1);
                      if (actor->swing_mode == 0) {
 -                        g_player_state_word = ((back + 4) << 16) + RE2_RTN_DAMAGE_0;
 +                        g_player_state_word = (RE2_BE4(((back + 4) << 16)) + RE2_RTN_DAMAGE_0);
                          if (back == 0) {
-                             ((BirkinG1PipeSwingGameState *)g_game_state)->game_block.player_rot_y = dir + ANGLE_180;
+                             ((Re2GameState *)g_game_state)->pl_rot_y = dir + ANGLE_180;
                          }
                      } else {
 -                        g_player_state_word = ((back + 4) << 16) + RE2_RTN_DAMAGE_0;
 +                        g_player_state_word = (RE2_BE4(((back + 4) << 16)) + RE2_RTN_DAMAGE_0);
                          if (back == 0 && actor->swing_hit_flg == 0) {
                              g_player_state_word = G1_PL_RTN_KNOCKBACK_SLIDE;
-                             ((BirkinG1PipeSwingGameState *)g_game_state)->game_block.player_anim_id = 5;
-@@ -3306,7 +3306,7 @@
+                             ((Re2GameState *)g_game_state)->player_anim_id = 5;
+@@ -2781,7 +2781,7 @@
      step = actor->state.b.b2;
      switch (step) {
      case G1_FLINCH_INIT:
 -        actor->anim_cmd.w = (s32)(((G1_ANIM_ID_FLINCH_FRONT - (actor_same_facing_hemi(actor, &g_player_actor) & BYTE_MASK)) << G1_ANIM_ID_SHIFT) + G1_ANIM_FLAGS_STD);
 +        actor->anim_cmd.w = (s32)RE2_BE4(((G1_ANIM_ID_FLINCH_FRONT - (actor_same_facing_hemi(actor, &g_player_actor) & BYTE_MASK)) << G1_ANIM_ID_SHIFT) + G1_ANIM_FLAGS_STD);
          actor->state.b.b2 = 1U;
-         actor->ai_flags |= G1_AI_FLG_IN_FLINCH;
+         actor->ai_flags.u |= G1_AI_FLG_IN_FLINCH;
          if (actor->state.b.b1 == WPN_GRENADE_ACID) {
-@@ -3642,7 +3642,7 @@
+@@ -3117,7 +3117,7 @@
      actor->hp = 0;
-     switch (actor->state.b.step) {
+     switch (actor->state.b.b2) {
      case G1_DIE_COUNTER_INIT:
 -        actor->anim_cmd.w = ((G1_ANIM_ID_FLINCH_FRONT - (actor_same_facing_hemi(actor, &g_player_actor) & BYTE_MASK)) << G1_ANIM_ID_SHIFT) + G1_ANIM_FLAGS_STD;
 +        actor->anim_cmd.w = RE2_BE4(((G1_ANIM_ID_FLINCH_FRONT - (actor_same_facing_hemi(actor, &g_player_actor) & BYTE_MASK)) << G1_ANIM_ID_SHIFT) + G1_ANIM_FLAGS_STD);
-         actor->eyelid_state = 2;
-         actor->state.b.step = 1;
-         actor->eyelid_step = 0;
-@@ -3730,7 +3730,7 @@
+         actor->eyelid_state.s = 2;
+         actor->state.b.b2 = 1;
+         actor->eyelid_step.s = 0;
+@@ -3205,7 +3205,7 @@
                      dir = ang - ANGLE_270;
                  }
                  pl_apply_damage(G1_SWING_DAMAGE, 1);
 -                g_player_state_word = ((back + 4) << G1_STATE_SUB_SHIFT) + RE2_RTN_DAMAGE_0;
 +                g_player_state_word = (RE2_BE4(((back + 4) << G1_STATE_SUB_SHIFT)) + RE2_RTN_DAMAGE_0);
                  if (back == 0) {
-                     ((BirkinG1CounterGameState *)g_game_state)->game_block.player_rot_y = dir + ANGLE_180;
+                     ((Re2GameState *)g_game_state)->pl_rot_y = dir + ANGLE_180;
                  }
-@@ -3763,7 +3763,7 @@
+@@ -3238,7 +3238,7 @@
      switch (actor->state.b.b2) {
      case G1_PL_KNOCKBACK_INIT:
          actor->state.b.b2 = 1;
 -        actor->anim_cmd.w = (actor->state.b.b1 << G1_ANIM_ID_SHIFT) + G1_ANIM_FLAGS_STD;
 +        actor->anim_cmd.w = RE2_BE4((actor->state.b.b1 << G1_ANIM_ID_SHIFT) + G1_ANIM_FLAGS_STD);
          ((Re2GameState *)g_game_state)->status_flg |= G1_GAME_EVENT_LOCK_FLG;
-         actor->room_flags = 1;
-         actor->invuln_timer |= G1_INVULN_FLG;
+         actor->room_flags.s = 1;
+         actor->invuln_timer.u |= G1_INVULN_FLG;
 --- a/enemies/em_birkin_g2.c
 +++ b/enemies/em_birkin_g2.c
 @@ -55,52 +55,52 @@
@@ -486,33 +488,33 @@
  
  /* HP, timers, collision bounds, tint, and stain constants */
  #define G2_HP_NORMAL                    700
-@@ -1746,7 +1746,7 @@
-                 ((BirkinG2GameState *)g_game_state)->pl_invuln_timer |= S8_SIGN_BIT;
-                 ((BirkinG2GameState *)g_game_state)->pl_grapple_data_a = actor->grapple_data_a;
-                 ((BirkinG2GameState *)g_game_state)->pl_grapple_data_b = actor->grapple_data_b;
+@@ -1332,7 +1332,7 @@
+                 ((Re2GameState *)g_game_state)->player_invuln_flg |= S8_SIGN_BIT;
+                 ((Re2GameState *)g_game_state)->player_grapple_anim_a = actor->grapple_data_a;
+                 ((Re2GameState *)g_game_state)->player_grapple_anim_b = actor->grapple_data_b;
 -                g_player_state_word = ((side | 2) << 16) + RE2_RTN_DAMAGE_0;
 +                g_player_state_word = (RE2_BE4(((side | 2) << 16)) + RE2_RTN_DAMAGE_0);
                  actor->blood_timer.s = 6;
                  actor->boss_flags.u &= ~G2_BOSS_FLAG_NO_FLINCH_ACCUM;
                  sndmgr_queue_actor_sfx(3, actor);
-@@ -2196,7 +2196,7 @@
+@@ -1782,7 +1782,7 @@
  
-     switch (actor->st.b.routine_2) {
+     switch (actor->state.b.phase) {
      case G2_FAST_CLAW_INIT:
--        actor->anim_state = (((actor_rand_u8() & 1) + G2_ANIM_FAST_CLAW_BASE) << 24) + G2_ANIM_BLEND_LONG;
-+        actor->anim_state = RE2_BE4((((actor_rand_u8() & 1) + G2_ANIM_FAST_CLAW_BASE) << 24) + G2_ANIM_BLEND_LONG);
-         actor->st.b.routine_2 = G2_FAST_CLAW_SWING;
-         actor->blood_timer = 0;
+-        actor->anim.uw = (((actor_rand_u8() & 1) + G2_ANIM_FAST_CLAW_BASE) << 24) + G2_ANIM_BLEND_LONG;
++        actor->anim.uw = RE2_BE4((((actor_rand_u8() & 1) + G2_ANIM_FAST_CLAW_BASE) << 24) + G2_ANIM_BLEND_LONG);
+         actor->state.b.phase = G2_FAST_CLAW_SWING;
+         actor->blood_timer.s = 0;
      case G2_FAST_CLAW_SWING:
-@@ -3487,7 +3487,7 @@
-     step = actor->state.b.step;
+@@ -3073,7 +3073,7 @@
+     step = actor->state.b.phase;
      switch (step) {                              
      case G2_FLINCH_INIT:
 -        actor->anim.w = (s32) (((4 - (actor_same_facing_hemi(actor, &g_player_actor) & BYTE_MASK)) << 24) + G2_ANIM_BLEND_SHORT);
 +        actor->anim.w = (s32)RE2_BE4(((4 - (actor_same_facing_hemi(actor, &g_player_actor) & BYTE_MASK)) << 24) + G2_ANIM_BLEND_SHORT);
-         actor->state.b.step = 1U;
+         actor->state.b.phase = 1U;
          sndmgr_queue_actor_sfx(G2_SFX_WALK_P2, actor);
-         actor->guard_count += 1;
+         actor->rage_count.u += 1;
 --- a/enemies/em_birkin_g3.c
 +++ b/enemies/em_birkin_g3.c
 @@ -64,12 +64,12 @@
@@ -581,73 +583,73 @@
  #define G3_ANIM_SPEED_IDLE_HOLD     0xF
  #define G3_ANIM_SPEED_SLOW          0x40
  #define G3_ANIM_SPEED_NORMAL        0x100
-@@ -1716,7 +1716,7 @@
+@@ -1177,7 +1177,7 @@
          work->vel_x = 0;
-         work->sub.turn_trigger_flag = 0;
-         work->sub.stuck_timer = 0U;
--        work->anim_state = (s32)((((u8)work->sub.combo_flag + 1) << 24) + G3_ANIM_FLAGS_BLEND);
-+        work->anim_state = (s32)RE2_BE4((((u8)work->sub.combo_flag + 1) << 24) + G3_ANIM_FLAGS_BLEND);
-         work->render_flags &= G3_RENDER_FLAG_LOCK_CLR;
+         work->sub.s.turn_trigger_flag.s = 0;
+         work->sub.s.stuck_timer = 0U;
+-        work->anim.word = (s32)((((u8)work->sub.s.combo_flag.s + 1) << 24) + G3_ANIM_FLAGS_BLEND);
++        work->anim.word = (s32)RE2_BE4((((u8)work->sub.s.combo_flag.s + 1) << 24) + G3_ANIM_FLAGS_BLEND);
+         work->render_flags.u &= G3_RENDER_FLAG_LOCK_CLR;
      case BIRKIN_G3_WALK_PURSUE:
          blk_path_update_enemy_route(work, &p->pos_x.w, 0, 0);
-@@ -1824,7 +1824,7 @@
+@@ -1285,7 +1285,7 @@
  
-     if (work->step_state.b.step == 0) {
-         work->step_state.b.step = 1;
--        work->anim_state = ((work->extra.combo_flag + 1) << 24) + G3_ANIM_FLAGS_BLEND;
-+        work->anim_state = RE2_BE4(((work->extra.combo_flag + 1) << 24) + G3_ANIM_FLAGS_BLEND);
-         s0->turn_val = actor_calc_turn_step_xz(work, p->pos_x, p->pos_z, G3_TURN_RATE_PIVOT);
-         dir = (s0->turn_val > 0) ? 1 : -1;
+     if (work->state.b.step == 0) {
+         work->state.b.step = 1;
+-        work->anim.word = ((work->sub.s.combo_flag.u + 1) << 24) + G3_ANIM_FLAGS_BLEND;
++        work->anim.word = RE2_BE4(((work->sub.s.combo_flag.u + 1) << 24) + G3_ANIM_FLAGS_BLEND);
+         s0->turn_val.s = actor_calc_turn_step_xz(work, p->pos_x.w, p->pos_z.w, G3_TURN_RATE_PIVOT);
+         dir = (s0->turn_val.s > 0) ? 1 : -1;
          if (s0->grapple_flag_a == dir) {
-@@ -1898,7 +1898,7 @@
+@@ -1359,7 +1359,7 @@
          }
          work->timer_b = (1 << (actor_rand_u8() & BIT_MASK_4)) & G3_RAND_MASK_SLASH_CHAIN;
      }
--    work->anim_state = ((s->turn_val + 7) << 24) + G3_ANIM_FLAGS_BLEND;
-+    work->anim_state = RE2_BE4(((s->turn_val + 7) << 24) + G3_ANIM_FLAGS_BLEND);
+-    work->anim.word = ((s->turn_val.s + 7) << 24) + G3_ANIM_FLAGS_BLEND;
++    work->anim.word = RE2_BE4(((s->turn_val.s + 7) << 24) + G3_ANIM_FLAGS_BLEND);
      actor_extract_anim_root_delta(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), 0);
      skelanim_step_euler_keyframe(work, F5_PTR(void, anim_bank_a), F5_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
-     work->phase_a = 0;
-@@ -2624,17 +2624,17 @@
+     work->side_flag.s = 0;
+@@ -2085,17 +2085,17 @@
          birkin_g3_spawn_part_fx_offset((Re2Actor *)work, a, b, &sv);
      }
      if (((Re2GameState *)g_game_state)->pl_hp < G3_PL_DANGER_HP) {
--        work->state.w = (sub->saved_sub << 16) + (sub->saved_phase << 8) + sub->saved_step + RE2_RTN_MOVE_0;
-+        work->state.w = (RE2_BE4((sub->saved_sub << 16) + (sub->saved_phase << 8) + sub->saved_step) + RE2_RTN_MOVE_0);
+-        work->state.word = (sub->saved_sub << 16) + (sub->saved_phase << 8) + sub->saved_step + RE2_RTN_MOVE_0;
++        work->state.word = (RE2_BE4((sub->saved_sub << 16) + (sub->saved_phase << 8) + sub->saved_step) + RE2_RTN_MOVE_0);
          birkin_g3_ai_dispatch((BirkinG3Work *)work, anim_bank_a, anim_bank_b);
          return;
      }
-     if (sub->fall_phase != 0) {
--        work->state.w = (sub->saved_sub << 16) + (sub->saved_phase << 8) + sub->saved_step + RE2_RTN_MOVE_0;
-+        work->state.w = (RE2_BE4((sub->saved_sub << 16) + (sub->saved_phase << 8) + sub->saved_step) + RE2_RTN_MOVE_0);
+     if (sub->fall_phase.u != 0) {
+-        work->state.word = (sub->saved_sub << 16) + (sub->saved_phase << 8) + sub->saved_step + RE2_RTN_MOVE_0;
++        work->state.word = (RE2_BE4((sub->saved_sub << 16) + (sub->saved_phase << 8) + sub->saved_step) + RE2_RTN_MOVE_0);
          birkin_g3_ai_dispatch((BirkinG3Work *)work, anim_bank_a, anim_bank_b);
          return;
      }
      if (sub->hit_fx_type != 0) {
--        work->state.w = (sub->saved_sub << 16) + (sub->saved_phase << 8) + sub->saved_step + RE2_RTN_MOVE_0;
-+        work->state.w = (RE2_BE4((sub->saved_sub << 16) + (sub->saved_phase << 8) + sub->saved_step) + RE2_RTN_MOVE_0);
+-        work->state.word = (sub->saved_sub << 16) + (sub->saved_phase << 8) + sub->saved_step + RE2_RTN_MOVE_0;
++        work->state.word = (RE2_BE4((sub->saved_sub << 16) + (sub->saved_phase << 8) + sub->saved_step) + RE2_RTN_MOVE_0);
          birkin_g3_ai_dispatch((BirkinG3Work *)work, anim_bank_a, anim_bank_b);
          return;
      }
-@@ -2655,7 +2655,7 @@
-                 sub->saved_step = work->state.b.b3;
+@@ -2116,7 +2116,7 @@
+                 sub->saved_step = work->state.b.sub_step;
                  return;
              }
--            work->state.w = (sub->saved_sub << 16) + (sub->saved_phase << 8) + sub->saved_step + RE2_RTN_MOVE_0;
-+            work->state.w = (RE2_BE4((sub->saved_sub << 16) + (sub->saved_phase << 8) + sub->saved_step) + RE2_RTN_MOVE_0);
+-            work->state.word = (sub->saved_sub << 16) + (sub->saved_phase << 8) + sub->saved_step + RE2_RTN_MOVE_0;
++            work->state.word = (RE2_BE4((sub->saved_sub << 16) + (sub->saved_phase << 8) + sub->saved_step) + RE2_RTN_MOVE_0);
              birkin_g3_ai_dispatch((BirkinG3Work *)work, anim_bank_a, anim_bank_b);
              return;
          } else {
-@@ -2675,7 +2675,7 @@
+@@ -2136,7 +2136,7 @@
                      return;
                  }
              }
--            work->state.w = (sub->saved_sub << 16) + (sub->saved_phase << 8) + sub->saved_step + RE2_RTN_MOVE_0;
-+            work->state.w = (RE2_BE4((sub->saved_sub << 16) + (sub->saved_phase << 8) + sub->saved_step) + RE2_RTN_MOVE_0);
+-            work->state.word = (sub->saved_sub << 16) + (sub->saved_phase << 8) + sub->saved_step + RE2_RTN_MOVE_0;
++            work->state.word = (RE2_BE4((sub->saved_sub << 16) + (sub->saved_phase << 8) + sub->saved_step) + RE2_RTN_MOVE_0);
              birkin_g3_ai_dispatch((BirkinG3Work *)work, anim_bank_a, anim_bank_b);
              return;
          }
-@@ -3234,7 +3234,7 @@
+@@ -2695,7 +2695,7 @@
          pl->spd_z = 0;
          pl->vel_y = 0;
          pl->ik_flg |= 1;
@@ -656,27 +658,27 @@
          if (a0 == 0) {
              pl->timer = ANGLE_180;
          } else {
-@@ -3275,7 +3275,7 @@
+@@ -2736,7 +2736,7 @@
      } else {
          pl->state.b.step = 1U;
-         pl->render_flags |= 1;
--        pl->anim_state = ((pl->state.b.sub + 1) << 24) + G3_ANIM_FLAGS_BLEND;
-+        pl->anim_state = RE2_BE4(((pl->state.b.sub + 1) << 24) + G3_ANIM_FLAGS_BLEND);
+         pl->render_flags.u |= 1;
+-        pl->anim.word = ((pl->state.h.sub_u + 1) << 24) + G3_ANIM_FLAGS_BLEND;
++        pl->anim.word = RE2_BE4(((pl->state.h.sub_u + 1) << 24) + G3_ANIM_FLAGS_BLEND);
          skelanim_step_euler_keyframe(pl, F5_PTR(void, bank_a), F5_PTR(void, bank_b), G3_ANIM_SPEED_NORMAL);
-         sndmgr_queue_sfx_3d(((pl->timer + 1) << 16) | G3_SFX_PL_HIT_BASE, &pl->pos_x);
+         sndmgr_queue_sfx_3d(((pl->timer.s + 1) << 16) | G3_SFX_PL_HIT_BASE, &pl->pos_x.w);
      }
-@@ -3301,7 +3301,7 @@
-         pl->state.b.sub = 1;
+@@ -2762,7 +2762,7 @@
+         pl->state.h.sub_u = 1;
          pl->life = -1;
-         pl->render_flags |= 1;
--        pl->anim_state = ((owner->anim_state.bytes.routine_1 - 1) << 16) + G3_ANIM_ROAR;
-+        pl->anim_state = (RE2_BE4(((owner->anim_state.bytes.routine_1 - 1) << 16)) + G3_ANIM_ROAR);
+         pl->render_flags.u |= 1;
+-        pl->anim.word = ((owner->anim_state.bytes.routine_1 - 1) << 16) + G3_ANIM_ROAR;
++        pl->anim.word = (RE2_BE4(((owner->anim_state.bytes.routine_1 - 1) << 16)) + G3_ANIM_ROAR);
          pad_rumble_add_small(8, 0);
          pad_rumble_add_large(G3_RUMBLE_KILL_L1_DUR, G3_RUMBLE_HIT_POWER, 4);
          pad_rumble_add_ramp(G3_RUMBLE_KILL_R1_DUR, G3_RUMBLE_HIT_POWER, G3_RUMBLE_KILL_R1_END, G3_RUMBLE_KILL_R1_DELAY);
 --- a/enemies/em_birkin_g5.c
 +++ b/enemies/em_birkin_g5.c
-@@ -8,15 +8,15 @@
+@@ -8,15 +8,14 @@
  /* Birkin G5 routine words, animation IDs, and step rates */
  #define G5_RTN_IDLE                 RE2_RTN_MOVE_0
  #define G5_RTN_ADVANCE              RE2_RTN_MOVE_1
@@ -693,14 +695,13 @@
 -#define G5_TENT_RTN_FLICK           0x010A0400
 +#define G5_PL_RTN_DAMAGE_KB         RE2_BE4(0x02020000)
 +#define G5_PL_RTN_GRAPPLED          RE2_BE4(0x06000000)
-+
 +#define G5_TENT_RTN_SLAM            RE2_BE4(0x01090000)
 +#define G5_TENT_RTN_SWAY            RE2_BE4(0x010A0000)
 +#define G5_TENT_RTN_FLICK           RE2_BE4(0x010A0400)
  #define G5_TENT_CMD_READY           0x601
  #define G5_TENT_CMD_PULL            0xB01
  #define G5_TENT_CMD_DEATH_THRASH    0xE01
-@@ -24,17 +24,17 @@
+@@ -24,17 +23,17 @@
  #define G5_TENT_CMD_RELEASE         0x90B01
  
  #define G5_ANIM_IDLE                0x1F00
@@ -946,51 +947,51 @@
  #define CROW_HOP_TOTAL_FRAMES       39
  
  /* Collision, shadow, and head-spring geometry */
-@@ -1202,7 +1202,7 @@
-         actor->routine.b.r2 = 7;
+@@ -725,7 +725,7 @@
+         actor->routine.s.lo.b.r2 = 7;
          break;
      case CROW_PERCH_CAW_INIT:
--        actor->anim_cmd.w = (((u8)((actor_rand_u8() & BYTE_MASK) % 5U)) << 16) + CROW_ANIM_FLAGS_STD;
-+        actor->anim_cmd.w = RE2_BE4((((u8)((actor_rand_u8() & BYTE_MASK) % 5U)) << 16) + CROW_ANIM_FLAGS_STD);
-         actor->action_timer = 5;
-         actor->routine.b.r2 = CROW_PERCH_CAW_DELAY;
+-        actor->anim_cmd.uword = (((u8)((actor_rand_u8() & BYTE_MASK) % 5U)) << 16) + CROW_ANIM_FLAGS_STD;
++        actor->anim_cmd.uword = RE2_BE4((((u8)((actor_rand_u8() & BYTE_MASK) % 5U)) << 16) + CROW_ANIM_FLAGS_STD);
+         actor->sub.f.action_timer.u = 5;
+         actor->routine.s.lo.b.r2 = CROW_PERCH_CAW_DELAY;
          break;
-@@ -1219,7 +1219,7 @@
-         actor->routine.b.r2 = CROW_PERCH_LOOK_OPEN;
+@@ -742,7 +742,7 @@
+         actor->routine.s.lo.b.r2 = CROW_PERCH_LOOK_OPEN;
          break;
      case CROW_PERCH_RUFFLE_INIT:
--        actor->anim_cmd.w = (((u8)((actor_rand_u8() & BYTE_MASK) % 7U)) << 16) + CROW_ANIM_PERCH_RUFFLE;
-+        actor->anim_cmd.w = (RE2_BE4((((u8)((actor_rand_u8() & BYTE_MASK) % 7U)) << 16)) + CROW_ANIM_PERCH_RUFFLE);
-         actor->routine.b.r2 = 8;
+-        actor->anim_cmd.uword = (((u8)((actor_rand_u8() & BYTE_MASK) % 7U)) << 16) + CROW_ANIM_PERCH_RUFFLE;
++        actor->anim_cmd.uword = (RE2_BE4((((u8)((actor_rand_u8() & BYTE_MASK) % 7U)) << 16)) + CROW_ANIM_PERCH_RUFFLE);
+         actor->routine.s.lo.b.r2 = 8;
          break;
      case CROW_PERCH_HOP_INIT:
-@@ -1275,7 +1275,7 @@
-         crow_sync_perch_pos((CrowPerchSyncActor *)actor);
-         if (actor->anim_cmd.b.b1 == actor->action_timer) {
-             actor->routine.b.r2 = CROW_PERCH_HOP_RETURN;
--            actor->anim_cmd.w = ((CROW_HOP_TOTAL_FRAMES - actor->action_timer) << 16) + CROW_ANIM_HOP_LAND;
-+            actor->anim_cmd.w = (RE2_BE4(((CROW_HOP_TOTAL_FRAMES - actor->action_timer) << 16)) + CROW_ANIM_HOP_LAND);
+@@ -798,7 +798,7 @@
+         crow_sync_perch_pos(actor);
+         if (actor->anim_cmd.bytes.frame == actor->sub.f.action_timer.u) {
+             actor->routine.s.lo.b.r2 = CROW_PERCH_HOP_RETURN;
+-            actor->anim_cmd.uword = ((CROW_HOP_TOTAL_FRAMES - actor->sub.f.action_timer.u) << 16) + CROW_ANIM_HOP_LAND;
++            actor->anim_cmd.uword = (RE2_BE4(((CROW_HOP_TOTAL_FRAMES - actor->sub.f.action_timer.u) << 16)) + CROW_ANIM_HOP_LAND);
          }
          break;
      case CROW_PERCH_HOP_RETURN:
-@@ -1328,7 +1328,7 @@
+@@ -851,7 +851,7 @@
          if (!(actor_rand_u8() & 7)) {
              crow_spawn_feathers_fx((Re2Actor *)actor, 1);
          }
--        actor->anim_cmd = (r << 16) + CROW_ANIM_TAKEOFF_UP;
-+        actor->anim_cmd = (RE2_BE4((r << 16)) + CROW_ANIM_TAKEOFF_UP);
-         actor->wall_hit_cnt = 0;
-         actor->vel_x = (actor_rand_u8() & BIT_MASK_5) + CROW_VEL_X_TAKEOFF_BASE;
+-        actor->anim_cmd.word = (r << 16) + CROW_ANIM_TAKEOFF_UP;
++        actor->anim_cmd.word = (RE2_BE4((r << 16)) + CROW_ANIM_TAKEOFF_UP);
+         actor->sub.f.wall_hit_cnt.s = 0;
+         actor->vel_x.s = (actor_rand_u8() & BIT_MASK_5) + CROW_VEL_X_TAKEOFF_BASE;
          actor->vel_y = -CROW_VEL_Y_TAKEOFF_INIT;
-@@ -1399,7 +1399,7 @@
+@@ -922,7 +922,7 @@
          if (actor_rand_u8() & 1) {
              sndmgr_queue_actor_sfx(1, actor);
          }
--        actor->anim_cmd = ((actor_rand_u8() & 7) << 16) + CROW_ANIM_TAKEOFF_DROP;
-+        actor->anim_cmd = (RE2_BE4(((actor_rand_u8() & 7) << 16)) + CROW_ANIM_TAKEOFF_DROP);
-         actor->wall_hit_cnt = 0;
-         actor->vel_x = (actor_rand_u8() & 7) + CROW_VEL_X_DROP_BASE;
-         actor->action_timer = CROW_TAKEOFF_DROP_FRAMES;
+-        actor->anim_cmd.word = ((actor_rand_u8() & 7) << 16) + CROW_ANIM_TAKEOFF_DROP;
++        actor->anim_cmd.word = (RE2_BE4(((actor_rand_u8() & 7) << 16)) + CROW_ANIM_TAKEOFF_DROP);
+         actor->sub.f.wall_hit_cnt.s = 0;
+         actor->vel_x.s = (actor_rand_u8() & 7) + CROW_VEL_X_DROP_BASE;
+         actor->sub.f.action_timer.u = CROW_TAKEOFF_DROP_FRAMES;
 --- a/enemies/em_cutscene_ent.c
 +++ b/enemies/em_cutscene_ent.c
 @@ -8,7 +8,7 @@
@@ -1123,23 +1124,23 @@
  #define G_ADULT_SKEL_STEP_SLOW          0x0040
  #define G_ADULT_SKEL_STEP_MED           0x0080
  #define G_ADULT_SKEL_STEP_INIT          0x0100
-@@ -1424,7 +1424,7 @@
+@@ -1049,7 +1049,7 @@
      step = work->state.bytes.step;
      switch (step) {
      case G_ADULT_ANIM_INIT:
 -        work->anim_cmd.word = (s32) (((actor_rand_u8() & BIT_MASK_5) << 16) + G_ADULT_ANIM_FLAGS_SMOOTH_63);
 +        work->anim_cmd.word = (s32)RE2_BE4(((actor_rand_u8() & BIT_MASK_5) << 16) + G_ADULT_ANIM_FLAGS_SMOOTH_63);
          work->state.bytes.step = 1U;
-         work->col_flags = (u8) (work->col_flags & G_ADULT_COL_FLAG_CLEAR_LOCK);
+         work->col_flags.u = (u8) (work->col_flags.u & G_ADULT_COL_FLAG_CLEAR_LOCK);
  
-@@ -3136,7 +3136,7 @@
+@@ -2761,7 +2761,7 @@
      switch (step) {
      case G_ADULT_ANIM_INIT:
          pl->state.bytes.step = 1U;
 -        pl->anim_cmd.word = (s32) ((pl->state.bytes.sub.u << G_ADULT_ANIM_ID_SHIFT) + G_ADULT_ANIM_FLAGS_BLEND_3);
 +        pl->anim_cmd.word = (s32)RE2_BE4((pl->state.bytes.sub.u << G_ADULT_ANIM_ID_SHIFT) + G_ADULT_ANIM_FLAGS_BLEND_3);
          ((Re2GameState *)g_game_state)->status_flg |= G_ADULT_PL_STATUS_HIT_LOCK;
-         pl->col_flags = 1;
+         pl->col_flags.u = 1;
          pl->invuln_timer.u |= S8_SIGN_BIT;
 --- a/enemies/em_ivy.c
 +++ b/enemies/em_ivy.c
@@ -1195,141 +1196,141 @@
  #define IVY_SKEL_STEP_HALF            0x0020
  #define IVY_SKEL_STEP_NORM            0x0040
  #define IVY_SKEL_STEP_FAST            0x0080
-@@ -1172,7 +1172,7 @@
+@@ -643,7 +643,7 @@
          actor->damage_c = 0;
          actor->damage_b = 0;
          actor->damage_a = 0;
--        actor->routine_word = (b << IVY_WORD_SHIFT_16) + RE2_RTN_MOVE_0;
-+        actor->routine_word = (RE2_BE4((b << IVY_WORD_SHIFT_16)) + RE2_RTN_MOVE_0);
+-        actor->routine.s_word = (b << IVY_WORD_SHIFT_16) + RE2_RTN_MOVE_0;
++        actor->routine.s_word = (RE2_BE4((b << IVY_WORD_SHIFT_16)) + RE2_RTN_MOVE_0);
      }
      for (i = 0; i < IVY_AI_EXTRA_WORDS; i++) {
          actor->ai_extra.words[i] = 0;
-@@ -1377,7 +1377,7 @@
-         actor->routine_sub.b.b0 = IVY_IDLE_WAIT_RANGE;
-         actor->atk_cooldown_a = 1;
-         actor->spit_cooldown = 3;
--        actor->anim_state = ((actor->facing_flipped * IVY_ANIM_FLIP_STRIDE) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
-+        actor->anim_state = RE2_BE4(((actor->facing_flipped * IVY_ANIM_FLIP_STRIDE) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F);
-         actor->move_flags |= 2;
+@@ -848,7 +848,7 @@
+         actor->routine.bytes.routine_2 = IVY_IDLE_WAIT_RANGE;
+         actor->ai_extra.sub.tendril_cmd.s = 1;
+         actor->ai_extra.sub.tendril_slot.s = 3;
+-        actor->anim_state.s_word = ((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
++        actor->anim_state.s_word = RE2_BE4(((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F);
+         actor->move_flags.u |= 2;
          ((Re2GameState *)g_game_state)->ivy_global_flg &= IVY_GLOBAL_FLG_ATTACKING_CLR;
-         actor->bloom_state = 1;
-@@ -1434,7 +1434,7 @@
-             actor->attr_flags &= ANGLE_MASK;
+         actor->ai_extra.sub.bloom_state.s = 1;
+@@ -905,7 +905,7 @@
+             actor->attr_flags.u &= ANGLE_MASK;
          }
-         actor->routine.b.b2 = IVY_WALK_ADVANCE;
--        actor->anim_state = ((actor->facing_flipped * IVY_ANIM_FLIP_STRIDE + 1) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
-+        actor->anim_state = RE2_BE4(((actor->facing_flipped * IVY_ANIM_FLIP_STRIDE + 1) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F);
+         actor->routine.bytes.routine_2 = IVY_WALK_ADVANCE;
+-        actor->anim_state.s_word = ((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE + 1) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
++        actor->anim_state.s_word = RE2_BE4(((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE + 1) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F);
          actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
          skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM);
-         actor->move_flags &= ~2;
-@@ -1629,7 +1629,7 @@
-     if (actor->routine_3 == 0) {
-         actor->routine_3 = 1;
-         actor->move_flags |= 2;
--        actor->anim_state = ((actor->facing_flipped * IVY_ANIM_FLIP_STRIDE + 7) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
-+        actor->anim_state = RE2_BE4(((actor->facing_flipped * IVY_ANIM_FLIP_STRIDE + 7) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F);
+         actor->move_flags.u &= ~2;
+@@ -1059,7 +1059,7 @@
+     if (actor->routine.bytes.routine_3 == 0) {
+         actor->routine.bytes.routine_3 = 1;
+         actor->move_flags.u |= 2;
+-        actor->anim_state.s_word = ((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE + 7) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
++        actor->anim_state.s_word = RE2_BE4(((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE + 7) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F);
          actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
          skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM);
          ((Re2GameState *)g_game_state)->ivy_global_flg &= IVY_GLOBAL_FLG_ATTACKING_CLR;
-@@ -1689,7 +1689,7 @@
-         actor->routine.b.r3 = 1U;
-         actor->move_flags |= 2;
+@@ -1119,7 +1119,7 @@
+         actor->routine.bytes.routine_3 = 1U;
+         actor->move_flags.u |= 2;
          ((Re2GameState *)g_game_state)->ivy_global_flg &= IVY_GLOBAL_FLG_ATTACKING_CLR;
--        actor->anim_state.w = ((actor->ai_sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + 5) << IVY_WORD_SHIFT_24;
-+        actor->anim_state.w = RE2_BE4(((actor->ai_sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + 5) << IVY_WORD_SHIFT_24);
+-        actor->anim_state.s_word = ((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + 5) << IVY_WORD_SHIFT_24;
++        actor->anim_state.s_word = RE2_BE4(((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + 5) << IVY_WORD_SHIFT_24);
      }
-     cur_col_x = actor->col_ofs_x;
+     cur_col_x = actor->col_ofs_x.s;
      if (p->facing_flipped != 0) {
-@@ -1740,7 +1740,7 @@
- void ivy_whip_start(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
-     actor->routine.b.r2 = 1;
-     actor->ai_sub.whip_hit_window = IVY_WHIP_HIT_WINDOW;
--    actor->anim_state.w = (((actor->ai_sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + 2) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
-+    actor->anim_state.w = RE2_BE4((((actor->ai_sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + 2) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F);
-     actor->move_flags &= IVY_MOVE_FLG_LOCK_CLR;
+@@ -1170,7 +1170,7 @@
+ void ivy_whip_start(IvyActor *actor, s32 anim_a, s32 anim_b) {
+     actor->routine.bytes.routine_2 = 1;
+     actor->ai_extra.sub.whip_hit_window.s = IVY_WHIP_HIT_WINDOW;
+-    actor->anim_state.s_word = (((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + 2) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
++    actor->anim_state.s_word = RE2_BE4((((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + 2) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F);
+     actor->move_flags.u &= IVY_MOVE_FLG_LOCK_CLR;
      actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
      skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM);
-@@ -1817,7 +1817,7 @@
- void ivy_whip_recoil(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
-     if (actor->routine.b.r3 == 0) {
-         actor->routine.b.r3 = 1U;
--        actor->anim_state.w = (((actor->ai_sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + 6) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
-+        actor->anim_state.w = RE2_BE4((((actor->ai_sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + 6) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F);
+@@ -1247,7 +1247,7 @@
+ void ivy_whip_recoil(IvyActor *actor, s32 anim_a, s32 anim_b) {
+     if (actor->routine.bytes.routine_3 == 0) {
+         actor->routine.bytes.routine_3 = 1U;
+-        actor->anim_state.s_word = (((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + 6) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
++        actor->anim_state.s_word = RE2_BE4((((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + 6) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F);
      }
      actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
      if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM) != 0) {
-@@ -2093,7 +2093,7 @@
+@@ -1514,7 +1514,7 @@
  
-     if (actor->routine.b.r2 == 0) {
-         actor->routine.b.r2 = 1;
--        actor->anim_state = ((actor->facing_flipped * IVY_ANIM_FLIP_STRIDE) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
-+        actor->anim_state = RE2_BE4(((actor->facing_flipped * IVY_ANIM_FLIP_STRIDE) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F);
-         actor->move_flags |= 2;
-         sub->saved_r1 = 1;
-         sub->saved_r2 = 0;
-@@ -2214,7 +2214,7 @@
-         actor->move_flags |= 2;
-         actor->routine.b.r2 = 1U;
-         actor->be_flg |= IVY_BE_FLG_POD_LOCK;
--        actor->anim_state.w = (((actor->ai_sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + IVY_ANIM_ID_COLLAPSE) << IVY_WORD_SHIFT_24) + IVY_ANIM_POD_FRAME_OFS;
-+        actor->anim_state.w = (RE2_BE4((((actor->ai_sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + IVY_ANIM_ID_COLLAPSE) << IVY_WORD_SHIFT_24)) + IVY_ANIM_POD_FRAME_OFS);
+     if (actor->routine.bytes.routine_2 == 0) {
+         actor->routine.bytes.routine_2 = 1;
+-        actor->anim_state.s_word = ((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
++        actor->anim_state.s_word = RE2_BE4(((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F);
+         actor->move_flags.u |= 2;
+         sub->petal_bloom_state.s = 1;
+         sub->petal_bloom_done = 0;
+@@ -1635,7 +1635,7 @@
+         actor->move_flags.u |= 2;
+         actor->routine.bytes.routine_2 = 1U;
+         actor->be_flg.s |= IVY_BE_FLG_POD_LOCK;
+-        actor->anim_state.s_word = (((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + IVY_ANIM_ID_COLLAPSE) << IVY_WORD_SHIFT_24) + IVY_ANIM_POD_FRAME_OFS;
++        actor->anim_state.s_word = (RE2_BE4((((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + IVY_ANIM_ID_COLLAPSE) << IVY_WORD_SHIFT_24)) + IVY_ANIM_POD_FRAME_OFS);
          skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_POD);
-         sub->tendril_cmd = 9;
-         sub->tendril_slot = 3;
-@@ -2267,7 +2267,7 @@
-         actor->spit_cooldown = 3;
-         actor->petal_mode = 0;
-         actor->grab_phase = IVY_COOLDOWN_LASH;
--        actor->anim_state = ((actor->facing_flipped * IVY_ANIM_FLIP_STRIDE + 8) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
-+        actor->anim_state = RE2_BE4(((actor->facing_flipped * IVY_ANIM_FLIP_STRIDE + 8) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F);
-         actor->grab_sub = tmp;
-         actor->move_flags |= 2;
-         F5_PTR_SET(s1->grapple_actor, IvyGrabCatchWork, actor);
-@@ -2299,7 +2299,7 @@
-         actor->st.b.routine_3 = IVY_GRAB_SPRAY_WAIT;
-         actor->atk_cooldown_a = 3;
-         actor->spit_cooldown = 3;
--        actor->anim_state.w = ((actor->facing_flipped * IVY_ANIM_FLIP_STRIDE + 9) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
-+        actor->anim_state.w = RE2_BE4(((actor->facing_flipped * IVY_ANIM_FLIP_STRIDE + 9) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F);
+         sub->tendril_cmd.u = 9;
+         sub->tendril_slot.u = 3;
+@@ -1688,7 +1688,7 @@
+         actor->ai_extra.sub.tendril_slot.u = 3;
+         actor->ai_extra.sub.petal_active.u = 0;
+         actor->ai_extra.sub.lash_cd.u = IVY_COOLDOWN_LASH;
+-        actor->anim_state.s_word = ((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE + 8) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
++        actor->anim_state.s_word = RE2_BE4(((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE + 8) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F);
+         actor->ai_extra.sub.spit_param = tmp;
+         actor->move_flags.u |= 2;
+         F5_PTR_SET(s1->grapple_actor, IvyActor, actor);
+@@ -1720,7 +1720,7 @@
+         actor->routine.bytes.routine_3 = IVY_GRAB_SPRAY_WAIT;
+         actor->ai_extra.sub.tendril_cmd.u = 3;
+         actor->ai_extra.sub.tendril_slot.u = 3;
+-        actor->anim_state.word = ((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE + 9) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
++        actor->anim_state.word = RE2_BE4(((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE + 9) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F);
      case IVY_GRAB_SPRAY_WAIT:
-         if (--actor->spray_timer == 0) {
-             actor->st.b.routine_3 = IVY_GRAB_SPRAY_START;
-@@ -2374,7 +2374,7 @@
-     sub = &actor->ai_sub;
-     if (actor->routine.b.r3 == 0) {
-         actor->routine.b.r3 = 1U;
--        actor->anim_state.w = (((actor->ai_sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + IVY_ANIM_ID_GRAB_RELEASE) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
-+        actor->anim_state.w = RE2_BE4((((actor->ai_sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + IVY_ANIM_ID_GRAB_RELEASE) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F);
-         sub->petal_active = sub->spit_param;
+         if (--actor->grab_dist_ofs.s == 0) {
+             actor->routine.bytes.routine_3 = IVY_GRAB_SPRAY_START;
+@@ -1795,7 +1795,7 @@
+     sub = &actor->ai_extra.sub;
+     if (actor->routine.bytes.routine_3 == 0) {
+         actor->routine.bytes.routine_3 = 1U;
+-        actor->anim_state.s_word = (((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + IVY_ANIM_ID_GRAB_RELEASE) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
++        actor->anim_state.s_word = RE2_BE4((((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + IVY_ANIM_ID_GRAB_RELEASE) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F);
+         sub->petal_active.u = sub->spit_param;
      }
      if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM) != 0) {
-@@ -2472,7 +2472,7 @@
+@@ -1893,7 +1893,7 @@
      actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
-     prev_r1 = actor->ai_sub.saved_r1;
+     prev_r1 = actor->ai_extra.sub.saved_r1;
      if (prev_r1 != 0) {
--        actor->routine.w = (prev_r1 << IVY_WORD_SHIFT_16) + (actor->ai_sub.saved_r2 << 8) + actor->ai_sub.saved_r3 + RE2_RTN_MOVE_0;
-+        actor->routine.w = (RE2_BE4((prev_r1 << IVY_WORD_SHIFT_16) + (actor->ai_sub.saved_r2 << 8) + actor->ai_sub.saved_r3) + RE2_RTN_MOVE_0);
+-        actor->routine.s_word = (prev_r1 << IVY_WORD_SHIFT_16) + (actor->ai_extra.sub.saved_r2 << 8) + actor->ai_extra.sub.saved_r3 + RE2_RTN_MOVE_0;
++        actor->routine.s_word = (RE2_BE4((prev_r1 << IVY_WORD_SHIFT_16) + (actor->ai_extra.sub.saved_r2 << 8) + actor->ai_extra.sub.saved_r3) + RE2_RTN_MOVE_0);
          return;
      }
-     actor->routine.w = RE2_RTN_MOVE_1;
-@@ -2526,7 +2526,7 @@
+     actor->routine.s_word = RE2_RTN_MOVE_1;
+@@ -1947,7 +1947,7 @@
          ivy_spawn_esp((Re2Actor *)actor, k_ivy_gunshot_fx_part_tbl[actor_rand_u8() & 7], 1);
      }
      sndmgr_queue_actor_sfx(2, actor);
--    actor->routine.w = (actor->ai_sub.saved_r1 << IVY_WORD_SHIFT_16) + (actor->ai_sub.saved_r2 << 8) + actor->ai_sub.saved_r3 + RE2_RTN_MOVE_0;
-+    actor->routine.w = (RE2_BE4((actor->ai_sub.saved_r1 << IVY_WORD_SHIFT_16) + (actor->ai_sub.saved_r2 << 8) + actor->ai_sub.saved_r3) + RE2_RTN_MOVE_0);
+-    actor->routine.s_word = (actor->ai_extra.sub.saved_r1 << IVY_WORD_SHIFT_16) + (actor->ai_extra.sub.saved_r2 << 8) + actor->ai_extra.sub.saved_r3 + RE2_RTN_MOVE_0;
++    actor->routine.s_word = (RE2_BE4((actor->ai_extra.sub.saved_r1 << IVY_WORD_SHIFT_16) + (actor->ai_extra.sub.saved_r2 << 8) + actor->ai_extra.sub.saved_r3) + RE2_RTN_MOVE_0);
  }
  
- void ivy_damage_heavy_hit(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
-@@ -2615,7 +2615,7 @@
+ void ivy_damage_heavy_hit(IvyActor *actor, s32 anim_a, s32 anim_b) {
+@@ -2036,7 +2036,7 @@
          return;
      }
-     actor->routine.b.r2 = 1;
--    actor->anim_state.w = (((actor->ai_sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + IVY_ANIM_ID_COLLAPSE) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
-+    actor->anim_state.w = RE2_BE4((((actor->ai_sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + IVY_ANIM_ID_COLLAPSE) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F);
+     actor->routine.bytes.routine_2 = 1;
+-    actor->anim_state.s_word = (((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + IVY_ANIM_ID_COLLAPSE) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
++    actor->anim_state.s_word = RE2_BE4((((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + IVY_ANIM_ID_COLLAPSE) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F);
      ((Re2GameState *)g_game_state)->ivy_global_flg &= IVY_GLOBAL_FLG_ATTACKING_CLR;
-     actor->move_flags |= 2;
-     actor->be_flg |= 4;
+     actor->move_flags.u |= 2;
+     actor->be_flg.s |= 4;
 --- a/enemies/em_ivy_tendril.c
 +++ b/enemies/em_ivy_tendril.c
 @@ -27,8 +27,8 @@
@@ -1364,142 +1365,142 @@
  #define IVY_ANIM_EVT_REVERSE_PITCH  0x10000
  #define IVY_ANIM_EVT_HITBOX         0x20000
  #define IVY_ANIM_SPEED_HALF         0x100
-@@ -619,7 +619,7 @@
+@@ -387,7 +387,7 @@
      work->col_radius_x = 0;
      work->col_radius_z = 0;
      work->hit_radius_bonus = IVY_HIT_RADIUS_BONUS;
--    work->anim_cmd = ((actor_rand_u8() & BIT_MASK_4) << 16) + IVY_ANIM_FLAGS_NORMAL;
-+    work->anim_cmd = RE2_BE4(((actor_rand_u8() & BIT_MASK_4) << 16) + IVY_ANIM_FLAGS_NORMAL);
-     work->type_flags |= IVY_TYPE_FLAG_INIT;
-     if ((work->type_flags & BYTE_MASK) == 0) {
+-    work->anim_cmd.s_word = ((actor_rand_u8() & BIT_MASK_4) << 16) + IVY_ANIM_FLAGS_NORMAL;
++    work->anim_cmd.s_word = RE2_BE4(((actor_rand_u8() & BIT_MASK_4) << 16) + IVY_ANIM_FLAGS_NORMAL);
+     work->type_info.flags |= IVY_TYPE_FLAG_INIT;
+     if ((work->type_info.flags & BYTE_MASK) == 0) {
          shadow_alloc_slot(work->shadow_work, 0, IVY_SHADOW_SIZE_PACKED, 0, &p->world_x.w);
-@@ -691,7 +691,7 @@
-         actor->state.s.lo.b.sub_state = 1;
-         actor->sub.pitch_offset.s = 0;
-         actor->sub.yaw_offset.u = actor->sub.base_yaw_offset;
--        actor->anim_cmd = (actor->state.s.sub.u << 24) + ((actor->sub.tendril_idx << (actor->state.s.sub.u + 2)) << 16) + IVY_ANIM_FLAGS_NORMAL;
-+        actor->anim_cmd = RE2_BE4((actor->state.s.sub.u << 24) + ((actor->sub.tendril_idx << (actor->state.s.sub.u + 2)) << 16) + IVY_ANIM_FLAGS_NORMAL);
+@@ -459,7 +459,7 @@
+         actor->state.bytes.routine_2 = 1;
+         actor->ext.sub.pitch_offset.s = 0;
+         actor->ext.sub.yaw_offset.u = actor->ext.sub.base_yaw_offset.u;
+-        actor->anim_cmd.s_word = (actor->state.bytes.routine_1 << 24) + ((actor->ext.sub.tendril_idx << (actor->state.bytes.routine_1 + 2)) << 16) + IVY_ANIM_FLAGS_NORMAL;
++        actor->anim_cmd.s_word = RE2_BE4((actor->state.bytes.routine_1 << 24) + ((actor->ext.sub.tendril_idx << (actor->state.bytes.routine_1 + 2)) << 16) + IVY_ANIM_FLAGS_NORMAL);
      }
      skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_data), F5_PTR(void, anim_work), IVY_ANIM_SPEED_NORMAL);
-     ivy_tendril_attach_to_parent((IvyAttachWork *)actor, 0);
-@@ -808,7 +808,7 @@
+     ivy_tendril_attach_to_parent(actor, 0);
+@@ -576,7 +576,7 @@
      case IVY_CURL_INIT:
-         actor->state.s.lo.b.sub_state = 1;
+         actor->state.bytes.routine_2 = 1;
          s0 = actor_rand_u8();
--        actor->anim_cmd = (((s0 & 1) + 5) << 24) + ((actor_rand_u8() & 7) << 16) + IVY_ANIM_FLAGS_NORMAL;
-+        actor->anim_cmd = RE2_BE4((((s0 & 1) + 5) << 24) + ((actor_rand_u8() & 7) << 16) + IVY_ANIM_FLAGS_NORMAL);
+-        actor->anim_cmd.s_word = (((s0 & 1) + 5) << 24) + ((actor_rand_u8() & 7) << 16) + IVY_ANIM_FLAGS_NORMAL;
++        actor->anim_cmd.s_word = RE2_BE4((((s0 & 1) + 5) << 24) + ((actor_rand_u8() & 7) << 16) + IVY_ANIM_FLAGS_NORMAL);
          if (s3->target_partner != 0) {
-             v0 = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], IvyTargetActor);
+             v0 = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], Re2Actor);
          } else {
-@@ -829,7 +829,7 @@
+@@ -597,7 +597,7 @@
      case IVY_CURL_WAIT_PARENT:
          if (s3->command_mask != 0) {
-             actor->state.s.lo.b.sub_state = 3;
--            actor->anim_cmd = (actor->sub.tendril_idx << 19) + IVY_ANIM_CMD_SWAY_A;
-+            actor->anim_cmd = (RE2_BE4((actor->sub.tendril_idx << 19)) + IVY_ANIM_CMD_SWAY_A);
+             actor->state.bytes.routine_2 = 3;
+-            actor->anim_cmd.s_word = (actor->ext.sub.tendril_idx << 19) + IVY_ANIM_CMD_SWAY_A;
++            actor->anim_cmd.s_word = (RE2_BE4((actor->ext.sub.tendril_idx << 19)) + IVY_ANIM_CMD_SWAY_A);
          }
          break;
      case IVY_CURL_UNFURL:
-@@ -849,7 +849,7 @@
+@@ -617,7 +617,7 @@
  
-     if (actor->state.s.lo.b.sub_state == 0) {
-         actor->state.s.lo.b.sub_state = 1U;
--        actor->anim_cmd = (s32) (((actor_rand_u8() & 7) << 16) + IVY_ANIM_CMD_FLINCH);
-+        actor->anim_cmd = (s32)(RE2_BE4(((actor_rand_u8() & 7) << 16)) + IVY_ANIM_CMD_FLINCH);
-         actor->sub.pitch_offset.s = 0;
-         actor->sub.yaw_offset.u = actor->sub.base_yaw_offset;
+     if (actor->state.bytes.routine_2 == 0) {
+         actor->state.bytes.routine_2 = 1U;
+-        actor->anim_cmd.s_word = (s32) (((actor_rand_u8() & 7) << 16) + IVY_ANIM_CMD_FLINCH);
++        actor->anim_cmd.s_word = (s32)(RE2_BE4(((actor_rand_u8() & 7) << 16)) + IVY_ANIM_CMD_FLINCH);
+         actor->ext.sub.pitch_offset.s = 0;
+         actor->ext.sub.yaw_offset.u = actor->ext.sub.base_yaw_offset.u;
      }
-@@ -890,7 +890,7 @@
-         actor->state.s.lo.b.sub_state = 1U;
-         actor->sub.is_downed.s = 1;
-         actor->sub.pitch_offset.s = ANGLE_90;
--        actor->anim_cmd = (s32) ((actor_rand_u8() & 7) << 16);
-+        actor->anim_cmd = (s32)RE2_BE4((actor_rand_u8() & 7) << 16);
+@@ -658,7 +658,7 @@
+         actor->state.bytes.routine_2 = 1U;
+         actor->ext.sub.is_downed.s = 1;
+         actor->ext.sub.pitch_offset.s = ANGLE_90;
+-        actor->anim_cmd.s_word = (s32) ((actor_rand_u8() & 7) << 16);
++        actor->anim_cmd.s_word = (s32)RE2_BE4((actor_rand_u8() & 7) << 16);
          skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_data), F5_PTR(void, anim_work), IVY_ANIM_SPEED_NORMAL);
-         ambush_flag = actor->sub.ambush_flag;
-         if ((ambush_flag == 1) && (actor->sub.fade_active.u == 0)) {
-@@ -924,10 +924,10 @@
-     if (actor->state.s.lo.b.step == 0) {
-         actor->state.s.lo.b.step = 1U;
+         ambush_flag = actor->ext.sub.ambush_flag;
+         if ((ambush_flag == 1) && (actor->ext.sub.fade_active.u == 0)) {
+@@ -692,10 +692,10 @@
+     if (actor->state.bytes.routine_3 == 0) {
+         actor->state.bytes.routine_3 = 1U;
          rand_val = actor_rand_u8();
--        actor->anim_cmd = (s32) ((((rand_val & 1) + 1) << 24) + ((actor_rand_u8() & BIT_MASK_4) << 16) + IVY_ANIM_FLAGS_NORMAL);
-+        actor->anim_cmd = (s32)RE2_BE4((((rand_val & 1) + 1) << 24) + ((actor_rand_u8() & BIT_MASK_4) << 16) + IVY_ANIM_FLAGS_NORMAL);
+-        actor->anim_cmd.s_word = (s32) ((((rand_val & 1) + 1) << 24) + ((actor_rand_u8() & BIT_MASK_4) << 16) + IVY_ANIM_FLAGS_NORMAL);
++        actor->anim_cmd.s_word = (s32)RE2_BE4((((rand_val & 1) + 1) << 24) + ((actor_rand_u8() & BIT_MASK_4) << 16) + IVY_ANIM_FLAGS_NORMAL);
      }
      if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_data), F5_PTR(void, anim_work), IVY_ANIM_SPEED_NORMAL) != 0) {
--        actor->anim_cmd = (s32) ((((actor_rand_u8() & 1) + 1) << 24) + IVY_ANIM_FLAGS_NORMAL);
-+        actor->anim_cmd = (s32)RE2_BE4((((actor_rand_u8() & 1) + 1) << 24) + IVY_ANIM_FLAGS_NORMAL);
+-        actor->anim_cmd.s_word = (s32) ((((actor_rand_u8() & 1) + 1) << 24) + IVY_ANIM_FLAGS_NORMAL);
++        actor->anim_cmd.s_word = (s32)RE2_BE4((((actor_rand_u8() & 1) + 1) << 24) + IVY_ANIM_FLAGS_NORMAL);
      }
-     if ((actor->type_info.flags != IVY_TYPE_SHAFT_INVINCIBLE) && (actor->sub.attack_cooldown.u == 0) && (actor->dist_to_player < IVY_SHAFT_ATTACK_RANGE_U)) {
-         actor->state.s.lo.pair_s = IVY_SUB_STATE_ATTACK_PACKED;
-@@ -966,7 +966,7 @@
-         work->state.b.b2 = 1;
-         work->pitch_step = (actor_rand_u8() & 1) ? IVY_COLLAPSE_ANG_STEP : -IVY_COLLAPSE_ANG_STEP;
-         work->yaw_offset = work->base_yaw_offset;
--        work->anim_cmd = (work->tendril_idx << 19) + IVY_ANIM_CMD_SWAY_SLOW;
-+        work->anim_cmd = (RE2_BE4((work->tendril_idx << 19)) + IVY_ANIM_CMD_SWAY_SLOW);
+     if ((actor->type_info.flags != IVY_TYPE_SHAFT_INVINCIBLE) && (actor->ext.sub.attack_cooldown.u == 0) && (actor->dist_to_player < IVY_SHAFT_ATTACK_RANGE_U)) {
+         actor->state.s16s.lo = IVY_SUB_STATE_ATTACK_PACKED;
+@@ -734,7 +734,7 @@
+         work->state.bytes.routine_2 = 1;
+         work->timer_a.s = (actor_rand_u8() & 1) ? IVY_COLLAPSE_ANG_STEP : -IVY_COLLAPSE_ANG_STEP;
+         work->ext.sub.yaw_offset.s = work->ext.sub.base_yaw_offset.s;
+-        work->anim_cmd.s_word = (work->ext.sub.tendril_idx << 19) + IVY_ANIM_CMD_SWAY_SLOW;
++        work->anim_cmd.s_word = (RE2_BE4((work->ext.sub.tendril_idx << 19)) + IVY_ANIM_CMD_SWAY_SLOW);
      case IVY_COLLAPSE_SWING_OUT:
-         work->pitch_offset += work->pitch_step;
-         v = work->pitch_offset;
-@@ -992,7 +992,7 @@
+         work->ext.sub.pitch_offset.s += work->timer_a.s;
+         v = work->ext.sub.pitch_offset.s;
+@@ -760,7 +760,7 @@
      case IVY_COLLAPSE_SETTLE_ANIM:
          if (skelanim_step_euler_keyframe(work, F5_PTR(void, anim_data), F5_PTR(void, anim_work), IVY_ANIM_SPEED_HALF) != 0) {
-             work->state.b.b2 = 4;
--            work->anim_cmd = (work->tendril_idx << 16) + IVY_ANIM_CMD_SETTLE_SLOW;
-+            work->anim_cmd = (RE2_BE4((work->tendril_idx << 16)) + IVY_ANIM_CMD_SETTLE_SLOW);
+             work->state.bytes.routine_2 = 4;
+-            work->anim_cmd.s_word = (work->ext.sub.tendril_idx << 16) + IVY_ANIM_CMD_SETTLE_SLOW;
++            work->anim_cmd.s_word = (RE2_BE4((work->ext.sub.tendril_idx << 16)) + IVY_ANIM_CMD_SETTLE_SLOW);
          }
          break;
      case IVY_COLLAPSE_END_CHECK:
-@@ -1021,7 +1021,7 @@
-         work->yaw_offset = work->base_yaw_offset + ANGLE_90;
-         work->pitch_offset = (actor_rand_u8() & 1) ? ANGLE_90 : -ANGLE_90;
+@@ -789,7 +789,7 @@
+         work->ext.sub.yaw_offset.s = work->ext.sub.base_yaw_offset.u + ANGLE_90;
+         work->ext.sub.pitch_offset.s = (actor_rand_u8() & 1) ? ANGLE_90 : -ANGLE_90;
          work->vel_y = IVY_DROP_GRAVITY;
--        work->anim_cmd = ((actor_rand_u8() & 7) << 16) + IVY_ANIM_CMD_FLINCH;
-+        work->anim_cmd = (RE2_BE4(((actor_rand_u8() & 7) << 16)) + IVY_ANIM_CMD_FLINCH);
+-        work->anim_cmd.s_word = ((actor_rand_u8() & 7) << 16) + IVY_ANIM_CMD_FLINCH;
++        work->anim_cmd.s_word = (RE2_BE4(((actor_rand_u8() & 7) << 16)) + IVY_ANIM_CMD_FLINCH);
          ivy_tendril_spawn_esp((Re2Actor *)work, 0, 1);
      case IVY_DROP_FALL:
          work->pos_y += work->vel_y;
-@@ -1029,7 +1029,7 @@
+@@ -797,7 +797,7 @@
          if (work->pos_y >= work->floor_y) {
-             work->routine_0.bytes.routine_2 = 2;
+             work->state.bytes.routine_2 = 2;
              work->pos_y = work->floor_y;
--            work->anim_cmd = ((actor_rand_u8() & BIT_MASK_5) << 16) + IVY_ANIM_CMD_FLOOR_WRITHE;
-+            work->anim_cmd = (RE2_BE4(((actor_rand_u8() & BIT_MASK_5) << 16)) + IVY_ANIM_CMD_FLOOR_WRITHE);
+-            work->anim_cmd.s_word = ((actor_rand_u8() & BIT_MASK_5) << 16) + IVY_ANIM_CMD_FLOOR_WRITHE;
++            work->anim_cmd.s_word = (RE2_BE4(((actor_rand_u8() & BIT_MASK_5) << 16)) + IVY_ANIM_CMD_FLOOR_WRITHE);
          }
          break;
      }
-@@ -1216,7 +1216,7 @@
+@@ -943,7 +943,7 @@
      case IVY_RISE_INIT:
-         actor->state.s.lo.b.sub_state = 1U;
+         actor->state.bytes.routine_2 = 1U;
          sub->pitch_offset.u = IVY_ANGLE_90_U;
--        actor->anim_cmd = (s32) ((actor->sub.tendril_idx << 19) + IVY_ANIM_FLAGS_SLOW_BLEND);
-+        actor->anim_cmd = (s32)RE2_BE4((actor->sub.tendril_idx << 19) + IVY_ANIM_FLAGS_SLOW_BLEND);
+-        actor->anim_cmd.s_word = (s32) ((actor->ext.sub.tendril_idx << 19) + IVY_ANIM_FLAGS_SLOW_BLEND);
++        actor->anim_cmd.s_word = (s32)RE2_BE4((actor->ext.sub.tendril_idx << 19) + IVY_ANIM_FLAGS_SLOW_BLEND);
      case IVY_RISE_UNPITCH:
          pitch = sub->pitch_offset.s - IVY_RISE_PITCH_STEP;
          sub->pitch_offset.s = pitch;
-@@ -1246,7 +1246,7 @@
+@@ -973,7 +973,7 @@
          }
          ivy_tendril_spawn_esp((Re2Actor *)actor, 0, 2);
-         if (actor->sub.is_downed.u == 0) {
--            actor->anim_cmd = ((actor_rand_u8() & 7) << 16) + IVY_ANIM_CMD_FLINCH;
-+            actor->anim_cmd = (RE2_BE4(((actor_rand_u8() & 7) << 16)) + IVY_ANIM_CMD_FLINCH);
+         if (actor->ext.sub.is_downed.u == 0) {
+-            actor->anim_cmd.s_word = ((actor_rand_u8() & 7) << 16) + IVY_ANIM_CMD_FLINCH;
++            actor->anim_cmd.s_word = (RE2_BE4(((actor_rand_u8() & 7) << 16)) + IVY_ANIM_CMD_FLINCH);
          }
      case IVY_BURN_SHRINK:
          actor->burn_scale -= IVY_BURN_SCALE_STEP;
-@@ -1321,7 +1321,7 @@
+@@ -1048,7 +1048,7 @@
          actor->burn_scale = FX_ONE;
-         actor->flags |= IVY_BE_FLAG_BURN_SCALE;
+         actor->flags.s |= IVY_BE_FLAG_BURN_SCALE;
          s0 = actor_rand_u8();
--        actor->anim_cmd = (((s0 & 1) + 5) << 24) + ((actor_rand_u8() & 7) << 16) + IVY_ANIM_FLAGS_NORMAL;
-+        actor->anim_cmd = RE2_BE4((((s0 & 1) + 5) << 24) + ((actor_rand_u8() & 7) << 16) + IVY_ANIM_FLAGS_NORMAL);
+-        actor->anim_cmd.s_word = (((s0 & 1) + 5) << 24) + ((actor_rand_u8() & 7) << 16) + IVY_ANIM_FLAGS_NORMAL;
++        actor->anim_cmd.s_word = RE2_BE4((((s0 & 1) + 5) << 24) + ((actor_rand_u8() & 7) << 16) + IVY_ANIM_FLAGS_NORMAL);
          actor->timer_a.s = 1;
-         actor->rot_y = ANGLE_180;
+         actor->rot_y.s = ANGLE_180;
          actor_set_defeated_flag(actor);
-@@ -1476,7 +1476,7 @@
-         actor->state.s.lo.pair_s = 0;
+@@ -1203,7 +1203,7 @@
+         actor->state.s16s.lo = 0;
          return;
      }
--    actor->state.word = (s32) (((cmd & BIT_MASK_4) << 16) + RE2_RTN_DAMAGE_0);
-+    actor->state.word = (s32)(RE2_BE4(((cmd & BIT_MASK_4) << 16)) + RE2_RTN_DAMAGE_0);
+-    actor->state.s_word = (s32) (((cmd & BIT_MASK_4) << 16) + RE2_RTN_DAMAGE_0);
++    actor->state.s_word = (s32)(RE2_BE4(((cmd & BIT_MASK_4) << 16)) + RE2_RTN_DAMAGE_0);
  }
  
  void ivy_tendril_fade_part_tint(IvyTendrilActor *actor) {
@@ -1533,13 +1534,13 @@
  #define GAMESTATE_PAGE_18000          0x18000
  #define IVY_RUMBLE_STRONG             0xFA
  #define IVY_RUMBLE_MED                0xB4
-@@ -549,7 +549,7 @@
- void ivy_vine_sway_exec(IvyVineExecWork *actor, s32 anim_seq, s32 skel_data) {
-     switch (actor->routine.parts.action_step) {
+@@ -406,7 +406,7 @@
+ void ivy_vine_sway_exec(IvyVineActor *actor, s32 anim_seq, s32 skel_data) {
+     switch (actor->routine.bytes.routine_2) {
      case IVY_VINE_SWAY_INIT:
--        actor->anim_cmd.word = (((actor_rand_u8() & 1) + 1) << 24) + IVY_ANIM_BLEND_SLOW;
-+        actor->anim_cmd.word = RE2_BE4((((actor_rand_u8() & 1) + 1) << 24) + IVY_ANIM_BLEND_SLOW);
-         actor->routine.parts.action_step = 1;
+-        actor->anim_cmd.s_word = (((actor_rand_u8() & 1) + 1) << 24) + IVY_ANIM_BLEND_SLOW;
++        actor->anim_cmd.s_word = RE2_BE4((((actor_rand_u8() & 1) + 1) << 24) + IVY_ANIM_BLEND_SLOW);
+         actor->routine.bytes.routine_2 = 1;
          actor->ai_timer = (actor_rand_u8() & BIT_MASK_5) + IVY_SWAY_TIMER_BASE;
          if (actor_rand_u8() & 1) {
 --- a/enemies/em_larva.c
@@ -1652,14 +1653,14 @@
  
  /* Moth motion, timers, wings, FX, tints, and rumble */
  #define MOTH_FLOOR_CLEARANCE_Y         0x30F
-@@ -2170,7 +2170,7 @@
+@@ -1597,7 +1597,7 @@
      p->sfx_suppress = 0;
      moth_check_flee_threshold(work_ptr);
      ((MothWork *)work_ptr)->extra.prev_weapon_id = ((MothWork *)work_ptr)->state.b.sub;
 -    ((MothWork *)work_ptr)->state.w = (p->saved_r1 << MOTH_TIMER_U16_SHIFT) + (p->saved_r2 << 8) + p->saved_r3 + RE2_RTN_MOVE_0;
 +    ((MothWork *)work_ptr)->state.w = (RE2_BE4((p->saved_r1 << MOTH_TIMER_U16_SHIFT) + (p->saved_r2 << 8) + p->saved_r3) + RE2_RTN_MOVE_0);
-     ((MothWork *)work_ptr)->vel_x.u = p->saved_vel_x;
-     ((MothWork *)work_ptr)->vel_y.u = p->saved_vel_y;
+     ((MothWork *)work_ptr)->vel_x.u = p->saved_vel_x.u;
+     ((MothWork *)work_ptr)->vel_y.u = p->saved_vel_y.u;
      ((MothWork *)work_ptr)->vel_z.u = p->saved_vel_z;
 --- a/enemies/em_roach.c
 +++ b/enemies/em_roach.c
@@ -1709,7 +1710,7 @@
          work->hp = -1;
 --- a/enemies/em_tyrant.c
 +++ b/enemies/em_tyrant.c
-@@ -14,14 +14,14 @@
+@@ -14,15 +14,14 @@
  #define TYRANT_HALFWORD_SHIFT          16
  
  /* Packed routine state words */
@@ -1721,6 +1722,7 @@
 -#define TYRANT_RTN_FINISHER            0x01100000
 -#define PL_RTN_EVENT_0                 0x05000000
 -#define PL_RTN_EVENT_FINISHER          0x05020000
+-
 +#define TYRANT_RTN_HEAVY_SMASH         RE2_BE4(0x01030000)
 +#define TYRANT_RTN_RIGHT_HOOK          RE2_BE4(0x01040000)
 +#define TYRANT_RTN_LEFT_HOOK           RE2_BE4(0x01050000)
@@ -1729,10 +1731,10 @@
 +#define TYRANT_RTN_FINISHER            RE2_BE4(0x01100000)
 +#define PL_RTN_EVENT_0                 RE2_BE4(0x05000000)
 +#define PL_RTN_EVENT_FINISHER          RE2_BE4(0x05020000)
- 
  /* Skeleton part indices & geometry bounds */
  #define TYRANT_PART_TORSO              9
-@@ -229,24 +229,24 @@
+ #define TYRANT_PART_RIGHT_HAND         12
+@@ -229,25 +228,24 @@
  #define TYRANT_ANIM_ID_KNEEL_FALL      0x0A
  #define TYRANT_ANIM_ID_KNEEL_RISE      0x0B
  
@@ -1761,6 +1763,7 @@
 -#define TYRANT_ANIM_STATE_KB_BACK      0x04000300
 -#define TYRANT_ANIM_STATE_KB_ROLL      0x01000300
 -#define TYRANT_ANIM_STATE_KB_GETUP     0x06000300
+-
 +#define TYRANT_ANIM_STATE_FB_GRAB      RE2_BE4(0x01000700)
 +#define TYRANT_ANIM_STATE_FB_END       RE2_BE4(0x000A0000)
 +#define TYRANT_ANIM_STATE_PL_LIFT      RE2_BE4(0x00100300)
@@ -1770,18 +1773,18 @@
 +#define TYRANT_ANIM_STATE_KB_BACK      RE2_BE4(0x04000300)
 +#define TYRANT_ANIM_STATE_KB_ROLL      RE2_BE4(0x01000300)
 +#define TYRANT_ANIM_STATE_KB_GETUP     RE2_BE4(0x06000300)
- 
  #define TYRANT_SKEL_FLAG_POSE          0x80
  #define TYRANT_SKEL_FLAG_INIT          0x100
-@@ -2755,7 +2755,7 @@
+ #define TYRANT_SKEL_FLAG_FB_GRAB       0x200
+@@ -2313,7 +2311,7 @@
      case TYRANT_PLDEATH_INIT:
-         player->routine.b.b2 = 1;
+         player->routine.bytes.routine_2 = 1;
          player->state_timer = 0;
--        player->anim_state.w = (((player->routine.b.b1 & 1) + 3) << 24) + TYRANT_ANIM_STATE_FA_END;
-+        player->anim_state.w = RE2_BE4((((player->routine.b.b1 & 1) + 3) << 24) + TYRANT_ANIM_STATE_FA_END);
-         player->be_flg |= TYRANT_BE_FLAG_CUTSCENE;
+-        player->anim_state.s_word = (((player->routine.bytes.routine_1 & 1) + 3) << 24) + TYRANT_ANIM_STATE_FA_END;
++        player->anim_state.s_word = RE2_BE4((((player->routine.bytes.routine_1 & 1) + 3) << 24) + TYRANT_ANIM_STATE_FA_END);
+         player->be_flg.u |= TYRANT_BE_FLAG_CUTSCENE;
          sndmgr_queue_sfx_3d(((flag + 1) << 16) | TYRANT_PL_SFX_DEATH_BASE, &player->pos_x);
-         player->sub_flags |= TYRANT_PL_SUB_FLAG_GRABBED;
+         player->sub_flags.u |= TYRANT_PL_SUB_FLAG_GRABBED;
 --- a/enemies/g5_tentacle/em_g5_tentacle_ai.c
 +++ b/enemies/g5_tentacle/em_g5_tentacle_ai.c
 @@ -30,11 +30,11 @@
@@ -1861,7 +1864,7 @@
          break;
 --- a/enemies/g5_tentacle/em_g5_tentacle_attack.c
 +++ b/enemies/g5_tentacle/em_g5_tentacle_attack.c
-@@ -6,10 +6,10 @@
+@@ -6,11 +6,10 @@
  #include "re2_enums.h"
  
  /* Packed routine & player reaction state words */
@@ -1869,14 +1872,15 @@
 -#define G5_PL_RTN_GRAPPLE_BASE          0x05000000
 -#define G5_PL_RTN_SMASH_HIT             0x05030000
 -#define G5_PL_RTN_SMASH_KNOCK           0x05040000
+-
 +#define G5_TENT_RTN_DORMANT_EXIT        RE2_BE4(0x01080000)
 +#define G5_PL_RTN_GRAPPLE_BASE          RE2_BE4(0x05000000)
 +#define G5_PL_RTN_SMASH_HIT             RE2_BE4(0x05030000)
 +#define G5_PL_RTN_SMASH_KNOCK           RE2_BE4(0x05040000)
- 
  /* Packed animation command words, blend flags, and animation IDs */
  #define G5_ANIM_ID_SHIFT                24
-@@ -18,18 +18,18 @@
+ #define G5_ANIM_FLAGS_BLEND             0x0300
+@@ -18,19 +17,18 @@
  #define G5_ANIM_FLAGS_SMOOTH_31         0x1F00
  #define G5_ANIM_FLAGS_SMOOTH_63         0x3F00
  #define G5_ANIM_FLAGS_SMOOTH_127        0x7F00
@@ -1895,25 +1899,26 @@
 -#define G5_PL_ANIM_SLAM_A               0x04070700
 -#define G5_PL_ANIM_SLAM_B               0x05000700
 -#define G5_PL_ANIM_STAND_UP             0x06000700
+-
 +#define G5_PL_ANIM_RECOVER              RE2_BE4(0x01000300)
 +#define G5_PL_ANIM_LAUNCH               RE2_BE4(0x02060300)
 +#define G5_PL_ANIM_DOWN                 RE2_BE4(0x03000300)
 +#define G5_PL_ANIM_SLAM_A               RE2_BE4(0x04070700)
 +#define G5_PL_ANIM_SLAM_B               RE2_BE4(0x05000700)
 +#define G5_PL_ANIM_STAND_UP             RE2_BE4(0x06000700)
- 
  /* Skeletal animation playback step speeds */
  #define G5_SKEL_STEP_VERY_SLOW          0x0020
-@@ -970,7 +970,7 @@
+ #define G5_SKEL_STEP_SLOW               0x0040
+@@ -490,7 +488,7 @@
  
-     switch (actor->routine.b.r2) {
+     switch (actor->routine.bytes.routine_2) {
      case G5_TENT_ANCHOR_INIT:
--        actor->anim_cmd = tbl.b[actor->tentacle_idx] << G5_ANIM_ID_SHIFT;
-+        actor->anim_cmd = RE2_BE4(tbl.b[actor->tentacle_idx] << G5_ANIM_ID_SHIFT);
+-        actor->anim.word = tbl.b[actor->tentacle_idx] << G5_ANIM_ID_SHIFT;
++        actor->anim.word = RE2_BE4(tbl.b[actor->tentacle_idx] << G5_ANIM_ID_SHIFT);
          p->flags |= BE_FLAG_ALIVE;
          if (actor->tentacle_idx == 1) {
              p->flags |= G5_PART_FLAG_HIDDEN;
-@@ -1228,7 +1228,7 @@
+@@ -748,7 +746,7 @@
              p->scale_x += G5_SCALE_STEP_SLOW;
              if (p->scale_x > FX_HALF) {
                  actor->routine.bytes.routine_2 = 2;
@@ -1922,7 +1927,7 @@
              }
              break;
          case G5_TENT_SWAY_GROW_B:
-@@ -1246,17 +1246,17 @@
+@@ -766,17 +764,17 @@
              if (actor->timer == -1) {
                  r1 = actor_rand_u8();
                  r2 = actor_rand_u8();
@@ -1943,7 +1948,7 @@
                  actor->timer = (actor_rand_u8() & BIT_MASK_4) + G5_SWAY_IDLE_SHORT_TIME;
              }
              break;
-@@ -1347,7 +1347,7 @@
+@@ -867,7 +865,7 @@
              ((Re2GameState *)g_game_state)->player_invuln_flg |= S8_SIGN_BIT;
              ((Re2GameState *)g_game_state)->player_grapple_anim_a = actor->motion_ptr_a;
              ((Re2GameState *)g_game_state)->player_grapple_anim_b = actor->motion_ptr_b;
@@ -1952,15 +1957,15 @@
              pad_rumble_add_small(3, 0);
              pad_rumble_add_large(5, G5_RUMBLE_HEAVY_POWER, 0);
          }
-@@ -1826,7 +1826,7 @@
-     switch (player->state.b.b2) {
+@@ -1346,7 +1344,7 @@
+     switch (player->routine.bytes.routine_2) {
      case G5_PL_KNOCKBACK_INIT:
-         player->state.b.b2 = 1;
--        player->anim_cmd = (((player->state.b.b1 & 1) + 3) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_BLEND;
-+        player->anim_cmd = RE2_BE4((((player->state.b.b1 & 1) + 3) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_BLEND);
-         player->invuln_timer |= S8_SIGN_BIT;
-         sndmgr_queue_sfx_3d((((player->state.b.b1 & 1) + 1) << 16) | G5_SFX3D_PL_HIT_BASE, &player->x.l);
-         player->room_flags |= G5_PL_ROOM_HIT_BITS;
+         player->routine.bytes.routine_2 = 1;
+-        player->anim.s_word = (((player->routine.bytes.routine_1 & 1) + 3) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_BLEND;
++        player->anim.s_word = RE2_BE4((((player->routine.bytes.routine_1 & 1) + 3) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_BLEND);
+         player->invuln_timer.u |= S8_SIGN_BIT;
+         sndmgr_queue_sfx_3d((((player->routine.bytes.routine_1 & 1) + 1) << 16) | G5_SFX3D_PL_HIT_BASE, &player->pos_x.w);
+         player->room_flags.u |= G5_PL_ROOM_HIT_BITS;
 --- a/enemies/g_embryo/em_g_embryo_attack.c
 +++ b/enemies/g_embryo/em_g_embryo_attack.c
 @@ -6,11 +6,11 @@
@@ -2488,75 +2493,75 @@
  
  /* Spider be_flg, collision, keyframe, game-state, and part flags */
  #define SPIDER_GAME_PARTNER_ACTIVE_FLG 0x10000000
-@@ -1092,7 +1092,7 @@
-             s32 mot = k_spider_floor_walk_params[work->routine_word.b.b1 - 1].be_flg;
-             work->routine_word.b.b2 = 1;
-             work->spd_z = 0;
+@@ -622,7 +622,7 @@
+             s32 mot = k_spider_floor_walk_params[work->routine.bytes.routine_1 - 1].be_flg;
+             work->routine.bytes.routine_2 = 1;
+             work->spd.s.z = 0;
 -            work->anim_ctrl = (mot << 24) + SPIDER_ANIM_FLAGS_STD;
 +            work->anim_ctrl = RE2_BE4((mot << 24) + SPIDER_ANIM_FLAGS_STD);
          }
          work->turn_timer = actor_rand_u8() & SPIDER_WALK_TIMER_MASK;
      case SPIDER_WALK_STEP:
-@@ -1147,7 +1147,7 @@
+@@ -677,7 +677,7 @@
  
-     switch (work->routine_word.b.b2) {
+     switch (work->routine.bytes.routine_2) {
      case SPIDER_TURN_TGT_INIT:
--        work->anim_ctrl = (tbl.e[work->routine_word.b.b1 - 5].be_flg << 24) + SPIDER_ANIM_FLAGS_STD;
-+        work->anim_ctrl = RE2_BE4((tbl.e[work->routine_word.b.b1 - 5].be_flg << 24) + SPIDER_ANIM_FLAGS_STD);
-         work->routine_word.b.b2 = 1;
-         work->action_timer = (actor_rand_u8() & BIT_MASK_5) + SPIDER_TIMER_TURN_BASE;
+-        work->anim_ctrl = (tbl.e[work->routine.bytes.routine_1 - 5].be_flg << 24) + SPIDER_ANIM_FLAGS_STD;
++        work->anim_ctrl = RE2_BE4((tbl.e[work->routine.bytes.routine_1 - 5].be_flg << 24) + SPIDER_ANIM_FLAGS_STD);
+         work->routine.bytes.routine_2 = 1;
+         work->action_timer.s = (actor_rand_u8() & BIT_MASK_5) + SPIDER_TIMER_TURN_BASE;
      case SPIDER_TURN_TGT_STEP:
-@@ -2065,7 +2065,7 @@
-         if (actor->routine.b.b1 == 1 || ((actor->damage_tier / 3) & BYTE_MASK) == 0) {
-             actor->routine.w = SPIDER_RTN_EVADE;
+@@ -1595,7 +1595,7 @@
+         if (actor->routine.bytes.routine_1 == 1 || ((actor->damage_tier / 3) & BYTE_MASK) == 0) {
+             actor->routine.s_word = SPIDER_RTN_EVADE;
          } else {
--            actor->routine.w = (k_spider_flinch_recover_tbl[actor_rand_u8() & 7] << SPIDER_TIMER_U16_SHIFT) + RE2_RTN_MOVE_0;
-+            actor->routine.w = (RE2_BE4((k_spider_flinch_recover_tbl[actor_rand_u8() & 7] << SPIDER_TIMER_U16_SHIFT)) + RE2_RTN_MOVE_0);
+-            actor->routine.s_word = (k_spider_flinch_recover_tbl[actor_rand_u8() & 7] << SPIDER_TIMER_U16_SHIFT) + RE2_RTN_MOVE_0;
++            actor->routine.s_word = (RE2_BE4((k_spider_flinch_recover_tbl[actor_rand_u8() & 7] << SPIDER_TIMER_U16_SHIFT)) + RE2_RTN_MOVE_0);
          }
          return;
      }
-@@ -2076,7 +2076,7 @@
+@@ -1606,7 +1606,7 @@
  
-     sub = &actor->sub;
-     if (sub->surface_active_flg != 0) {
--        actor->routine.w = (sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + sub->saved_rno_3 + RE2_RTN_MOVE_0;
-+        actor->routine.w = (RE2_BE4((sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + sub->saved_rno_3) + RE2_RTN_MOVE_0);
-         if (actor->sub.hit_weapon_id != 1) {
+     sub = &actor->ai.sub;
+     if (sub->surface_active_flg.u != 0) {
+-        actor->routine.s_word = (sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + sub->saved_rno_3 + RE2_RTN_MOVE_0;
++        actor->routine.s_word = (RE2_BE4((sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + sub->saved_rno_3) + RE2_RTN_MOVE_0);
+         if (actor->ai.sub.hit_weapon_id != 1) {
              spider_spawn_fx((Re2Actor *)actor, 0, 0);
          }
-@@ -2096,7 +2096,7 @@
+@@ -1626,7 +1626,7 @@
      }
-     if (sub->surface_active_flg != 0) {
+     if (sub->surface_active_flg.u != 0) {
          saved_rno_3 = sub->saved_rno_3;
--        actor->routine.w = (sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + saved_rno_3 + RE2_RTN_MOVE_0;
-+        actor->routine.w = (RE2_BE4((sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + saved_rno_3) + RE2_RTN_MOVE_0);
+-        actor->routine.s_word = (sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + saved_rno_3 + RE2_RTN_MOVE_0;
++        actor->routine.s_word = (RE2_BE4((sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + saved_rno_3) + RE2_RTN_MOVE_0);
          spider_ai_dispatch(actor, F5_PTR(void, anim_data), F5_PTR(void, anim_work));
          return;
      }
-@@ -2132,7 +2132,7 @@
-     if (sub->surface_active_flg != 0) {
-         spider_sever_random_leg((SpiderAiActor *)actor);
+@@ -1662,7 +1662,7 @@
+     if (sub->surface_active_flg.u != 0) {
+         spider_sever_random_leg(actor);
          saved_rno_3 = sub->saved_rno_3;
--        actor->routine.w = (sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + saved_rno_3 + RE2_RTN_MOVE_0;
-+        actor->routine.w = (RE2_BE4((sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + saved_rno_3) + RE2_RTN_MOVE_0);
+-        actor->routine.s_word = (sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + saved_rno_3 + RE2_RTN_MOVE_0;
++        actor->routine.s_word = (RE2_BE4((sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + saved_rno_3) + RE2_RTN_MOVE_0);
          spider_ai_dispatch(actor, F5_PTR(void, anim_data), F5_PTR(void, anim_work));
          return;
      }
-@@ -2221,7 +2221,7 @@
-     if (sub->surface_active_flg != 0) {
-         spider_sever_random_leg((SpiderAiActor *)actor);
+@@ -1751,7 +1751,7 @@
+     if (sub->surface_active_flg.u != 0) {
+         spider_sever_random_leg(actor);
          saved_rno_3 = sub->saved_rno_3;
--        actor->routine.w = (sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + saved_rno_3 + RE2_RTN_MOVE_0;
-+        actor->routine.w = (RE2_BE4((sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + saved_rno_3) + RE2_RTN_MOVE_0);
+-        actor->routine.s_word = (sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + saved_rno_3 + RE2_RTN_MOVE_0;
++        actor->routine.s_word = (RE2_BE4((sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + saved_rno_3) + RE2_RTN_MOVE_0);
          spider_ai_dispatch(actor, F5_PTR(void, anim_data), F5_PTR(void, anim_work));
          return;
      }
-@@ -2417,7 +2417,7 @@
+@@ -1947,7 +1947,7 @@
          sub->flame_tick_timer = SPIDER_TIMER_FLAME_TICK;
      }
      saved_rno_3 = sub->saved_rno_3;
--    actor->routine.w = (sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + saved_rno_3 + RE2_RTN_MOVE_0;
-+    actor->routine.w = (RE2_BE4((sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + saved_rno_3) + RE2_RTN_MOVE_0);
+-    actor->routine.s_word = (sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + saved_rno_3 + RE2_RTN_MOVE_0;
++    actor->routine.s_word = (RE2_BE4((sub->saved_rno_1 << SPIDER_TIMER_U16_SHIFT) + (sub->saved_rno_2 << 8) + saved_rno_3) + RE2_RTN_MOVE_0);
      spider_ai_dispatch(actor, F5_PTR(void, anim_data), F5_PTR(void, anim_work));
  }
  
@@ -3079,7 +3084,7 @@
  #define ADA_AIM_PITCH_MASK_CLR      0x1FFF
  #define ADA_AIM_PITCH_DOWN          0x2000
  #define ADA_AIM_PITCH_LEVEL         0x4000
-@@ -2257,7 +2257,7 @@
+@@ -1924,7 +1924,7 @@
      case PARTNER_ANIM_INIT:
          v = anim_ids.a[actor->anim_slot];
          actor->routine.bytes.routine_2 = 1;
@@ -3088,7 +3093,7 @@
      case PARTNER_ANIM_STEP:
          skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->anim_tbl), F5_PTR(void, actor->anim_data), NPC_ANIM_SPEED_PARTNER);
          break;
-@@ -2445,7 +2445,7 @@
+@@ -2112,7 +2112,7 @@
      tbl = *(const S16x3 *)k_partner_walk_anim_ids;
      switch (((Re2Actor *)actor)->routine.bytes.routine_2) {
      case PARTNER_ANIM_INIT:
@@ -3097,16 +3102,16 @@
          ((Re2Actor *)actor)->routine.bytes.routine_2 = 1;
          actor->timer = ADA_WALK_STOP_TIMEOUT;
          actor->turn_step = ADA_WALK_STOP_TIMEOUT;
-@@ -2580,7 +2580,7 @@
+@@ -2247,7 +2247,7 @@
      case PARTNER_ANIM_INIT: {
          u8 b = tab.a[actor->anim_slot];
-         actor->r_no_2 = 1;
--        actor->u1E8.anim_state = (b << 24) + NPC_ANIM_FLAGS_NORMAL;
-+        actor->u1E8.anim_state = RE2_BE4((b << 24) + NPC_ANIM_FLAGS_NORMAL);
+         actor->routine.bytes.routine_2 = 1;
+-        actor->anim_state.s_word = (b << 24) + NPC_ANIM_FLAGS_NORMAL;
++        actor->anim_state.s_word = RE2_BE4((b << 24) + NPC_ANIM_FLAGS_NORMAL);
      }
      case PARTNER_ANIM_STEP:
-         actor_extract_anim_root_delta(actor, F5_PTR(void, actor->goal_x), F5_PTR(void, actor->goal_z), 0);
-@@ -2630,7 +2630,7 @@
+         actor_extract_anim_root_delta(actor, F5_PTR(void, actor->anim_tbl), F5_PTR(void, actor->anim_data), 0);
+@@ -2297,7 +2297,7 @@
      tbl = k_partner_sidestep_anim_ids;
      switch (actor->routine.bytes.routine_2) {
      case PARTNER_ANIM_INIT:
@@ -3115,12 +3120,12 @@
          actor->routine.bytes.routine_2 = 1;
          actor->swing_mode = 0;
          v = actor_calc_turn_step_xz(&g_player_actor, actor->pos_x.w, actor->pos_z.w, 1);
-@@ -2676,7 +2676,7 @@
-         actor->r_no_2 = 1;
+@@ -2343,7 +2343,7 @@
+         actor->routine.bytes.routine_2 = 1;
          actor->move_speed = 0;
          actor->turn_speed = 0;
--        actor->anim_state = (v << 24) + NPC_ANIM_FLAGS_NORMAL;
-+        actor->anim_state = RE2_BE4((v << 24) + NPC_ANIM_FLAGS_NORMAL);
+-        actor->anim_state.s_word = (v << 24) + NPC_ANIM_FLAGS_NORMAL;
++        actor->anim_state.s_word = RE2_BE4((v << 24) + NPC_ANIM_FLAGS_NORMAL);
      case PARTNER_ANIM_STEP:
          skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->goal_x), F5_PTR(void, actor->goal_z), NPC_ANIM_SPEED_PARTNER);
          flags = *F5_PTR_GET(actor->anim_event_ptr, s32);
@@ -3194,64 +3199,64 @@
  
  /* Skeletal animation playback step flags */
  #define PARTNER_SKEL_STEP_LOOP          0x0200
-@@ -628,7 +628,7 @@
+@@ -398,7 +398,7 @@
              a1 = tmp + a0;
-             actor->phase = 3;
+             actor->state.bytes.routine_2 = 3;
              actor->floor_no = a1;
--            actor->anim_state = (t << 24) + PARTNER_ANIM_FLAGS_BLEND;
-+            actor->anim_state = RE2_BE4((t << 24) + PARTNER_ANIM_FLAGS_BLEND);
+-            actor->anim_state.s_word = (t << 24) + PARTNER_ANIM_FLAGS_BLEND;
++            actor->anim_state.s_word = RE2_BE4((t << 24) + PARTNER_ANIM_FLAGS_BLEND);
              if (actor->stair_dir != 0) {
                  s32 v;
                  do { do { v = a0; } while (0); } while (0);
-@@ -641,10 +641,10 @@
+@@ -411,10 +411,10 @@
          actor_extract_anim_root_delta(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), 0);
          if (skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_ONCE) != 0) {
-             actor->phase = 4;
--            actor->anim_state = (tbl[actor->stair_dir] + 1) << 24;
-+            actor->anim_state = RE2_BE4((tbl[actor->stair_dir] + 1) << 24);
+             actor->state.bytes.routine_2 = 4;
+-            actor->anim_state.s_word = (tbl[actor->stair_dir] + 1) << 24;
++            actor->anim_state.s_word = RE2_BE4((tbl[actor->stair_dir] + 1) << 24);
              if (--actor->u1F6.step_cnt == 0) {
-                 actor->phase = 5;
--                actor->anim_state = (tbl[actor->stair_dir] + 2) << 24;
-+                actor->anim_state = RE2_BE4((tbl[actor->stair_dir] + 2) << 24);
+                 actor->state.bytes.routine_2 = 5;
+-                actor->anim_state.s_word = (tbl[actor->stair_dir] + 2) << 24;
++                actor->anim_state.s_word = RE2_BE4((tbl[actor->stair_dir] + 2) << 24);
              }
          }
          actor_apply_local_vel_yz(actor, 0, 0);
-@@ -654,7 +654,7 @@
+@@ -424,7 +424,7 @@
          if (skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_LOOP) != 0) {
              if (--actor->u1F6.step_cnt == 0) {
-                 actor->phase = 5;
--                actor->anim_state = (tbl[actor->stair_dir] + 2) << 24;
-+                actor->anim_state = RE2_BE4((tbl[actor->stair_dir] + 2) << 24);
+                 actor->state.bytes.routine_2 = 5;
+-                actor->anim_state.s_word = (tbl[actor->stair_dir] + 2) << 24;
++                actor->anim_state.s_word = RE2_BE4((tbl[actor->stair_dir] + 2) << 24);
              }
          }
          actor_apply_local_vel_yz(actor, 0, 0);
-@@ -1212,7 +1212,7 @@
+@@ -982,7 +982,7 @@
      tbl = k_partner_idle_anim_ids;
      switch (((Re2Actor *)actor)->routine.bytes.routine_2) {
      case SHERRY_IDLE_INIT:
--        actor->anim_state = ((u32)tbl.a[actor->injury_level.s] << 24) + PARTNER_ANIM_FLAGS_LOOP_BLEND;
-+        actor->anim_state = RE2_BE4(((u32)tbl.a[actor->injury_level.s] << 24) + PARTNER_ANIM_FLAGS_LOOP_BLEND);
+-        actor->anim_state.word = ((u32)tbl.a[actor->injury_level.s] << 24) + PARTNER_ANIM_FLAGS_LOOP_BLEND;
++        actor->anim_state.word = RE2_BE4(((u32)tbl.a[actor->injury_level.s] << 24) + PARTNER_ANIM_FLAGS_LOOP_BLEND);
          ((Re2Actor *)actor)->routine.bytes.routine_2 = 1;
          actor->shadow_flags &= PARTNER_SHADOW_CROUCH_CLEAR;
          if (actor->ai_flags & PARTNER_AI_FLAG_HIDING) {
-@@ -1221,7 +1221,7 @@
-             actor->vel_x = 0;
+@@ -991,7 +991,7 @@
+             actor->vel_x.w = 0;
              actor->shadow_flags |= PARTNER_SHADOW_CROUCH_BITS;
              if (actor->water_y != 0 && actor->water_y < actor->floor_y - PARTNER_WATER_CROUCH_DEPTH) {
--                actor->anim_state = ((u32)tbl.a[actor->injury_level.s] << 24) + PARTNER_ANIM_FLAGS_LOOP_BLEND;
-+                actor->anim_state = RE2_BE4(((u32)tbl.a[actor->injury_level.s] << 24) + PARTNER_ANIM_FLAGS_LOOP_BLEND);
+-                actor->anim_state.word = ((u32)tbl.a[actor->injury_level.s] << 24) + PARTNER_ANIM_FLAGS_LOOP_BLEND;
++                actor->anim_state.word = RE2_BE4(((u32)tbl.a[actor->injury_level.s] << 24) + PARTNER_ANIM_FLAGS_LOOP_BLEND);
                  ((Re2Actor *)actor)->routine.bytes.routine_2 = 1;
              }
              break;
-@@ -1534,7 +1534,7 @@
-         actor->state.b[2] = 1;
+@@ -1304,7 +1304,7 @@
+         actor->routine.bytes.routine_2 = 1;
          actor->vel_y = 0;
-         actor->vel_z = 0;
--        actor->anim_state.w = (((actor->state.b[1] & 1) + 3) << 24) + PARTNER_ANIM_FLAGS_BLEND;
-+        actor->anim_state.w = RE2_BE4((((actor->state.b[1] & 1) + 3) << 24) + PARTNER_ANIM_FLAGS_BLEND);
-         actor->vel_x = ((actor->state.b[1] & 1) * PARTNER_KNOCKBACK_VEL_RANGE) - PARTNER_KNOCKBACK_VEL_HALF;
-         actor->damage_cnt |= S8_SIGN_BIT;
-         actor->shadow_flags |= PARTNER_SHADOW_CROUCH_BITS;
+         actor->spd_z = 0;
+-        actor->anim_state.s_word = (((actor->routine.bytes.routine_1 & 1) + 3) << 24) + PARTNER_ANIM_FLAGS_BLEND;
++        actor->anim_state.s_word = RE2_BE4((((actor->routine.bytes.routine_1 & 1) + 3) << 24) + PARTNER_ANIM_FLAGS_BLEND);
+         actor->vel_x = ((actor->routine.bytes.routine_1 & 1) * PARTNER_KNOCKBACK_VEL_RANGE) - PARTNER_KNOCKBACK_VEL_HALF;
+         actor->invuln_timer |= S8_SIGN_BIT;
+         actor->ik_flg |= PARTNER_SHADOW_CROUCH_BITS;
 --- a/game/player/pl_actions_damage.c
 +++ b/game/player/pl_actions_damage.c
 @@ -5,7 +5,7 @@
@@ -3300,47 +3305,47 @@
  
  /* Sound effect IDs and ESP effect codes */
  #define PL_SFX_PUSH_STOP                0x02000001
-@@ -715,7 +715,7 @@
+@@ -416,7 +416,7 @@
              player->routine_word.bytes.routine_2 = PL_TURN_STEP;
              player->spd_x.w = 0;
-             player->spd_z = 0;
+             player->spd_z.s.hi = 0;
 -            player->anim_ctrl.s_word = (v << 24) + PL_ANIM_BLEND_7;
 +            player->anim_ctrl.s_word = RE2_BE4((v << 24) + PL_ANIM_BLEND_7);
              ((Re2GameState *)g_game_state)->status_flg &= ~PL_GSTAT_ACTION_BUSY;
              ((Re2GameState *)g_game_state)->status_flg &= ~PL_GSTAT_LOCK_INPUT;
          }
-@@ -807,7 +807,7 @@
+@@ -508,7 +508,7 @@
              skelanim_step_euler_keyframe(player, F5_PTR(void, player->prim_anim_tbl), F5_PTR(void, player->prim_anim_data), PL_SKEL_PLAY_NORMAL);
              break;
          case PL_STAIRS_ENTRY_INIT:
--            player->anim_ctrl.w = (tbl[player->step_phase] << 24) + PL_ANIM_BLEND_3;
-+            player->anim_ctrl.w = RE2_BE4((tbl[player->step_phase] << 24) + PL_ANIM_BLEND_3);
-             player->routine_u.s.routine_2 = PL_STAIRS_ENTRY_STEP;
+-            player->anim_ctrl.s_word = (tbl[player->step_phase] << 24) + PL_ANIM_BLEND_3;
++            player->anim_ctrl.s_word = RE2_BE4((tbl[player->step_phase] << 24) + PL_ANIM_BLEND_3);
+             player->routine_word.bytes.routine_2 = PL_STAIRS_ENTRY_STEP;
              player->step_flg += player->step_cnt_u.b.lo;
              if (player->step_phase != 0) {
-@@ -819,10 +819,10 @@
+@@ -520,10 +520,10 @@
              actor_extract_anim_root_delta(player, F5_PTR(void, player->wpn_anim_tbl), F5_PTR(void, player->wpn_anim_data), 0);
              if (skelanim_step_euler_keyframe(player, F5_PTR(void, player->wpn_anim_tbl), F5_PTR(void, player->wpn_anim_data), PL_SKEL_PLAY_FAST) != 0) {
-                 player->routine_u.s.routine_2 = PL_STAIRS_MID_STEPS;
--                player->anim_ctrl.w = (tbl[player->step_phase] + 1) << 24;
-+                player->anim_ctrl.w = RE2_BE4((tbl[player->step_phase] + 1) << 24);
+                 player->routine_word.bytes.routine_2 = PL_STAIRS_MID_STEPS;
+-                player->anim_ctrl.s_word = (tbl[player->step_phase] + 1) << 24;
++                player->anim_ctrl.s_word = RE2_BE4((tbl[player->step_phase] + 1) << 24);
                  if (--player->step_cnt_u.h == 0) {
-                     player->routine_u.s.routine_2 = PL_STAIRS_EXIT_STEP;
--                    player->anim_ctrl.w = (tbl[player->step_phase] + 2) << 24;
-+                    player->anim_ctrl.w = RE2_BE4((tbl[player->step_phase] + 2) << 24);
+                     player->routine_word.bytes.routine_2 = PL_STAIRS_EXIT_STEP;
+-                    player->anim_ctrl.s_word = (tbl[player->step_phase] + 2) << 24;
++                    player->anim_ctrl.s_word = RE2_BE4((tbl[player->step_phase] + 2) << 24);
                  }
              }
              actor_apply_local_vel_yz(player, 0, 0);
-@@ -848,7 +848,7 @@
+@@ -549,7 +549,7 @@
              if (skelanim_step_euler_keyframe(player, F5_PTR(void, player->wpn_anim_tbl), F5_PTR(void, player->wpn_anim_data), PL_SKEL_PLAY_NORMAL) != 0) {
                  if (--player->step_cnt_u.h == 0) {
-                     player->routine_u.s.routine_2 = PL_STAIRS_EXIT_STEP;
--                    player->anim_ctrl.w = (tbl[player->step_phase] + 2) << 24;
-+                    player->anim_ctrl.w = RE2_BE4((tbl[player->step_phase] + 2) << 24);
+                     player->routine_word.bytes.routine_2 = PL_STAIRS_EXIT_STEP;
+-                    player->anim_ctrl.s_word = (tbl[player->step_phase] + 2) << 24;
++                    player->anim_ctrl.s_word = RE2_BE4((tbl[player->step_phase] + 2) << 24);
                  }
              }
              goto case45_tail;
-@@ -1165,7 +1165,7 @@
+@@ -866,7 +866,7 @@
      switch (((Re2Actor *)player)->routine.bytes.routine_2) {
      case PL_PUSH_INIT:
          ((Re2Actor *)player)->routine.bytes.routine_2 = PL_PUSH_ALIGN_YAW;
@@ -3349,51 +3354,51 @@
      case PL_PUSH_ALIGN_YAW:
          flags = *F5_PTR_GET(player->keyframe_flg_ptr, u32);
          if (flags & PL_KEYFRAME_FOOTSTEP_FLG) {
-@@ -1313,7 +1313,7 @@
+@@ -1014,7 +1014,7 @@
      case PL_FLINCH_INIT:
-         player->routine.b.r2 = PL_FLINCH_PLAY;
-         player->spd_z = 0;
--        player->anim_ctrl.word = (((player->routine.b.r1 & 1) + 3) << 24) + PL_ANIM_BLEND_3;
-+        player->anim_ctrl.word = RE2_BE4((((player->routine.b.r1 & 1) + 3) << 24) + PL_ANIM_BLEND_3);
-         player->spd_x = ((player->routine.b.r1 & 1) * PL_FLINCH_KB_VEL_STEP) - PL_FLINCH_KB_VEL_BASE;
+         player->routine_word.bytes.routine_2 = PL_FLINCH_PLAY;
+         player->spd_z.s.hi = 0;
+-        player->anim_ctrl.s_word = (((player->routine_word.bytes.routine_1 & 1) + 3) << 24) + PL_ANIM_BLEND_3;
++        player->anim_ctrl.s_word = RE2_BE4((((player->routine_word.bytes.routine_1 & 1) + 3) << 24) + PL_ANIM_BLEND_3);
+         player->spd_x.w = ((player->routine_word.bytes.routine_1 & 1) * PL_FLINCH_KB_VEL_STEP) - PL_FLINCH_KB_VEL_BASE;
          player->dmg_type_flg |= S8_SIGN_BIT;
-         sndmgr_queue_sfx_3d((((player->routine.b.r1 & 1) + 1) << 16) | PL_SFX_DMG_VOICE_0, player->pos_x);
+         sndmgr_queue_sfx_3d((((player->routine_word.bytes.routine_1 & 1) + 1) << 16) | PL_SFX_DMG_VOICE_0, &player->pos_x.l);
 --- a/game/player/pl_locomotion.c
 +++ b/game/player/pl_locomotion.c
-@@ -924,7 +924,7 @@
+@@ -677,7 +677,7 @@
      case PL_ANIM_STEP_ENTER:
-         v = k_pl_idle_anim_ids[player->health_tier];
-         player->routine_2 = 1;
--        player->anim_state.w = (v << 24) + PL_ANIM_STATE_FLAGS_STD;
-+        player->anim_state.w = RE2_BE4((v << 24) + PL_ANIM_STATE_FLAGS_STD);
-         player->anim_state.b.hokan_flg = 7;
+         v = k_pl_idle_anim_ids[player->anim_slot];
+         player->routine.bytes.routine_2 = 1;
+-        player->anim_state.s_word = (v << 24) + PL_ANIM_STATE_FLAGS_STD;
++        player->anim_state.s_word = RE2_BE4((v << 24) + PL_ANIM_STATE_FLAGS_STD);
+         player->anim_state.sbytes.routine_2 = 7;
          ((Re2GameState *)g_game_state)->status_flg &= ~PL_STATUS_RECOIL_BIT;
          ((Re2GameState *)g_game_state)->status_flg &= ~PL_STATUS_AIM_BIT;
-@@ -1020,7 +1020,7 @@
+@@ -773,7 +773,7 @@
  
-     switch (player->routine_2) {
+     switch (player->routine.bytes.routine_2) {
      case PL_ANIM_STEP_ENTER:
--        player->anim_state.w = (k_pl_walk_anim_ids[player->health_tier] << 24) + PL_ANIM_STATE_FLAGS_STD;
-+        player->anim_state.w = RE2_BE4((k_pl_walk_anim_ids[player->health_tier] << 24) + PL_ANIM_STATE_FLAGS_STD);
-         player->routine_2 = 1;
-         player->anim_state.b.b2 = 7;
+-        player->anim_state.s_word = (k_pl_walk_anim_ids[player->anim_slot] << 24) + PL_ANIM_STATE_FLAGS_STD;
++        player->anim_state.s_word = RE2_BE4((k_pl_walk_anim_ids[player->anim_slot] << 24) + PL_ANIM_STATE_FLAGS_STD);
+         player->routine.bytes.routine_2 = 1;
+         player->anim_state.sbytes.routine_2 = 7;
          ((Re2GameState *)g_game_state)->status_flg &= ~PL_STATUS_RECOIL_BIT;
-@@ -1142,7 +1142,7 @@
+@@ -895,7 +895,7 @@
              {
-                 u8 b = k_pl_run_anim_ids[player->health_tier];
-                 player->routine_2 = 1;
--                player->anim_state.w = (b << 24) + PL_ANIM_STATE_FLAGS_STD;
-+                player->anim_state.w = RE2_BE4((b << 24) + PL_ANIM_STATE_FLAGS_STD);
+                 u8 b = k_pl_run_anim_ids[player->anim_slot];
+                 player->routine.bytes.routine_2 = 1;
+-                player->anim_state.s_word = (b << 24) + PL_ANIM_STATE_FLAGS_STD;
++                player->anim_state.s_word = RE2_BE4((b << 24) + PL_ANIM_STATE_FLAGS_STD);
              }
-             player->anim_state.b.hokan_flg = 7;
+             player->anim_state.sbytes.routine_2 = 7;
              ((Re2GameState *)g_game_state)->status_flg &= ~PL_STATUS_RECOIL_BIT;
-@@ -1265,7 +1265,7 @@
+@@ -1018,7 +1018,7 @@
  
-     switch (player->routine_2) {
+     switch (player->routine.bytes.routine_2) {
      case PL_ANIM_STEP_ENTER:
--        player->u1E8.word = (k_pl_walk_back_anim_ids[player->health_tier] << 24) + PL_ANIM_STATE_FLAGS_STD;
-+        player->u1E8.word = RE2_BE4((k_pl_walk_back_anim_ids[player->health_tier] << 24) + PL_ANIM_STATE_FLAGS_STD);
-         player->routine_2 = 1;
+-        player->anim_state.s_word = (k_pl_walk_back_anim_ids[player->anim_slot] << 24) + PL_ANIM_STATE_FLAGS_STD;
++        player->anim_state.s_word = RE2_BE4((k_pl_walk_back_anim_ids[player->anim_slot] << 24) + PL_ANIM_STATE_FLAGS_STD);
+         player->routine.bytes.routine_2 = 1;
          ((Re2GameState *)g_game_state)->status_flg &= ~PL_STATUS_RECOIL_BIT;
          ((Re2GameState *)g_game_state)->status_flg &= ~PL_STATUS_AIM_BIT;
 --- a/game/player/pl_turn_input.c
@@ -3513,16 +3518,16 @@
  #define WPN_ANIM_STEP_NORMAL        0x200
  #define WPN_ANIM_STEP_FAST          0x400
  #define WPN_PLAYER_ANIM_FRAME_OFF   0x1E9
-@@ -437,7 +437,7 @@
+@@ -346,7 +346,7 @@
  
      if (((u8 *)player)[7] == 0) {
          ((u8 *)player)[7] = 1;
--        player->anim_state = (arr1.v[player->aim_flg >> 13] << 24) + WPN_ANIM_STATE_FLAGS_STD;
-+        player->anim_state = RE2_BE4((arr1.v[player->aim_flg >> 13] << 24) + WPN_ANIM_STATE_FLAGS_STD);
-         F5_FPTR_GET(k_wpn_fire_fx_handler_table[(player->wpn_id & WPN_ID_MASK) - 1], WpnFireHandlerFn)(player);
+-        player->anim_state.s_word = (arr1.v[player->aim_flg >> 13] << 24) + WPN_ANIM_STATE_FLAGS_STD;
++        player->anim_state.s_word = RE2_BE4((arr1.v[player->aim_flg >> 13] << 24) + WPN_ANIM_STATE_FLAGS_STD);
+         F5_FPTR_GET(k_wpn_fire_fx_handler_table[(player->wpn_id.id & WPN_ID_MASK) - 1], WpnFireHandlerFn)(player);
          player->fx_state_flg = 0;
          player->splash_se_flg = 0;
-@@ -644,7 +644,7 @@
+@@ -553,7 +553,7 @@
              idx = key_held;
          }
          ((u8 *)player)[7] = 1;
@@ -3531,14 +3536,14 @@
          ((Re2GameState *)g_game_state)->hud_flg |= WPN_HUD_FLG_AIM_SET;
          if ((player->status_flags & WPN_ID_MASK) == WPN_KNIFE) {
              ((Re2GameState *)g_game_state)->hud_flg &= ~WPN_HUD_FLG_AMMO_DISP;
-@@ -716,7 +716,7 @@
+@@ -625,7 +625,7 @@
  
      if (player->routine_23.b.lo == 0) {
          player->routine_23.b.lo = 1;
--        player->anim_state.w = (anim_ids.v[player->aim_flg >> 13] << 24) + WPN_ANIM_STATE_FLAGS_STD;
-+        player->anim_state.w = RE2_BE4((anim_ids.v[player->aim_flg >> 13] << 24) + WPN_ANIM_STATE_FLAGS_STD);
+-        player->anim_state.s_word = (anim_ids.v[player->aim_flg >> 13] << 24) + WPN_ANIM_STATE_FLAGS_STD;
++        player->anim_state.s_word = RE2_BE4((anim_ids.v[player->aim_flg >> 13] << 24) + WPN_ANIM_STATE_FLAGS_STD);
          ((Re2GameState *)g_game_state)->hud_flg |= 1;
-         F5_FPTR_GET(k_wpn_fire_fx_handler_table[(player->wpn_id & WPN_ID_MASK) - 1], WpnFireHandlerFn)(player);
+         F5_FPTR_GET(k_wpn_fire_fx_handler_table[(player->wpn_id.id & WPN_ID_MASK) - 1], WpnFireHandlerFn)(player);
          {
 --- a/game/weapons/wpn_gatling_fire.c
 +++ b/game/weapons/wpn_gatling_fire.c

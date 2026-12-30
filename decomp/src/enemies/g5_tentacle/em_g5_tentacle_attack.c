@@ -256,668 +256,188 @@ typedef enum G5TentacleTipVisStep {
     G5_TENT_TIP_VIS_HIDE   = 3
 } G5TentacleTipVisStep;
 
-typedef struct {
-    u32 flags;
-    union {
-        u32 w;
-        struct {
-            u8 r0;
-            u8 r1;
-            u8 r2;
-            u8 r3;
-        } b;
-    } routine;
-    u8 pad08[0x20];
-    s32 pos_x;
-    s32 pos_y;
-    s32 pos_z;
-    u8 pad34[0x30];
-    s16 rot_x;
-    s16 rot_y;
-    s16 rot_z;
-    u8 pad6A[0x17E];
-    u32 anim_cmd;
-    u8 pad1EC[0x8];
-    s16 timer;
-    u8 pad1F6[0x3E];
-    F5_PTR_CELL(Re2PartsWork) parts;
-    u8 pad238[0x7C];
-    u8 tentacle_idx;
-    u8 active_flag;
-    u8 pad2B6[0x8];
-    u8 shake_timer;
-} G5AnchorThrustActor;
+typedef union {
+    s32 w;
+    struct {
+        s16 hi;
+        s16 lo;
+    } s;
+    struct {
+        u16 hi;
+        u16 lo;
+    } u;
+} G5Split32;
+
 typedef struct {
     u8 b[4];
 } G5AnchorAnimIdTable;
-typedef struct {
-    s16 vx, vy, vz, pad;
-} SVECTOR;
-typedef struct {
-    u8 pad00[6];
-    u16 rot_x;
-    u16 rot_y;
-    u16 rot_z;
-} G5SlamInitRotEntry;
-typedef struct {
-    u32 flags;
-    u8 pad04[0x34];
-    u8 world_mtx[0x14];
-    u16 pos_x_hi;
-    u16 pos_x_lo;
-    u8 pad50[2];
-    s16 pos_y_lo;
-    u8 pad54[2];
-    s16 pos_z_lo;
-    u8 pad58[4];
-    s16 rot_z;
-    u8 pad5E[0xC6];
-    s16 scale_x;
-    u8 pad126[0x52];
-} G5BraceSlamPart;
-typedef struct {
-    s16 rot_x;
-    s16 rot_y;
-    s16 rot_z;
-    s16 pad[3];
-} G5SwayInitRotEntry;
-typedef struct {
-    u32 flags;
-    u8 pad_04[0x34];
-    u8 mtx[0x14];
-    union {
-        s32 w;
-        struct {
-            u16 hi;
-            u16 lo;
-        } u;
-    } pos_x;
-    union {
-        s32 w;
-        struct {
-            u16 hi;
-            u16 lo;
-        } u;
-    } pos_y;
-    union {
-        s32 w;
-        struct {
-            u16 hi;
-            u16 lo;
-        } u;
-    } pos_z;
-    u8 pad_58[4];
-    union {
-        u16 u;
-        s16 s;
-    } rot_z;
-    u8 pad_5E[2];
-    s32 tint_color;
-    u8 pad_64[0x68];
-    u32 rgba_color;
-    u8 pad_D0[0x54];
-    union {
-        u16 u;
-        s16 s;
-    } scale_x;
-    s16 scale_y;
-    s16 scale_z;
-    u8 pad_12A[0x4E];
-} G5TentacleSegment;
-
-typedef struct G5TentacleAttackActorView2 {
-    u8 pad_0[0x2a];
-    s16 pos_x_lo;
-    u8 pad_2c[0x6];
-    s16 pos_z_lo;
-    u8 pad_34[0x200];
-    F5_PTR_CELL(void) parts;
-    u8 pad_238[0x7c];
-    u8 tentacle_idx;
-    u8 pad_2b5[0x9];
-    u8 shake_timer;
-    u8 tip_vis_state;
-    u16 tip_vis_timer;
-    u8 pad_2c2[0x2];
-    u8 tentacle_mask;
-} G5TentacleAttackActorView2;
 
 typedef struct {
-    u32 flags;
-    union {
-        s32 word;
-        struct {
-            u8 routine;
-            u8 sub_routine;
-            u8 step;
-            u8 sub_step;
-        } b;
-    } state;
-    u8 pad_08[0x20];
-    union {
-        s32 w;
-        struct {
-            u16 hi;
-            u16 lo;
-        } u;
-    } pos_x;
-    s32 pos_y;
-    s32 pos_z;
-    u8 pad_34[0x30];
-    union {
-        u16 u;
-        s16 s;
-    } rot_x;
-    union {
-        u16 u;
-        s16 s;
-    } rot_y;
-    union {
-        u16 u;
-        s16 s;
-    } rot_z;
-    u8 pad_6A[0x17E];
-    union {
-        s32 word;
-        struct {
-            u8 id;
-            u8 frame;
-            u8 blend;
-            u8 flag;
-        } b;
-    } anim;
-    u8 pad_1EC[8];
-    union {
-        u16 u;
-        s16 s;
-    } timer;
-    union {
-        u16 u;
-        s16 s;
-    } rot_speed;
-    u8 pad_1F8[0xE];
-    union {
-        u8 u;
-        s8 s;
-    } phase_cnt;
-    s8 hit_flag;
-    u8 pad_208[0x1C];
-    s32 motion_ptr_a;
-    s32 motion_ptr_b;
-    u8 pad_22C[8];
-    F5_PTR_CELL(G5TentacleSegment) parts;
-    u8 pad_238[0x7C];
-    u8 tentacle_idx;
-    s8 active_flag;
-    s16 anchor_x;
-    union {
-        u16 u;
-        s16 s;
-    } saved_scale;
-    u8 pad_2BA[2];
-    u16 hit_bits;
-    s8 shake_timer;
-    s8 shake_dir;
-} G5TentacleActor;
+    s16 sway_rot_x;
+    s16 sway_rot_y;
+    s16 sway_rot_z;
+    u16 slam_rot_x;
+    u16 slam_rot_y;
+    u16 slam_rot_z;
+} G5TentacleInitRotEntry;
 
-typedef struct {
-    s16 vx;
-    s16 vy;
-    s16 vz;
-    s16 pad;
-} G5WallPullVec3s;
-typedef struct {
-    u8 pad0[4];
-    union {
-        s32 word;
-        struct {
-            u8 main_state;
-            u8 sub_state;
-            u8 step;
-            u8 sub_step;
-        } bytes;
-    } state;
-    u8 pad8[0x5C];
-    s16 rot_x;
-    s16 rot_y;
-    u16 rot_z;
-    u8 pad6A[0x17E];
-    s32 anim_cmd;
-    u8 pad1EC[0x48];
-    F5_PTR_CELL(Re2PartsWork) parts;
-    u8 pad238[0x7C];
-    u8 tentacle_idx;
-    u8 pad2B5[0xF];
-    u8 tentacle_mask;
-} G5LowSweepActor;
 typedef struct {
     s16 anim_id;
     u16 init_rot_z;
     s16 param_4;
 } G5SmashParamEntry;
-typedef struct {
-    s16 vx;
-    s16 vy;
-    s16 vz;
-    s16 pad;
-} G5DeathThrashVec3s;
-typedef struct G5TentacleAttackGameState {
-    u8 pad_0[0x18284];
-    F5_PTR_CELL(void) em_pool_cursor;
-    u8 pad_18288[0x4];
-    F5_PTR_CELL(void) em_slot_end;
-    u8 pad_18290[0x17e6];
-    u8 em_spawn_count;
-    u8 pad_19a77[0x2c1];
-    F5_PTR_CELL(u32) enemy_slots[16];
-} G5TentacleAttackGameState;
-typedef struct {
-    u8 pad00[0x19D38];
-    F5_PTR_CELL(u32) enemy_slots[32];
-} G5DormantGameState;
-typedef struct {
-    s16 m[3][3];
-    s32 t[3];
-} MATRIX;
-typedef struct {
-    u8 pad0[0x4];
-    u32 state_word;
-    u8 pad8[0x20];
-    union {
-        s32 l;
-        struct { s16 hi, lo; } s;
-    } pos_x;
-    s32 pos_y;
-    union {
-        s32 l;
-        struct { s16 hi, lo; } s;
-    } pos_z;
-} G5PlayerHitPosHeader;
-typedef struct {
-    u8 pad0[0x4];
-    union {
-        u32 w;
-        struct { u8 b0, b1, b2, b3; } b;
-    } state;
-    u8 pad8[0x20];
-    union {
-        s32 l;
-        struct { s16 hi, lo; } s;
-    } x;
-    s32 y;
-    union {
-        s32 l;
-        struct { s16 hi, lo; } s;
-    } z;
-    u8 pad34[0x170];
-    s32 anim_ptr_a;
-    u8 pad1A8[0x38];
-    s16 vel_x;
-    s16 vel_y;
-    s16 vel_z;
-    s16 vel_pad;
-    s32 anim_cmd;
-    u8 pad1EC[0x2C];
-    s32 anim_ptr_b;
-    u8 pad21C[0x40];
-    u8 room_flags;
-    u8 pad25D[0x12];
-    u8 invuln_timer;
-} G5PlayerKnockbackActor;
-typedef struct {
-    u32 flags;
-    union {
-        s32 w;
-        struct {
-            u8 b0, b1, b2, b3;
-        } b;
-    } routine;
-    u8 pad08[0x20];
-    s32 pos_x;
-    u8 pad2C[0x178];
-    s32 anim_ptr_a;
-    u8 pad1A8[4];
-    u32 move_flags;
-    u8 pad1B0[0x30];
-    s16 vel_x;
-    s16 vel_y;
-    s16 vel_z;
-    s16 vel_pad;
-    s32 anim_cmd;
-    u8 pad1EC[0x1A];
-    s8 phase_cnt;
-    u8 pad207[0x11];
-    s32 anim_ptr_b;
-    u8 pad21C[0x40];
-    s8 room_flags;
-    u8 pad25D[0x12];
-    u8 invuln_timer;
-} G5PlayerLaunchActor;
-typedef struct {
-    u32 flags;
-    s32 state_word;
-    u8 pad08[0x20];
-    union {
-        s32 w;
-        struct { s16 hi, lo; } s;
-    } pos_x;
-    s32 pos_y;
-    union {
-        s32 w;
-        struct { s16 hi, lo; } s;
-    } pos_z;
-    u8 pad34[0x170];
-    s32 anim_ptr_a;
-    u8 pad1A8[0x38];
-    s16 vel_x;
-    s16 vel_y;
-    s16 vel_z;
-    u8 pad1E6[2];
-    s32 anim_cmd;
-    u8 pad1EC[8];
-    s16 timer;
-    u8 pad1F6[0x22];
-    s32 anim_ptr_b;
-    u8 pad21C[0x40];
-    u8 room_flags;
-    u8 pad25D[0x12];
-    u8 invuln_timer;
-} G5PlayerSlamHeader;
-typedef struct {
-    u32 flags;
-    union {
-        s32 word;
-        struct {
-            u8 routine;
-            u8 sub_routine;
-            u8 step;
-            u8 sub_step;
-        } b;
-    } state;
-    u8 pad08[0x20];
-    s32 pos_x;
-    s32 pos_y;
-    s32 pos_z;
-    u8 pad34[0x170];
-    s32 anim_ptr_a;
-    u8 pad1A8[0x38];
-    s16 vel_x;
-    s16 vel_y;
-    s16 vel_z;
-    u8 pad1E6[2];
-    s32 anim_cmd;
-    u8 pad1EC[8];
-    s16 timer;
-    u8 pad1F6[0x22];
-    s32 anim_ptr_b;
-    u8 pad21C[0x40];
-    u8 room_flags;
-    u8 pad25D[0x12];
-    u8 invuln_timer;
-} G5PlayerSlamAActor;
-typedef struct {
-    s16 vx;
-    s16 vy;
-    s16 vz;
-} G5PlayerSlamBVec3s;
-typedef struct {
-    u8 pad00[0x28];
-    union {
-        s32 w;
-        struct {
-            s16 hi;
-            s16 lo;
-        } h;
-    } pos_x;
-    s32 pos_y;
-    union {
-        s32 w;
-        struct {
-            s16 hi;
-            s16 lo;
-        } h;
-    } pos_z;
-} G5BossPosSplitRef;
-typedef struct {
-    u32 flags;
-    union {
-        u32 word;
-        struct {
-            u8 r0;
-            u8 r1;
-            u8 r2;
-            u8 r3;
-        } b;
-    } state;
-    u8 pad08[0x20];
-    union {
-        s32 w;
-        struct {
-            s16 hi;
-            s16 lo;
-        } h;
-    } pos_x;
-    s32 pos_y;
-    union {
-        s32 w;
-        struct {
-            s16 hi;
-            s16 lo;
-        } h;
-    } pos_z;
-    u8 pad34[0x170];
-    s32 anim_ptr_a;
-    u8 pad1A8[0x38];
-    s16 vel_x;
-    s16 vel_y;
-    s16 vel_z;
-    s16 pad1E6;
-    union {
-        u32 word;
-        struct {
-            u8 b0;
-            u8 b1;
-            u8 b2;
-            u8 b3;
-        } bytes;
-    } anim_cmd;
-    u8 pad1EC[8];
-    s16 timer;
-    u8 pad1F6[0x22];
-    s32 anim_ptr_b;
-    u8 pad21C[0x40];
-    u8 room_flags;
-    u8 pad25D[0x12];
-    u8 invuln_timer;
-} G5PlayerSlamBActor;
-typedef union {
-    s32 l;
-    struct {
-        s16 hi;
-        s16 lo;
-    } h;
-} G5PosWord;
-typedef struct {
-    u8 pad0[0xD];
-    u8 col_slot;
-    u8 padE[0x112];
-    G5PosWord col_cyl0_x;
-    G5PosWord col_cyl0_y;
-    G5PosWord col_cyl0_z;
-    u8 pad12C[0x14];
-    G5PosWord col_cyl1_x;
-    G5PosWord col_cyl1_y;
-    G5PosWord col_cyl1_z;
-    u8 pad14C[0x14];
-    s32 col_cyl2_x;
-    s32 col_cyl2_y;
-    s32 col_cyl2_z;
-    u8 pad16C[0x14];
-    s32 col_cyl3_x;
-    s32 col_cyl3_y;
-    s32 col_cyl3_z;
-    u8 pad18C[0xA8];
-    F5_PTR_CELL(Re2PartsWork) parts;
-    u8 pad238[0x84];
-    u16 hit_bits;
-} G5BaseHitboxActor;
+
 typedef struct {
     s16 x;
     s16 y;
     s16 z;
 } G5Vec3s;
+
 typedef struct {
-    s16 vx;
-    s16 vy;
-    s16 vz;
-    s16 pad;
-} G5TipHitboxVec3s;
-typedef struct {
-    u8 pad00[0xE];
+    F5_PTR_CELL(void) verts;
+    s32 vert_cnt;
+    F5_PTR_CELL(void) prims;
+    s16 flags;
     s16 vtx_count;
 } G5MorphMeshData;
+
 typedef struct {
-    u8 pad00[4];
+    u32 count;
     F5_PTR_CELL(G5MorphMeshData) mesh_data;
 } G5MorphMeshTable;
-typedef struct {
-    u8 pad00[0xC8];
-    F5_PTR_CELL(G5MorphMeshTable) mesh_tbl;
-} G5MorphPart;
-typedef struct {
-    u8 pad00[0xD];
-    u8 col_slot;
-    u8 pad0E[0x112];
-    s32 col_cyl0_x;
-    s32 col_cyl0_y;
-    s32 col_cyl0_z;
-    u8 pad12C[0x14];
-    G5PosWord col_cyl1_x;
-    G5PosWord col_cyl1_y;
-    G5PosWord col_cyl1_z;
-    u8 pad14C[0x14];
-    G5PosWord col_cyl2_x;
-    G5PosWord col_cyl2_y;
-    G5PosWord col_cyl2_z;
-    u8 pad16C[0x14];
-    s32 col_cyl3_x;
-    s32 col_cyl3_y;
-    s32 col_cyl3_z;
-    u8 pad18C[0x128];
-    u8 tentacle_idx;
-} G5TipHitboxActor;
+
 typedef struct {
     u32 w[8];
 } G5RawMatrix32;
-typedef struct {
-    s16 vx;
-    s16 vy;
-    s16 vz;
-    s16 pad;
-} G5CloneVec3s;
-typedef struct {
+
+typedef union {
+    G5RawMatrix32 mtx;
+    struct {
+        G5Split32 x;
+        G5Split32 y;
+        G5Split32 z;
+        s32 rest[5];
+    } pos;
+} G5ColCyl;
+
+typedef struct G5TentacleActor {
     u32 flags;
-    u32 state_word;
+    Re2RoutineState routine;
     u8 actor_id;
     u8 actor_type;
-    u8 pad0A[2];
+    u8 pad_0a[0x2];
     s8 slot_idx;
-    u8 pad0D[7];
+    u8 col_slot;
+    u8 pad_0e[0x6];
     u16 m[3][3];
-    s32 pos_x;
-    s32 pos_y;
-    s32 pos_z;
+    u8 pad_26[0x2];
+    G5Split32 pos_x;
+    G5Split32 pos_y;
+    G5Split32 pos_z;
     u16 init_pos_x;
     u16 init_pos_y;
     u16 init_pos_z;
-    u8 pad3A[0x2A];
-    s16 rot_x;
-    s16 rot_y;
-    s16 rot_z;
+    u8 pad_3a[0x2A];
+    Re2I16 rot_x;
+    Re2I16 rot_y;
+    Re2I16 rot_z;
+    u8 pad_6a[0x2];
     u32 tint_color;
     s32 model_hdr;
-    u8 pad74[0x50];
+    u8 pad_74[0x50];
     s32 mesh_ptr;
-    u8 padC8[4];
+    u8 pad_c8[0x4];
     s32 prim_ptr;
-    u8 padD0[0xC];
+    u8 pad_d0[0xC];
     u32 rgba_color;
-    u8 padE0[0x40];
-    G5RawMatrix32 col_cyl0_mtx;
-    G5RawMatrix32 col_cyl1_mtx;
-    G5RawMatrix32 col_cyl2_mtx;
-    u8 pad180[0x20];
+    u8 pad_e0[0x40];
+    G5ColCyl col_cyl0;
+    G5ColCyl col_cyl1;
+    G5ColCyl col_cyl2;
+    s32 col_cyl3_x;
+    s32 col_cyl3_y;
+    s32 col_cyl3_z;
+    u8 pad_18c[0x14];
     u8 tex_page_base;
     u8 clut_base;
     u8 floor_idx;
+    u8 pad_1a3;
     s32 anim_ptr_a;
-    u8 pad1A8[2];
+    u8 pad_1a8[0x2];
     u16 attr_flags;
-    u8 pad1AC[0xC];
+    u32 move_flags;
+    u8 pad_1b0[0x8];
     G5RawMatrix32 aux_mtx;
-    G5CloneVec3s aux_vec;
-    u8 pad1E0[6];
+    Re2SVec aux_vec;
+    s16 vel_x;
+    s16 vel_y;
+    s16 vel_z;
     s8 vel_pad;
-    u8 pad1E7[5];
+    u8 pad_1e7;
+    Re2RoutineState anim;
     s8 anim_slot_id;
-    u8 pad1ED[3];
+    u8 pad_1ed[0x3];
     s16 sight_flags;
-    u8 pad1F2[2];
-    s16 timer;
-    s16 rot_speed;
-    u8 pad1F8[0x1A];
+    u8 pad_1f2[0x2];
+    Re2I16 timer;
+    Re2I16 rot_speed;
+    u8 pad_1f8[0xE];
+    Re2I8 phase_cnt;
+    s8 hit_flag;
+    u8 pad_208[0xA];
     u16 body_radius;
-    u8 pad214[4];
+    u8 pad_214[0x4];
     s32 anim_ptr_b;
     s32 main_anim_a;
     s32 main_anim_b;
-    s32 sub_anim_a;
-    s32 sub_anim_b;
+    s32 motion_ptr_a;
+    s32 motion_ptr_b;
     s32 extra_anim_a;
     s32 extra_anim_b;
-    u8 pad234[0x24];
+    F5_PTR_CELL(Re2PartsWork) parts;
+    u8 pad_238[0x20];
     s32 model_data_ptr;
-    u8 pad25C[2];
+    Re2I8 room_flags;
+    u8 pad_25d;
     u16 ground_y;
-    u8 pad260[8];
+    u8 pad_260[0x8];
     s16 ofs_y;
     u8 part_count;
     u8 tex_variant;
     s16 ofs_z;
-    u8 pad26E;
-    s8 invuln_timer;
+    u8 pad_26e;
+    Re2I8 invuln_timer;
     s16 trigger_flags;
     s16 ext_param_0;
     s16 ext_param_1;
     s16 ext_param_2;
     s16 scale_x_init;
     s16 scale_y_init;
-    u8 pad27C[4];
+    u8 pad_27c[0x4];
     s32 ext_work_0;
     s32 active_flg;
-    u8 pad288[0x18];
+    u8 pad_288[0x18];
     s32 user_ptr_0;
     s32 user_ptr_1;
-    u8 pad2A8[0x58];
-} G5TipHitboxCloneActor;
-typedef struct {
-    u8 pad0[0x18000];
-    struct {
-        u8 pad0[0x284];
-        F5_PTR_CELL(G5TipHitboxCloneActor) em_pool_cursor;
-        u8 pad288[4];
-        F5_PTR_CELL(F5_PTR_CELL(G5TipHitboxCloneActor)) em_slot_end;
-        u8 pad290[0x17E6];
-        u8 em_spawn_count;
-    } game_block;
-    u8 pad19A77[0x2C8];
-    F5_PTR_CELL(G5TipHitboxCloneActor) enemy_slots[32];
-} G5SpawnHitboxGameState;
+    u8 pad_2a8[0xC];
+    u8 tentacle_idx;
+    Re2I8 active_flag;
+    s16 anchor_x;
+    Re2I16 saved_scale;
+    u8 pad_2ba[0x2];
+    u16 hit_bits;
+    Re2I8 shake_timer;
+    Re2I8 shake_dir;
+    u16 tip_vis_timer;
+    u8 pad_2c2[0x2];
+    u8 tentacle_mask;
+    u8 pad_2c5[0x3B];
+} G5TentacleActor;
 
 extern G5AnchorAnimIdTable k_g5_tentacle_anchor_anim_ids;
 extern s32 g_player_actor;
 extern s32 g_player_state_word;
-extern G5WallPullVec3s k_g5_tentacle_wall_pull_rot_tbl[];
+extern Re2SVec k_g5_tentacle_wall_pull_rot_tbl[];
 extern u16 k_g5_tentacle_lash_pitch_tbl[];
 extern G5SmashParamEntry k_g5_tentacle_smash_param_tbl[];
 typedef void (*k_g5_tentacle_damage_react_tbl_PcFn)(void *, s32, s32);
@@ -937,14 +457,14 @@ extern void actor_turn_toward_xz(void *, s32, s32, s32);
 extern s32 esp_spawn_basic(s32, s32, void *, void *);
 extern u32 camutil_bswap32(s32);
 extern void sndmgr_queue_sfx_3d(s32, void *);
-extern void actor_apply_local_vel_xz(G5PlayerLaunchActor *, s32);
-extern void sndmgr_play_footstep_sfx(s32, s32, G5PlayerSlamBActor *);
+extern void actor_apply_local_vel_xz(G5TentacleActor *, s32);
+extern void sndmgr_play_footstep_sfx(s32, s32, G5TentacleActor *);
 extern void gte_comp_matrix_asm(void *, void *, void *);
 extern void *skin_alloc_joint_blend_bufs(void *, void *, void *, void *);
 extern void skin_blend_joint_vertices(void *, void *, void *);
 extern void skin_submit_scaled_part_dl(void *, void *);
-extern void *mdlutil_clone_model_instance(G5TipHitboxCloneActor *, G5TipHitboxCloneActor *, void *);
-extern G5TipHitboxCloneActor *skelanim_assign_part_buffer(G5TipHitboxCloneActor *, void *);
+extern void *mdlutil_clone_model_instance(G5TentacleActor *, G5TentacleActor *, void *);
+extern G5TentacleActor *skelanim_assign_part_buffer(G5TentacleActor *, void *);
 extern void pad_rumble_add_ramp(s32, s32, s32, s32);
 void g5_tentacle_update_chain_mtx(void *actor, void *parts);
 void g5_tentacle_update_part_rot(void *actor, void *parts);
@@ -962,73 +482,73 @@ extern s32 pl_apply_damage(s32, s32);
 extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 extern void sndmgr_queue_actor_sfx(s32, void *);
 
-void g5_tentacle_anchor_thrust(G5AnchorThrustActor *actor, s32 anim_a, s32 anim_b) {
+void g5_tentacle_anchor_thrust(G5TentacleActor *actor, s32 anim_a, s32 anim_b) {
 
     s32 pad[2];
     G5AnchorAnimIdTable tbl = k_g5_tentacle_anchor_anim_ids;
     Re2PartsWork *p = F5_PTR_GET(actor->parts, Re2PartsWork);
 
-    switch (actor->routine.b.r2) {
+    switch (actor->routine.bytes.routine_2) {
     case G5_TENT_ANCHOR_INIT:
-        actor->anim_cmd = tbl.b[actor->tentacle_idx] << G5_ANIM_ID_SHIFT;
+        actor->anim.word = tbl.b[actor->tentacle_idx] << G5_ANIM_ID_SHIFT;
         p->flags |= BE_FLAG_ALIVE;
         if (actor->tentacle_idx == 1) {
             p->flags |= G5_PART_FLAG_HIDDEN;
-            actor->active_flag = 2;
+            actor->active_flag.u = 2;
         }
-        actor->rot_x = 0;
-        actor->rot_y = 0;
-        actor->rot_z = 0;
+        actor->rot_x.s = 0;
+        actor->rot_y.s = 0;
+        actor->rot_z.s = 0;
         p->scale_x = 0;
         break;
     case G5_TENT_ANCHOR_EXTEND_INIT:
-        actor->routine.b.r2 = 2;
-        actor->active_flag = 1;
+        actor->routine.bytes.routine_2 = 2;
+        actor->active_flag.u = 1;
         sndmgr_queue_actor_sfx(0, actor);
     case G5_TENT_ANCHOR_EXTEND:
-        actor->routine.b.r2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_FAST);
+        actor->routine.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_FAST);
         p->scale_x += G5_SCALE_GROW_FAST;
         if (p->scale_x > FX_ONE) {
             p->scale_x = FX_ONE;
         }
         break;
     case G5_TENT_ANCHOR_IMPACT_INIT:
-        actor->anim_cmd = G5_ANIM_FLAGS_LOOP_BLEND;
-        actor->timer = 0;
-        actor->routine.b.r2 = 4;
+        actor->anim.word = G5_ANIM_FLAGS_LOOP_BLEND;
+        actor->timer.s = 0;
+        actor->routine.bytes.routine_2 = 4;
         sndmgr_queue_actor_sfx(2, actor);
-        actor->shake_timer = 7;
+        actor->shake_timer.u = 7;
     case G5_TENT_ANCHOR_IMPACT:
-        if (actor->timer < 5) {
-            actor->pos_x -= actor->timer * G5_ANCHOR_IMPACT_PUSH_STEP;
+        if (actor->timer.s < 5) {
+            actor->pos_x.w -= actor->timer.s * G5_ANCHOR_IMPACT_PUSH_STEP;
         }
-        if ((u16)(actor->timer - 6) < G5_ANCHOR_RECOIL_SPAN_U) {
-            actor->pos_x += G5_ANCHOR_RECOIL_STEP;
+        if ((u16)(actor->timer.s - 6) < G5_ANCHOR_RECOIL_SPAN_U) {
+            actor->pos_x.w += G5_ANCHOR_RECOIL_STEP;
         }
-        if (actor->timer == G5_ANCHOR_IMPACT_END) {
-            actor->routine.b.r2 = 5;
+        if (actor->timer.s == G5_ANCHOR_IMPACT_END) {
+            actor->routine.bytes.routine_2 = 5;
         }
-        actor->timer++;
+        actor->timer.s++;
         break;
     case G5_TENT_ANCHOR_HOLD:
-        actor->timer = 0;
+        actor->timer.s = 0;
         break;
     case G5_TENT_ANCHOR_PULL_SHAKE:
-        if (actor->timer < G5_ANCHOR_PULL_DIP_END) {
-            actor->pos_x -= actor->timer;
+        if (actor->timer.s < G5_ANCHOR_PULL_DIP_END) {
+            actor->pos_x.w -= actor->timer.s;
         }
-        if ((u16)(actor->timer - G5_ANCHOR_SHAKE_START) < G5_ANCHOR_SHAKE_SPAN_U) {
-            actor->pos_x += (actor_rand_u8() & BIT_MASK_4) * (1 - ((actor->timer & 1) << 1));
-            actor->pos_y += (actor_rand_u8() & BIT_MASK_4) * (1 - ((actor->timer & 1) << 1));
-            actor->pos_z += (actor_rand_u8() & BIT_MASK_4) * (1 - ((actor->timer & 1) << 1));
+        if ((u16)(actor->timer.s - G5_ANCHOR_SHAKE_START) < G5_ANCHOR_SHAKE_SPAN_U) {
+            actor->pos_x.w += (actor_rand_u8() & BIT_MASK_4) * (1 - ((actor->timer.s & 1) << 1));
+            actor->pos_y.w += (actor_rand_u8() & BIT_MASK_4) * (1 - ((actor->timer.s & 1) << 1));
+            actor->pos_z.w += (actor_rand_u8() & BIT_MASK_4) * (1 - ((actor->timer.s & 1) << 1));
         }
-        if (actor->timer > G5_ANCHOR_PULL_RETURN_START) {
-            actor->pos_x += 5;
+        if (actor->timer.s > G5_ANCHOR_PULL_RETURN_START) {
+            actor->pos_x.w += 5;
         }
-        if (actor->timer == G5_ANCHOR_PULL_END) {
-            actor->routine.b.r2 = 7;
+        if (actor->timer.s == G5_ANCHOR_PULL_END) {
+            actor->routine.bytes.routine_2 = 7;
         }
-        actor->timer++;
+        actor->timer.s++;
         break;
     case G5_TENT_ANCHOR_PULL_DONE:
         break;
@@ -1036,13 +556,13 @@ void g5_tentacle_anchor_thrust(G5AnchorThrustActor *actor, s32 anim_a, s32 anim_
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_PL_NORMAL);
         p->scale_x -= G5_SCALE_STEP_SLOW;
         if (actor->tentacle_idx >= 2) {
-            actor->rot_y += G5_ROT_RETRACT_STEP;
+            actor->rot_y.s += G5_ROT_RETRACT_STEP;
         } else {
-            actor->rot_y -= G5_ROT_RETRACT_STEP;
+            actor->rot_y.s -= G5_ROT_RETRACT_STEP;
         }
         if (p->scale_x < FX_HALF) {
             p->scale_x = 0;
-            actor->routine.b.r2 = 9;
+            actor->routine.bytes.routine_2 = 9;
             sndmgr_queue_actor_sfx(0, actor);
         }
         break;
@@ -1057,16 +577,16 @@ void g5_tentacle_brace_think_noop(void) {
 
 void g5_tentacle_brace_slam(Re2Actor *actor, s32 anim_a, s32 anim_b) {
 
-    SVECTOR sv;
-    G5BraceSlamPart *parts;
+    Re2SVec sv;
+    Re2PartsWork *parts;
 
-    parts = F5_PTR_GET(actor->parts, G5BraceSlamPart);
+    parts = F5_PTR_GET(actor->parts, Re2PartsWork);
     switch (actor->routine.bytes.routine_2) {
     case G5_TENT_BRACE_INIT:
         actor->anim_state.s_word = 0;
-        actor->rot_x = ((G5SlamInitRotEntry *)k_g5_tentacle_slam_rot_tbl)[actor->target_partner].rot_x;
-        actor->rot_y.u = ((G5SlamInitRotEntry *)k_g5_tentacle_slam_rot_tbl)[actor->target_partner].rot_y;
-        actor->rot_z = ((G5SlamInitRotEntry *)k_g5_tentacle_slam_rot_tbl)[actor->target_partner].rot_z;
+        actor->rot_x = ((G5TentacleInitRotEntry *)k_g5_tentacle_slam_rot_tbl)[actor->target_partner].slam_rot_x;
+        actor->rot_y.u = ((G5TentacleInitRotEntry *)k_g5_tentacle_slam_rot_tbl)[actor->target_partner].slam_rot_y;
+        actor->rot_z = ((G5TentacleInitRotEntry *)k_g5_tentacle_slam_rot_tbl)[actor->target_partner].slam_rot_z;
         actor->turn_step = G5_ROT_SPEED_INIT;
         actor->action_timer = 2;
         actor->swing_mode = 0;
@@ -1101,14 +621,14 @@ void g5_tentacle_brace_slam(Re2Actor *actor, s32 anim_a, s32 anim_b) {
         if (actor->routine.bytes.routine_2 == 3) {
             actor->turn_step -= 4;
         }
-        g5_tentacle_update_chain_mtx(actor, F5_PTR_GET(actor->parts, G5BraceSlamPart));
-        parts = &F5_PTR_GET(actor->parts, G5BraceSlamPart)[3];
+        g5_tentacle_update_chain_mtx(actor, F5_PTR_GET(actor->parts, Re2PartsWork));
+        parts = &F5_PTR_GET(actor->parts, Re2PartsWork)[3];
         sv.vx = G5_TIP_REACH_DIST;
         sv.vy = 0;
         sv.vz = 0;
         gte_apply_matrix_sv_asm(parts->world_mtx, &sv, &sv);
-        sv.vy += parts->pos_y_lo;
-        sv.vz += parts->pos_z_lo;
+        sv.vy += ((G5Split32 *)&parts->world_y)->s.lo;
+        sv.vz += ((G5Split32 *)&parts->world_z)->s.lo;
         if (sv.vy > 0 && actor->swing_mode == 0) {
             actor->routine.bytes.routine_2 = 4;
         }
@@ -1135,9 +655,9 @@ void g5_tentacle_brace_slam(Re2Actor *actor, s32 anim_a, s32 anim_b) {
             actor->routine.bytes.routine_2 = 6;
             actor->anim_state.s_word = G5_ANIM_FLAGS_SMOOTH_63;
             actor->timer = 8;
-            actor->ai_flags = parts[3].pos_x_lo - parts[0].pos_x_lo;
+            actor->ai_flags = ((G5Split32 *)&parts[3].world_x)->u.lo - ((G5Split32 *)&parts[0].world_x)->u.lo;
             actor->ai_flags_2b8 = parts[0].scale_x;
-            actor->tactic_state = parts[0].pos_x_lo;
+            actor->tactic_state = ((G5Split32 *)&parts[0].world_x)->u.lo;
         }
         parts[0].rot_z += actor->turn_step;
         parts[1].rot_z -= actor->turn_step;
@@ -1147,14 +667,14 @@ void g5_tentacle_brace_slam(Re2Actor *actor, s32 anim_a, s32 anim_b) {
         if (actor->turn_step == 0) {
             actor->timer = 0;
         }
-        g5_tentacle_update_part_rot(actor, F5_PTR_GET(actor->parts, G5BraceSlamPart));
-        parts = F5_PTR_GET(actor->parts, G5BraceSlamPart);
+        g5_tentacle_update_part_rot(actor, F5_PTR_GET(actor->parts, Re2PartsWork));
+        parts = F5_PTR_GET(actor->parts, Re2PartsWork);
         if ((u32)(((actor->rot_z + parts[0].rot_z + parts[1].rot_z + parts[2].rot_z + parts[3].rot_z) & ANGLE_MASK) - G5_ANGLE_BACK_HALF_MIN) < G5_ANGLE_BACK_HALF_SPAN_U) {
             parts[0].rot_z -= actor->turn_step;
             parts[1].rot_z += actor->turn_step;
             parts[2].rot_z += actor->turn_step;
             parts[3].rot_z += actor->turn_step >> 1;
-            g5_tentacle_update_part_rot(actor, F5_PTR_GET(actor->parts, G5BraceSlamPart));
+            g5_tentacle_update_part_rot(actor, F5_PTR_GET(actor->parts, Re2PartsWork));
             actor->turn_step = 0;
             actor->swing_mode = 0;
         }
@@ -1168,7 +688,7 @@ void g5_tentacle_brace_slam(Re2Actor *actor, s32 anim_a, s32 anim_b) {
             parts[1].rot_z += actor->timer * 2;
             parts[2].rot_z += actor->timer * 2;
             parts[3].rot_z += actor->timer;
-            g5_tentacle_update_part_rot(actor, F5_PTR_GET(actor->parts, G5BraceSlamPart));
+            g5_tentacle_update_part_rot(actor, F5_PTR_GET(actor->parts, Re2PartsWork));
         }
         if ((u32)((u16)actor->timer - 8) < G5_BRACE_SHAKE_SPAN_U) {
             actor->pos_x.w += (actor_rand_u8() & BIT_MASK_4) * (1 - ((actor->timer & 1) * 2));
@@ -1180,7 +700,7 @@ void g5_tentacle_brace_slam(Re2Actor *actor, s32 anim_a, s32 anim_b) {
             parts[1].rot_z -= 4;
             parts[2].rot_z -= 4;
             parts[3].rot_z -= 2;
-            g5_tentacle_update_part_rot(actor, F5_PTR_GET(actor->parts, G5BraceSlamPart));
+            g5_tentacle_update_part_rot(actor, F5_PTR_GET(actor->parts, Re2PartsWork));
         }
         if (actor->timer == G5_BRACE_PULL_END) {
             actor->routine.bytes.routine_2 = 8;
@@ -1218,9 +738,9 @@ void g5_tentacle_sway_flick(Re2Actor *actor, s32 anim_a, s32 anim_b) {
             actor->anim_state.word = 0;
             actor->routine.bytes.routine_2 = 1;
             p->flags |= BE_FLAG_ALIVE;
-            actor->rot_x = ((G5SwayInitRotEntry *)k_g5_tentacle_slam_rot_tbl)[actor->target_partner].rot_x;
-            actor->rot_y.s = ((G5SwayInitRotEntry *)k_g5_tentacle_slam_rot_tbl)[actor->target_partner].rot_y;
-            actor->rot_z = ((G5SwayInitRotEntry *)k_g5_tentacle_slam_rot_tbl)[actor->target_partner].rot_z;
+            actor->rot_x = ((G5TentacleInitRotEntry *)k_g5_tentacle_slam_rot_tbl)[actor->target_partner].sway_rot_x;
+            actor->rot_y.s = ((G5TentacleInitRotEntry *)k_g5_tentacle_slam_rot_tbl)[actor->target_partner].sway_rot_y;
+            actor->rot_z = ((G5TentacleInitRotEntry *)k_g5_tentacle_slam_rot_tbl)[actor->target_partner].sway_rot_z;
             actor->action_timer = 0;
             sndmgr_queue_actor_sfx(0, actor);
         case G5_TENT_SWAY_GROW_A:
@@ -1269,14 +789,14 @@ void g5_tentacle_wall_pull_think_noop(void) {
 
 void g5_tentacle_wall_pull(G5TentacleActor *actor, s32 anim_a, s32 anim_b) {
 
-    G5WallPullVec3s tip_pos;
-    G5TentacleSegment *p = F5_PTR_GET(actor->parts, G5TentacleSegment);
+    Re2SVec tip_pos;
+    Re2PartsWork *p = F5_PTR_GET(actor->parts, Re2PartsWork);
     s32 val;
 
-    switch (actor->state.b.step) {
+    switch (actor->routine.bytes.routine_2) {
     case G5_TENT_WPULL_INIT: {
         s32 r;
-        actor->anim.word = 0;
+        actor->anim.s_word = 0;
         r = (actor_rand_u8() & 3) * 4;
         actor->rot_x.u = k_g5_tentacle_wall_pull_rot_tbl[actor->tentacle_idx + r].vx;
         actor->rot_y.u = k_g5_tentacle_wall_pull_rot_tbl[actor->tentacle_idx + r].vy;
@@ -1284,60 +804,60 @@ void g5_tentacle_wall_pull(G5TentacleActor *actor, s32 anim_a, s32 anim_b) {
         actor->rot_speed.u = G5_ROT_SPEED_INIT;
         actor->phase_cnt.s = 0;
         actor->timer.u = 0;
-        actor->active_flag = 0;
-        actor->state.b.step = 1;
-        p->scale_x.u = 0;
+        actor->active_flag.s = 0;
+        actor->routine.bytes.routine_2 = 1;
+        p->scale_x = 0;
         p->flags |= BE_FLAG_ALIVE;
         sndmgr_queue_actor_sfx(0, actor);
-        ((G5TentacleAttackActorView2 *)F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, u8))->tentacle_mask &= ~(1 << (actor->tentacle_idx + 4));
+        F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, G5TentacleActor)->tentacle_mask &= ~(1 << (actor->tentacle_idx + 4));
     }
     case G5_TENT_WPULL_GROW:
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_SLOW);
-        p->scale_x.u += actor->timer.u;
+        p->scale_x += actor->timer.u;
         actor->timer.u += 8;
-        if (p->scale_x.s >= G5_SCALE_SWING_MIN) {
-            actor->state.b.step = 2;
-            actor->anim.word = G5_ANIM_BRACE_SWING;
+        if (p->scale_x >= G5_SCALE_SWING_MIN) {
+            actor->routine.bytes.routine_2 = 2;
+            actor->anim.s_word = G5_ANIM_BRACE_SWING;
         }
         actor->rot_z.u -= actor->rot_speed.u;
         actor->rot_speed.u -= 4;
         break;
     case G5_TENT_WPULL_EXTEND:
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_MED);
-        p->scale_x.u += actor->timer.u;
+        p->scale_x += actor->timer.u;
         actor->timer.u += G5_EXTEND_ACCEL;
-        if (p->scale_x.s >= G5_SCALE_FULL_OVER) {
-            p->scale_x.u = FX_ONE;
-            actor->state.b.step = 3;
+        if (p->scale_x >= G5_SCALE_FULL_OVER) {
+            p->scale_x = FX_ONE;
+            actor->routine.bytes.routine_2 = 3;
             sndmgr_queue_actor_sfx(G5_SFX_SWING_WHOOSH, actor);
         }
     case G5_TENT_WPULL_SWING:
         actor->rot_z.u -= actor->rot_speed.u;
-        if (actor->state.b.step == 3) {
+        if (actor->routine.bytes.routine_2 == 3) {
             actor->rot_speed.u -= 4;
         }
-        g5_tentacle_update_chain_mtx(actor, F5_PTR_GET(actor->parts, G5TentacleSegment));
+        g5_tentacle_update_chain_mtx(actor, F5_PTR_GET(actor->parts, Re2PartsWork));
         {
-            G5TentacleSegment *base = F5_PTR_GET(actor->parts, G5TentacleSegment);
+            Re2PartsWork *base = F5_PTR_GET(actor->parts, Re2PartsWork);
             p = &base[3];
             tip_pos.vx = G5_TIP_REACH_DIST;
             tip_pos.vy = 0;
             tip_pos.vz = 0;
-            gte_apply_matrix_sv_asm(base[3].mtx, &tip_pos, &tip_pos);
+            gte_apply_matrix_sv_asm(base[3].world_mtx, &tip_pos, &tip_pos);
         }
-        tip_pos.vy += p->pos_y.u.lo;
-        tip_pos.vz += p->pos_z.u.lo;
+        tip_pos.vy += ((G5Split32 *)&p->world_y)->u.lo;
+        tip_pos.vz += ((G5Split32 *)&p->world_z)->u.lo;
         if (tip_pos.vy > 0 && actor->phase_cnt.s == 0) {
-            actor->state.b.step = 4;
+            actor->routine.bytes.routine_2 = 4;
         }
         if (tip_pos.vy < -G5_ARENA_CEIL_Y && actor->phase_cnt.s == 0) {
-            actor->state.b.step = 4;
+            actor->routine.bytes.routine_2 = 4;
         }
         if (tip_pos.vz < -G5_ARENA_MIN_Z && actor->phase_cnt.s == 0) {
-            actor->state.b.step = 4;
+            actor->routine.bytes.routine_2 = 4;
         }
         if (tip_pos.vz >= -G5_ARENA_MAX_Z && actor->phase_cnt.s == 0) {
-            actor->state.b.step = 4;
+            actor->routine.bytes.routine_2 = 4;
         }
         if ((actor->hit_bits & 2) && ((Re2GameState *)g_game_state)->player_invuln_flg == 0) {
             s32 side;
@@ -1355,36 +875,36 @@ void g5_tentacle_wall_pull(G5TentacleActor *actor, s32 anim_a, s32 anim_b) {
     case G5_TENT_WPULL_IMPACT_INIT:
         actor->rot_speed.u = G5_ROT_SPEED_INIT;
         actor->timer.u = G5_IMPACT_SETTLE_TIME;
-        actor->state.b.step = 5;
+        actor->routine.bytes.routine_2 = 5;
         actor->phase_cnt.s = 1;
         sndmgr_queue_actor_sfx(2, actor);
-        actor->shake_timer = 7;
-        actor->shake_dir = 1;
+        actor->shake_timer.s = 7;
+        actor->shake_dir.s = 1;
     case G5_TENT_WPULL_IMPACT_SETTLE:
         actor->timer.u -= 1;
         if (actor->timer.s == -1) {
-            actor->state.b.step = 6;
-            actor->anim.word = G5_ANIM_FLAGS_SMOOTH_63;
+            actor->routine.bytes.routine_2 = 6;
+            actor->anim.s_word = G5_ANIM_FLAGS_SMOOTH_63;
             actor->timer.u = 8;
             actor->anchor_x = actor->pos_x.u.lo + G5_WALL_ANCHOR_SPAN;
-            actor->saved_scale.u = p->scale_x.u;
+            actor->saved_scale.u = p->scale_x;
         }
-        p[0].rot_z.u += actor->rot_speed.u;
-        p[1].rot_z.u -= actor->rot_speed.u;
-        p[2].rot_z.u -= actor->rot_speed.u;
-        p[3].rot_z.u -= actor->rot_speed.s >> 1;
+        p[0].rot_z += actor->rot_speed.u;
+        p[1].rot_z -= actor->rot_speed.u;
+        p[2].rot_z -= actor->rot_speed.u;
+        p[3].rot_z -= actor->rot_speed.s >> 1;
         actor->rot_speed.u -= actor->phase_cnt.s * 2;
         if (actor->rot_speed.s == 0) {
             actor->timer.u = 0;
         }
-        g5_tentacle_update_part_rot(actor, F5_PTR_GET(actor->parts, G5TentacleSegment));
-        p = F5_PTR_GET(actor->parts, G5TentacleSegment);
-        if ((u32)(((actor->rot_z.s + p[0].rot_z.s + p[1].rot_z.s + p[2].rot_z.s + p[3].rot_z.s) & ANGLE_MASK) - G5_ANGLE_BACK_HALF_MIN) < G5_ANGLE_BACK_HALF_SPAN_U) {
-            p[0].rot_z.s -= actor->rot_speed.u;
-            p[1].rot_z.s += actor->rot_speed.u;
-            p[2].rot_z.s += actor->rot_speed.u;
-            p[3].rot_z.s += actor->rot_speed.s >> 1;
-            g5_tentacle_update_part_rot(actor, F5_PTR_GET(actor->parts, G5TentacleSegment));
+        g5_tentacle_update_part_rot(actor, F5_PTR_GET(actor->parts, Re2PartsWork));
+        p = F5_PTR_GET(actor->parts, Re2PartsWork);
+        if ((u32)(((actor->rot_z.s + p[0].rot_z + p[1].rot_z + p[2].rot_z + p[3].rot_z) & ANGLE_MASK) - G5_ANGLE_BACK_HALF_MIN) < G5_ANGLE_BACK_HALF_SPAN_U) {
+            p[0].rot_z -= actor->rot_speed.u;
+            p[1].rot_z += actor->rot_speed.u;
+            p[2].rot_z += actor->rot_speed.u;
+            p[3].rot_z += actor->rot_speed.s >> 1;
+            g5_tentacle_update_part_rot(actor, F5_PTR_GET(actor->parts, Re2PartsWork));
             actor->rot_speed.u = 0;
             actor->phase_cnt.s = 0;
         }
@@ -1394,49 +914,49 @@ void g5_tentacle_wall_pull(G5TentacleActor *actor, s32 anim_a, s32 anim_b) {
         p[0].flags = (p[0].flags & ~G5_PART_FLAG_DETACH) | G5_PART_FLAG_ANCHORED;
         p[1].flags &= ~G5_PART_FLAG_CHAIN_LINK;
         val = actor->anchor_x - actor->pos_x.w;
-        p->scale_x.u = (((val << 8) / G5_WALL_ANCHOR_SPAN) * actor->saved_scale.s) >> 8;
+        p->scale_x = (((val << 8) / G5_WALL_ANCHOR_SPAN) * actor->saved_scale.s) >> 8;
         actor->timer.u = 0;
         break;
     case G5_TENT_WPULL_PULL_SHAKE:
         if (actor->timer.s < G5_PULL_BEND_FRAMES) {
-            p[0].rot_z.u -= actor->timer.s * 2;
-            p[1].rot_z.u += actor->timer.s * 2;
-            p[2].rot_z.u += actor->timer.s * 2;
-            p[3].rot_z.u += actor->timer.u;
-            g5_tentacle_update_part_rot(actor, F5_PTR_GET(actor->parts, G5TentacleSegment));
+            p[0].rot_z -= actor->timer.s * 2;
+            p[1].rot_z += actor->timer.s * 2;
+            p[2].rot_z += actor->timer.s * 2;
+            p[3].rot_z += actor->timer.u;
+            g5_tentacle_update_part_rot(actor, F5_PTR_GET(actor->parts, Re2PartsWork));
         }
         if ((u32)(actor->timer.u - 6) < G5_WPULL_SHAKE_SPAN_U) {
             actor->pos_x.w += (s32)(actor_rand_u8() & BIT_MASK_4) * (1 - ((actor->timer.u & 1) * 2));
-            actor->pos_y += (s32)(actor_rand_u8() & BIT_MASK_4) * (1 - ((actor->timer.u & 1) * 2));
-            actor->pos_z += (s32)(actor_rand_u8() & BIT_MASK_4) * (1 - ((actor->timer.u & 1) * 2));
+            actor->pos_y.w += (s32)(actor_rand_u8() & BIT_MASK_4) * (1 - ((actor->timer.u & 1) * 2));
+            actor->pos_z.w += (s32)(actor_rand_u8() & BIT_MASK_4) * (1 - ((actor->timer.u & 1) * 2));
         }
         if (actor->timer.s >= G5_WPULL_UNBEND_START) {
-            p[0].rot_z.u += 4;
-            p[1].rot_z.u -= 4;
-            p[2].rot_z.u -= 4;
-            p[3].rot_z.u -= 2;
-            g5_tentacle_update_part_rot(actor, F5_PTR_GET(actor->parts, G5TentacleSegment));
+            p[0].rot_z += 4;
+            p[1].rot_z -= 4;
+            p[2].rot_z -= 4;
+            p[3].rot_z -= 2;
+            g5_tentacle_update_part_rot(actor, F5_PTR_GET(actor->parts, Re2PartsWork));
         }
         if (actor->timer.s == G5_WPULL_PULL_END) {
-            actor->state.b.step = 8;
+            actor->routine.bytes.routine_2 = 8;
         }
         val = actor->anchor_x - actor->pos_x.w;
-        p->scale_x.u = (((val << 8) / G5_WALL_ANCHOR_SPAN) * actor->saved_scale.s) >> 8;
+        p->scale_x = (((val << 8) / G5_WALL_ANCHOR_SPAN) * actor->saved_scale.s) >> 8;
         actor->timer.u += 1;
     case G5_TENT_WPULL_PULL_STRETCH:
         actor->phase_cnt.s = 0;
-        actor->anim.word = G5_ANIM_FLAGS_SMOOTH_63;
+        actor->anim.s_word = G5_ANIM_FLAGS_SMOOTH_63;
         val = actor->anchor_x - actor->pos_x.w;
-        p->scale_x.u = (((val << 8) / G5_WALL_ANCHOR_SPAN) * actor->saved_scale.s) >> 8;
+        p->scale_x = (((val << 8) / G5_WALL_ANCHOR_SPAN) * actor->saved_scale.s) >> 8;
         break;
     case G5_TENT_WPULL_RELEASE:
         actor->rot_z.u -= 1;
-        p->scale_x.u += G5_SCALE_STEP_MED;
-        if (actor->saved_scale.s < p->scale_x.s) {
-            p->scale_x.u = actor->saved_scale.u;
+        p->scale_x += G5_SCALE_STEP_MED;
+        if (actor->saved_scale.s < p->scale_x) {
+            p->scale_x = actor->saved_scale.u;
             p[0].flags = (p[0].flags | G5_PART_FLAG_DETACH) & ~G5_PART_FLAG_ANCHORED;
             p[1].flags |= G5_PART_FLAG_CHAIN_LINK;
-            actor->state.b.step = G5_TENT_WPULL_RETRACT;
+            actor->routine.bytes.routine_2 = G5_TENT_WPULL_RETRACT;
             actor->hit_bits &= ~1;
             sndmgr_queue_actor_sfx(0, actor);
         }
@@ -1444,12 +964,12 @@ void g5_tentacle_wall_pull(G5TentacleActor *actor, s32 anim_a, s32 anim_b) {
         break;
     case G5_TENT_WPULL_RETRACT:
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_SLOW);
-        p->scale_x.u -= actor->timer.u;
+        p->scale_x -= actor->timer.u;
         actor->timer.u += 1;
         actor->rot_z.u -= 1;
-        if (p->scale_x.s < 0) {
-            p->scale_x.u = 0;
-            actor->state.word = RE2_RTN_MOVE_0;
+        if (p->scale_x < 0) {
+            p->scale_x = 0;
+            actor->routine.s_word = RE2_RTN_MOVE_0;
         }
         break;
     }
@@ -1459,45 +979,45 @@ void g5_tentacle_sweep_think_noop(void) {
 
 }
 
-void g5_tentacle_low_sweep(G5LowSweepActor *actor, s32 anim_a, s32 anim_b) {
+void g5_tentacle_low_sweep(G5TentacleActor *actor, s32 anim_a, s32 anim_b) {
 
     Re2PartsWork *s1 = F5_PTR_GET(actor->parts, Re2PartsWork);
 
-    switch (actor->state.bytes.step) {
+    switch (actor->routine.bytes.routine_2) {
     case G5_TENT_SWEEP_INIT:
         s1 = F5_PTR_GET(actor->parts, Re2PartsWork);
-        actor->anim_cmd = 0;
-        actor->state.bytes.step = 1;
+        actor->anim.s_word = 0;
+        actor->routine.bytes.routine_2 = 1;
         s1->flags |= BE_FLAG_ALIVE;
-        actor->rot_z = G5_ROT_SPEED_INIT;
-        actor->rot_y = 0;
-        actor->rot_x = k_g5_tentacle_lash_pitch_tbl[actor->tentacle_idx] - ANGLE_90;
-        F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, G5LowSweepActor)->tentacle_mask |= (1 << (actor->tentacle_idx + 4));
+        actor->rot_z.u = G5_ROT_SPEED_INIT;
+        actor->rot_y.s = 0;
+        actor->rot_x.s = k_g5_tentacle_lash_pitch_tbl[actor->tentacle_idx] - ANGLE_90;
+        F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, G5TentacleActor)->tentacle_mask |= (1 << (actor->tentacle_idx + 4));
     case G5_TENT_SWEEP_GROW:
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_SLOW);
         s1->scale_x += G5_SCALE_STEP_SLOW;
         if (s1->scale_x > FX_ONE) {
-            actor->state.bytes.step = 2;
-            actor->anim_cmd = G5_ANIM_LOW_SWEEP;
+            actor->routine.bytes.routine_2 = 2;
+            actor->anim.s_word = G5_ANIM_LOW_SWEEP;
             s1->scale_x = FX_ONE;
         }
         break;
     case G5_TENT_SWEEP_STRIKE:
-        actor->state.bytes.step += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_MED);
-        actor->rot_z += 8;
+        actor->routine.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_MED);
+        actor->rot_z.u += 8;
         break;
     case G5_TENT_SWEEP_RETRACT_INIT:
-        actor->state.bytes.step = 4;
-        actor->anim_cmd = G5_ANIM_FLAGS_SMOOTH_63;
+        actor->routine.bytes.routine_2 = 4;
+        actor->anim.s_word = G5_ANIM_FLAGS_SMOOTH_63;
     case G5_TENT_SWEEP_RETRACT:
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_SLOW);
         s1->scale_x -= G5_SCALE_STEP_MED;
         if (s1->scale_x < 0) {
             s1->scale_x = 0;
-            actor->state.word = RE2_RTN_MOVE_0;
-            F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, G5LowSweepActor)->tentacle_mask &= ~(1 << (actor->tentacle_idx + 4));
+            actor->routine.s_word = RE2_RTN_MOVE_0;
+            F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, G5TentacleActor)->tentacle_mask &= ~(1 << (actor->tentacle_idx + 4));
         }
-        actor->rot_z -= 4;
+        actor->rot_z.u -= 4;
         break;
     }
 }
@@ -1508,19 +1028,19 @@ void g5_tentacle_smash_think_noop(void) {
 
 void g5_tentacle_track_smash(G5TentacleActor *actor, s32 anim_a, s32 anim_b) {
 
-    G5TentacleSegment *p = F5_PTR_GET(actor->parts, G5TentacleSegment);
-    switch (actor->state.b.step) {
+    Re2PartsWork *p = F5_PTR_GET(actor->parts, Re2PartsWork);
+    switch (actor->routine.bytes.routine_2) {
     case G5_TENT_SMASH_INIT:
-        p = F5_PTR_GET(actor->parts, G5TentacleSegment);
-        actor->anim.word = 0;
-        actor->state.b.step = 1;
+        p = F5_PTR_GET(actor->parts, Re2PartsWork);
+        actor->anim.s_word = 0;
+        actor->routine.bytes.routine_2 = 1;
         p->flags |= BE_FLAG_ALIVE;
         actor->rot_z.u = k_g5_tentacle_smash_param_tbl[actor->tentacle_idx].init_rot_z;
         actor_turn_toward_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, G5_SMASH_TURN_SPEED);
         actor->rot_x.s = 0;
         {
             s32 bit = actor->tentacle_idx + 4;
-            G5TentacleAttackActorView2 *q = (G5TentacleAttackActorView2 *)F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, u8);
+            G5TentacleActor *q = F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, G5TentacleActor);
             q->tentacle_mask |= 1 << bit;
             sndmgr_queue_actor_sfx(0, actor);
         }
@@ -1528,30 +1048,30 @@ void g5_tentacle_track_smash(G5TentacleActor *actor, s32 anim_a, s32 anim_b) {
     case G5_TENT_SMASH_TRACK_GROW:
         actor_turn_toward_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, G5_SMASH_TURN_SPEED);
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_SLOW);
-        p->scale_x.s += G5_SCALE_STEP_SLOW;
-        if (p->scale_x.s >= G5_SCALE_SMASH_WINDUP) {
-            actor->state.b.step = 2;
-            actor->anim.word = (k_g5_tentacle_smash_param_tbl[actor->tentacle_idx].anim_id << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_31;
+        p->scale_x += G5_SCALE_STEP_SLOW;
+        if (p->scale_x >= G5_SCALE_SMASH_WINDUP) {
+            actor->routine.bytes.routine_2 = 2;
+            actor->anim.s_word = (k_g5_tentacle_smash_param_tbl[actor->tentacle_idx].anim_id << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_31;
             actor->rot_speed.u = 0;
         }
         actor->rot_z.u -= 8;
         break;
     case G5_TENT_SMASH_WINDUP:
-        p->scale_x.s += G5_SCALE_STEP_SLOW;
-        if (p->scale_x.s >= G5_SCALE_FULL_OVER) {
-            actor->state.b.step = 3;
-            p->scale_x.u = FX_ONE;
+        p->scale_x += G5_SCALE_STEP_SLOW;
+        if (p->scale_x >= G5_SCALE_FULL_OVER) {
+            actor->routine.bytes.routine_2 = 3;
+            p->scale_x = FX_ONE;
         }
         actor->hit_flag = 0;
     case G5_TENT_SMASH_STRIKE:
-        if (actor->anim.b.frame >= G5_SMASH_DROP_START_FRAME) {
+        if (actor->anim.bytes.routine_1 >= G5_SMASH_DROP_START_FRAME) {
             actor->rot_z.s += actor->rot_speed.s;
             actor->rot_speed.s += 8;
             if (actor->rot_z.s > 0) {
                 actor->rot_z.s = 0;
             }
         }
-        if ((u32)(actor->anim.b.frame - G5_SMASH_HIT_START_FRAME) < 7U && (actor->hit_bits & 4)) {
+        if ((u32)(actor->anim.bytes.routine_1 - G5_SMASH_HIT_START_FRAME) < 7U && (actor->hit_bits & 4)) {
             if (((Re2GameState *)g_game_state)->player_invuln_flg == 0) {
                 pl_apply_damage(G5_DMG_TENTACLE_HIT, 1);
                 F5_PTR_SET(((Re2GameState *)g_game_state)->grabber_work, void, actor);
@@ -1577,18 +1097,18 @@ void g5_tentacle_track_smash(G5TentacleActor *actor, s32 anim_a, s32 anim_b) {
                 pad_rumble_add_large(G5_RUMBLE_SMASH_DUR, G5_RUMBLE_HEAVY_POWER, 0);
             }
         }
-        actor->state.b.step += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_MED);
+        actor->routine.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_MED);
         break;
     case G5_TENT_SMASH_RETRACT_INIT:
-        actor->state.b.step = 5;
-        actor->anim.word = G5_ANIM_FLAGS_SMOOTH_63;
+        actor->routine.bytes.routine_2 = 5;
+        actor->anim.s_word = G5_ANIM_FLAGS_SMOOTH_63;
     case G5_TENT_SMASH_RETRACT:
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_SLOW);
-        p->scale_x.s -= G5_SCALE_STEP_MED;
-        if (p->scale_x.s < 0) {
-            p->scale_x.u = 0;
-            actor->state.word = RE2_RTN_MOVE_0;
-            ((G5TentacleAttackActorView2 *)F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, u8))->tentacle_mask &= ~(1 << (actor->tentacle_idx + 4));
+        p->scale_x -= G5_SCALE_STEP_MED;
+        if (p->scale_x < 0) {
+            p->scale_x = 0;
+            actor->routine.s_word = RE2_RTN_MOVE_0;
+            F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, G5TentacleActor)->tentacle_mask &= ~(1 << (actor->tentacle_idx + 4));
             actor->flags &= ~G5_ACTOR_FLAG_SMASHING;
         }
         break;
@@ -1601,98 +1121,98 @@ void g5_tentacle_death_think_noop(void) {
 
 void g5_tentacle_death_thrash(G5TentacleActor *actor, s32 anim_a, s32 anim_b) {
 
-    G5DeathThrashVec3s sv;
-    G5TentacleSegment *p;
+    Re2SVec sv;
+    Re2PartsWork *p;
 
-    p = F5_PTR_GET(actor->parts, G5TentacleSegment);
-    switch (actor->state.b.step) {
+    p = F5_PTR_GET(actor->parts, Re2PartsWork);
+    switch (actor->routine.bytes.routine_2) {
     case G5_TENT_DEATH_INIT:
-        p = F5_PTR_GET(actor->parts, G5TentacleSegment);
-        actor->anim.word = 0;
-        actor->state.b.step = 1;
+        p = F5_PTR_GET(actor->parts, Re2PartsWork);
+        actor->anim.s_word = 0;
+        actor->routine.bytes.routine_2 = 1;
         p->flags |= BE_FLAG_ALIVE;
         actor->rot_z.s = 0;
         actor->rot_y.s = 0;
         actor->rot_x.s = 0;
-        ((G5TentacleAttackActorView2 *)F5_PTR_GET(((G5TentacleAttackGameState *)g_game_state)->enemy_slots[2], u32))->tentacle_mask |= 1 << (actor->tentacle_idx + 4);
+        F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[2], G5TentacleActor)->tentacle_mask |= 1 << (actor->tentacle_idx + 4);
         actor->flags |= BE_FLAG_VISIBLE;
-        *F5_PTR_GET(((G5TentacleAttackGameState *)g_game_state)->enemy_slots[actor->tentacle_idx + 7], u32) |= BE_FLAG_VISIBLE;
+        *F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[actor->tentacle_idx + 7], u32) |= BE_FLAG_VISIBLE;
         /* fallthrough */
     case G5_TENT_DEATH_GROW_A:
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_SLOW);
-        p->scale_x.s += G5_SCALE_GROW_FAST;
-        if (p->scale_x.s > FX_HALF) {
-            actor->state.b.step = 2;
-            actor->anim.word = (((actor_rand_u8() & 3) + G5_ANIM_ID_DEATH_THRASH_BASE) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_31;
+        p->scale_x += G5_SCALE_GROW_FAST;
+        if (p->scale_x > FX_HALF) {
+            actor->routine.bytes.routine_2 = 2;
+            actor->anim.s_word = (((actor_rand_u8() & 3) + G5_ANIM_ID_DEATH_THRASH_BASE) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_31;
         }
-        if (!(actor->anim.b.frame & 1)) {
+        if (!(actor->anim.bytes.routine_1 & 1)) {
             sv.vx = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
             sv.vy = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
             sv.vz = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
-            esp_spawn_basic((((actor_rand_u8() & 1) + G5_ESP_VARIANT_LARGE) << 16) | (((actor_rand_u8() & BYTE_MASK) * 8) + G5_ESP_BLOOD_BURST_BASE), actor->rot_y.s, p[0].mtx, &sv);
+            esp_spawn_basic((((actor_rand_u8() & 1) + G5_ESP_VARIANT_LARGE) << 16) | (((actor_rand_u8() & BYTE_MASK) * 8) + G5_ESP_BLOOD_BURST_BASE), actor->rot_y.s, p[0].world_mtx, &sv);
         }
         break;
     case G5_TENT_DEATH_GROW_B:
-        actor->state.b.step += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_MED);
-        p->scale_x.s += G5_SCALE_GROW_FAST;
-        if (p->scale_x.s > FX_ONE) {
-            actor->state.b.step = 3;
-            actor->anim.word = (((actor_rand_u8() & 1) + G5_ANIM_ID_DEATH_THRASH_BASE) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_31;
-            actor->active_flag = 1;
+        actor->routine.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_MED);
+        p->scale_x += G5_SCALE_GROW_FAST;
+        if (p->scale_x > FX_ONE) {
+            actor->routine.bytes.routine_2 = 3;
+            actor->anim.s_word = (((actor_rand_u8() & 1) + G5_ANIM_ID_DEATH_THRASH_BASE) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_31;
+            actor->active_flag.s = 1;
             actor->timer.s = (actor_rand_u8() & BIT_MASK_5) + G5_DEATH_THRASH_BASE_TIME;
             actor->rot_speed.s = 0;
             actor->phase_cnt.u = 3;
         }
-        if (!(actor->anim.b.frame & 3)) {
+        if (!(actor->anim.bytes.routine_1 & 3)) {
             sv.vx = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
             sv.vy = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
             sv.vz = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
-            esp_spawn_basic((((actor_rand_u8() & 1) + G5_ESP_VARIANT_LARGE) << 16) | (((actor_rand_u8() & BYTE_MASK) * 8) + G5_ESP_BLOOD_SPRAY_BASE), actor->rot_y.s, p[0].mtx, &sv);
+            esp_spawn_basic((((actor_rand_u8() & 1) + G5_ESP_VARIANT_LARGE) << 16) | (((actor_rand_u8() & BYTE_MASK) * 8) + G5_ESP_BLOOD_SPRAY_BASE), actor->rot_y.s, p[0].world_mtx, &sv);
         }
         break;
     case G5_TENT_DEATH_THRASH:
         if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_MED) != 0) {
-            actor->anim.word = (((actor_rand_u8() & 1) + G5_ANIM_ID_DEATH_THRASH_BASE) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_31;
+            actor->anim.s_word = (((actor_rand_u8() & 1) + G5_ANIM_ID_DEATH_THRASH_BASE) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_31;
         }
         if (--actor->timer.s == -1) {
-            actor->state.b.step = 4;
-            actor->anim.word = (((actor_rand_u8() & 1) + G5_ANIM_ID_DEATH_WRITHE_BASE) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_63;
+            actor->routine.bytes.routine_2 = 4;
+            actor->anim.s_word = (((actor_rand_u8() & 1) + G5_ANIM_ID_DEATH_WRITHE_BASE) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_63;
             actor->phase_cnt.u = 3;
         }
-        if (!(actor->anim.b.frame & 7)) {
+        if (!(actor->anim.bytes.routine_1 & 7)) {
             sv.vx = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
             sv.vy = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
             sv.vz = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
-            esp_spawn_basic(((actor_rand_u8() & 1) << 16) | (((actor_rand_u8() & BYTE_MASK) * 8) + G5_ESP_BLOOD_SPRAY_BASE), actor->rot_y.s, p[0].mtx, &sv);
+            esp_spawn_basic(((actor_rand_u8() & 1) << 16) | (((actor_rand_u8() & BYTE_MASK) * 8) + G5_ESP_BLOOD_SPRAY_BASE), actor->rot_y.s, p[0].world_mtx, &sv);
         }
         break;
     case G5_TENT_DEATH_DROP_BOUNCE:
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_SLOW);
-        actor->pos_y += actor->timer.s;
+        actor->pos_y.w += actor->timer.s;
         actor->timer.s += 2;
         if (actor->timer.s > G5_DROP_ACCEL_THRESHOLD) {
             actor->timer.s += G5_DROP_FAST_GRAVITY;
         } else {
-            if (!(actor->anim.b.frame & 1)) {
-                esp_spawn_basic(((actor_rand_u8() & 1) << 16) | (((actor_rand_u8() & BYTE_MASK) * 8) + G5_ESP_BLOOD_SPRAY_BASE), actor->rot_y.s, p[0].mtx, NULL);
+            if (!(actor->anim.bytes.routine_1 & 1)) {
+                esp_spawn_basic(((actor_rand_u8() & 1) << 16) | (((actor_rand_u8() & BYTE_MASK) * 8) + G5_ESP_BLOOD_SPRAY_BASE), actor->rot_y.s, p[0].world_mtx, NULL);
             }
-            if (!(actor->anim.b.frame & 7)) {
+            if (!(actor->anim.bytes.routine_1 & 7)) {
                 sv.vx = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
                 sv.vy = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
                 sv.vz = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
-                esp_spawn_basic((((actor_rand_u8() & 1) + G5_ESP_VARIANT_LARGE) << 16) | (((actor_rand_u8() & BYTE_MASK) * 8) + G5_ESP_BLOOD_SPRAY_BASE), actor->rot_y.s, p[0].mtx, &sv);
+                esp_spawn_basic((((actor_rand_u8() & 1) + G5_ESP_VARIANT_LARGE) << 16) | (((actor_rand_u8() & BYTE_MASK) * 8) + G5_ESP_BLOOD_SPRAY_BASE), actor->rot_y.s, p[0].world_mtx, &sv);
             }
         }
-        if (actor->pos_y >= -G5_DEATH_FLOOR_MARGIN) {
-            actor->pos_y -= actor->timer.s;
+        if (actor->pos_y.w >= -G5_DEATH_FLOOR_MARGIN) {
+            actor->pos_y.w -= actor->timer.s;
             actor->timer.s = (s16)(actor->timer.s * -1) >> 4;
             if (--actor->phase_cnt.s == -1) {
-                actor->state.b.step = 5;
+                actor->routine.bytes.routine_2 = 5;
                 actor->timer.s = G5_DEATH_WRITHE_TIME;
             }
-            esp_spawn_basic(((actor_rand_u8() & 1) << 16) | (((actor_rand_u8() & BYTE_MASK) * 8) + G5_ESP_BLOOD_SPRAY_BASE), actor->rot_y.s, p[0].mtx, NULL);
-            esp_spawn_basic(((actor_rand_u8() & 1) << 16) | (((actor_rand_u8() & BYTE_MASK) * 8) + G5_ESP_BLOOD_SPRAY_BASE), actor->rot_y.s, p[1].mtx, NULL);
-            esp_spawn_basic(((actor_rand_u8() & 1) << 16) | (((actor_rand_u8() & BYTE_MASK) * 8) + G5_ESP_BLOOD_SPRAY_BASE), actor->rot_y.s, p[2].mtx, NULL);
+            esp_spawn_basic(((actor_rand_u8() & 1) << 16) | (((actor_rand_u8() & BYTE_MASK) * 8) + G5_ESP_BLOOD_SPRAY_BASE), actor->rot_y.s, p[0].world_mtx, NULL);
+            esp_spawn_basic(((actor_rand_u8() & 1) << 16) | (((actor_rand_u8() & BYTE_MASK) * 8) + G5_ESP_BLOOD_SPRAY_BASE), actor->rot_y.s, p[1].world_mtx, NULL);
+            esp_spawn_basic(((actor_rand_u8() & 1) << 16) | (((actor_rand_u8() & BYTE_MASK) * 8) + G5_ESP_BLOOD_SPRAY_BASE), actor->rot_y.s, p[2].world_mtx, NULL);
             sndmgr_queue_actor_sfx(1, actor);
             pad_rumble_add_small(3, 0);
             pad_rumble_add_large(G5_RUMBLE_SMASH_DUR, G5_RUMBLE_HEAVY_POWER, 0);
@@ -1700,27 +1220,27 @@ void g5_tentacle_death_thrash(G5TentacleActor *actor, s32 anim_a, s32 anim_b) {
         break;
     case G5_TENT_DEATH_WRITHE:
         if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_SLOW) != 0) {
-            actor->anim.word = (((actor_rand_u8() & 1) + G5_ANIM_ID_DEATH_WRITHE_BASE) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_63;
+            actor->anim.s_word = (((actor_rand_u8() & 1) + G5_ANIM_ID_DEATH_WRITHE_BASE) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_63;
         }
         if (--actor->timer.s == -1) {
             s32 r = (s32)(actor_rand_u8() & BYTE_MASK) + (s32)(actor_rand_u8() & BYTE_MASK);
-            actor->state.b.step = 6;
-            actor->anim.word = (((r % 3) + 9) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_127;
+            actor->routine.bytes.routine_2 = 6;
+            actor->anim.s_word = (((r % 3) + 9) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_127;
         }
         if (!(actor->timer.u & 3)) {
             p->tint_color -= G5_TINT_RGB_STEP;
-            p->rgba_color = camutil_bswap32(p->tint_color) | BYTE_MASK;
+            p->prim_ptr = camutil_bswap32(p->tint_color) | BYTE_MASK;
         }
-        if (!(actor->anim.b.frame & 1)) {
+        if (!(actor->anim.bytes.routine_1 & 1)) {
             sv.vx = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
             sv.vy = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
             sv.vz = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
-            esp_spawn_basic(((actor_rand_u8() & 1) << 16) | (((actor_rand_u8() & BYTE_MASK) * 8) + G5_ESP_BLOOD_SPRAY_BASE), actor->rot_y.s, p[0].mtx, &sv);
+            esp_spawn_basic(((actor_rand_u8() & 1) << 16) | (((actor_rand_u8() & BYTE_MASK) * 8) + G5_ESP_BLOOD_SPRAY_BASE), actor->rot_y.s, p[0].world_mtx, &sv);
         }
         break;
     case G5_TENT_DEATH_SHRIVEL:
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_VERY_SLOW);
-        p->scale_x.s -= 6;
+        p->scale_x -= 6;
         p->scale_y -= G5_SCALE_SHRIVEL_Y;
         p->scale_z += G5_SCALE_SHRIVEL_Z;
         if ((p->tint_color & BYTE_MASK) != G5_TINT_BLUE_MIN) {
@@ -1732,9 +1252,9 @@ void g5_tentacle_death_thrash(G5TentacleActor *actor, s32 anim_a, s32 anim_b) {
         if ((p->tint_color & G5_TINT_RED_MASK) != G5_TINT_RED_MIN) {
             p->tint_color -= G5_TINT_RED_STEP;
         }
-        p->rgba_color = camutil_bswap32(p->tint_color) | BYTE_MASK;
-        if (actor->anim.b.blend == G5_ANIM_SHRIVEL_END_BLEND) {
-            actor->state.b.step = 7;
+        p->prim_ptr = camutil_bswap32(p->tint_color) | BYTE_MASK;
+        if (actor->anim.bytes.routine_2 == G5_ANIM_SHRIVEL_END_BLEND) {
+            actor->routine.bytes.routine_2 = 7;
         }
         break;
     case G5_TENT_DEATH_DONE:
@@ -1757,7 +1277,7 @@ void g5_tentacle_dormant_pose(Re2Actor *actor, s32 anim_a, s32 anim_b) {
         actor->rot_y.s = 0;
         actor->rot_x = 0;
         actor->be_flg |= BE_FLAG_VISIBLE;
-        *F5_PTR_GET(((G5DormantGameState *)g_game_state)->enemy_slots[actor->target_partner + 7], u32) |= BE_FLAG_VISIBLE;
+        *F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[actor->target_partner + 7], u32) |= BE_FLAG_VISIBLE;
         sub->scale_x = FX_ONE;
         if (actor->path_flags & 1) {
             ((u8 *)actor)[6] = 1;
@@ -1771,7 +1291,7 @@ void g5_tentacle_dormant_pose(Re2Actor *actor, s32 anim_a, s32 anim_b) {
         actor->action_timer = 0;
         sub->scale_x = 0;
         actor->be_flg &= ~BE_FLAG_VISIBLE;
-        *F5_PTR_GET(((G5DormantGameState *)g_game_state)->enemy_slots[actor->target_partner + 7], u32) &= ~BE_FLAG_VISIBLE;
+        *F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[actor->target_partner + 7], u32) &= ~BE_FLAG_VISIBLE;
         break;
     }
 }
@@ -1818,19 +1338,19 @@ void g5_tentacle_player_hit_dispatch(Re2Actor *player) {
     F5_FPTR_GET(k_g5_tentacle_death_hit_tbl[player->routine.bytes.routine_1], G5TentacleStateFn)();
 }
 
-void g5_tentacle_player_hit_knockback(G5PlayerKnockbackActor *player) {
+void g5_tentacle_player_hit_knockback(G5TentacleActor *player) {
 
-    MATRIX mtx;
-    SVECTOR sv;
+    Re2Matrix mtx;
+    Re2SVec sv;
 
-    switch (player->state.b.b2) {
+    switch (player->routine.bytes.routine_2) {
     case G5_PL_KNOCKBACK_INIT:
-        player->state.b.b2 = 1;
-        player->anim_cmd = (((player->state.b.b1 & 1) + 3) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_BLEND;
-        player->invuln_timer |= S8_SIGN_BIT;
-        sndmgr_queue_sfx_3d((((player->state.b.b1 & 1) + 1) << 16) | G5_SFX3D_PL_HIT_BASE, &player->x.l);
-        player->room_flags |= G5_PL_ROOM_HIT_BITS;
-        sv.vy = actor_atan2_xz(player->x.s.lo, player->z.s.lo, F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, G5PlayerKnockbackActor)->x.s.lo, F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, G5PlayerKnockbackActor)->z.s.lo);
+        player->routine.bytes.routine_2 = 1;
+        player->anim.s_word = (((player->routine.bytes.routine_1 & 1) + 3) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_BLEND;
+        player->invuln_timer.u |= S8_SIGN_BIT;
+        sndmgr_queue_sfx_3d((((player->routine.bytes.routine_1 & 1) + 1) << 16) | G5_SFX3D_PL_HIT_BASE, &player->pos_x.w);
+        player->room_flags.u |= G5_PL_ROOM_HIT_BITS;
+        sv.vy = actor_atan2_xz(player->pos_x.s.lo, player->pos_z.s.lo, F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, G5TentacleActor)->pos_x.s.lo, F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, G5TentacleActor)->pos_z.s.lo);
         sv.vx = 0;
         sv.vz = 0;
         gte_rot_matrix_yxz(&sv, &mtx);
@@ -1838,45 +1358,45 @@ void g5_tentacle_player_hit_knockback(G5PlayerKnockbackActor *player) {
         sv.vy = 0;
         gte_apply_matrix_sv_asm(&mtx, &sv, &player->vel_x);
     case G5_PL_KNOCKBACK_SLIDE:
-        player->state.b.b2 += skelanim_step_euler_keyframe(player, F5_PTR(void, player->anim_ptr_a), F5_PTR(void, player->anim_ptr_b), G5_SKEL_STEP_PL_NORMAL);
-        player->x.l += player->vel_x;
-        player->z.l += player->vel_z;
+        player->routine.bytes.routine_2 += skelanim_step_euler_keyframe(player, F5_PTR(void, player->anim_ptr_a), F5_PTR(void, player->anim_ptr_b), G5_SKEL_STEP_PL_NORMAL);
+        player->pos_x.w += player->vel_x;
+        player->pos_z.w += player->vel_z;
         player->vel_x >>= 1;
         player->vel_z >>= 1;
         break;
     case G5_PL_KNOCKBACK_RECOVER:
-        player->state.w = RE2_RTN_MOVE_0;
-        player->invuln_timer = 0;
-        player->room_flags &= ~G5_PL_ROOM_HIT_BITS;
+        player->routine.word = RE2_RTN_MOVE_0;
+        player->invuln_timer.u = 0;
+        player->room_flags.u &= ~G5_PL_ROOM_HIT_BITS;
         break;
     }
 }
 
-void g5_tentacle_player_hit_launch(G5PlayerLaunchActor *player, s32 anim_a, s32 anim_b) {
+void g5_tentacle_player_hit_launch(G5TentacleActor *player, s32 anim_a, s32 anim_b) {
 
 
-    switch (player->routine.b.b2) {
+    switch (player->routine.bytes.routine_2) {
     case G5_PL_LAUNCH_INIT:
-        player->anim_cmd = G5_PL_ANIM_LAUNCH;
-        player->routine.b.b2 = 1;
+        player->anim.s_word = G5_PL_ANIM_LAUNCH;
+        player->routine.bytes.routine_2 = 1;
         player->vel_x = G5_PL_KNOCKBACK_VEL;
         player->vel_z = 0;
         ((Re2GameState *)g_game_state)->status_flg |= G5_EVENT_FLAG_PL_HIT;
-        player->room_flags = 1;
-        player->invuln_timer |= S8_SIGN_BIT;
+        player->room_flags.s = 1;
+        player->invuln_timer.u |= S8_SIGN_BIT;
         player->flags |= BE_FLAG_VISIBLE;
         sndmgr_queue_sfx_3d(G5_SFX3D_PL_LAUNCH, &player->pos_x);
-        player->phase_cnt = 5;
+        player->phase_cnt.s = 5;
     case G5_PL_LAUNCH_FLY_ANIM:
-        player->routine.b.b2 += skelanim_step_euler_keyframe(player, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_PL_ONCE);
+        player->routine.bytes.routine_2 += skelanim_step_euler_keyframe(player, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_PL_ONCE);
     case G5_PL_LAUNCH_FLY_WAIT:
-        player->pos_x -= G5_PL_LAUNCH_PUSH_X;
-        if (player->phase_cnt != 0) {
-            player->phase_cnt--;
+        player->pos_x.w -= G5_PL_LAUNCH_PUSH_X;
+        if (player->phase_cnt.s != 0) {
+            player->phase_cnt.s--;
         }
-        if ((player->move_flags & 1) && player->phase_cnt == 0) {
-            player->routine.b.b2 = 3;
-            player->anim_cmd = G5_ANIM_FLAGS_BLEND;
+        if ((player->move_flags & 1) && player->phase_cnt.s == 0) {
+            player->routine.bytes.routine_2 = 3;
+            player->anim.s_word = G5_ANIM_FLAGS_BLEND;
             player->vel_x = 0;
             sndmgr_queue_sfx_3d(G5_SFX3D_PL_SLAM, &player->pos_x);
             sndmgr_queue_sfx_3d(G5_SFX3D_PL_WALL_THUD, &player->pos_x);
@@ -1886,42 +1406,42 @@ void g5_tentacle_player_hit_launch(G5PlayerLaunchActor *player, s32 anim_a, s32 
         break;
     case G5_PL_LAUNCH_LAND:
         if (skelanim_step_euler_keyframe(player, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_PL_ONCE) != 0) {
-            player->anim_cmd = G5_PL_ANIM_RECOVER;
-            player->routine.b.b2 = 4;
+            player->anim.s_word = G5_PL_ANIM_RECOVER;
+            player->routine.bytes.routine_2 = 4;
         }
         break;
     case G5_PL_LAUNCH_DOWN:
         if (skelanim_step_euler_keyframe(player, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_PL_ONCE) != 0) {
-            player->anim_cmd = G5_PL_ANIM_STAND_UP;
-            player->routine.b.b2 = 5;
-            player->room_flags = 0;
+            player->anim.s_word = G5_PL_ANIM_STAND_UP;
+            player->routine.bytes.routine_2 = 5;
+            player->room_flags.s = 0;
             player->flags &= ~BE_FLAG_VISIBLE;
-            player->invuln_timer &= BIT_MASK_7;
+            player->invuln_timer.u &= BIT_MASK_7;
             ((Re2GameState *)g_game_state)->status_flg &= ~G5_EVENT_FLAG_PL_HIT;
         }
         break;
     case G5_PL_LAUNCH_STAND_UP:
         if (skelanim_step_euler_keyframe(player, F5_PTR(void, player->anim_ptr_a), F5_PTR(void, player->anim_ptr_b), G5_SKEL_STEP_PL_REVERSE) != 0) {
-            player->routine.w = RE2_RTN_MOVE_0;
+            player->routine.s_word = RE2_RTN_MOVE_0;
         }
         break;
     }
     actor_apply_local_vel_xz(player, ANGLE_180);
 }
 
-void g5_tentacle_player_hit_slam_a(G5PlayerSlamAActor *player, s32 anim_a, s32 anim_b) {
+void g5_tentacle_player_hit_slam_a(G5TentacleActor *player, s32 anim_a, s32 anim_b) {
 
-    MATRIX mtx;
-    SVECTOR sv;
+    Re2Matrix mtx;
+    Re2SVec sv;
 
-    switch (player->state.b.step) {
+    switch (player->routine.bytes.routine_2) {
     case G5_PL_SLAM_INIT:
-        player->anim_cmd = G5_PL_ANIM_SLAM_A;
-        player->state.b.step = 1;
-        player->invuln_timer |= S8_SIGN_BIT;
+        player->anim.s_word = G5_PL_ANIM_SLAM_A;
+        player->routine.bytes.routine_2 = 1;
+        player->invuln_timer.u |= S8_SIGN_BIT;
         sndmgr_queue_sfx_3d(G5_SFX3D_PL_SLAM, &player->pos_x);
-        player->room_flags |= G5_PL_ROOM_HIT_BITS;
-        sv.vy = actor_atan2_xz(((s16 *)&player->pos_x)[1], ((s16 *)&player->pos_z)[1], F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, G5TentacleAttackActorView2)->pos_x_lo, F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, G5TentacleAttackActorView2)->pos_z_lo);
+        player->room_flags.u |= G5_PL_ROOM_HIT_BITS;
+        sv.vy = actor_atan2_xz(player->pos_x.s.lo, player->pos_z.s.lo, F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, G5TentacleActor)->pos_x.s.lo, F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, G5TentacleActor)->pos_z.s.lo);
         sv.vx = 0;
         sv.vz = 0;
         gte_rot_matrix_yxz(&sv, &mtx);
@@ -1930,94 +1450,94 @@ void g5_tentacle_player_hit_slam_a(G5PlayerSlamAActor *player, s32 anim_a, s32 a
         gte_apply_matrix_sv_asm(&mtx, &sv, &player->vel_x);
     case G5_PL_SLAM_KNOCK:
         if (skelanim_step_euler_keyframe(player, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_FAST) != 0) {
-            player->anim_cmd = G5_PL_ANIM_DOWN;
-            player->state.b.step = 2;
-            player->timer = G5_PL_SLAM_DOWN_TIME;
+            player->anim.s_word = G5_PL_ANIM_DOWN;
+            player->routine.bytes.routine_2 = 2;
+            player->timer.s = G5_PL_SLAM_DOWN_TIME;
         }
-        player->pos_x += player->vel_x;
-        player->pos_z += player->vel_z;
+        player->pos_x.w += player->vel_x;
+        player->pos_z.w += player->vel_z;
         player->vel_x >>= 1;
         player->vel_z >>= 1;
         break;
     case G5_PL_SLAM_DOWN_WAIT:
         skelanim_step_euler_keyframe(player, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_PL_ONCE);
-        if (--player->timer == -1) {
-            player->anim_cmd = G5_PL_ANIM_RECOVER;
-            player->state.b.step = 3;
+        if (--player->timer.s == -1) {
+            player->anim.s_word = G5_PL_ANIM_RECOVER;
+            player->routine.bytes.routine_2 = 3;
         }
         break;
     case G5_PL_SLAM_RECOVER:
         if (skelanim_step_euler_keyframe(player, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_PL_ONCE) != 0) {
-            player->anim_cmd = G5_PL_ANIM_STAND_UP;
-            player->state.b.step = 4;
-            player->room_flags = 0;
+            player->anim.s_word = G5_PL_ANIM_STAND_UP;
+            player->routine.bytes.routine_2 = 4;
+            player->room_flags.u = 0;
             player->flags &= ~BE_FLAG_VISIBLE;
-            player->invuln_timer &= BIT_MASK_7;
+            player->invuln_timer.u &= BIT_MASK_7;
             ((Re2GameState *)g_game_state)->status_flg &= ~G5_EVENT_FLAG_PL_HIT;
         }
         break;
     case G5_PL_SLAM_STAND_UP:
         if (skelanim_step_euler_keyframe(player, F5_PTR(void, player->anim_ptr_a), F5_PTR(void, player->anim_ptr_b), G5_SKEL_STEP_PL_REVERSE) != 0) {
-            player->state.word = RE2_RTN_MOVE_0;
+            player->routine.s_word = RE2_RTN_MOVE_0;
         }
         break;
     }
 }
 
-void g5_tentacle_player_hit_slam_b(G5PlayerSlamBActor *player, s32 anim_a, s32 anim_b) {
+void g5_tentacle_player_hit_slam_b(G5TentacleActor *player, s32 anim_a, s32 anim_b) {
 
-    MATRIX rot_mtx;
-    G5PlayerSlamBVec3s knock_vec;
+    Re2Matrix rot_mtx;
+    G5Vec3s knock_vec;
 
-    switch (player->state.b.r2) {
+    switch (player->routine.bytes.routine_2) {
         case G5_PL_SLAM_INIT:
-            player->anim_cmd.word = G5_PL_ANIM_SLAM_B;
-            player->state.b.r2 = 1;
-            player->invuln_timer |= S8_SIGN_BIT;
+            player->anim.word = G5_PL_ANIM_SLAM_B;
+            player->routine.bytes.routine_2 = 1;
+            player->invuln_timer.u |= S8_SIGN_BIT;
             sndmgr_queue_sfx_3d(G5_SFX3D_PL_SLAM, &player->pos_x);
-            player->room_flags |= G5_PL_ROOM_HIT_BITS;
-            knock_vec.vy = actor_atan2_xz(player->pos_x.h.lo, player->pos_z.h.lo, F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, G5BossPosSplitRef)->pos_x.h.lo, F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, G5BossPosSplitRef)->pos_z.h.lo);
-            knock_vec.vx = 0;
-            knock_vec.vz = 0;
+            player->room_flags.u |= G5_PL_ROOM_HIT_BITS;
+            knock_vec.y = actor_atan2_xz(player->pos_x.s.lo, player->pos_z.s.lo, F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, G5TentacleActor)->pos_x.s.lo, F5_PTR_GET(((Re2GameState *)g_game_state)->boss_actor, G5TentacleActor)->pos_z.s.lo);
+            knock_vec.x = 0;
+            knock_vec.z = 0;
             gte_rot_matrix_yxz(&knock_vec, &rot_mtx);
-            knock_vec.vx = G5_PL_SLAM_VEL;
-            knock_vec.vy = 0;
+            knock_vec.x = G5_PL_SLAM_VEL;
+            knock_vec.y = 0;
             gte_apply_matrix_sv_asm(&rot_mtx, &knock_vec, &player->vel_x);
         case G5_PL_SLAM_KNOCK:
             if (skelanim_step_euler_keyframe(player, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_FAST) != 0) {
-                player->anim_cmd.word = G5_PL_ANIM_DOWN;
-                player->state.b.r2 = 2;
-                player->timer = G5_PL_SLAM_DOWN_TIME;
+                player->anim.word = G5_PL_ANIM_DOWN;
+                player->routine.bytes.routine_2 = 2;
+                player->timer.s = G5_PL_SLAM_DOWN_TIME;
             }
             player->pos_x.w += player->vel_x;
             player->pos_z.w += player->vel_z;
             player->vel_x >>= 1;
             player->vel_z >>= 1;
-            if (player->anim_cmd.bytes.b1 == 3 || player->anim_cmd.bytes.b1 == G5_PL_SLAM_STEP_SFX_FRAME_2) {
+            if (player->anim.bytes.routine_1 == 3 || player->anim.bytes.routine_1 == G5_PL_SLAM_STEP_SFX_FRAME_2) {
                 sndmgr_play_footstep_sfx(2, 0, player);
             }
             break;
         case G5_PL_SLAM_DOWN_WAIT:
             skelanim_step_euler_keyframe(player, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_PL_ONCE);
-            player->timer--;
-            if (player->timer == -1) {
-                player->anim_cmd.word = G5_PL_ANIM_RECOVER;
-                player->state.b.r2 = 3;
+            player->timer.s--;
+            if (player->timer.s == -1) {
+                player->anim.word = G5_PL_ANIM_RECOVER;
+                player->routine.bytes.routine_2 = 3;
             }
             break;
         case G5_PL_SLAM_RECOVER:
             if (skelanim_step_euler_keyframe(player, F5_PTR(void, anim_a), F5_PTR(void, anim_b), G5_SKEL_STEP_PL_ONCE) != 0) {
-                player->anim_cmd.word = G5_PL_ANIM_STAND_UP;
-                player->state.b.r2 = 4;
-                player->room_flags = 0;
+                player->anim.word = G5_PL_ANIM_STAND_UP;
+                player->routine.bytes.routine_2 = 4;
+                player->room_flags.u = 0;
                 player->flags &= ~BE_FLAG_VISIBLE;
-                player->invuln_timer &= BIT_MASK_7;
+                player->invuln_timer.u &= BIT_MASK_7;
                 ((Re2GameState *)g_game_state)->status_flg &= ~G5_EVENT_FLAG_PL_HIT;
             }
             break;
         case G5_PL_SLAM_STAND_UP:
             if (skelanim_step_euler_keyframe(player, F5_PTR(void, player->anim_ptr_a), F5_PTR(void, player->anim_ptr_b), G5_SKEL_STEP_PL_REVERSE) != 0) {
-                player->state.word = RE2_RTN_MOVE_0;
+                player->routine.word = RE2_RTN_MOVE_0;
             }
             break;
     }
@@ -2058,15 +1578,15 @@ void g5_tentacle_update_part_rot(void *actor, void *parts) {
 }
 
 s32 g5_tentacle_init_morph(Re2Actor *actor, s32 blend_buf) {
-    return F5_PTR_ADDR(skin_alloc_joint_blend_bufs(actor, F5_PTR_GET(actor->parts, G5MorphPart), &g_g5_tentacle_skin_joint_2, skin_alloc_joint_blend_bufs(actor, F5_PTR_GET(actor->parts, G5MorphPart), &g_g5_tentacle_skin_joint_1, skin_alloc_joint_blend_bufs(actor, F5_PTR_GET(actor->parts, G5MorphPart), &g_g5_tentacle_skin_joint_0, F5_PTR(void, blend_buf)))));
+    return F5_PTR_ADDR(skin_alloc_joint_blend_bufs(actor, F5_PTR_GET(actor->parts, Re2PartsWork), &g_g5_tentacle_skin_joint_2, skin_alloc_joint_blend_bufs(actor, F5_PTR_GET(actor->parts, Re2PartsWork), &g_g5_tentacle_skin_joint_1, skin_alloc_joint_blend_bufs(actor, F5_PTR_GET(actor->parts, Re2PartsWork), &g_g5_tentacle_skin_joint_0, F5_PTR(void, blend_buf)))));
 }
 
 void g5_tentacle_step_morph(Re2Actor *actor) {
-    G5MorphPart *parts;
+    Re2PartsWork *parts;
     s32 i;
     s32 n;
 
-    parts = F5_PTR_GET(actor->parts, G5MorphPart);
+    parts = F5_PTR_GET(actor->parts, Re2PartsWork);
     skin_blend_joint_vertices(actor, parts, &g_g5_tentacle_skin_joint_0);
     skin_blend_joint_vertices(actor, parts, &g_g5_tentacle_skin_joint_1);
     skin_blend_joint_vertices(actor, parts, &g_g5_tentacle_skin_joint_2);
@@ -2075,7 +1595,7 @@ void g5_tentacle_step_morph(Re2Actor *actor) {
         if (g_gfx_camera_state.morph_refresh_step == 8) {
             g_gfx_camera_state.morph_refresh_step = 0;
         }
-        n = F5_PTR_GET(F5_PTR_GET(parts->mesh_tbl, G5MorphMeshTable)->mesh_data, G5MorphMeshData)->vtx_count;
+        n = F5_PTR_GET(F5_PTR(G5MorphMeshTable, parts->vtx_ptr)->mesh_data, G5MorphMeshData)->vtx_count;
         for (i = 0; i < n; i++) {
         }
     }
@@ -2105,98 +1625,98 @@ void g5_tentacle_turn_pitch(Re2Actor *actor, s32 target_y, s32 target_z, s32 tur
     }
 }
 
-void g5_tentacle_update_base_hitbox(G5BaseHitboxActor *actor) {
+void g5_tentacle_update_base_hitbox(G5TentacleActor *actor) {
 
     G5Vec3s d;
     Re2PartsWork *p0 = F5_PTR_GET(actor->parts, Re2PartsWork);
     Re2PartsWork *p1 = &p0[1];
 
-    actor->col_cyl0_x.l = p1->world_x.w;
-    actor->col_cyl0_y.l = p1->world_y.w;
-    actor->col_cyl0_z.l = p1->world_z.w;
-    actor->col_cyl1_x.l = p0->world_x.w;
-    actor->col_cyl1_y.l = p0->world_y.w;
-    actor->col_cyl1_z.l = p0->world_z.w;
-    d.x = actor->col_cyl1_x.h.lo - actor->col_cyl0_x.h.lo;
-    d.y = actor->col_cyl1_y.h.lo - actor->col_cyl0_y.h.lo;
-    d.z = actor->col_cyl1_z.h.lo - actor->col_cyl0_z.h.lo;
-    actor->col_cyl2_x = actor->col_cyl0_x.l + (d.x >> 2);
-    actor->col_cyl2_y = actor->col_cyl0_y.l + (d.y >> 2);
-    actor->col_cyl2_z = actor->col_cyl0_z.l + (d.z >> 2);
-    actor->col_cyl3_x = actor->col_cyl0_x.l + (d.x >> 1);
-    actor->col_cyl3_y = actor->col_cyl0_y.l + (d.y >> 1);
-    actor->col_cyl3_z = actor->col_cyl0_z.l + (d.z >> 1);
+    actor->col_cyl0.pos.x.w = p1->world_x.w;
+    actor->col_cyl0.pos.y.w = p1->world_y.w;
+    actor->col_cyl0.pos.z.w = p1->world_z.w;
+    actor->col_cyl1.pos.x.w = p0->world_x.w;
+    actor->col_cyl1.pos.y.w = p0->world_y.w;
+    actor->col_cyl1.pos.z.w = p0->world_z.w;
+    d.x = actor->col_cyl1.pos.x.s.lo - actor->col_cyl0.pos.x.s.lo;
+    d.y = actor->col_cyl1.pos.y.s.lo - actor->col_cyl0.pos.y.s.lo;
+    d.z = actor->col_cyl1.pos.z.s.lo - actor->col_cyl0.pos.z.s.lo;
+    actor->col_cyl2.pos.x.w = actor->col_cyl0.pos.x.w + (d.x >> 2);
+    actor->col_cyl2.pos.y.w = actor->col_cyl0.pos.y.w + (d.y >> 2);
+    actor->col_cyl2.pos.z.w = actor->col_cyl0.pos.z.w + (d.z >> 2);
+    actor->col_cyl3_x = actor->col_cyl0.pos.x.w + (d.x >> 1);
+    actor->col_cyl3_y = actor->col_cyl0.pos.y.w + (d.y >> 1);
+    actor->col_cyl3_z = actor->col_cyl0.pos.z.w + (d.z >> 1);
     actor->col_slot = INVALID_IDX_U8;
     actor->hit_bits &= G5_HIT_BITS_CLEAR_MASK;
     actor->hit_bits |= col_actor_vs_actor(&g_player_actor, actor) << 1;
 }
 
-void g5_tentacle_update_tip_hitbox(G5TipHitboxActor *actor) {
+void g5_tentacle_update_tip_hitbox(G5TentacleActor *actor) {
 
-    G5TipHitboxVec3s seg_delta;
+    Re2SVec seg_delta;
     G5TentacleActor *owner;
-    G5TentacleSegment *parts;
-    G5TentacleSegment *seg;
+    Re2PartsWork *parts;
+    Re2PartsWork *seg;
 
-    owner = F5_PTR_GET(((G5TentacleAttackGameState *)g_game_state)->enemy_slots[actor->tentacle_idx - 1], G5TentacleActor);
-    parts = F5_PTR_GET(owner->parts, G5TentacleSegment);
+    owner = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[actor->tentacle_idx - 1], G5TentacleActor);
+    parts = F5_PTR_GET(owner->parts, Re2PartsWork);
     seg = &parts[3];
-    actor->col_cyl0_x = seg->pos_x.w;
-    actor->col_cyl0_y = seg->pos_y.w;
-    actor->col_cyl0_z = seg->pos_z.w;
+    actor->col_cyl0.pos.x.w = seg->world_x.w;
+    actor->col_cyl0.pos.y.w = seg->world_y.w;
+    actor->col_cyl0.pos.z.w = seg->world_z.w;
     seg = &parts[2];
-    actor->col_cyl1_x.l = seg->pos_x.w;
-    actor->col_cyl1_y.l = seg->pos_y.w;
-    actor->col_cyl1_z.l = seg->pos_z.w;
+    actor->col_cyl1.pos.x.w = seg->world_x.w;
+    actor->col_cyl1.pos.y.w = seg->world_y.w;
+    actor->col_cyl1.pos.z.w = seg->world_z.w;
     seg = &parts[1];
-    actor->col_cyl2_x.l = seg->pos_x.w;
-    actor->col_cyl2_y.l = seg->pos_y.w;
-    actor->col_cyl2_z.l = seg->pos_z.w;
-    seg_delta.vx = actor->col_cyl1_x.h.lo - actor->col_cyl2_x.h.lo;
-    seg_delta.vy = actor->col_cyl1_y.h.lo - actor->col_cyl2_y.h.lo;
-    seg_delta.vz = actor->col_cyl1_z.h.lo - actor->col_cyl2_z.h.lo;
-    actor->col_cyl3_x = actor->col_cyl2_x.l + (seg_delta.vx >> 1);
-    actor->col_cyl3_y = actor->col_cyl2_y.l + (seg_delta.vy >> 1);
-    actor->col_cyl3_z = actor->col_cyl2_z.l + (seg_delta.vz >> 1);
+    actor->col_cyl2.pos.x.w = seg->world_x.w;
+    actor->col_cyl2.pos.y.w = seg->world_y.w;
+    actor->col_cyl2.pos.z.w = seg->world_z.w;
+    seg_delta.vx = actor->col_cyl1.pos.x.s.lo - actor->col_cyl2.pos.x.s.lo;
+    seg_delta.vy = actor->col_cyl1.pos.y.s.lo - actor->col_cyl2.pos.y.s.lo;
+    seg_delta.vz = actor->col_cyl1.pos.z.s.lo - actor->col_cyl2.pos.z.s.lo;
+    actor->col_cyl3_x = actor->col_cyl2.pos.x.w + (seg_delta.vx >> 1);
+    actor->col_cyl3_y = actor->col_cyl2.pos.y.w + (seg_delta.vy >> 1);
+    actor->col_cyl3_z = actor->col_cyl2.pos.z.w + (seg_delta.vz >> 1);
     actor->col_slot = INVALID_IDX_U8;
     owner->hit_bits &= G5_HIT_BITS_CLEAR_MASK;
     owner->hit_bits |= col_actor_vs_actor(actor, &g_player_actor) * 6;
 }
 
-G5TipHitboxCloneActor *g5_tentacle_spawn_tip_hitbox(s32 spawn_id, G5TipHitboxCloneActor *src_actor) {
+G5TentacleActor *g5_tentacle_spawn_tip_hitbox(s32 spawn_id, G5TentacleActor *src_actor) {
 
-    G5SpawnHitboxGameState *g = (G5SpawnHitboxGameState *)g_game_state;
-    F5_PTR_CELL(G5TipHitboxCloneActor) *slot;
-    G5TipHitboxCloneActor *p;
-    G5TipHitboxCloneActor *dst;
+    Re2GameState *g = (Re2GameState *)g_game_state;
+    F5_PTR_CELL(G5TentacleActor) *slot;
+    G5TentacleActor *p;
+    G5TentacleActor *dst;
     s32 cnt;
     s32 i;
     s32 j;
     void *res;
 
-    slot = g->enemy_slots;
+    slot = (F5_PTR_CELL(G5TentacleActor) *)&g->boss_actor;
     cnt = G5_ENEMY_SLOT_COUNT;
-    while (F5_PTR_GET(*slot, G5TipHitboxCloneActor)->flags & BE_FLAG_ALIVE) {
+    while (F5_PTR_GET(*slot, G5TentacleActor)->flags & BE_FLAG_ALIVE) {
         cnt--;
         slot++;
         if (cnt == 0) {
             break;
         }
     }
-    if (slot >= F5_PTR_GET(g->game_block.em_slot_end, F5_PTR_CELL(G5TipHitboxCloneActor))) {
-        F5_PTR_SET(g->game_block.em_slot_end, F5_PTR_CELL(G5TipHitboxCloneActor), slot + 1);
+    if (slot >= F5_PTR_GET(g->enemy_list_end, F5_PTR_CELL(G5TentacleActor))) {
+        F5_PTR_SET(g->enemy_list_end, void, slot + 1);
     }
-    p = F5_PTR_GET(g->game_block.em_pool_cursor, G5TipHitboxCloneActor);
-    F5_PTR_SET(*slot, G5TipHitboxCloneActor, p);
-    g->game_block.em_spawn_count++;
+    p = F5_PTR(G5TentacleActor, g->morph_pool_ptr);
+    F5_PTR_SET(*slot, G5TentacleActor, p);
+    g->enemy_count++;
     dst = p;
     dst->model_data_ptr = src_actor->model_data_ptr;
     dst->anim_ptr_b = src_actor->anim_ptr_b;
     dst->anim_ptr_a = src_actor->anim_ptr_a;
     dst->main_anim_b = src_actor->main_anim_b;
     dst->main_anim_a = src_actor->main_anim_a;
-    dst->sub_anim_b = src_actor->sub_anim_b;
-    dst->sub_anim_a = src_actor->sub_anim_a;
+    dst->motion_ptr_b = src_actor->motion_ptr_b;
+    dst->motion_ptr_a = src_actor->motion_ptr_a;
     dst->extra_anim_b = src_actor->extra_anim_b;
     dst->extra_anim_a = src_actor->extra_anim_a;
     dst->mesh_ptr = src_actor->mesh_ptr;
@@ -2213,9 +1733,9 @@ G5TipHitboxCloneActor *g5_tentacle_spawn_tip_hitbox(s32 spawn_id, G5TipHitboxClo
     dst->user_ptr_0 = src_actor->user_ptr_0;
     dst->user_ptr_1 = src_actor->user_ptr_1;
     dst->actor_type = src_actor->actor_type;
-    dst->col_cyl0_mtx = src_actor->col_cyl0_mtx;
-    dst->col_cyl1_mtx = src_actor->col_cyl1_mtx;
-    dst->col_cyl2_mtx = src_actor->col_cyl2_mtx;
+    dst->col_cyl0.mtx = src_actor->col_cyl0.mtx;
+    dst->col_cyl1.mtx = src_actor->col_cyl1.mtx;
+    dst->col_cyl2.mtx = src_actor->col_cyl2.mtx;
     dst->aux_mtx = src_actor->aux_mtx;
     dst->aux_vec = src_actor->aux_vec;
     dst->model_hdr = src_actor->model_hdr;
@@ -2226,12 +1746,12 @@ G5TipHitboxCloneActor *g5_tentacle_spawn_tip_hitbox(s32 spawn_id, G5TipHitboxClo
     dst->part_count = src_actor->part_count;
     dst->active_flg = src_actor->active_flg;
     res = mdlutil_clone_model_instance(src_actor, p, dst + 1);
-    dst->pos_x = src_actor->pos_x;
-    dst->pos_y = src_actor->pos_y;
-    dst->pos_z = src_actor->pos_z;
-    dst->rot_x = 0;
-    dst->rot_y = 0;
-    dst->rot_z = 0;
+    dst->pos_x.w = src_actor->pos_x.w;
+    dst->pos_y.w = src_actor->pos_y.w;
+    dst->pos_z.w = src_actor->pos_z.w;
+    dst->rot_x.s = 0;
+    dst->rot_y.s = 0;
+    dst->rot_z.s = 0;
     {
         u16 *d = &dst->m[0][0];
         u16 *s;
@@ -2251,9 +1771,9 @@ G5TipHitboxCloneActor *g5_tentacle_spawn_tip_hitbox(s32 spawn_id, G5TipHitboxClo
     }
     dst->flags = BE_FLAG_ALIVE;
     dst->slot_idx = cnt;
-    dst->state_word = 0;
+    dst->routine.word = 0;
     dst->ofs_z = 0;
-    dst->invuln_timer = 0;
+    dst->invuln_timer.s = 0;
     dst->sight_flags = 0;
     dst->vel_pad = 0;
     dst->ofs_y = 0;
@@ -2263,17 +1783,17 @@ G5TipHitboxCloneActor *g5_tentacle_spawn_tip_hitbox(s32 spawn_id, G5TipHitboxClo
     dst->ext_param_0 = 0;
     dst->ext_param_1 = 0;
     dst->ext_param_2 = 0;
-    dst->timer = 0;
-    dst->rot_speed = 0;
-    dst->anim_slot_id = g->game_block.em_spawn_count & 7;
+    dst->timer.s = 0;
+    dst->rot_speed.s = 0;
+    dst->anim_slot_id = g->enemy_count & 7;
     dst->user_ptr_0 = 0;
     dst->user_ptr_1 = 0;
     dst->ext_work_0 = 0;
-    F5_PTR_SET(g->game_block.em_pool_cursor, G5TipHitboxCloneActor, skelanim_assign_part_buffer(dst, res));
+    g->morph_pool_ptr = (s32)F5_PTR_ADDR(skelanim_assign_part_buffer(dst, res));
     if ((F5_PTR_ADDR(dst) << 1) & 1U) {
         s32 a = dst->model_data_ptr;
         s32 b = dst->anim_ptr_b;
-        p = F5_PTR(G5TipHitboxCloneActor, dst->anim_ptr_a);
+        p = F5_PTR(G5TentacleActor, dst->anim_ptr_a);
         dst->model_data_ptr = a + b;
         dst->anim_ptr_a = (s32)F5_PTR_ADDR(p);
         dst->anim_ptr_b = a - b;
@@ -2308,22 +1828,22 @@ void g5_tentacle_update_rumble(Re2Actor *actor) {
     }
 }
 
-void g5_tentacle_update_tip_vis(G5TentacleAttackActorView2 *actor) {
-    switch (actor->tip_vis_state) {
+void g5_tentacle_update_tip_vis(G5TentacleActor *actor) {
+    switch (actor->shake_dir.u) {
     case G5_TENT_TIP_VIS_HIDDEN:
         break;
     case G5_TENT_TIP_VIS_SHOW:
-        F5_PTR_GET(actor->parts, G5TentacleSegment)[4].flags = (F5_PTR_GET(actor->parts, G5TentacleSegment)[4].flags & ~G5_PART_FLAG_HIDDEN) | G5_PART_FLAG_TIP_ACTIVE;
-        actor->tip_vis_state = 2U;
+        F5_PTR_GET(actor->parts, Re2PartsWork)[4].flags = (F5_PTR_GET(actor->parts, Re2PartsWork)[4].flags & ~G5_PART_FLAG_HIDDEN) | G5_PART_FLAG_TIP_ACTIVE;
+        actor->shake_dir.u = 2U;
         actor->tip_vis_timer = G5_TIP_VIS_HOLD_TIME_U;
     case G5_TENT_TIP_VIS_HOLD:
         if (--actor->tip_vis_timer == INVALID_IDX_U16) {
-            actor->tip_vis_state = 3U;
+            actor->shake_dir.u = 3U;
         }
         break;
     case G5_TENT_TIP_VIS_HIDE:
-        F5_PTR_GET(actor->parts, G5TentacleSegment)[4].flags = (F5_PTR_GET(actor->parts, G5TentacleSegment)[4].flags | G5_PART_FLAG_HIDDEN) & ~G5_PART_FLAG_TIP_ACTIVE;
-        actor->tip_vis_state = 0U;
+        F5_PTR_GET(actor->parts, Re2PartsWork)[4].flags = (F5_PTR_GET(actor->parts, Re2PartsWork)[4].flags | G5_PART_FLAG_HIDDEN) & ~G5_PART_FLAG_TIP_ACTIVE;
+        actor->shake_dir.u = 0U;
         break;
     }
 }

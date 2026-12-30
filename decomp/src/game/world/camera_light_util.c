@@ -46,7 +46,9 @@ typedef struct {
 } MdlFileHeader;
 typedef struct {
     F5_PTR_CELL(void) vtx_data;
-    u8 pad4[0xA];
+    F5_PTR_CELL(void) nrm_ptr;
+    F5_PTR_CELL(void) prim_ptr;
+    u16 prim_count;
     s16 vtx_count;
 } MdlCloneMeshPart;
 typedef struct {
@@ -64,19 +66,6 @@ typedef struct {
     u32 tex_count;
 } MdlCloneFileHdr;
 typedef struct {
-    u8 pad0[0x78];
-    u8 vtx_work[0x40];
-    u32 mesh_a;
-    u32 mesh_b;
-    u32 padC0;
-    F5_PTR_CELL(MdlCloneFileHdr) mdl_hdr;
-    u8 padC8[0xC];
-    u16 param_a;
-    u16 param_b;
-    u32 param_c;
-    u32 param_d;
-} MdlCloneInstance;
-typedef struct {
     s16 m[3][3];
     s32 t[3];
 } MATRIX;
@@ -85,17 +74,6 @@ typedef struct {
     s32 y;
     s32 z;
 } VEC;
-typedef struct {
-    u8 pad0[0x40];
-    u8 n64_view_mtx[0x40];
-    VEC eye;
-    VEC target;
-} GfxCameraLookAtState;
-typedef struct {
-    u8 pad[0x80];
-    s32 a[3];
-    s32 b[3];
-} GfxCameraEyeTarget;
 typedef struct {
     s32 x, y, z;
 } VECTOR;
@@ -111,7 +89,7 @@ typedef struct {
     u8 col1[4];       /* 0x00 */
     u8 col2[4];       /* 0x04 */
     s8 dir[4];        /* 0x08 */
-    u8 pad[4];        /* 0x0C */
+    u32 align_word;   /* 0x0C */
 } LightEntry;
 typedef struct {
     u8 amb1[4];       /* 0x00 */
@@ -119,23 +97,6 @@ typedef struct {
     LightEntry l[3];  /* 0x08..0x37 */
     s32 num;          /* 0x38 */
 } LightOut;
-typedef struct {
-    s16 rx;
-    s16 ry;
-    s32 rz_pad;
-} RotYVec;
-typedef struct {
-    s16 rx;
-    s16 ry;
-    s16 rz;
-    s16 pad;
-} RotYMtxVec;
-typedef struct {
-    s16 vx;
-    s16 vy;
-    s16 vz;
-    s16 pad;
-} SVECTOR;
 typedef struct {
     s32 vx;
     s32 vy;
@@ -147,36 +108,30 @@ typedef struct {
     s16 z;
 } Vec3s;
 typedef struct {
+    s16 x;
+    s16 z;
+} Pt2S;
+typedef struct {
     u8 active_flag;
     u8 floor_id;
     u8 from_cam_id;
     u8 to_cam_id;
-    u8 pad4[0x10];
-} CamEntry;
+    union {
+        struct {
+            s16 x0, z0;
+            s16 x1, z1;
+            s16 x2, z2;
+            s16 x3, z3;
+        } v;
+        Pt2S pts[4];
+    } quad;
+} RdtCamSwitchZone;
 typedef struct {
     u16 flags;
     u16 fov_raw;
     u8 eye_pos[0xC];
     u8 target_pos[0x10];
 } RdtCamCutParam;
-typedef struct CameraLightUtilGameState {
-    u8 pad_0[0x1827c];
-    F5_PTR_CELL(void) rdt_hdr;
-    u8 pad_18280[0xc];
-    F5_PTR_CELL(void) enemy_list_end;
-    u8 pad_18290[0x4];
-    s32 cam_zone_ptr;
-    u8 pad_18298[0x17a4];
-    u32 sys_flags;
-    u8 pad_19a40[0x1c];
-    u32 game_flags;
-    u8 pad_19a60[0x2e0];
-    F5_PTR_CELL(void) enemy_list[1];
-    u8 pad_19d44[0x78b4];
-    s16 stage_id;
-    s16 room_id;
-    s16 cam_id;
-} CameraLightUtilGameState;
 typedef struct {
     s32 x;
     s32 y;
@@ -188,26 +143,6 @@ typedef struct {
     u16 w;
     u16 h;
 } Rect16;
-typedef struct {
-    u8 pad0[4];
-    s16 x0, z0;
-    s16 x1, z1;
-    s16 x2, z2;
-    s16 x3, z3;
-} Quad16;
-typedef struct {
-    s16 x;
-    s16 z;
-} Pt2S;
-typedef struct {
-    u8 pad0[4];
-    Pt2S pts[4];
-} QuadArea;
-typedef struct {
-    u32 flags;
-    u8 pad04[4];
-    u8 enemy_id;
-} EnemyPtr;
 typedef struct {
     f32 alt_weight;
     f32 base_weight;
@@ -244,7 +179,7 @@ extern s16 gte_ratan2(s32, s32);
 extern s32 gte_sqrt_q12(s32);
 extern void gte_mtx_transpose(MATRIX *, MATRIX *);
 extern void gte_mtx_orthonormalize_y(MATRIX *, MATRIX *);
-extern void gte_apply_matrix_asm(MATRIX *, SVECTOR *, Vec3i *);
+extern void gte_apply_matrix_asm(MATRIX *, Re2SVec *, Vec3i *);
 extern void gte_apply_matrix_lv_asm(MATRIX *, void *, s32 *);
 extern void gte_rot_matrix_yxz(void *, void *);
 extern void *gte_mtx_mul_inplace(void *, void *);
@@ -257,7 +192,7 @@ extern void main_queue_bg_image(u16);
 extern void main_request_bg_zbuf_clear(void);
 void camutil_switch_camera_cut(s32 cam_id);
 void *camutil_find_zone_list_for_cam(s32 cam_id);
-s32 geom2d_point_in_quad(Vec32 *pt, Quad16 *quad);
+s32 geom2d_point_in_quad(Vec32 *pt, RdtCamSwitchZone *quad);
 s32 camutil_calc_lod_budget(void);
 
 void camutil_clear_framebuffers(void) {
@@ -361,21 +296,21 @@ done:
     hdr->flag = 1;
 }
 
-void *mdlutil_clone_model_instance(MdlCloneInstance *src, MdlCloneInstance *dst, void *buf_ptr) {
+void *mdlutil_clone_model_instance(Re2OmodelWork *src, Re2OmodelWork *dst, void *buf_ptr) {
     u32 buf_addr = F5_PTR_ADDR(buf_ptr);
     MdlCloneFileHdr *hdr;
     MdlCloneObjEntry *entry;
     s32 cnt;
     s32 found;
 
-    dst->mesh_a = src->mesh_a;
-    dst->mesh_b = src->mesh_b;
-    dst->param_a = src->param_a;
-    dst->param_b = src->param_b;
-    dst->param_d = src->param_d;
-    dst->param_c = src->param_c;
+    dst->tex_handle_a = src->tex_handle_a;
+    dst->tex_handle_b = src->tex_handle_b;
+    dst->mesh_id_a = src->mesh_id_a;
+    dst->mesh_id_b = src->mesh_id_b;
+    dst->mesh_flags = src->mesh_flags;
+    dst->mesh_ptr = src->mesh_ptr;
 
-    hdr = F5_PTR_GET(src->mdl_hdr, MdlCloneFileHdr);
+    hdr = F5_PTR_GET(src->model_hdr, MdlCloneFileHdr);
     cnt = hdr->cnt;
     entry = F5_PTR_GET(hdr->entries, MdlCloneObjEntry);
     found = 0;
@@ -386,8 +321,8 @@ void *mdlutil_clone_model_instance(MdlCloneInstance *src, MdlCloneInstance *dst,
         entry++;
     }
     if (found == 0) {
-        F5_PTR_SET(dst->mdl_hdr, MdlCloneFileHdr, F5_PTR_GET(src->mdl_hdr, MdlCloneFileHdr));
-        return em_mgr_alloc_mesh_vtx_buf(dst->vtx_work, F5_PTR(void, buf_addr));
+        F5_PTR_SET(dst->model_hdr, MdlCloneFileHdr, F5_PTR_GET(src->model_hdr, MdlCloneFileHdr));
+        return em_mgr_alloc_mesh_vtx_buf(dst->part_work, F5_PTR(void, buf_addr));
     } {
         MdlCloneFileHdr *new_hdr;
         MdlCloneObjEntry *new_entries;
@@ -430,9 +365,9 @@ void *mdlutil_clone_model_instance(MdlCloneInstance *src, MdlCloneInstance *dst,
             new_entries++;
             if (((u32)buf_addr << 1) & 1U) return F5_PTR(void, buf_addr + (buf_addr ^ 1));
         }
-        F5_PTR_SET(dst->mdl_hdr, MdlCloneFileHdr, new_hdr);
+        F5_PTR_SET(dst->model_hdr, MdlCloneFileHdr, new_hdr);
     }
-    return em_mgr_alloc_mesh_vtx_buf(dst->vtx_work, F5_PTR(void, buf_addr));
+    return em_mgr_alloc_mesh_vtx_buf(dst->part_work, F5_PTR(void, buf_addr));
 }
 
 void camutil_noop_a(void) {
@@ -458,12 +393,12 @@ void camutil_set_lookat_matrix(VEC *eye, VEC *target) {
     s32 dx2, dy2, dz2;
     s32 sin_x, cos_x;
 
-    ((GfxCameraLookAtState *)g_gfx_camera_state)->eye.x = eye->x;
-    ((GfxCameraLookAtState *)g_gfx_camera_state)->eye.y = eye->y;
-    ((GfxCameraLookAtState *)g_gfx_camera_state)->eye.z = eye->z;
-    ((GfxCameraLookAtState *)g_gfx_camera_state)->target.x = target->x;
-    ((GfxCameraLookAtState *)g_gfx_camera_state)->target.y = target->y;
-    ((GfxCameraLookAtState *)g_gfx_camera_state)->target.z = target->z;
+    ((Re2GfxCameraState *)g_gfx_camera_state)->eye_x = eye->x;
+    ((Re2GfxCameraState *)g_gfx_camera_state)->eye_y = eye->y;
+    ((Re2GfxCameraState *)g_gfx_camera_state)->eye_z = eye->z;
+    ((Re2GfxCameraState *)g_gfx_camera_state)->target_x = target->x;
+    ((Re2GfxCameraState *)g_gfx_camera_state)->target_y = target->y;
+    ((Re2GfxCameraState *)g_gfx_camera_state)->target_z = target->z;
 
     g_cam_view_mtx = k_gte_identity_mtx;
 
@@ -516,16 +451,16 @@ void camutil_set_lookat_matrix(VEC *eye, VEC *target) {
     mf[10] = -g_cam_view_mtx.t[1];
     mf[11] = -g_cam_view_mtx.t[2];
 
-    mtx43_to_n64_scaled(mf_ptr, ((GfxCameraLookAtState *)g_gfx_camera_state)->n64_view_mtx, 1);
+    mtx43_to_n64_scaled(mf_ptr, ((Re2GfxCameraState *)g_gfx_camera_state)->model_mtx, 1);
 }
 
 void camutil_get_eye_and_target(s32 *out_eye, s32 *out_target) {
-    out_eye[0] = ((GfxCameraEyeTarget *)g_gfx_camera_state)->a[0];
-    out_eye[1] = ((GfxCameraEyeTarget *)g_gfx_camera_state)->a[1];
-    out_eye[2] = ((GfxCameraEyeTarget *)g_gfx_camera_state)->a[2];
-    out_target[0] = ((GfxCameraEyeTarget *)g_gfx_camera_state)->b[0];
-    out_target[1] = ((GfxCameraEyeTarget *)g_gfx_camera_state)->b[1];
-    out_target[2] = ((GfxCameraEyeTarget *)g_gfx_camera_state)->b[2];
+    out_eye[0] = ((Re2GfxCameraState *)g_gfx_camera_state)->eye_x;
+    out_eye[1] = ((Re2GfxCameraState *)g_gfx_camera_state)->eye_y;
+    out_eye[2] = ((Re2GfxCameraState *)g_gfx_camera_state)->eye_z;
+    out_target[0] = ((Re2GfxCameraState *)g_gfx_camera_state)->target_x;
+    out_target[1] = ((Re2GfxCameraState *)g_gfx_camera_state)->target_y;
+    out_target[2] = ((Re2GfxCameraState *)g_gfx_camera_state)->target_z;
 }
 
 void camutil_set_mirror_matrix(VECTOR *eye, VECTOR *target) {
@@ -714,30 +649,30 @@ s32 bitflag_test(void *bitset_addr, u32 bit_idx) {
 }
 
 void camutil_rotate_vec_y(s16 yaw, void *in_vec, void *out_vec) {
-    RotYVec rot;
+    Re2SVec rot;
     u8 rot_mtx[32];
 
     re2_memset(&rot, 0, 8);
-    rot.ry = yaw;
+    rot.vy = yaw;
     gte_rot_matrix_yxz(&rot, rot_mtx);
     gte_apply_matrix_sv_asm(rot_mtx, in_vec, out_vec);
 }
 
 void camutil_rotate_vec_y_mtx(s32 yaw, void *base_mtx, void *in_vec, void *out_vec) {
-    RotYMtxVec rot;
+    Re2SVec rot;
     s32 rot_mtx[8];
 
     re2_memset(&rot, 0, sizeof(rot));
-    rot.ry = yaw;
+    rot.vy = yaw;
     gte_rot_matrix_yxz(&rot, rot_mtx);
     gte_mtx_mul_inplace(base_mtx, rot_mtx);
     gte_apply_matrix_sv_asm(rot_mtx, in_vec, out_vec);
 }
 
-void camutil_extract_euler_angles(Vec3i *origin, SVECTOR *out_euler, MATRIX *world_mtx, SVECTOR *rot_ofs) {
+void camutil_extract_euler_angles(Vec3i *origin, Re2SVec *out_euler, MATRIX *world_mtx, Re2SVec *rot_ofs) {
     MATRIX m1;
     MATRIX m2;
-    SVECTOR sv;
+    Re2SVec sv;
     Vec3i v;
     s16 a, b, c;
     s32 d;
@@ -810,12 +745,12 @@ void camutil_prof_noop_g(void) {
 
 s32 camutil_check_camera_zones(s32 force_switch) {
     Re2GameState *g = (Re2GameState *)g_game_state;
-    CamEntry *p = F5_PTR_GET(g->cur_cut_info, CamEntry) + 1;
+    RdtCamSwitchZone *p = F5_PTR_GET(g->cur_cut_info, RdtCamSwitchZone) + 1;
 
     while (p->from_cam_id == g->cam_id) {
         if (p->active_flag != 0) {
             if (p->floor_id == INVALID_IDX_U8 || p->floor_id == g->player_floor_idx) {
-                if (geom2d_point_in_quad((Vec32 *)&g->player_pos_x.w, (Quad16 *)p) != 0) {
+                if (geom2d_point_in_quad((Vec32 *)&g->player_pos_x.w, p) != 0) {
                     camutil_switch_camera_cut(p->to_cam_id);
                     return 1;
                 }
@@ -831,10 +766,10 @@ s32 camutil_check_camera_zones(s32 force_switch) {
 }
 
 void camutil_switch_camera_cut(s32 cam_id) {
-    CameraLightUtilGameState *g = (CameraLightUtilGameState *)g_game_state;
+    Re2GameState *g = (Re2GameState *)g_game_state;
 
     main_set_room_camera_cut(cam_id);
-    g->cam_zone_ptr = (s32)F5_PTR_ADDR(camutil_find_zone_list_for_cam(cam_id));
+    F5_PTR_SET(g->cur_cut_info, void, camutil_find_zone_list_for_cam(cam_id));
     if (F5_PTR_GET(g->rdt_hdr, Re2RdtHeader) != NULL) {
         camutil_set_lookat_matrix((VEC *)F5_PTR_GET(F5_PTR_GET(g->rdt_hdr, Re2RdtHeader)->cam_list, RdtCamCutParam)[g->cam_id].eye_pos, (VEC *)F5_PTR_GET(F5_PTR_GET(g->rdt_hdr, Re2RdtHeader)->cam_list, RdtCamCutParam)[g->cam_id].target_pos);
         se_bank_update_3d_listener(F5_PTR_GET(F5_PTR_GET(g->rdt_hdr, Re2RdtHeader)->cam_list, RdtCamCutParam)[g->cam_id].eye_pos, F5_PTR_GET(F5_PTR_GET(g->rdt_hdr, Re2RdtHeader)->cam_list, RdtCamCutParam)[g->cam_id].target_pos);
@@ -854,22 +789,22 @@ void *camutil_find_zone_list_for_cam(s32 cam_id) {
     return zone_ptr;
 }
 
-s32 geom2d_point_in_quad(Vec32 *pt, Quad16 *quad) {
+s32 geom2d_point_in_quad(Vec32 *pt, RdtCamSwitchZone *quad) {
     s32 x0, dz, e1x, dx, e1z, e3x, e3z, z0, e2z, e2x;
 
-    x0 = quad->x0;
-    z0 = quad->z0;
+    x0 = quad->quad.v.x0;
+    z0 = quad->quad.v.z0;
     dz = pt->z - z0;
-    e1x = quad->x1 - x0;
+    e1x = quad->quad.v.x1 - x0;
     dx = pt->x - x0;
-    e1z = quad->z1 - z0;
-    e3x = quad->x3 - x0;
-    e3z = quad->z3 - z0;
+    e1z = quad->quad.v.z1 - z0;
+    e3x = quad->quad.v.x3 - x0;
+    e3z = quad->quad.v.z3 - z0;
     if (e1x * dz > e1z * dx || e3x * dz < e3z * dx) {
         return 0;
     }
-    e2z = quad->z2 - z0;
-    e2x = quad->x2 - x0;
+    e2z = quad->quad.v.z2 - z0;
+    e2x = quad->quad.v.x2 - x0;
     dz -= e2z;
     e1x -= e2x;
     dx -= e2x;
@@ -921,11 +856,11 @@ f32 geom2d_point_to_seg_dist_sq(f32 x1, f32 y1, f32 x2, f32 y2, f32 px, f32 py) 
 }
 
 s32 camutil_calc_lod_budget(void) {
-    CameraLightUtilGameState *g = (CameraLightUtilGameState *)g_game_state;
+    Re2GameState *g = (Re2GameState *)g_game_state;
     s32 i;
     f32 sum = 0.0f;
     f32 min_d = -1.0f;
-    F5_PTR_CELL(EnemyPtr) *ep;
+    F5_PTR_CELL(void) *ep;
     f32 ratio;
     f32 factor;
     s32 score;
@@ -934,16 +869,16 @@ s32 camutil_calc_lod_budget(void) {
     i = 0;
     while (1) {
         s32 next;
-        QuadArea *q;
+        RdtCamSwitchZone *q;
         f32 d;
         if (i >= 4) {
             break;
         }
         next = (i == 3) ? 0 : i + 1;
-        q = F5_PTR_GET(g_game_state_hi.cur_cam_quad, QuadArea);
+        q = F5_PTR_GET(g_game_state_hi.cur_cam_quad, RdtCamSwitchZone);
         d = geom2d_point_to_seg_dist_sq(
-            (f32)q->pts[i].x, (f32)q->pts[i].z,
-            (f32)q->pts[next].x, (f32)q->pts[next].z,
+            (f32)q->quad.pts[i].x, (f32)q->quad.pts[i].z,
+            (f32)q->quad.pts[next].x, (f32)q->quad.pts[next].z,
             (f32)((Re2GfxCameraState *)g_gfx_camera_state)->eye_x, (f32)((Re2GfxCameraState *)g_gfx_camera_state)->eye_z);
         if (min_d == -1.0f || d < min_d) {
             min_d = d;
@@ -953,25 +888,25 @@ s32 camutil_calc_lod_budget(void) {
 
     min_d /= 1000000.0f;
 
-    ep = g->enemy_list;
+    ep = &g->boss_actor;
     while (1) {
-        EnemyPtr *e;
+        Re2Actor *e;
         u8 id;
         s32 idx;
-        if (ep == F5_PTR_GET(g->enemy_list_end, F5_PTR_CELL(EnemyPtr))) {
+        if (ep == F5_PTR_GET(g->enemy_list_end, F5_PTR_CELL(void))) {
             break;
         }
-        e = F5_PTR_GET(*ep, EnemyPtr);
-        id = e->enemy_id;
+        e = F5_PTR_GET(*ep, Re2Actor);
+        id = e->id;
         if (id != 0) {
             if (id < EM_ID_ZOMBIE_BRAD) {
                 idx = 0;
             } else if (id < CAM_LOD_EM_ID_MAX) {
-                idx = e->enemy_id - EM_ID_ZOMBIE_COP;
+                idx = e->id - EM_ID_ZOMBIE_COP;
             } else {
                 idx = 0;
             }
-            if (e->flags & 2) {
+            if (e->be_flg & 2) {
                 sum += k_camutil_em_lod_weight_table[idx].alt_weight;
             } else {
                 sum += k_camutil_em_lod_weight_table[idx].base_weight;
@@ -1022,20 +957,20 @@ s32 camutil_calc_lod_budget(void) {
     score = CAM_LOD_MAX_SCORE;
     {
         s32 sub = (s32)(factor * sum);
-        tbl = F5_PTR_GET(F5_PTR_GET(k_camutil_room_lod_bias_ptrs[g->stage_id], F5_PTR_CELL(s8))[g->room_id], s8);
+        tbl = F5_PTR_GET(F5_PTR_GET(k_camutil_room_lod_bias_ptrs[g->stage_no], F5_PTR_CELL(s8))[g->room_no], s8);
         score -= sub;
     }
     if (tbl != NULL) {
         score -= tbl[g->cam_id];
     }
 
-    if (((CameraLightUtilGameState *)g_game_state)->game_flags & GAME_FLG_LOD_PENALTY_HI) {
+    if (((Re2GameState *)g_game_state)->status_flg & GAME_FLG_LOD_PENALTY_HI) {
         score -= 5;
     }
-    if (((CameraLightUtilGameState *)g_game_state)->sys_flags & SYS_FLG_LOD_PENALTY) {
+    if (((Re2GameState *)g_game_state)->sys_flags & SYS_FLG_LOD_PENALTY) {
         score -= 5;
     }
-    if (((CameraLightUtilGameState *)g_game_state)->game_flags & GAME_FLG_LOD_PENALTY_WPN) {
+    if (((Re2GameState *)g_game_state)->status_flg & GAME_FLG_LOD_PENALTY_WPN) {
         score -= 6;
     } else {
         score -= k_camutil_wpn_lod_penalty_table[g_stat_work_equipped_wpn_id];

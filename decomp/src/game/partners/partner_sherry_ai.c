@@ -182,93 +182,9 @@ typedef enum PartnerDeathStep {
     PARTNER_DEATH_DONE = 2
 } PartnerDeathStep;
 
-typedef struct {
-    s32 flags;
-    u8 pad04[1];
-    s8 sub_state;
-    u8 phase;
-    u8 pad07[0x19B];
-    u8 floor_no;
-    u8 pad1A3[0x45];
-    s32 anim_state;
-    u8 pad1EC[8];
-    s16 timer;
-    union {
-        s16 step_cnt;
-        struct {
-            u8 step_cnt_hi;
-            u8 step_cnt_lo;
-        } b;
-    } u1F6;
-    u8 pad1F8[0xE];
-    s8 stair_dir;
-    u8 pad207[0xD];
-    F5_PTR_CELL(s32) anim_ctrl_ptr;
-    u8 pad218[4];
-    s32 main_anim_chunk;
-    s32 main_anim_delta;
-    u8 pad224[8];
-    s32 sub_anim_chunk;
-    s32 sub_anim_delta;
-    u8 pad234[0x33];
-    u8 stair_flag_id;
-    u8 pad268[7];
-    u8 damage_cnt;
-} PartnerStairActor;
-typedef struct {
-    u32 flags;          /* 0x000 */
-    u8 pad04;
-    u8 sub_state;             /* 0x005 */
-    u8 phase;             /* 0x006 */
-    u8 step;             /* 0x007 */
-    u8 char_id;             /* 0x008 */
-    u8 pad09[0x1F];
-    s32 x;              /* 0x028 */
-    s32 y;              /* 0x02C */
-    s32 z;              /* 0x030 */
-    u16 prev_x;            /* 0x034 */
-    u16 prev_y;            /* 0x036 */
-    u16 prev_z;            /* 0x038 */
-    u8 pad3A[0x2C];
-    u16 yaw;            /* 0x066 */
-    u8 pad68[0x13A];
-    u8 floor_no;            /* 0x1A2 */
-    u8 pad1A3[0x11];
-    u16 col_x;           /* 0x1B4 */
-    u16 col_z;           /* 0x1B6 */
-    u8 pad1B8[0x28];
-    u16 vel_x;           /* 0x1E0 */
-    u8 pad1E2[6];
-    union {
-        s32 w;
-        struct {
-            u8 b0;
-            u8 b1;
-            u8 b2;
-            u8 b3;
-        } b;
-    } anim_state;             /* 0x1E8 */
-    u8 pad1EC[0x28];
-    F5_PTR_CELL(u32) anim_ctrl_ptr;          /* 0x214 */
-    u8 pad218[4];
-    s32 main_anim_chunk;           /* 0x21C */
-    s32 main_anim_delta;           /* 0x220 */
-    u8 pad224[8];
-    s32 sub_anim_chunk;           /* 0x22C */
-    s32 sub_anim_delta;           /* 0x230 */
-    u8 pad234[0x2A];
-    s16 floor_y;           /* 0x25E */
-    u8 pad260[0xF];
-    u8 damage_cnt;            /* 0x26F */
-    u8 pad270[0x40];
-    u16 climb_yaw;           /* 0x2B0 */
-} PartnerClimbActor;
-typedef struct {
-    s32 flags;
-    u8 pad_04;
-    u8 sub_state;
-    u8 phase;
-    u8 step;
+typedef struct PartnerSherryAiActor {
+    u32 flags;
+    Re2RoutineState state;
     u8 char_id;
     u8 pad_09[0x1F];
     union {
@@ -289,58 +205,12 @@ typedef struct {
     u16 prev_x;
     u16 prev_y;
     u16 prev_z;
-    u8 pad_3A[0x168];
+    u8 pad_3a[0x2C];
+    u16 yaw;
+    u8 pad_68[0x13A];
     u8 floor_no;
-    u8 pad_1A3[0x11];
-    u16 col_x;
-    u16 col_z;
-    u8 pad_1B8[0x28];
-    u16 vel_x;
-    u8 pad_1E2[2];
-    s16 vel_z;
-    u8 pad_1E6[2];
-    s8 anim_id;
-    u8 anim_frame;
-    s8 anim_flags;
-    u8 pad_1EB[9];
-    s16 timer;
-    u8 pad_1F6[0x36];
-    s32 sub_anim_chunk;
-    s32 sub_anim_delta;
-    u8 pad_234[0x2A];
-    s16 floor_y;
-    u8 pad_260[0xF];
-    u8 damage_cnt;
-} PartnerDropActor;
-typedef struct {
-    s32 flags;
-    s32 state;
-} PartnerAlignActor;
-typedef struct {
-    u8 pad0[4];
-    union {
-        u32 w;
-        struct {
-            u8 routine_0;
-            u8 routine_1;
-            u8 phase;
-            u8 step;
-        } b;
-    } state;
-    u8 pad8[0x28];
-    s32 pos_z;
-    u8 pad34[0x178];
-    u32 bg_hit_flags;
-    u8 pad1B0[0x44];
-    s16 timer;
-    u8 pad1F6[0x6A];
-    s16 target_x;
-    s16 target_z;
-    u8 pad264[0x56];
-    u16 dist_to_player;
-} PartnerEvadeActor;
-typedef struct {
-    u8 pad0[0x1AA];
+    u8 pad_1a3[0x5];
+    s16 water_y;
     union {
         u16 h;
         struct {
@@ -348,45 +218,54 @@ typedef struct {
             u8 lo;
         } b;
     } tactic_flags;
-    u8 pad1[0x10C];
-    u16 ai_flags;
-} SherryTacticActor;
-typedef struct PartnerSherryAiActor {
-    u32 flags;
-    u32 state;
-    u8 pad_8[0x20];
-    s32 x;
-    s32 y;
-    s32 z;
-    u8 pad_34[0x174];
-    s16 water_y;
-    u16 form_flags;
-    u8 pad_1ac[0x34];
-    s32 vel_x;
-    u8 pad_1e4[0x4];
-    u32 anim_state;
+    u8 pad_1ac[0x8];
+    u16 col_x;
+    u16 col_z;
+    u8 pad_1b8[0x28];
+    Re2Split32 vel_x;
+    s16 vel_z;
+    s16 vel_pad;
+    Re2RoutineState anim_state;
     u8 pad_1ec[0x1];
     Re2I8 injury_level;
     u8 pad_1ee[0x4];
     s16 life;
     s16 timer;
-    u8 pad_1f6[0x8];
+    union {
+        s16 step_cnt;
+        struct {
+            u8 step_cnt_hi;
+            u8 step_cnt_lo;
+        } b;
+    } u1F6;
+    u8 pad_1f8[0x6];
     s16 max_life;
-    u8 pad_200[0x7];
+    u8 pad_200[0x6];
+    s8 stair_dir;
     s8 idle_loop_done;
-    u8 pad_208[0x14];
+    u8 pad_208[0xC];
+    F5_PTR_CELL(u32) anim_ctrl_ptr;
+    u8 pad_218[0x4];
     s32 main_anim_chunk;
     s32 main_anim_delta;
-    u8 pad_224[0x10];
+    u8 pad_224[0x8];
+    s32 sub_anim_chunk;
+    s32 sub_anim_delta;
     F5_PTR_CELL(void) parts;
     u8 pad_238[0x24];
     u8 shadow_flags;
     u8 aim_part_idx;
     s16 floor_y;
-    u8 pad_260[0x30];
+    u8 pad_260[0x7];
+    u8 stair_flag_id;
+    u8 pad_268[0x7];
+    u8 damage_cnt;
+    u8 pad_270[0x20];
     u32 dist_to_partner;
     s16 angle_to_partner;
-    u8 pad_296[0x1e];
+    u8 pad_296[0x1A];
+    u16 climb_yaw;
+    u8 pad_2b2[0x2];
     s16 goal_x;
     s16 goal_z;
     u16 ai_flags;
@@ -396,124 +275,15 @@ typedef struct {
     u16 a[3];
 } PartnerIdleAnimTable;
 typedef struct {
-    u8 pad0[4];
-    union {
-        s32 w;
-        u8 b[4];
-    } state;
-    u8 pad8[0x1D8];
-    s32 vel_x;
-    u8 pad1E4[4];
-    s32 anim_state;
-} SherryAltCrouchActor;
-typedef struct {
-    s32 flags;
-    union {
-        s32 state;
-        struct {
-            u8 pad[2];
-            u8 phase;
-            u8 step;
-        } b;
-    } u04;
-    u8 pad1[0x30 - 8];
-    s32 pos_z;
-    u8 pad2[0x1AC - 0x34];
-    s32 bg_hit_flags;
-    u8 pad3[0x1F4 - 0x1B0];
-    s16 timer;
-    u8 pad4[0x260 - 0x1F6];
-    s16 target_x;
-    s16 target_z;
-    u8 pad5[0x2BA - 0x264];
-    u16 dist_to_player;
-} SherryEvadeActor;
-typedef struct {
-    u32 flags;
-    union {
-        s32 word;
-        struct {
-            s16 state_hi;
-            u8 sub_state;
-            u8 sub_timer;
-        } parts;
-    } state;
-    u8 pad8[0x1D8];
-    s32 vel_x;
-    s16 vel_z;
-    u8 pad1E6[2];
-    s32 anim_state;
-    u8 pad1EC[0x70];
-    u8 shadow_flags;
-    u8 pad25D[0x12];
-    u8 damage_cnt;
-} PartnerStaggerActor;
-typedef struct {
-    u32 flags;
-    union {
-        s32 w;
-        u8 b[4];
-    } state;
-    u8 pad8[0x1D8];
-    s16 vel_x;
-    s16 vel_y;
-    s16 vel_z;
-    s16 vel_pad;
-    union {
-        s32 w;
-        u8 b[4];
-    } anim_state;
-    u8 pad1EC[0x70];
-    u8 shadow_flags;
-    u8 pad25D[0x12];
-    u8 damage_cnt;
-} PartnerKnockbackActor;
-typedef struct {
-    u8 pad0[4];
-    union {
-        s32 w;
-        u8 b[4];
-    } state;
-    u8 pad8[0x1D8];
-    s32 vel_xy;
-    s16 vel_z;
-    u8 pad1E6[2];
-    union {
-        s32 w;
-        u8 b[4];
-    } anim_state;
-    u8 pad1EC[0x70];
-    s8 shadow_flags;
-    u8 pad25D[0x12];
-    u8 damage_cnt;
-} PartnerDeathActor;
-typedef struct {
     s16 m[3][3];
     s32 t[3];
 } MATRIX;
-typedef struct {
-    s16 vx;
-    s16 vy;
-    s16 vz;
-    s16 pad;
-} SVECTOR;
-typedef struct {
-    u8 pad0[4];
-    union {
-        s32 w;
-        u8 b[4];
-    } state;
-    u8 pad8[0x1EA];
-    s16 life;
-    u8 pad1F4[0x7B];
-    u8 damage_cnt;
-} PartnerDamageActor;
 
 extern s32 g_room_flags;
 extern u16 k_omodel_em_climb_dist_table[];
 extern u16 k_omodel_em_drop_dist_table[];
 extern u8 g_partner_ai_tactic_eval_timer;
-typedef void (*SherryTacticDispatchFn)(SherryTacticActor *, s32, s32);
+typedef void (*SherryTacticDispatchFn)(PartnerSherryAiActor *, s32, s32);
 extern F5_FPTR_CELL(SherryTacticDispatchFn) k_sherryai_tactic_dispatch_table[];
 extern u8 k_sherryai_tactic_flags_table[];
 typedef void (*PartnerAiStateFn)(void *, s32, s32);
@@ -534,8 +304,8 @@ extern s32 g_player_actor;
 extern F5_PTR_CELL(PartnerSherryAiActor) g_enemy_ptr_list[];
 extern u16 g_partner_ai_nearest_angles[3];
 
-extern void actor_apply_local_vel_yz(PartnerStairActor *, s32, s32);
-extern void actor_extract_anim_root_delta(PartnerStairActor *, void *, void *, s32);
+extern void actor_apply_local_vel_yz(PartnerSherryAiActor *, s32, s32);
+extern void actor_extract_anim_root_delta(PartnerSherryAiActor *, void *, void *, s32);
 extern void bitflag_set(void *, u32);
 extern s16 sca_check_actor_collision(void *, s32, s32, u32);
 extern s16 sca_query_floor_ceil_y(void *, s32, s32, s32);
@@ -543,11 +313,11 @@ extern u8 actor_is_target_in_front(Re2Actor *, void *);
 extern void actor_pin_foot_ik_anchor(void *, s32, s32);
 extern void skin_update_and_draw_torso(void *);
 extern u32 gte_sqrt_u32(s32);
-extern void gte_rot_matrix_yxz(SVECTOR *, MATRIX *);
-extern void gte_apply_matrix_sv_asm(MATRIX *, SVECTOR *, SVECTOR *);
+extern void gte_rot_matrix_yxz(Re2SVec *, MATRIX *);
+extern void gte_apply_matrix_sv_asm(MATRIX *, Re2SVec *, Re2SVec *);
 extern s32 sca_raycast_los(s32 *, s32 *, s32, s32);
 extern void re2_memset(void *, s32, s32);
-extern s32 actor_same_facing_hemi(void *, PartnerDamageActor *);
+extern s32 actor_same_facing_hemi(void *, Re2Actor *);
 void sherryai_anim_idle_or_crouch(PartnerSherryAiActor *actor, s32 anim_chunk, s32 anim_delta);
 void partner_ai_scan_nearest_enemies(PartnerSherryAiActor *actor);
 s32 partner_ai_classify_threat_state(s32 *actor, u32 threat_dist);
@@ -569,27 +339,27 @@ extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 extern void sndmgr_play_footstep_sfx(s32, s32, void *);
 extern void sndmgr_queue_actor_sfx(s32, void *);
 
-void partner_ai_anim_crouch_cycle(SherryAltCrouchActor *actor, s32 anim_chunk, s32 anim_delta) {
+void partner_ai_anim_crouch_cycle(PartnerSherryAiActor *actor, s32 anim_chunk, s32 anim_delta) {
 
-    switch (actor->state.b[2]) {
+    switch (actor->state.bytes.routine_2) {
     case PARTNER_CROUCH_INIT:
-        actor->anim_state = PARTNER_ANIM_CROUCH;
-        actor->state.b[2] = 1;
-        actor->vel_x = 0;
+        actor->anim_state.s_word = PARTNER_ANIM_CROUCH;
+        actor->state.bytes.routine_2 = 1;
+        actor->vel_x.w = 0;
     case PARTNER_CROUCH_DOWN_ANIM:
-        actor->state.b[2] += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), PARTNER_SKEL_STEP_LOOP);
+        actor->state.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), PARTNER_SKEL_STEP_LOOP);
         break;
     case PARTNER_CROUCH_HOLD:
-        actor->state.b[2] = 4;
+        actor->state.bytes.routine_2 = 4;
         break;
     case PARTNER_CROUCH_STAND_INIT:
-        actor->anim_state = PARTNER_ANIM_CROUCH;
-        actor->state.b[2] = 5;
+        actor->anim_state.s_word = PARTNER_ANIM_CROUCH;
+        actor->state.bytes.routine_2 = 5;
     case PARTNER_CROUCH_STAND_ANIM:
-        actor->state.b[2] += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), PARTNER_SKEL_STEP_REVERSE);
+        actor->state.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), PARTNER_SKEL_STEP_REVERSE);
         break;
     case PARTNER_CROUCH_DONE:
-        actor->state.w = RE2_RTN_MOVE_0;
+        actor->state.s_word = RE2_RTN_MOVE_0;
         break;
     }
 }
@@ -598,7 +368,7 @@ void partner_ai_noop_a(void) {
 
 }
 
-void partner_ai_climb_stairs(PartnerStairActor *actor) {
+void partner_ai_climb_stairs(PartnerSherryAiActor *actor) {
 
     u8 tbl[2] = { 0, 3 };
     s32 v1;
@@ -606,15 +376,15 @@ void partner_ai_climb_stairs(PartnerStairActor *actor) {
     s32 a1;
     s32 t;
 
-    switch (actor->phase) {
+    switch (actor->state.bytes.routine_2) {
     case PARTNER_STAIR_INIT:
-        actor->anim_state = PARTNER_ANIM_FLAGS_LOOP_BLEND;
-        actor->phase = 1;
+        actor->anim_state.s_word = PARTNER_ANIM_FLAGS_LOOP_BLEND;
+        actor->state.bytes.routine_2 = 1;
         actor->damage_cnt |= S8_SIGN_BIT;
     case PARTNER_STAIR_ALIGN_YAW:
         actor_turn_toward_yaw(actor, actor->timer, PARTNER_TURN_SPEED_MED);
         if (actor_calc_turn_step_yaw(actor, actor->timer, PARTNER_TURN_TOLERANCE) == 0) {
-            actor->phase = 2;
+            actor->state.bytes.routine_2 = 2;
             actor_turn_toward_yaw(actor, actor->timer, PARTNER_TURN_SPEED_MED);
         }
         skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->main_anim_chunk), F5_PTR(void, actor->main_anim_delta), PARTNER_SKEL_STEP_LOOP);
@@ -626,25 +396,25 @@ void partner_ai_climb_stairs(PartnerStairActor *actor) {
             tmp = actor->floor_no;
             a0 = actor->u1F6.b.step_cnt_lo;
             a1 = tmp + a0;
-            actor->phase = 3;
+            actor->state.bytes.routine_2 = 3;
             actor->floor_no = a1;
-            actor->anim_state = (t << 24) + PARTNER_ANIM_FLAGS_BLEND;
+            actor->anim_state.s_word = (t << 24) + PARTNER_ANIM_FLAGS_BLEND;
             if (actor->stair_dir != 0) {
                 s32 v;
                 do { do { v = a0; } while (0); } while (0);
                 if (((u32)a0 << 1) & 1U) { v = 0; }
                 actor->floor_no = a1 - (v << 1);
-                if ((F5_PTR_ADDR(actor) << 1) & 1U) { tmp = actor->flags; actor->anim_state = tmp; }
+                if ((F5_PTR_ADDR(actor) << 1) & 1U) { tmp = actor->flags; actor->anim_state.s_word = tmp; }
             }
         }
     case PARTNER_STAIR_ENTER_ANIM:
         actor_extract_anim_root_delta(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), 0);
         if (skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_ONCE) != 0) {
-            actor->phase = 4;
-            actor->anim_state = (tbl[actor->stair_dir] + 1) << 24;
+            actor->state.bytes.routine_2 = 4;
+            actor->anim_state.s_word = (tbl[actor->stair_dir] + 1) << 24;
             if (--actor->u1F6.step_cnt == 0) {
-                actor->phase = 5;
-                actor->anim_state = (tbl[actor->stair_dir] + 2) << 24;
+                actor->state.bytes.routine_2 = 5;
+                actor->anim_state.s_word = (tbl[actor->stair_dir] + 2) << 24;
             }
         }
         actor_apply_local_vel_yz(actor, 0, 0);
@@ -653,8 +423,8 @@ void partner_ai_climb_stairs(PartnerStairActor *actor) {
         actor_extract_anim_root_delta(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), 0);
         if (skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_LOOP) != 0) {
             if (--actor->u1F6.step_cnt == 0) {
-                actor->phase = 5;
-                actor->anim_state = (tbl[actor->stair_dir] + 2) << 24;
+                actor->state.bytes.routine_2 = 5;
+                actor->anim_state.s_word = (tbl[actor->stair_dir] + 2) << 24;
             }
         }
         actor_apply_local_vel_yz(actor, 0, 0);
@@ -665,8 +435,8 @@ void partner_ai_climb_stairs(PartnerStairActor *actor) {
             actor->flags &= ~BE_FLAG_DAMAGEABLE;
             actor->damage_cnt &= BIT_MASK_7;
             bitflag_set(&g_room_flags, actor->stair_flag_id);
-            actor->sub_state = 6;
-            actor->phase = 0;
+            actor->state.sbytes.routine_1 = 6;
+            actor->state.bytes.routine_2 = 0;
         }
         actor_apply_local_vel_yz(actor, 0, 0);
         break;
@@ -682,21 +452,21 @@ void partner_ai_noop_b(void) {
 
 }
 
-void partner_ai_climb_up_ledge(PartnerClimbActor *actor) {
+void partner_ai_climb_up_ledge(PartnerSherryAiActor *actor) {
 
     u32 tmp;
 
-    switch (actor->step) {
+    switch (actor->state.bytes.routine_3) {
         case PARTNER_CLIMB_INIT:
-            actor->step = 1;
-            actor->anim_state.b.b0 = 6;
-            if (actor->phase & 2) {
-                actor->anim_state.b.b0 = 7;
+            actor->state.bytes.routine_3 = 1;
+            actor->anim_state.bytes.routine_0 = 6;
+            if (actor->state.bytes.routine_2 & 2) {
+                actor->anim_state.bytes.routine_0 = 7;
             }
-            actor->anim_state.b.b2 = 7;
-            actor->anim_state.b.b1 = 0;
-            actor->anim_state.w = PARTNER_ANIM_FLAGS_LOOP_BLEND;
-            actor->vel_x = PARTNER_CLIMB_ALIGN_VEL;
+            actor->anim_state.bytes.routine_2 = 7;
+            actor->anim_state.bytes.routine_1 = 0;
+            actor->anim_state.s_word = PARTNER_ANIM_FLAGS_LOOP_BLEND;
+            actor->vel_x.u.hi = PARTNER_CLIMB_ALIGN_VEL;
             actor->yaw = actor->climb_yaw;
             actor->flags |= BE_FLAG_COLLIDE;
         case PARTNER_CLIMB_ALIGN_YAW:
@@ -708,77 +478,77 @@ void partner_ai_climb_up_ledge(PartnerClimbActor *actor) {
             }
             if (!(actor->yaw & PARTNER_YAW_SNAP_MASK)) {
                 actor->yaw &= PARTNER_YAW_ALIGN_MASK;
-                actor->step = 2;
-                if (actor->phase & 2) {
-                    actor->step = 0;
-                    actor->sub_state++;
+                actor->state.bytes.routine_3 = 2;
+                if (actor->state.bytes.routine_2 & 2) {
+                    actor->state.bytes.routine_3 = 0;
+                    actor->state.bytes.routine_1++;
                 }
             }
             return;
         case PARTNER_CLIMB_START_ANIM:
-            actor->step = 3;
-            actor->anim_state.b.b0 = 6;
-            actor->anim_state.b.b2 = 3;
+            actor->state.bytes.routine_3 = 3;
+            actor->anim_state.bytes.routine_0 = 6;
+            actor->anim_state.bytes.routine_2 = 3;
         case PARTNER_CLIMB_STEP_ANIM:
-            if (actor->anim_state.b.b1 == PARTNER_CLIMB_INVULN_FRAME) {
+            if (actor->anim_state.bytes.routine_1 == PARTNER_CLIMB_INVULN_FRAME) {
                 actor->damage_cnt |= S8_SIGN_BIT;
             }
             if (actor->char_id == PARTNER_CHAR_SHERRY_A || actor->char_id == PARTNER_CHAR_SHERRY_B) {
-                if (actor->anim_state.b.b1 == PARTNER_CLIMB_SHERRY_STEP_FRAME) {
-                    actor->anim_state.b.b2 = 0;
+                if (actor->anim_state.bytes.routine_1 == PARTNER_CLIMB_SHERRY_STEP_FRAME) {
+                    actor->anim_state.bytes.routine_2 = 0;
                     if (actor->char_id < PARTNER_CHAR_PLAYER_LIMIT) {
-                        actor->vel_x = k_omodel_em_climb_dist_table[actor->char_id + PARTNER_CHAR_PLAYER_LIMIT];
+                        actor->vel_x.u.hi = k_omodel_em_climb_dist_table[actor->char_id + PARTNER_CHAR_PLAYER_LIMIT];
                     } else {
-                        actor->vel_x = k_omodel_em_climb_dist_table[actor->char_id - PARTNER_CHAR_ENEMY_BASE];
+                        actor->vel_x.u.hi = k_omodel_em_climb_dist_table[actor->char_id - PARTNER_CHAR_ENEMY_BASE];
                     }
                     actor_apply_local_vel_xz(actor, 0);
-                    actor->y -= PARTNER_FLOOR_HEIGHT;
+                    actor->pos.w.y -= PARTNER_FLOOR_HEIGHT;
                     actor->floor_y -= PARTNER_FLOOR_HEIGHT;
                     actor->floor_no++;
-                    actor->prev_x = actor->col_x = actor->x;
-                    actor->prev_z = actor->col_z = actor->z;
-                    actor->prev_y = actor->y;
+                    actor->prev_x = actor->col_x = actor->pos.w.x;
+                    actor->prev_z = actor->col_z = actor->pos.w.z;
+                    actor->prev_y = actor->pos.w.y;
                 }
-                if (actor->anim_state.b.b1 == PARTNER_CLIMB_SHERRY_END_FRAME) {
+                if (actor->anim_state.bytes.routine_1 == PARTNER_CLIMB_SHERRY_END_FRAME) {
                     actor->damage_cnt &= BIT_MASK_7;
                     actor->flags &= ~BE_FLAG_COLLIDE;
                 }
             } else {
-                if (actor->anim_state.b.b1 == PARTNER_CLIMB_STD_STEP_FRAME) {
+                if (actor->anim_state.bytes.routine_1 == PARTNER_CLIMB_STD_STEP_FRAME) {
                     if (actor->char_id < PARTNER_CHAR_PLAYER_LIMIT) {
-                        actor->vel_x = k_omodel_em_climb_dist_table[actor->char_id + PARTNER_CHAR_PLAYER_LIMIT];
+                        actor->vel_x.u.hi = k_omodel_em_climb_dist_table[actor->char_id + PARTNER_CHAR_PLAYER_LIMIT];
                     } else {
-                        actor->vel_x = k_omodel_em_climb_dist_table[actor->char_id - PARTNER_CHAR_ENEMY_BASE];
+                        actor->vel_x.u.hi = k_omodel_em_climb_dist_table[actor->char_id - PARTNER_CHAR_ENEMY_BASE];
                     }
                     actor_apply_local_vel_xz(actor, 0);
-                    actor->y -= PARTNER_FLOOR_HEIGHT;
+                    actor->pos.w.y -= PARTNER_FLOOR_HEIGHT;
                     actor->floor_y -= PARTNER_FLOOR_HEIGHT;
                     actor->floor_no++;
-                    actor->prev_x = actor->col_x = actor->x;
-                    actor->prev_z = actor->col_z = actor->z;
-                    actor->prev_y = actor->y;
+                    actor->prev_x = actor->col_x = actor->pos.w.x;
+                    actor->prev_z = actor->col_z = actor->pos.w.z;
+                    actor->prev_y = actor->pos.w.y;
                 }
-                if (actor->anim_state.b.b1 == PARTNER_CLIMB_STD_END_FRAME) {
+                if (actor->anim_state.bytes.routine_1 == PARTNER_CLIMB_STD_END_FRAME) {
                     actor->damage_cnt &= BIT_MASK_7;
                     actor->flags &= ~BE_FLAG_COLLIDE;
                 }
             }
-            actor->step += skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_ONCE);
+            actor->state.bytes.routine_3 += skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_ONCE);
             break;
         case PARTNER_CLIMB_DONE:
             if (!(((Re2GameState *)g_game_state)->status_flg & PARTNER_SYS_FLAG_FOLLOW) || (actor != F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], void))) {
-                if (actor->sub_state == PARTNER_SUBSTATE_CLIMB_RUN) {
-                    actor->sub_state = 4;
+                if (actor->state.bytes.routine_1 == PARTNER_SUBSTATE_CLIMB_RUN) {
+                    actor->state.bytes.routine_1 = 4;
                 } else {
-                    actor->sub_state = 5;
+                    actor->state.bytes.routine_1 = 5;
                 }
-                actor->phase = 0;
-                actor->step = 0;
+                actor->state.bytes.routine_2 = 0;
+                actor->state.bytes.routine_3 = 0;
                 return;
             }
-            actor->sub_state = 0;
-            actor->phase = 0;
-            actor->step = 0;
+            actor->state.bytes.routine_1 = 0;
+            actor->state.bytes.routine_2 = 0;
+            actor->state.bytes.routine_3 = 0;
             return;
     }
 
@@ -793,39 +563,39 @@ void partner_ai_noop_c(void) {
 
 }
 
-void partner_ai_drop_down_ledge(PartnerDropActor *actor) {
+void partner_ai_drop_down_ledge(PartnerSherryAiActor *actor) {
 
     s32 y;
-    switch (actor->step) {
+    switch (actor->state.bytes.routine_3) {
     case PARTNER_DROP_INIT:
-        actor->step = 1;
-        actor->anim_id = 7;
-        actor->anim_flags = 7;
-        actor->anim_frame = 0;
+        actor->state.bytes.routine_3 = 1;
+        actor->anim_state.sbytes.routine_0 = 7;
+        actor->anim_state.sbytes.routine_2 = 7;
+        actor->anim_state.bytes.routine_1 = 0;
         actor->flags |= BE_FLAG_COLLIDE;
     case PARTNER_DROP_EDGE_ANIM:
         skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_LOOP);
         if (actor->char_id == PARTNER_CHAR_SHERRY_A || actor->char_id == PARTNER_CHAR_SHERRY_B) {
-            if (actor->anim_frame == PARTNER_DROP_SHERRY_LAUNCH_FRAME) {
-                actor->step = 2;
+            if (actor->anim_state.bytes.routine_1 == PARTNER_DROP_SHERRY_LAUNCH_FRAME) {
+                actor->state.bytes.routine_3 = 2;
             }
         } else {
-            if (actor->anim_frame == PARTNER_DROP_STD_LAUNCH_FRAME) {
-                actor->step = 2;
+            if (actor->anim_state.bytes.routine_1 == PARTNER_DROP_STD_LAUNCH_FRAME) {
+                actor->state.bytes.routine_3 = 2;
             }
         }
         break;
     case PARTNER_DROP_LAUNCH:
-        actor->step = 3;
-        actor->anim_id = 8;
-        actor->anim_frame = 0;
-        actor->anim_flags = 0;
+        actor->state.bytes.routine_3 = 3;
+        actor->anim_state.sbytes.routine_0 = 8;
+        actor->anim_state.bytes.routine_1 = 0;
+        actor->anim_state.sbytes.routine_2 = 0;
         actor->timer = 0;
         actor->damage_cnt |= S8_SIGN_BIT;
         if (actor->char_id < PARTNER_CHAR_PLAYER_LIMIT) {
-            actor->vel_x = k_omodel_em_drop_dist_table[actor->char_id + PARTNER_CHAR_PLAYER_LIMIT];
+            actor->vel_x.u.hi = k_omodel_em_drop_dist_table[actor->char_id + PARTNER_CHAR_PLAYER_LIMIT];
         } else {
-            actor->vel_x = k_omodel_em_drop_dist_table[actor->char_id - PARTNER_CHAR_ENEMY_BASE];
+            actor->vel_x.u.hi = k_omodel_em_drop_dist_table[actor->char_id - PARTNER_CHAR_ENEMY_BASE];
         }
         actor->vel_z = 0;
         actor_apply_local_vel_xz(actor, 0);
@@ -861,21 +631,21 @@ void partner_ai_drop_down_ledge(PartnerDropActor *actor) {
         sca_check_actor_collision(&actor->pos, PARTNER_COL_RADIUS, 1 << (actor->pos.w.y / PARTNER_FLOOR_HEIGHT_NEG), PARTNER_SCA_COL_MASK);
         skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_LOOP);
         if (actor->floor_y - PARTNER_DROP_LAND_MARGIN < actor->pos.w.y) {
-            actor->step = 4;
+            actor->state.bytes.routine_3 = 4;
         }
         break;
     case PARTNER_DROP_LAND_INIT:
-        actor->step = 5;
-        actor->anim_id = 9;
-        if ((actor->phase & PARTNER_DROP_PHASE_MASK) >= 5) {
-            actor->anim_id = 7;
+        actor->state.bytes.routine_3 = 5;
+        actor->anim_state.sbytes.routine_0 = 9;
+        if ((actor->state.bytes.routine_2 & PARTNER_DROP_PHASE_MASK) >= 5) {
+            actor->anim_state.sbytes.routine_0 = 7;
         }
         {
             s32 f;
             y = actor->floor_y;
             f = actor->damage_cnt;
-            actor->anim_frame = 4;
-            actor->anim_flags = 7;
+            actor->anim_state.bytes.routine_1 = 4;
+            actor->anim_state.sbytes.routine_2 = 7;
             f &= BIT_MASK_7;
             actor->damage_cnt = f;
             actor->pos.w.y = y;
@@ -885,22 +655,22 @@ void partner_ai_drop_down_ledge(PartnerDropActor *actor) {
         ((Re2GameState *)g_game_state)->hud_flg |= 4;
     case PARTNER_DROP_LAND_ANIM:
         actor->floor_no = actor->pos.w.y / PARTNER_FLOOR_HEIGHT_NEG;
-        actor->step += skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_LOOP);
+        actor->state.bytes.routine_3 += skelanim_step_euler_keyframe(actor, F5_PTR(void, actor->sub_anim_chunk), F5_PTR(void, actor->sub_anim_delta), PARTNER_SKEL_STEP_LOOP);
         break;
     case PARTNER_DROP_DONE:
-        if (!(((Re2GameState *)g_game_state)->status_flg & PARTNER_SYS_FLAG_FOLLOW) || (actor != F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], PartnerDropActor))) {
-            if (actor->sub_state == PARTNER_SUBSTATE_DROP_RUN) {
-                actor->sub_state = 4;
+        if (!(((Re2GameState *)g_game_state)->status_flg & PARTNER_SYS_FLAG_FOLLOW) || (actor != F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], PartnerSherryAiActor))) {
+            if (actor->state.bytes.routine_1 == PARTNER_SUBSTATE_DROP_RUN) {
+                actor->state.bytes.routine_1 = 4;
             } else {
-                actor->sub_state = 5;
+                actor->state.bytes.routine_1 = 5;
             }
-            actor->phase = 0;
-            actor->step = 0;
+            actor->state.bytes.routine_2 = 0;
+            actor->state.bytes.routine_3 = 0;
             return;
         }
-        actor->sub_state = 0;
-        actor->phase = 0;
-        actor->step = 0;
+        actor->state.bytes.routine_1 = 0;
+        actor->state.bytes.routine_2 = 0;
+        actor->state.bytes.routine_3 = 0;
         if ((F5_PTR_ADDR(actor) << 1) & 1U) { y = actor->flags; actor->flags = y; }
         break;
     }
@@ -914,10 +684,10 @@ void partner_ai_noop_e(void) {
 
 }
 
-void partner_ai_align_player_yaw(PartnerAlignActor *actor) {
+void partner_ai_align_player_yaw(Re2Actor *actor) {
 
     if (actor_calc_turn_step_yaw(actor, ((Re2GameState *)g_game_state)->pl_rot_y, PARTNER_TURN_SPEED_MED) == 0) {
-        actor->state = RE2_RTN_MOVE_0;
+        actor->routine.s_word = RE2_RTN_MOVE_0;
     } else {
         actor_turn_toward_yaw(actor, ((Re2GameState *)g_game_state)->pl_rot_y, PARTNER_TURN_SPEED_FAST);
     }
@@ -936,78 +706,78 @@ void partner_ai_noop_f(void) {
 
 }
 
-void partner_ai_backstep_evade(PartnerEvadeActor *actor) {
+void partner_ai_backstep_evade(Re2Actor *actor) {
 
 
     Re2Actor *p = F5_PTR_GET(g_partner_ai_nearest_enemies[0], Re2Actor);
     u32 d = g_partner_ai_nearest_dists[0];
 
-    if (actor->state.b.phase == 0) {
+    if (actor->routine.bytes.routine_2 == 0) {
         actor->timer = PARTNER_EVADE_DURATION;
     }
     if (actor->timer != 0) {
         actor->timer--;
     }
-    if (actor->dist_to_player < PARTNER_DIST_CLOSE) {
-        actor->state.w = PARTNER_RTN_EVADE_NEAR;
+    if (actor->tactic_state < PARTNER_DIST_CLOSE) {
+        actor->routine.word = PARTNER_RTN_EVADE_NEAR;
         return;
     }
-    if (actor->timer < PARTNER_EVADE_HALF_TIME && actor->dist_to_player > PARTNER_DIST_MID) {
-        actor->state.w = PARTNER_RTN_TURN_RUN;
+    if (actor->timer < PARTNER_EVADE_HALF_TIME && actor->tactic_state > PARTNER_DIST_MID) {
+        actor->routine.word = PARTNER_RTN_TURN_RUN;
         return;
     }
-    if (actor->dist_to_player > PARTNER_DIST_RETREAT && ((Re2GameState *)g_game_state)->player_vel_x > PARTNER_PL_VEL_RUN) {
-        actor->state.w = PARTNER_RTN_TURN_RUN;
+    if (actor->tactic_state > PARTNER_DIST_RETREAT && ((Re2GameState *)g_game_state)->player_vel_x > PARTNER_PL_VEL_RUN) {
+        actor->routine.word = PARTNER_RTN_TURN_RUN;
     }
     if (actor->timer == 0) {
-        actor->state.w = PARTNER_RTN_TURN_RUN;
+        actor->routine.word = PARTNER_RTN_TURN_RUN;
     }
-    if (d < PARTNER_DIST_WALK_TRIGGER && !(actor->bg_hit_flags & 1)) {
-        actor_turn_toward_xz(actor, p->pos_x.w, actor->pos_z, PARTNER_TURN_SPEED_EVADE);
+    if (d < PARTNER_DIST_WALK_TRIGGER && !(actor->move_flags_1ac & 1)) {
+        actor_turn_toward_xz(actor, p->pos_x.w, actor->pos_z.w, PARTNER_TURN_SPEED_EVADE);
     } else {
-        actor_turn_toward_xz(actor, actor->target_x, actor->target_z, -PARTNER_TURN_SPEED_EVADE);
+        actor_turn_toward_xz(actor, actor->aim_yaw_lo, actor->aim_yaw_hi, -PARTNER_TURN_SPEED_EVADE);
     }
 }
 
-void partner_ai_backstep_retreat(PartnerEvadeActor *actor) {
+void partner_ai_backstep_retreat(Re2Actor *actor) {
 
     u16 dist;
 
-    if (actor->state.b.phase == 0) {
+    if (actor->routine.bytes.routine_2 == 0) {
         actor->timer = PARTNER_EVADE_DURATION;
     }
     if (actor->timer != 0) {
         actor->timer = (s16)((u16)actor->timer - 1);
     }
-    dist = actor->dist_to_player;
+    dist = actor->tactic_state;
     if (dist < PARTNER_DIST_CLOSE_U) {
-        actor->state.w = PARTNER_RTN_EVADE_NEAR;
+        actor->routine.word = PARTNER_RTN_EVADE_NEAR;
         return;
     }
     if ((actor->timer < PARTNER_EVADE_HALF_TIME) && (dist >= PARTNER_DIST_EVADE_FAR_U)) {
-        actor->state.w = PARTNER_RTN_TURN_RUN;
+        actor->routine.word = PARTNER_RTN_TURN_RUN;
         return;
     }
-    if ((actor->dist_to_player >= PARTNER_DIST_RETREAT_MIN_U) && (((Re2GameState *)g_game_state)->player_vel_x >= PARTNER_PL_VEL_RUN_MIN)) {
-        actor->state.w = PARTNER_RTN_TURN_RUN;
+    if ((actor->tactic_state >= PARTNER_DIST_RETREAT_MIN_U) && (((Re2GameState *)g_game_state)->player_vel_x >= PARTNER_PL_VEL_RUN_MIN)) {
+        actor->routine.word = PARTNER_RTN_TURN_RUN;
     }
     if (actor->timer == 0) {
-        actor->state.w = PARTNER_RTN_TURN_RUN;
+        actor->routine.word = PARTNER_RTN_TURN_RUN;
     }
-    actor_turn_toward_xz(actor, actor->target_x, actor->target_z, -PARTNER_TURN_SPEED_EVADE);
+    actor_turn_toward_xz(actor, actor->aim_yaw_lo, actor->aim_yaw_hi, -PARTNER_TURN_SPEED_EVADE);
 }
 
 void partner_ai_turn_to_goal(PartnerSherryAiActor *actor) {
 
     if (actor_calc_turn_step_xz(actor, actor->goal_x, actor->goal_z, PARTNER_TURN_SPEED_MED) == 0) {
-        actor->state = RE2_RTN_MOVE_1;
+        actor->state.word = RE2_RTN_MOVE_1;
         return;
     }
     actor_turn_toward_xz(actor, actor->goal_x, actor->goal_z, PARTNER_TURN_SPEED_FAST);
 }
 
-void sherryai_eval_tactics_and_run(SherryTacticActor *actor, s32 anim_chunk, s32 anim_delta) {
-    partner_ai_scan_nearest_enemies((PartnerSherryAiActor *)actor);
+void sherryai_eval_tactics_and_run(PartnerSherryAiActor *actor, s32 anim_chunk, s32 anim_delta) {
+    partner_ai_scan_nearest_enemies(actor);
     if (g_partner_ai_tactic_eval_timer == 0) {
         u8 prev = actor->tactic_flags.b.lo & BIT_MASK_4;
         actor->tactic_flags.h &= PARTNER_TACTIC_HI_MASK;
@@ -1158,7 +928,7 @@ void sherryai_decide_idle_or_hide(PartnerSherryAiActor *actor) {
     }
     if (actor->ai_flags & PARTNER_AI_FLAG_HIDING) {
         if (g1 != 0 && g2 < PARTNER_DIST_ENEMY_ALERT) {
-            actor->state = RE2_RTN_MOVE_1;
+            actor->state.word = RE2_RTN_MOVE_1;
         }
         if (actor->dist_to_player < PARTNER_DIST_THREAT_NEAR) {
             if (((Re2Actor *)actor)->routine.bytes.routine_2 == 5) {
@@ -1178,7 +948,7 @@ void sherryai_decide_idle_or_hide(PartnerSherryAiActor *actor) {
                 if (res != 0) {
                     cmd = PARTNER_RTN_TURN_WALK;
                 }
-                actor->state = cmd;
+                actor->state.word = cmd;
             }
             return;
         }
@@ -1188,7 +958,7 @@ void sherryai_decide_idle_or_hide(PartnerSherryAiActor *actor) {
                 if (res != 0) {
                     cmd = PARTNER_RTN_TURN_RUN;
                 }
-                actor->state = cmd;
+                actor->state.word = cmd;
             }
             return;
         }
@@ -1198,10 +968,10 @@ void sherryai_decide_idle_or_hide(PartnerSherryAiActor *actor) {
         actor->ai_flags &= ~PARTNER_AI_FLAG_EVADING;
     }
     if (actor->dist_to_player < PARTNER_DIST_CLOSE && ((Re2Actor *)actor)->routine.bytes.routine_2 < 2) {
-        actor->state = PARTNER_RTN_IDLE_TURN;
+        actor->state.word = PARTNER_RTN_IDLE_TURN;
     }
     if (actor->dist_to_player > PARTNER_DIST_TURN_STOP && ((Re2Actor *)actor)->routine.bytes.routine_2 >= 2) {
-        actor->state = RE2_RTN_MOVE_0;
+        actor->state.word = RE2_RTN_MOVE_0;
     }
 }
 
@@ -1212,16 +982,16 @@ void sherryai_anim_idle_or_crouch(PartnerSherryAiActor *actor, s32 anim_chunk, s
     tbl = k_partner_idle_anim_ids;
     switch (((Re2Actor *)actor)->routine.bytes.routine_2) {
     case SHERRY_IDLE_INIT:
-        actor->anim_state = ((u32)tbl.a[actor->injury_level.s] << 24) + PARTNER_ANIM_FLAGS_LOOP_BLEND;
+        actor->anim_state.word = ((u32)tbl.a[actor->injury_level.s] << 24) + PARTNER_ANIM_FLAGS_LOOP_BLEND;
         ((Re2Actor *)actor)->routine.bytes.routine_2 = 1;
         actor->shadow_flags &= PARTNER_SHADOW_CROUCH_CLEAR;
         if (actor->ai_flags & PARTNER_AI_FLAG_HIDING) {
-            actor->anim_state = PARTNER_ANIM_CROUCH;
+            actor->anim_state.word = PARTNER_ANIM_CROUCH;
             ((Re2Actor *)actor)->routine.bytes.routine_2 = 4;
-            actor->vel_x = 0;
+            actor->vel_x.w = 0;
             actor->shadow_flags |= PARTNER_SHADOW_CROUCH_BITS;
             if (actor->water_y != 0 && actor->water_y < actor->floor_y - PARTNER_WATER_CROUCH_DEPTH) {
-                actor->anim_state = ((u32)tbl.a[actor->injury_level.s] << 24) + PARTNER_ANIM_FLAGS_LOOP_BLEND;
+                actor->anim_state.word = ((u32)tbl.a[actor->injury_level.s] << 24) + PARTNER_ANIM_FLAGS_LOOP_BLEND;
                 ((Re2Actor *)actor)->routine.bytes.routine_2 = 1;
             }
             break;
@@ -1232,9 +1002,9 @@ void sherryai_anim_idle_or_crouch(PartnerSherryAiActor *actor, s32 anim_chunk, s
     case SHERRY_IDLE_TURN_INIT:
         {
             s16 r = actor_calc_turn_step_xz(actor, ((Re2GameState *)g_game_state)->player_pos_x.w, ((Re2GameState *)g_game_state)->player_pos_z.w, 1);
-            actor->anim_state = PARTNER_ANIM_TURN_RIGHT;
+            actor->anim_state.word = PARTNER_ANIM_TURN_RIGHT;
             if (r < 0) {
-                actor->anim_state = PARTNER_ANIM_TURN_LEFT;
+                actor->anim_state.word = PARTNER_ANIM_TURN_LEFT;
             }
         }
         ((Re2Actor *)actor)->routine.bytes.routine_2 = 3;
@@ -1255,7 +1025,7 @@ void sherryai_anim_idle_or_crouch(PartnerSherryAiActor *actor, s32 anim_chunk, s
         if (actor->dist_to_player > PARTNER_DIST_ENEMY_ALERT) {
             actor->shadow_flags |= PARTNER_SHADOW_CROUCH_BITS;
         }
-        actor->anim_state = PARTNER_ANIM_CROUCH;
+        actor->anim_state.word = PARTNER_ANIM_CROUCH;
         break;
     case SHERRY_IDLE_CROUCH_STAND:
         ((Re2Actor *)actor)->routine.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), PARTNER_SKEL_STEP_REVERSE);
@@ -1435,30 +1205,30 @@ void sherryai_noop_g(void) {
 
 }
 
-void sherryai_anim_crouch_alt(SherryAltCrouchActor *actor) {
+void sherryai_anim_crouch_alt(PartnerSherryAiActor *actor) {
 
     s32 dummy1;
     s32 dummy2;
 
-    switch (actor->state.b[2]) {
+    switch (actor->state.bytes.routine_2) {
     case PARTNER_CROUCH_INIT:
-        actor->anim_state = PARTNER_ANIM_CROUCH;
-        actor->state.b[2] = 1;
-        actor->vel_x = 0;
+        actor->anim_state.s_word = PARTNER_ANIM_CROUCH;
+        actor->state.bytes.routine_2 = 1;
+        actor->vel_x.w = 0;
     case PARTNER_CROUCH_DOWN_ANIM:
-        actor->state.b[2] += skelanim_step_euler_keyframe(actor, F5_PTR(void, dummy1), F5_PTR(void, dummy2), PARTNER_SKEL_STEP_LOOP);
+        actor->state.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, dummy1), F5_PTR(void, dummy2), PARTNER_SKEL_STEP_LOOP);
         break;
     case PARTNER_CROUCH_HOLD:
-        actor->state.b[2] = 4;
+        actor->state.bytes.routine_2 = 4;
         break;
     case PARTNER_CROUCH_STAND_INIT:
-        actor->anim_state = PARTNER_ANIM_CROUCH;
-        actor->state.b[2] = 5;
+        actor->anim_state.s_word = PARTNER_ANIM_CROUCH;
+        actor->state.bytes.routine_2 = 5;
     case PARTNER_CROUCH_STAND_ANIM:
-        actor->state.b[2] += skelanim_step_euler_keyframe(actor, F5_PTR(void, dummy1), F5_PTR(void, dummy2), PARTNER_SKEL_STEP_REVERSE);
+        actor->state.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, dummy1), F5_PTR(void, dummy2), PARTNER_SKEL_STEP_REVERSE);
         break;
     case PARTNER_CROUCH_DONE:
-        actor->state.w = RE2_RTN_MOVE_0;
+        actor->state.s_word = RE2_RTN_MOVE_0;
         break;
     }
 }
@@ -1472,108 +1242,108 @@ void sherryai_align_player_yaw(Re2Actor *actor) {
     }
 }
 
-void sherryai_backstep_evade(SherryEvadeActor *actor) {
+void sherryai_backstep_evade(Re2Actor *actor) {
 
 
     Re2Actor *other = F5_PTR_GET(g_partner_ai_nearest_enemies[0], Re2Actor);
     u32 dist = g_partner_ai_nearest_dists[0];
 
-    if (actor->u04.b.phase == 0) {
+    if (actor->routine.bytes.routine_2 == 0) {
         actor->timer = PARTNER_SHERRY_EVADE_DURATION;
     }
     if (actor->timer != 0) {
         actor->timer--;
     }
-    if (actor->dist_to_player < PARTNER_DIST_VERY_CLOSE) {
-        actor->u04.state = PARTNER_RTN_EVADE_NEAR;
+    if (actor->tactic_state < PARTNER_DIST_VERY_CLOSE) {
+        actor->routine.s_word = PARTNER_RTN_EVADE_NEAR;
         return;
     }
-    if (actor->timer < PARTNER_EVADE_HALF_TIME && actor->dist_to_player > PARTNER_DIST_MID) {
-        actor->u04.state = PARTNER_RTN_TURN_RUN;
+    if (actor->timer < PARTNER_EVADE_HALF_TIME && actor->tactic_state > PARTNER_DIST_MID) {
+        actor->routine.s_word = PARTNER_RTN_TURN_RUN;
         return;
     }
     if (actor->timer == 0) {
-        actor->u04.state = PARTNER_RTN_TURN_RUN;
+        actor->routine.s_word = PARTNER_RTN_TURN_RUN;
     }
-    if (dist < PARTNER_DIST_WALK_TRIGGER && !(actor->bg_hit_flags & 1)) {
+    if (dist < PARTNER_DIST_WALK_TRIGGER && !(actor->move_flags_1ac & 1)) {
         if (other != NULL) {
-            actor_turn_toward_xz(actor, other->pos_x.w, actor->pos_z, PARTNER_TURN_SPEED_EVADE);
+            actor_turn_toward_xz(actor, other->pos_x.w, actor->pos_z.w, PARTNER_TURN_SPEED_EVADE);
         }
     } else {
-        actor_turn_toward_xz(actor, actor->target_x, actor->target_z, -PARTNER_TURN_SPEED_EVADE);
+        actor_turn_toward_xz(actor, actor->aim_yaw_lo, actor->aim_yaw_hi, -PARTNER_TURN_SPEED_EVADE);
     }
 }
 
-void partner_ai_damage_stagger(PartnerStaggerActor *actor, s32 anim_chunk, s32 anim_delta) {
+void partner_ai_damage_stagger(PartnerSherryAiActor *actor, s32 anim_chunk, s32 anim_delta) {
 
-    switch (actor->state.parts.sub_state) {
+    switch (actor->state.bytes.routine_2) {
     case PARTNER_DMG_INIT:
-        actor->anim_state = PARTNER_ANIM_STAGGER;
-        actor->state.parts.sub_state = 1;
-        actor->vel_x = 0;
+        actor->anim_state.s_word = PARTNER_ANIM_STAGGER;
+        actor->state.bytes.routine_2 = 1;
+        actor->vel_x.w = 0;
         actor->vel_z = 0;
         actor->damage_cnt |= S8_SIGN_BIT;
         actor->shadow_flags |= PARTNER_SHADOW_CROUCH_BITS;
         sndmgr_queue_actor_sfx(0, actor);
         actor->flags &= ~BE_FLAG_COLLIDE;
     case PARTNER_DMG_ANIM:
-        actor->state.parts.sub_state += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), PARTNER_SKEL_STEP_ONCE);
+        actor->state.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), PARTNER_SKEL_STEP_ONCE);
         break;
     case PARTNER_DMG_DONE:
-        actor->state.word = RE2_RTN_MOVE_0;
+        actor->state.s_word = RE2_RTN_MOVE_0;
         actor->damage_cnt = 0;
         actor->shadow_flags &= ~PARTNER_SHADOW_CROUCH_BITS;
         break;
     }
 }
 
-void partner_ai_damage_knockback(PartnerKnockbackActor *actor, s32 anim_chunk, s32 anim_delta) {
+void partner_ai_damage_knockback(Re2Actor *actor, s32 anim_chunk, s32 anim_delta) {
 
-    switch (actor->state.b[2]) {
+    switch (actor->routine.bytes.routine_2) {
     case PARTNER_DMG_INIT:
-        actor->state.b[2] = 1;
+        actor->routine.bytes.routine_2 = 1;
         actor->vel_y = 0;
-        actor->vel_z = 0;
-        actor->anim_state.w = (((actor->state.b[1] & 1) + 3) << 24) + PARTNER_ANIM_FLAGS_BLEND;
-        actor->vel_x = ((actor->state.b[1] & 1) * PARTNER_KNOCKBACK_VEL_RANGE) - PARTNER_KNOCKBACK_VEL_HALF;
-        actor->damage_cnt |= S8_SIGN_BIT;
-        actor->shadow_flags |= PARTNER_SHADOW_CROUCH_BITS;
-        sndmgr_queue_actor_sfx((u8)(actor->state.b[2] - 1), actor);
-        actor->flags &= ~BE_FLAG_COLLIDE;
+        actor->spd_z = 0;
+        actor->anim_state.s_word = (((actor->routine.bytes.routine_1 & 1) + 3) << 24) + PARTNER_ANIM_FLAGS_BLEND;
+        actor->vel_x = ((actor->routine.bytes.routine_1 & 1) * PARTNER_KNOCKBACK_VEL_RANGE) - PARTNER_KNOCKBACK_VEL_HALF;
+        actor->invuln_timer |= S8_SIGN_BIT;
+        actor->ik_flg |= PARTNER_SHADOW_CROUCH_BITS;
+        sndmgr_queue_actor_sfx((u8)(actor->routine.bytes.routine_2 - 1), actor);
+        actor->be_flg &= ~BE_FLAG_COLLIDE;
     case PARTNER_DMG_ANIM:
-        if (actor->anim_state.b[2] != 0) {
+        if (actor->anim_state.bytes.routine_2 != 0) {
             actor_apply_local_vel_xz(actor, 0);
         }
-        actor->state.b[2] += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), PARTNER_SKEL_STEP_ONCE);
+        actor->routine.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), PARTNER_SKEL_STEP_ONCE);
         break;
     case PARTNER_DMG_DONE:
-        actor->state.w = RE2_RTN_MOVE_0;
-        actor->damage_cnt = 0;
-        actor->shadow_flags &= ~PARTNER_SHADOW_CROUCH_BITS;
+        actor->routine.s_word = RE2_RTN_MOVE_0;
+        actor->invuln_timer = 0;
+        actor->ik_flg &= ~PARTNER_SHADOW_CROUCH_BITS;
         break;
     }
 }
 
-void partner_ai_death_sequence(PartnerDeathActor *actor, s32 anim_chunk, s32 anim_delta) {
+void partner_ai_death_sequence(PartnerSherryAiActor *actor, s32 anim_chunk, s32 anim_delta) {
 
-    switch (actor->state.b[2]) {
+    switch (actor->state.bytes.routine_2) {
     case PARTNER_DEATH_INIT:
-        actor->anim_state.w = PARTNER_ANIM_DEATH;
-        actor->state.b[2] = 1;
-        actor->vel_xy = 0;
+        actor->anim_state.s_word = PARTNER_ANIM_DEATH;
+        actor->state.bytes.routine_2 = 1;
+        actor->vel_x.w = 0;
         actor->vel_z = 0;
         actor->shadow_flags = 1;
         actor->damage_cnt |= S8_SIGN_BIT;
         sndmgr_queue_actor_sfx(3, actor);
         ((Re2GameState *)g_game_state)->sys_flags |= PARTNER_PLAYER_FLAG_DEAD;
     case PARTNER_DEATH_FALL:
-        actor->state.b[2] += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), PARTNER_SKEL_STEP_LOOP);
+        actor->state.bytes.routine_2 += skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_chunk), F5_PTR(void, anim_delta), PARTNER_SKEL_STEP_LOOP);
         break;
     case PARTNER_DEATH_DONE:
-        actor->state.w = PARTNER_RTN_DEAD_DONE;
+        actor->state.s_word = PARTNER_RTN_DEAD_DONE;
         break;
     }
-    if (actor->anim_state.b[2] == 0) {
+    if (actor->anim_state.bytes.routine_2 == 0) {
         actor_pin_foot_ik_anchor(actor, 0, 1);
     }
 }
@@ -1586,13 +1356,13 @@ void partner_ai_post_render_noop(void) {
 
 }
 
-u32 partner_ai_pick_closer_offset(s16 radius, s32 yaw_ofs_a, s32 yaw_ofs_b, SVECTOR *out_pos) {
+u32 partner_ai_pick_closer_offset(s16 radius, s32 yaw_ofs_a, s32 yaw_ofs_b, Re2SVec *out_pos) {
 
     MATRIX mtx;
-    SVECTOR rot;
-    SVECTOR in;
-    SVECTOR out1;
-    SVECTOR out2;
+    Re2SVec rot;
+    Re2SVec in;
+    Re2SVec out1;
+    Re2SVec out2;
     s16 dx, dz;
     u32 d1, d2;
 
@@ -1655,13 +1425,13 @@ void partner_ai_scan_nearest_enemies(PartnerSherryAiActor *actor) {
             pp++;
             continue;
         }
-        if (obj->form_flags & PARTNER_ENEMY_FORM_IGNORE) { pp++; continue; }
+        if (obj->tactic_flags.h & PARTNER_ENEMY_FORM_IGNORE) { pp++; continue; }
         {
-            dx = obj->x - actor->x;
-            dz = obj->z - actor->z;
+            dx = obj->pos.w.x - actor->pos.w.x;
+            dz = obj->pos.w.z - actor->pos.w.z;
             dist = gte_sqrt_u32(dx * dx + dz * dz);
             obj->dist_to_partner = dist;
-            if (sca_raycast_los(&F5_PTR_GET(actor->parts, Re2PartsWork)[actor->aim_part_idx].world_x, &F5_PTR_GET(obj->parts, Re2PartsWork)[obj->aim_part_idx].world_x, PARTNER_SCA_LOS_MASK, 1) == 0 && obj->life >= 0) {
+            if (sca_raycast_los(&F5_PTR_GET(actor->parts, Re2PartsWork)[actor->aim_part_idx].world_x.w, &F5_PTR_GET(obj->parts, Re2PartsWork)[obj->aim_part_idx].world_x.w, PARTNER_SCA_LOS_MASK, 1) == 0 && obj->life >= 0) {
                 if (dist < d0) {
                     d2 = d1;
                     d1 = d0;
@@ -1699,17 +1469,17 @@ void partner_ai_scan_nearest_enemies(PartnerSherryAiActor *actor) {
     F5_PTR_SET(g_partner_ai_nearest_enemies[2], void, best[2]);
 
     if (best[0] != 0) {
-        g_partner_ai_nearest_angles[0] = actor_atan2_xz(actor->x, actor->z, best[0]->x, best[0]->z);
+        g_partner_ai_nearest_angles[0] = actor_atan2_xz(actor->pos.w.x, actor->pos.w.z, best[0]->pos.w.x, best[0]->pos.w.z);
         best[0]->dist_to_partner |= PARTNER_SCAN_RANK_1;
         best[0]->angle_to_partner = (g_partner_ai_nearest_angles[0] + ANGLE_180) & ANGLE_MASK;
     }
     if (best[1] != 0) {
-        g_partner_ai_nearest_angles[1] = actor_atan2_xz(actor->x, actor->z, best[1]->x, best[1]->z);
+        g_partner_ai_nearest_angles[1] = actor_atan2_xz(actor->pos.w.x, actor->pos.w.z, best[1]->pos.w.x, best[1]->pos.w.z);
         best[1]->dist_to_partner |= PARTNER_SCAN_RANK_2;
         best[1]->angle_to_partner = (g_partner_ai_nearest_angles[1] + ANGLE_180) & ANGLE_MASK;
     }
     if (best[2] != 0) {
-        g_partner_ai_nearest_angles[2] = actor_atan2_xz(actor->x, actor->z, best[2]->x, best[2]->z);
+        g_partner_ai_nearest_angles[2] = actor_atan2_xz(actor->pos.w.x, actor->pos.w.z, best[2]->pos.w.x, best[2]->pos.w.z);
         best[2]->dist_to_partner |= PARTNER_SCAN_RANK_3;
         best[2]->angle_to_partner = (g_partner_ai_nearest_angles[2] + ANGLE_180) & ANGLE_MASK;
     }
@@ -1833,28 +1603,28 @@ void *partner_ai_pick_alternate_enemy(void *actor, void *exclude_enemy) {
 
 s32 partner_ai_apply_damage(void *attacker, s32 damage, s32 dmg_flags) {
 
-    PartnerDamageActor *p = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], PartnerDamageActor);
+    Re2Actor *p = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], Re2Actor);
 
-    if (p->damage_cnt != 0) {
+    if (p->invuln_timer != 0) {
         return 0;
     }
-    p->life -= damage;
+    p->hp -= damage;
     ((Re2GameState *)g_game_state)->extra_flags -= damage;
-    p->state.w = RE2_RTN_DAMAGE_0;
+    p->routine.s_word = RE2_RTN_DAMAGE_0;
     if (dmg_flags & 2) {
-        p->state.b[1] = 2;
+        p->routine.bytes.routine_1 = 2;
     }
-    p->state.b[1] += actor_same_facing_hemi(attacker, p);
+    p->routine.bytes.routine_1 += actor_same_facing_hemi(attacker, p);
     if (dmg_flags & 1) {
-        if (p->life < 0) {
-            p->life = 0;
+        if (p->hp < 0) {
+            p->hp = 0;
             ((Re2GameState *)g_game_state)->extra_flags = 0;
         }
         return 0;
     }
     if (dmg_flags == 0) {
-        if (p->life < 0) {
-            p->state.w = RE2_RTN_DEAD_0;
+        if (p->hp < 0) {
+            p->routine.s_word = RE2_RTN_DEAD_0;
             return 2;
         }
         return 0;

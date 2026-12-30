@@ -312,65 +312,20 @@ typedef enum IvyDmgResult {
     IVY_DMG_RESULT_LETHAL = 2
 } IvyDmgResult;
 
-typedef struct IvyActor {
-    s32 be_flg;
-    u8 routine_0;
-    u8 routine_1;
-    s16 routine_sub;
-    u8 pad_8[0x5];
-    u8 coll_hit_idx;
-    u8 pad_e[0x1a];
-    s32 pos_x;
-    s32 pos_y;
-    s32 pos_z;
-    s16 prev_pos_x;
-    u8 pad_36[0x2];
-    s16 prev_pos_z;
-    u8 pad_3a[0x2c];
-    Re2I16 rot_y;
-    u8 pad_68[0x13a];
-    u8 floor_id;
-    s32 anim_bank_a;
-    u8 pad_1a8[0x40];
-    s32 anim_state;
-    u8 pad_1ec[0x6];
-    s16 hp;
-    u8 pad_1f4[0x20];
-    F5_PTR_CELL(u32) step_tbl_ptr;
-    s32 anim_bank_b;
-    u8 pad_21c[0x18];
-    F5_PTR_CELL(void) parts;
-    u8 pad_238[0x25];
-    u8 head_part_idx;
-    u8 pad_25e[0x11];
-    u8 invuln_flags;
-    u8 pad_270[0x1c];
-    s32 dist_to_player;
-    s32 dist_to_partner;
-    u8 pad_294[0x20];
-    u8 target_partner;
-    u8 pad_2b5[0x1];
-    u8 bloom_state;
-    u8 pad_2b7[0x1];
-    s8 petal_mode;
-    u8 hit_part_mode;
-    s16 petal_angle;
-    u8 pad_2bc[0x5];
-    u8 atk_cooldown_a;
-    u8 pad_2c2[0x1];
-    s8 spit_cooldown;
-    u8 pad_2c4[0x5];
-    u8 turn_cooldown;
-    u8 pad_2ca[0x3];
-    u8 facing_flipped;
-    u8 turn_dir;
-    u8 pad_2cf[0x5];
-    u16 hit_damage;
-    u8 pad_2d6[0x2];
-    u8 lash_timer;
-    u8 pad_2d9[0x2];
-    u8 sfx_cooldown;
-} IvyActor;
+typedef union IvySplit32 {
+    s32 w;
+    struct {
+        s16 hi;
+        s16 lo;
+    } h;
+} IvySplit32;
+
+typedef struct {
+    s16 vx;
+    s16 vy;
+    s16 vz;
+} IvyVec16;
+
 typedef struct {
     u8 spawn_ofs;
     u8 preset_type;
@@ -378,431 +333,49 @@ typedef struct {
     u16 param_b;
     u16 param_c;
 } IvyTendrilSpawnDef;
-typedef struct IvyPartView2 {
-    u32 flags;
-    u8 pad_4[0x4];
-    u8 local_mtx[48];
-    u8 world_mtx[20];
-    s32 world_pos[3];
-    s16 rot_x;
-    s16 rot_y;
-    s16 rot_z;
-    s32 tint_color;
-    u8 pad_64[0xcc];
-    Re2I16 sway_ofs_x;
-    s16 sway_ofs_y;
-    s16 sway_step_x;
-    s16 sway_step_y;
-    s16 sway_amp;
-    s16 sway_phase;
-    s16 gravity;
-    u8 pad_tail[0x3a];
-} IvyPartView2;
+
 typedef struct {
-    u8 target_idx;
-    s8 partner_found;
-    u8 pad02[9];
-    s8 walk_timer;
-    u8 pad0C[2];
-    u8 tendril_mask;
-    s16 half_hp;
-    u8 pad12[0xA];
-    F5_PTR_CELL(void) partner_actor;
-} IvyInitSub;
+    u16 part_id;
+    s16 radius;
+} IvyWhipHitDef;
+
 typedef struct {
-    u32 be_flg;
-    s32 routine_word;
-    u8 enemy_type;
-    u8 pad09[0x1F];
-    s32 pos_x;
-    u8 pad2C[0x100];
-    s16 col_w;
-    s16 col_h;
-    s16 col_ofs_x;
-    s16 col_ofs_y;
-    s16 col_ofs_z;
-    s16 col_rad;
-    s16 col_height;
-    s16 col_depth;
-    u8 pad13C[0x66];
-    u8 floor_id;
-    u8 pad1A3[7];
-    u16 attr_flags;
-    u8 pad1AC[0x34];
-    s16 vel_x;
-    s16 vel_y;
-    s16 vel_z;
-    s16 pad1E6;
-    s32 anim_state;
-    u8 pad1EC;
-    s8 hp_thresh_c;
-    s8 hp_thresh_b;
-    s8 hp_thresh_a;
-    u16 pad1F0;
-    u16 hp;
-    u8 pad1F4[0x14];
-    s32 shadow_slot;
-    u8 pad20C[0x28];
-    F5_PTR_CELL(IvyPartView2) parts;
-    u8 pad238[0x18];
-    F5_PTR_CELL(u8) target_actor;
-    u8 pad254[8];
-    s8 move_flags;
-    s8 head_part_idx;
-    u8 pad25E[6];
-    s16 damage_a;
-    s16 pad266;
-    s16 damage_b;
-    s16 pad26A;
-    s16 damage_c;
-    u8 pad26E;
-    u8 invuln_flags;
-    u8 pad270[0x14];
-    s32 detect_mode;
-    s16 pad288;
-    s16 detect_range;
-    u8 pad28C[0x28];
-    union {
-        s32 words[12];
-        IvyInitSub sub;
-    } ai_extra;
-} IvyInitWork;
-typedef struct {
-    u8 pad00[0x28];
-    s32 pos_x;
-    u8 pad2C[0x176];
-    u8 floor_id;
-    u8 pad1A3[7];
-    s16 spawn_id;
-    u8 pad1AC[0x5C];
-    s32 shadow_slot;
-    u8 pad20C[0x44];
-    F5_PTR_CELL(IvyInitWork) owner;
-    u8 pad254[0x60];
-    u8 slot_idx;
-    u8 preset_type;
-    u16 param_a;
-    u16 param_b;
-    u16 param_c;
-    u8 pad2BC[3];
-    s8 is_primary;
-} IvyTendrilActor;
-typedef struct {
-    u8 pad0[5];
-    s8 routine_1;
-    union {
-        u16 h;
-        struct {
-            u8 b0, b1;
-        } b;
-    } routine_sub;
-    u8 pad8[0x1A2];
-    u16 attr_flags;
-    u8 pad1AC[0x3C];
-    s32 anim_state;
-    u8 pad1EC[6];
-    s16 hp;
-    s16 idle_timer;
-    u8 pad1F6[0x66];
-    u8 move_flags;
-    u8 pad25D[0x13];
-    s16 ai_timer;
-    u8 pad272[0x1A];
-    u32 dist_to_player;
-    u32 dist_to_partner;
-    u8 pad294[0x20];
-    u8 target_partner;
-    u8 pad2B5[1];
-    s8 bloom_state;
-    u8 pad2B7[0xA];
-    s8 atk_cooldown_a;
-    u8 pad2C2[1];
-    s8 spit_cooldown;
-    u8 pad2C4[5];
-    s8 turn_cooldown;
-    u8 pad2CA[3];
-    u8 facing_flipped;
-} IvyIdleWork;
+    u8 world_space_flg;
+    u8 esp_seq_base;
+    u16 esp_seq_ofs;
+    u16 esp_param;
+} IvyEspDefEntry;
+
+typedef struct IvyActor IvyActor;
+
 typedef struct {
     u8 target_partner;
-    u8 pad01;
-    s8 bloom_state;
-    u8 pad03[5];
-    s8 walk_phase;
-    u8 pad09[2];
-    u8 walk_timer;
-    u8 pad0C;
-    s8 atk_cooldown_a;
-    u8 pad0E;
-    s8 spit_cooldown;
-    u8 pad10[5];
-    u8 turn_cooldown;
-} IvyWalkSub;
-typedef struct {
-    u32 be_flg;
-    union {
-        s32 w;
-        struct {
-            u16 h0, h2;
-        } h;
-        struct {
-            u8 b0, b1, b2, b3;
-        } b;
-    } routine;
-    u8 pad08[0x20];
-    s32 pos_x;
-    u8 pad2C[0x3A];
-    s16 rot_y;
-    u8 pad68[0x142];
-    u16 attr_flags;
-    u8 pad1AC[0x3C];
-    s32 anim_state;
-    u8 pad1EC[8];
-    s16 walk_wait_timer;
-    u8 pad1F6[0x66];
-    u8 move_flags;
-    u8 pad25D[3];
-    s16 route_tgt_x;
-    s16 route_tgt_z;
-    u8 pad264[0xC];
-    s16 ai_timer;
-    u8 pad272[0x42];
-    IvyWalkSub ai_sub;
-    u8 pad2CA[3];
-    u8 facing_flipped;
-} IvyWalkWork;
-typedef struct {
-    u8 pad0[2];
-    s8 bloom_state;
-} IvyTurnStepSub;
-typedef struct {
-    u32 be_flg;
-    u8 pad4[3];
-    u8 routine_3;
-    u8 pad8[0x128];
-    u16 col_ofs_x;
-    u8 pad132[0xAE];
-    u16 vel_x;
-    u8 pad1E2[6];
-    s32 anim_state;
-    u8 pad1EC[0x70];
-    u8 move_flags;
-    u8 pad25D[0x57];
-    IvyTurnStepSub sub;
-    u8 pad2B7[0x16];
-    u8 facing_flipped;
-} IvyTurnStepWork;
-typedef struct {
-    u8 pad0[5];
-    s8 routine_1;
-    union {
-        u16 half;
-        struct {
-            u8 sub_state;
-            u8 sub_timer;
-        } parts;
-    } sub;
-    u8 pad8[0x20];
-    s32 pos_x;
-    u8 pad2C[4];
-    s32 pos_z;
-    u8 pad34[0x32];
-    u16 rot_y;
-    u8 pad68[0x18C];
-    s16 turn_timer;
-    s16 turn_step;
-    u8 pad1F8[0xBC];
-    u8 target_partner;
-} IvyRotateUnstuckWork;
-typedef struct {
-    s16 vx;
-    s16 vy;
-    s16 vz;
-    s16 pad;
-} SVECTOR;
-typedef struct {
-    s16 vx;
-    s16 vy;
-    s16 vz;
-} IvySpitVec16;
-typedef struct {
-    u32 be_flg;
-    union {
-        s32 w;
-        struct {
-            s16 h0;
-            s16 h2;
-        } h;
-        struct {
-            u8 r0;
-            u8 r1;
-            u8 r2;
-            u8 r3;
-        } b;
-    } routine;
-    u8 pad08[0x20];
-    union {
-        s32 w;
-        struct {
-            s16 hi;
-            s16 lo;
-        } h;
-    } pos_x;
-    s32 pos_y;
-    union {
-        s32 w;
-        struct {
-            s16 hi;
-            s16 lo;
-        } h;
-    } pos_z;
-    u8 pad34[0x32];
-    u16 rot_y;
-    u8 pad68[0x178];
-    s16 vel_x;
-    s16 vel_y;
-    s16 vel_z;
-    u8 pad1E6[2];
-    s32 anim_state;
-    u8 pad1EC[0x38];
-    s32 anim_bank_a;
-    s32 anim_bank_b;
-    u8 pad22C[0x24];
-    F5_PTR_CELL(void) grapple_actor;
-    u8 pad254[8];
-    u8 move_flags;
-    u8 pad25D[0x12];
-    u8 invuln_flags;
-    u8 pad270[0x1C];
-    u32 dist_to_player;
-    u8 pad290[0x31];
-    s8 atk_cooldown_a;
-    u8 pad2C2;
-    u8 spit_cooldown;
-    u8 pad2C4[9];
-    u8 facing_flipped;
-} IvyDecapAlignWork;
-typedef struct {
-    u8 pad00[7];
-    u8 routine_3;
-    u8 pad08[0x1E0];
-    s32 anim_state;
-    u8 pad1EC[0x28];
-    F5_PTR_CELL(u32) step_tbl_ptr;
-    u8 pad218[0xA0];
-    s8 petal_mode;
-    s16 petal_angle;
-} IvyDecapBiteWork;
-typedef struct {
-    u8 pad0[2];
-    s8 bloom_state;
-    u8 pad3[0xF];
-    s8 saved_r1;
-    u8 saved_r2;
-    s8 saved_r3;
-} IvyBloomSub;
-typedef struct {
-    u8 pad0[4];
-    union {
-        s32 w;
-        struct {
-            u8 r0;
-            u8 r1;
-            u8 r2;
-            u8 r3;
-        } b;
-    } routine;
-    u8 pad8[0x1E0];
-    s32 anim_state;
-    u8 pad1EC[0x70];
-    u8 move_flags;
-    u8 pad25D[0x12];
-    u8 invuln_flags;
-    u8 pad270[0x44];
-    IvyBloomSub sub;
-    u8 pad2C9[4];
-    u8 facing_flipped;
-} IvyBloomWork;
-typedef struct IvyGrabCatchWork IvyGrabCatchWork;
-struct IvyGrabCatchWork {
-    u32 be_flg;
-    union {
-        s32 w;
-        struct {
-            u16 h0;
-            u16 h2;
-        } h;
-        struct {
-            u8 r0;
-            u8 r1;
-            u8 r2;
-            u8 r3;
-        } b;
-    } routine;
-    u8 pad8[0x20];
-    s32 pos_x;
-    u8 pad2C[4];
-    s32 pos_z;
-    u8 pad34[0x32];
-    u16 rot_y;
-    u8 pad68[0x180];
-    s32 anim_state;
-    u8 pad1EC[8];
-    s16 grab_timer;
-    s16 spray_timer;
-    u8 pad1F8[0x2C];
-    s32 anim_bank_a;
-    s32 anim_bank_b;
-    u8 pad22C[0x24];
-    F5_PTR_CELL(IvyGrabCatchWork) grapple_actor;
-    u8 pad254[8];
-    u8 move_flags;
-    u8 pad25D[0x12];
-    u8 invuln_flags;
-    u8 pad270[0x46];
-    u8 bloom_state;
-    u8 pad2B7[1];
-    u8 petal_mode;
-    u8 pad2B9[6];
-    u8 grab_phase;
-    u8 grab_sub;
-    u8 atk_cooldown_a;
-    u8 pad2C2[1];
-    u8 spit_cooldown;
-    u8 pad2C4[9];
-    u8 facing_flipped;
-    u8 pad2CE[0xE];
-    u8 grab_hold_timer;
-};
-typedef struct IvyActorWork IvyActorWork;
-typedef struct {
-    u8 target_partner;
-    u8 has_partner;
-    s8 bloom_state;
-    u8 pad03;
-    u8 petal_active;
-    s8 whip_hit_window;
-    u16 petal_angle;
-    u8 whip_cd;
+    Re2I8 has_partner;
+    Re2I8 bloom_state;
+    u8 reserved_03;
+    Re2I8 petal_active;
+    Re2I8 whip_hit_window;
+    Re2I16 petal_angle;
+    Re2I8 whip_cd;
     u8 grab_cd;
     u8 spit_cd;
-    u8 lash_cd;
+    Re2I8 lash_cd;
     u8 spit_param;
-    u8 tendril_cmd;
+    Re2I8 tendril_cmd;
     u8 tendril_mask;
-    u8 tendril_slot;
+    Re2I8 tendril_slot;
     s16 half_hp;
-    u8 petal_bloom_state;
+    Re2I8 petal_bloom_state;
     u8 petal_bloom_done;
-    u8 petal_bloom_speed;
-    u8 vent_turn_cd;
+    Re2I8 petal_bloom_speed;
+    Re2I8 vent_turn_cd;
     u8 saved_r1;
     u8 saved_r2;
     u8 saved_r3;
     u8 facing_flipped;
     u8 turn_lock_timer;
     u8 blood_pool_step;
-    F5_PTR_CELL(IvyActorWork) partner_actor;
+    F5_PTR_CELL(IvyActor) partner_actor;
     u16 burn_flags;
     u8 lash_slot_timers[2];
     u8 spark_timer;
@@ -811,209 +384,107 @@ typedef struct {
     u8 explosion_cd;
     u8 grab_active_flg;
 } IvyAiSub;
-struct IvyActorWork {
-    s32 be_flg;
+
+typedef struct {
+    u8 slot_idx;
+    u8 preset_type;
+    u16 param_a;
+    u16 param_b;
+    u16 param_c;
+} IvyTendrilSpawnSub;
+
+struct IvyActor {
+    Re2Word32 be_flg; /* 0x0 */
+    Re2RoutineState routine; /* 0x4 */
+    u8 enemy_type; /* 0x8 */
+    u8 pad_09[0x4];
+    u8 coll_hit_idx; /* 0xd */
+    u8 pad_0e[0x6];
+    u8 local_mtx[0x14]; /* 0x14 */
+    IvySplit32 pos_x; /* 0x28 */
+    s32 pos_y; /* 0x2c */
+    IvySplit32 pos_z; /* 0x30 */
+    s16 prev_pos_x; /* 0x34 */
+    u8 pad_36[0x2];
+    s16 prev_pos_z; /* 0x38 */
+    u8 pad_3a[0x2a];
+    s16 rot_x; /* 0x64 */
+    Re2I16 rot_y; /* 0x66 */
+    s16 rot_z; /* 0x68 */
+    u8 pad_6a[0xc2];
+    s16 col_w; /* 0x12c */
+    s16 col_h; /* 0x12e */
+    Re2I16 col_ofs_x; /* 0x130 */
+    s16 col_ofs_y; /* 0x132 */
+    s16 col_ofs_z; /* 0x134 */
+    s16 col_rad; /* 0x136 */
+    s16 col_height; /* 0x138 */
+    s16 col_depth; /* 0x13a */
+    u8 pad_13c[0x66];
+    u8 floor_id; /* 0x1a2 */
+    u8 pad_1a3;
+    s32 anim_bank_a; /* 0x1a4 */
+    u8 pad_1a8[0x2];
+    Re2I16 attr_flags; /* 0x1aa */
+    u8 pad_1ac[0x34];
+    Re2I16 vel_x; /* 0x1e0 */
+    s16 vel_y; /* 0x1e2 */
+    s16 vel_z; /* 0x1e4 */
+    u8 pad_1e6[0x2];
+    Re2RoutineState anim_state; /* 0x1e8 */
+    u8 pad_1ec;
+    s8 hp_thresh_c; /* 0x1ed */
+    s8 hp_thresh_b; /* 0x1ee */
+    s8 hp_thresh_a; /* 0x1ef */
+    u8 pad_1f0[0x2];
+    Re2I16 hp; /* 0x1f2 */
+    s16 phase_timer; /* 0x1f4 */
+    Re2I16 grab_dist_ofs; /* 0x1f6 */
+    u8 pad_1f8[0xe];
+    s8 action_sub_cnt; /* 0x206 */
+    s8 hit_delay_cnt; /* 0x207 */
+    F5_PTR_CELL(Re2ShadowSlot) shadow_slot; /* 0x208 */
+    u8 pad_20c[0x6];
+    u16 pod_scale; /* 0x212 */
+    F5_PTR_CELL(s32) step_tbl_ptr; /* 0x214 */
+    s32 anim_bank_b; /* 0x218 */
+    u8 pad_21c[0x8];
+    s32 grapple_anim_bank_a; /* 0x224 */
+    s32 grapple_anim_bank_b; /* 0x228 */
+    u8 pad_22c[0x8];
+    F5_PTR_CELL(Re2PartsWork) parts; /* 0x234 */
+    u8 pad_238[0x18];
+    F5_PTR_CELL(IvyActor) grapple_actor; /* 0x250 */
+    u8 pad_254[0x8];
+    Re2I8 move_flags; /* 0x25c */
+    Re2I8 head_part_idx; /* 0x25d */
+    s16 ground_y; /* 0x25e */
+    s16 route_tgt_x; /* 0x260 */
+    s16 route_tgt_z; /* 0x262 */
+    s16 damage_a; /* 0x264 */
+    u8 pad_266[0x2];
+    s16 damage_b; /* 0x268 */
+    u8 pad_26a[0x2];
+    s16 damage_c; /* 0x26c */
+    u8 hit_count; /* 0x26e */
+    u8 invuln_flags; /* 0x26f */
+    s16 script_trigger; /* 0x270 */
+    u8 pad_272[0x12];
+    s32 detect_mode; /* 0x284 */
+    u8 pad_288[0x2];
+    s16 detect_range; /* 0x28a */
+    Re2Word32 dist_to_player; /* 0x28c */
+    Re2Word32 dist_to_partner; /* 0x290 */
+    u8 pad_294[0x14];
+    s32 saved_be_flg; /* 0x2a8 */
+    s16 saved_rot_y; /* 0x2ac */
+    u8 pad_2ae[0x6];
     union {
-        s32 w;
-        struct {
-            u16 h0;
-            s16 h2;
-        } h;
-        struct {
-            u8 r0;
-            u8 r1;
-            u8 r2;
-            u8 r3;
-        } b;
-    } routine;
-    u8 enemy_type;
-    u8 pad09[0xB];
-    u8 local_mtx[0x14];
-    union {
-        s32 w;
-        struct {
-            s16 hi;
-            s16 lo;
-        } h;
-    } pos_x;
-    s32 pos_y;
-    union {
-        s32 w;
-        struct {
-            s16 hi;
-            s16 lo;
-        } h;
-    } pos_z;
-    u8 pad34[0x30];
-    s16 rot_x;
-    u16 rot_y;
-    s16 rot_z;
-    u8 pad6A[0xC6];
-    s16 col_ofs_x;
-    u8 pad132[0x70];
-    u8 floor_id;
-    u8 pad1A3[7];
-    u16 attr_flags;
-    u8 pad1AC[0x34];
-    s16 vel_x;
-    s16 vel_y;
-    s16 vel_z;
-    u8 pad1E6[2];
-    union {
-        s32 w;
-        struct {
-            u8 b0;
-            u8 b1;
-            s8 b2;
-            u8 b3;
-        } b;
-    } anim_state;
-    u8 pad1EC[6];
-    s16 hp;
-    s16 phase_timer;
-    u16 grab_dist_ofs;
-    u8 pad1F8[0xE];
-    s8 action_sub_cnt;
-    s8 hit_delay_cnt;
-    F5_PTR_CELL(Re2ShadowSlot) shadow_slot;
-    u8 pad20C[6];
-    u16 pod_scale;
-    F5_PTR_CELL(s32) step_tbl_ptr;
-    u8 pad218[0x1C];
-    F5_PTR_CELL(IvyPartView2) parts;
-    u8 pad238[0x18];
-    F5_PTR_CELL(IvyActorWork) grapple_actor;
-    u8 pad254[8];
-    u8 move_flags;
-    s8 head_part_idx;
-    s16 ground_y;
-    u8 pad260[0xE];
-    u8 hit_count;
-    u8 invuln_flags;
-    s16 script_trigger;
-    u8 pad272[0x1A];
-    u32 dist_to_player;
-    u32 dist_to_partner;
-    u8 pad294[0x20];
-    IvyAiSub ai_sub;
+        s32 words[12];
+        IvyAiSub sub;
+        IvyTendrilSpawnSub tendril;
+    } ai_extra; /* 0x2b4 */
 };
-typedef struct {
-    u16 part_id;
-    s16 radius;
-} IvyWhipHitDef;
-typedef struct {
-    u32 be_flg;
-    u8 routine_0;
-    u8 routine_1;
-    union {
-        u16 w;
-        struct {
-            u8 routine_2;
-            u8 routine_3;
-        } b;
-    } st;
-    u8 pad08[0x5E];
-    s16 rot_y;
-    u8 pad68[0xCE];
-    s16 col_rad;
-    s16 col_height;
-    u8 pad13A[0xAE];
-    union {
-        u32 w;
-        struct {
-            u8 b0;
-            u8 b1;
-            u8 b2;
-            u8 b3;
-        } b;
-    } anim_state;
-    u8 pad1EC[0x6];
-    s16 hp;
-    s16 grab_timer;
-    s16 spray_timer;
-    u8 pad1F8[0xE];
-    s8 spray_cnt;
-    s8 acid_tick;
-    u8 pad208[0x2C];
-    F5_PTR_CELL(IvyPartView2) parts;
-    u8 pad238[0x89];
-    u8 atk_cooldown_a;
-    u8 pad2C2;
-    u8 spit_cooldown;
-    u8 pad2C4[0x9];
-    u8 facing_flipped;
-    u8 pad2CE[0xE];
-    u8 grab_hold_timer;
-} IvyGrabSprayWork;
-typedef struct {
-    u32 be_flg;
-    union {
-        s32 w;
-        struct {
-            u16 h0;
-            u16 h2;
-        } h;
-        struct {
-            u8 r0;
-            u8 r1;
-            u8 r2;
-            u8 r3;
-        } b;
-    } routine;
-    u8 pad8[0x128];
-    s16 col_ofs_x;
-    u8 pad132[0xB6];
-    s32 anim_state;
-    u8 pad1EC[0x82];
-    u8 hit_count;
-    u8 pad26F[0x39];
-    s32 saved_be_flg;
-    s16 saved_rot_y;
-    u8 pad2AE[0x13];
-    s8 atk_cooldown_a;
-    u8 pad2C2[1];
-    s8 spit_cooldown;
-    u8 pad2C4[9];
-    u8 facing_flipped;
-    u8 pad2CE[0xB];
-    u8 knockback_flag;
-} IvyDmgKnockbackWork;
-typedef struct {
-    u8 pad00[0x4C];
-    u8 world_pos[0x12C];
-} IvyHitTargetPart;
-typedef struct {
-    u8 pad00[0x28];
-    u8 pos_buf[0x17A];
-    u8 floor_id;
-    u8 pad1A3[0x4F];
-    s16 hp;
-    u8 pad1F4[0x40];
-    F5_PTR_CELL(IvyHitTargetPart) parts;
-    u8 pad238[0x37];
-    u8 invuln_flags;
-    u8 pad270[0x49];
-    u8 hit_part_mode;
-    u8 pad2BA[0x13];
-    u8 facing_flipped;
-    u8 pad2CE[6];
-    u16 hit_damage;
-} IvyHitTargetWork;
-typedef struct {
-    u8 world_space_flg;
-    u8 esp_seq_base;
-    u16 esp_seq_ofs;
-    u16 esp_param;
-} IvyEspDefEntry;
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-} SVec;
-typedef struct {
-    s16 m[3][3];
-    s32 t[3];
-} MATRIX;
 typedef F5_PTR_CELL(IvyActor) IvyCollEntityPtrCell;
 
 extern u8 k_ivy_fx_part_id_tbl[];
@@ -1064,7 +535,7 @@ extern void shadow_alloc_slot(void *, u32, u32, s32, void *);
 extern s32 em_util_find_active_by_type(void *, void *, s32, s32);
 extern s32 bitflag_test(void *, u32);
 extern void ik_update_head_yaw_only(void *, s16);
-extern s32 blk_path_update_enemy_route(IvyWalkWork *, s32 *, s32, s32);
+extern s32 blk_path_update_enemy_route(IvyActor *, s32 *, s32, s32);
 extern void actor_apply_local_vel_yz(void *, s32, s32);
 extern s32 actor_check_struggle_input(void);
 extern void actor_set_defeated_flag(void *);
@@ -1072,7 +543,7 @@ extern void sndmgr_queue_sfx_3d(u32, void *);
 extern void actor_apply_grapple_offset(void *, void *, void *, s32);
 extern void shadow_set_slot_color(void *, s32);
 extern s32 actor_within_xz_dist(void *, void *, s32);
-extern s32 partner_ai_apply_damage(IvyHitTargetWork *, u8, s32);
+extern s32 partner_ai_apply_damage(IvyActor *, u8, s32);
 extern void gte_rot_matrix_yxz(void *, void *);
 extern s32 sca_check_actor_collision(void *, s32, s32, u32);
 extern void gte_comp_matrix_asm(void *, void *, void *);
@@ -1095,33 +566,33 @@ extern void pad_rumble_add_small(s32, s32);
 extern s32 pl_apply_damage(s32, s32);
 extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 extern void sndmgr_queue_actor_sfx(s32, void *);
-void ivy_check_burn_death(IvyActorWork *actor);
+void ivy_check_burn_death(IvyActor *actor);
 void ivy_walk_check_transitions(IvyActor *actor);
 void ivy_select_attack(void *actor_raw);
-void ivy_turn_step(IvyTurnStepWork *actor, s32 anim_a, s32 anim_b);
-void ivy_finish_turn_flip(IvyActorWork *actor);
-void ivy_turn_pivot(IvyActorWork *actor, s32 anim_a, s32 anim_b);
-void ivy_whip_finish(IvyActorWork *actor);
-void ivy_spit_finish(IvyActorWork *actor, s32 anim_a, s32 anim_b);
-void ivy_die_start(IvyActorWork *actor, s32 anim_a, s32 anim_b);
-void ivy_die_fall(IvyActorWork *actor, s32 anim_a, s32 anim_b);
-void ivy_die_dismember_start(IvyActorWork *actor, s32 anim_a, s32 anim_b);
-void ivy_fade_part_tint(IvyActorWork *actor);
-void ivy_player_grab_update(IvyActorWork *player);
-void ivy_player_death_update(IvyActorWork *player);
-void ivy_expand_blood_pool(IvyActorWork *actor);
-void ivy_update_petal_bloom(IvyActorWork *actor);
+void ivy_turn_step(IvyActor *actor, s32 anim_a, s32 anim_b);
+void ivy_finish_turn_flip(IvyActor *actor);
+void ivy_turn_pivot(IvyActor *actor, s32 anim_a, s32 anim_b);
+void ivy_whip_finish(IvyActor *actor);
+void ivy_spit_finish(IvyActor *actor, s32 anim_a, s32 anim_b);
+void ivy_die_start(IvyActor *actor, s32 anim_a, s32 anim_b);
+void ivy_die_fall(IvyActor *actor, s32 anim_a, s32 anim_b);
+void ivy_die_dismember_start(IvyActor *actor, s32 anim_a, s32 anim_b);
+void ivy_fade_part_tint(IvyActor *actor);
+void ivy_player_grab_update(IvyActor *player);
+void ivy_player_death_update(IvyActor *player);
+void ivy_expand_blood_pool(IvyActor *actor);
+void ivy_update_petal_bloom(IvyActor *actor);
 void *ivy_select_target(Re2Actor *actor);
 s32 ivy_check_whip_hit(void *actor);
-void ivy_apply_hit_stagger(IvyActorWork *target, u8 hit_side);
-void ivy_apply_kill(IvyActorWork *target);
-void ivy_apply_petal_rotations(IvyActorWork *actor);
-s32 ivy_check_half_hp_bloom(IvyActorWork *actor);
-s32 ivy_trigger_tendril_lash(IvyActorWork *actor);
+void ivy_apply_hit_stagger(IvyActor *target, u8 hit_side);
+void ivy_apply_kill(IvyActor *target);
+void ivy_apply_petal_rotations(IvyActor *actor);
+s32 ivy_check_half_hp_bloom(IvyActor *actor);
+s32 ivy_trigger_tendril_lash(IvyActor *actor);
 void ivy_spawn_esp(Re2Actor *actor, u8 part_idx, u8 esp_idx);
-s32 ivy_check_part_wall_hit(IvyActorWork *actor, s32 part_idx, s32 radius);
-s16 ivy_direction_check(IvyActorWork *actor, s32 target_x, s32 target_z, s32 turn_step);
-void ivy_update_part_matrices(IvyActorWork *actor);
+s32 ivy_check_part_wall_hit(IvyActor *actor, s32 part_idx, s32 radius);
+s16 ivy_direction_check(IvyActor *actor, s32 target_x, s32 target_z, s32 turn_step);
+void ivy_update_part_matrices(IvyActor *actor);
 void ivy_position_grabbed_player(Re2Actor *player, Re2Actor *grabber, s32 dist);
 s16 ivy_check_part_to_player(IvyActor *actor, u32 part_idx, s16 turn_step, s32 *out_dist);
 void ivy_check_entity_collision(IvyActor *actor);
@@ -1130,86 +601,86 @@ void ivy_update(IvyActor *actor) {
     if (((Re2GameState *)g_game_state)->scenario_flags & IVY_STOP_FLG_FREEZE) {
         return;
     }
-    if (actor->atk_cooldown_a != 0) {
-        actor->atk_cooldown_a = 0;
-        actor->spit_cooldown = 0;
+    if (actor->ai_extra.sub.tendril_cmd.u != 0) {
+        actor->ai_extra.sub.tendril_cmd.u = 0;
+        actor->ai_extra.sub.tendril_slot.s = 0;
     }
     if (actor->invuln_flags & BIT_MASK_7) {
         actor->invuln_flags--;
     }
-    if (actor->sfx_cooldown != 0) {
-        actor->sfx_cooldown--;
+    if (actor->ai_extra.sub.explosion_cd != 0) {
+        actor->ai_extra.sub.explosion_cd--;
     }
-    F5_FPTR_GET(k_ivy_main_state_tbl[actor->routine_0], k_ivy_main_state_tbl_PcFn)(actor, actor->anim_bank_a, actor->anim_bank_b);
-    if (actor->lash_timer != 0) {
-        actor->lash_timer--;
+    F5_FPTR_GET(k_ivy_main_state_tbl[actor->routine.bytes.routine_0], k_ivy_main_state_tbl_PcFn)(actor, actor->anim_bank_a, actor->anim_bank_b);
+    if (actor->ai_extra.sub.spark_timer != 0) {
+        actor->ai_extra.sub.spark_timer--;
         ivy_spawn_esp((Re2Actor *)actor, k_ivy_fx_part_id_tbl[actor_rand_u8() & BIT_MASK_4], 9);
     }
-    if (actor->bloom_state != 0) {
-        ivy_check_entity_collision((IvyActor *)actor);
+    if (actor->ai_extra.sub.bloom_state.u != 0) {
+        ivy_check_entity_collision(actor);
     } else {
         col_resolve_actor_all(actor);
     }
     col_check_actor_bg(actor, FX_QUARTER);
-    ivy_update_part_matrices((IvyActorWork *)actor);
-    if (actor->pos_x == actor->prev_pos_x && actor->pos_z == actor->prev_pos_z) {
-        actor->turn_cooldown++;
+    ivy_update_part_matrices(actor);
+    if (actor->pos_x.w == actor->prev_pos_x && actor->pos_z.w == actor->prev_pos_z) {
+        actor->ai_extra.sub.vent_turn_cd.u++;
     } else {
-        actor->turn_cooldown = 0;
+        actor->ai_extra.sub.vent_turn_cd.u = 0;
     }
 }
 
-void ivy_init(IvyInitWork *actor, s32 anim_a, s32 anim_b) {
-    IvyInitSub *s4 = &actor->ai_extra.sub;
+void ivy_init(IvyActor *actor, s32 anim_a, s32 anim_b) {
+    IvyAiSub *s4 = &actor->ai_extra.sub;
     u8 i;
     s32 pen;
-    IvyPartView2 *p;
+    Re2PartsWork *p;
     u8 *tbl;
     s32 rnd;
 
     {
-        u32 b = k_ivy_init_substate_tbl[actor->attr_flags & BIT_MASK_4];
+        u32 b = k_ivy_init_substate_tbl[actor->attr_flags.u & BIT_MASK_4];
         actor->damage_c = 0;
         actor->damage_b = 0;
         actor->damage_a = 0;
-        actor->routine_word = (b << IVY_WORD_SHIFT_16) + RE2_RTN_MOVE_0;
+        actor->routine.s_word = (b << IVY_WORD_SHIFT_16) + RE2_RTN_MOVE_0;
     }
     for (i = 0; i < IVY_AI_EXTRA_WORDS; i++) {
         actor->ai_extra.words[i] = 0;
     }
-    actor->vel_x = 0;
+    actor->vel_x.s = 0;
     actor->vel_y = 0;
     actor->vel_z = 0;
     if (((Re2GameState *)g_game_state)->sys_flags & IVY_SYS_FLG_EASY_MODE) {
         pen = IVY_HP_GAS_PENALTY_EASY;
-        actor->hp = k_ivy_easy_hp_tbl[actor_rand_u8() & BIT_MASK_4];
+        actor->hp.u = k_ivy_easy_hp_tbl[actor_rand_u8() & BIT_MASK_4];
     } else {
         pen = IVY_HP_GAS_PENALTY_NORMAL;
-        actor->hp = k_ivy_normal_hp_tbl[actor_rand_u8() & BIT_MASK_4];
+        actor->hp.u = k_ivy_normal_hp_tbl[actor_rand_u8() & BIT_MASK_4];
     }
-    actor->hp += actor_rand_u8() & 3;
+    actor->hp.u += actor_rand_u8() & 3;
     if (bitflag_test(&g_common_flags, IVY_COMMON_FLG_GAS_WEAKENED) != 0) {
-        actor->hp -= pen;
+        actor->hp.u -= pen;
     }
     actor->hp_thresh_c = IVY_HP_THRESH_DEFAULT;
     actor->hp_thresh_b = IVY_HP_THRESH_DEFAULT;
     actor->hp_thresh_a = IVY_HP_THRESH_DEFAULT;
-    s4->half_hp = (s16)actor->hp >> 1;
-    if ((F5_PTR_ADDR(actor) << 1) & 1U) { actor->vel_x = i; }
-    F5_PTR_SET(actor->target_actor, u8, &g_common_flags - IVY_TARGET_PTR_COMMON_OFS);
-    actor->head_part_idx = IVY_PART_HEAD;
+    s4->half_hp = actor->hp.s >> 1;
+    if ((F5_PTR_ADDR(actor) << 1) & 1U) { actor->vel_x.s = i; }
+    F5_PTR_SET(actor->grapple_actor, IvyActor, (IvyActor *)(&g_common_flags - IVY_TARGET_PTR_COMMON_OFS));
+    actor->head_part_idx.s = IVY_PART_HEAD;
     i = 0;
-    actor->move_flags = 0;
-    p = &F5_PTR_GET(actor->parts, IvyPartView2)[IVY_PART_HEAD];
-    actor->be_flg |= IVY_BE_FLG_INIT_MASK;
-    p->sway_step_x = IVY_HEAD_SWAY_STEP_X;
-    p->sway_amp = ANGLE_45;
-    p->sway_ofs_x.s = 0;
-    p->sway_ofs_y = 0;
-    p->sway_step_y = 0;
-    p->sway_phase = 0;
+    actor->move_flags.s = 0;
+    p = &F5_PTR_GET(actor->parts, Re2PartsWork)[IVY_PART_HEAD];
+    actor->be_flg.u |= IVY_BE_FLG_INIT_MASK;
+    p->cur_rot_z = IVY_HEAD_SWAY_STEP_X;
+    p->ik_limit_c = ANGLE_45;
+    p->col_ofs_x = 0;
+    p->vel_y = 0;
+    p->ang_vel_x = 0;
+    p->ik_limit_d = 0;
     actor->detect_mode = 1;
-    actor->col_ofs_x = IVY_COL_OFS_X;
+    actor->col_ofs_x.s = IVY_COL_OFS_X;
     actor->col_ofs_z = IVY_COL_OFS_Z;
     actor->col_rad = IVY_COL_RAD;
     actor->col_height = IVY_COL_HEIGHT;
@@ -1219,12 +690,12 @@ void ivy_init(IvyInitWork *actor, s32 anim_a, s32 anim_b) {
     actor->col_h = IVY_COL_SIZE;
     actor->detect_range = IVY_COL_SIZE;
     while (i < IVY_PART_COUNT) {
-        p = &F5_PTR_GET(actor->parts, IvyPartView2)[i];
+        p = &F5_PTR_GET(actor->parts, Re2PartsWork)[i];
         p->flags |= S16_SIGN_BIT;
         i++;
     }
-    s4->partner_found = em_util_find_active_by_type(actor, &s4->partner_actor, EM_ID_IVY, 1);
-    do { do { s4->walk_timer = IVY_WALK_PAUSE_FRAMES; } while (0); } while (0);
+    s4->has_partner.s = em_util_find_active_by_type(actor, &s4->partner_actor, EM_ID_IVY, 1);
+    do { do { s4->lash_cd.s = IVY_WALK_PAUSE_FRAMES; } while (0); } while (0);
     tbl = k_ivy_tendril_spawn_presets[actor_rand_u8() & 3];
     {
         u32 r = actor_rand_u8();
@@ -1235,9 +706,9 @@ void ivy_init(IvyInitWork *actor, s32 anim_a, s32 anim_b) {
     do {
         s32 ok;
         IvyTendrilSpawnDef *t;
-        IvyTendrilActor *sub;
+        IvyActor *sub;
         {
-            s32 attr_bit = actor->attr_flags & IVY_ATTR_FLG_THREE_TENDRILS;
+            s32 attr_bit = actor->attr_flags.u & IVY_ATTR_FLG_THREE_TENDRILS;
             s32 ii = i;
             if (attr_bit) {
                 ok = ii < 3;
@@ -1249,19 +720,19 @@ void ivy_init(IvyInitWork *actor, s32 anim_a, s32 anim_b) {
             break;
         }
         t = F5_PTR(IvyTendrilSpawnDef, (u32)(*tbl++ * sizeof(IvyTendrilSpawnDef)) + F5_PTR_ADDR(tbase));
-        sub = (IvyTendrilActor *)em_mgr_spawn_enemy(EM_ID_IVY_TENDRIL);
+        sub = (IvyActor *)em_mgr_spawn_enemy(EM_ID_IVY_TENDRIL);
         if (sub != 0) {
             s32 idx = i;
             s32 bit = 1;
-            sub->spawn_id = t->spawn_ofs + 1;
-            sub->preset_type = t->preset_type;
-            sub->param_a = t->param_a;
-            sub->param_b = t->param_b;
-            sub->param_c = t->param_c;
-            F5_PTR_SET(sub->owner, IvyInitWork, actor);
+            sub->attr_flags.s = t->spawn_ofs + 1;
+            sub->ai_extra.tendril.preset_type = t->preset_type;
+            sub->ai_extra.tendril.param_a = t->param_a;
+            sub->ai_extra.tendril.param_b = t->param_b;
+            sub->ai_extra.tendril.param_c = t->param_c;
+            F5_PTR_SET(sub->grapple_actor, IvyActor, actor);
             sub->floor_id = actor->floor_id;
-            sub->is_primary = (idx == rnd);
-            sub->slot_idx = i;
+            sub->ai_extra.sub.lash_cd.s = (idx == rnd);
+            sub->ai_extra.tendril.slot_idx = i;
             if ((F5_PTR_ADDR(sub) << 1) & 1U) {
                 bit = 0;
             }
@@ -1271,7 +742,7 @@ void ivy_init(IvyInitWork *actor, s32 anim_a, s32 anim_b) {
         do { i++; } while (0);
     } while (1);
     }
-    actor->attr_flags &= IVY_ATTR_FLG_CLEAR_PRESET;
+    actor->attr_flags.u &= IVY_ATTR_FLG_CLEAR_PRESET;
     if (actor->enemy_type == EM_ID_IVY) {
         F5_PTR_SET(((Re2GameState *)g_game_state)->grab_cb_normal, void, ivy_player_grab_update);
         F5_PTR_SET(((Re2GameState *)g_game_state)->death_cb_normal, void, ivy_player_death_update);
@@ -1279,33 +750,33 @@ void ivy_init(IvyInitWork *actor, s32 anim_a, s32 anim_b) {
         F5_PTR_SET(((Re2GameState *)g_game_state)->grab_cb_poison, void, ivy_player_grab_update);
         F5_PTR_SET(((Re2GameState *)g_game_state)->death_cb_poison, void, ivy_player_death_update);
     }
-    switch (actor->attr_flags) {
+    switch (actor->attr_flags.u) {
     case IVY_SPAWN_CEILING_DIST:
     case IVY_SPAWN_CEILING_EVENT:
-        actor->anim_state = IVY_ANIM_CEIL_HANG;
+        actor->anim_state.s_word = IVY_ANIM_CEIL_HANG;
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM);
-        actor->be_flg |= IVY_BE_FLG_CEIL_INIT;
+        actor->be_flg.u |= IVY_BE_FLG_CEIL_INIT;
         actor->invuln_flags |= S8_SIGN_BIT;
-        shadow_alloc_slot(&actor->shadow_slot, IVY_SHADOW_CEIL_OFS, IVY_SHADOW_CEIL_SIZE, 0, F5_PTR_GET(actor->parts, IvyPartView2)[IVY_PART_TORSO].world_pos);
+        shadow_alloc_slot(&actor->shadow_slot, IVY_SHADOW_CEIL_OFS, IVY_SHADOW_CEIL_SIZE, 0, &F5_PTR_GET(actor->parts, Re2PartsWork)[IVY_PART_TORSO].world_x);
         break;
     case IVY_SPAWN_POD_DORMANT:
-        actor->be_flg &= IVY_BE_FLG_POD_CLEAR;
+        actor->be_flg.u &= IVY_BE_FLG_POD_CLEAR;
         shadow_alloc_slot(&actor->shadow_slot, IVY_SHADOW_POD_OFS, IVY_SHADOW_POD_SIZE, 0, &actor->pos_x);
-        actor->col_ofs_x = IVY_POD_COL_OFS_X;
+        actor->col_ofs_x.s = IVY_POD_COL_OFS_X;
         actor->col_ofs_y = IVY_POD_COL_OFS_Y;
         actor->col_rad = IVY_POD_COL_RAD;
         actor->col_height = IVY_POD_COL_HEIGHT;
         break;
     default:
-        actor->anim_state = 0;
+        actor->anim_state.s_word = 0;
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM);
-        shadow_alloc_slot(&actor->shadow_slot, IVY_SHADOW_NORM_OFS, IVY_SHADOW_NORM_SIZE, 0, F5_PTR_GET(actor->parts, IvyPartView2)[IVY_PART_TORSO].world_pos);
+        shadow_alloc_slot(&actor->shadow_slot, IVY_SHADOW_NORM_OFS, IVY_SHADOW_NORM_SIZE, 0, &F5_PTR_GET(actor->parts, Re2PartsWork)[IVY_PART_TORSO].world_x);
         break;
     }
-    actor->be_flg |= IVY_BE_FLG_ACTIVE_EXTRA;
+    actor->be_flg.u |= IVY_BE_FLG_ACTIVE_EXTRA;
 }
 
-void ivy_move(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
+void ivy_move(IvyActor *actor, s32 anim_a, s32 anim_b) {
     u8 cur_whip_cd;
     u8 cur_grab_cd;
     u8 cur_spit_cd;
@@ -1314,10 +785,10 @@ void ivy_move(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
     u8 turn_lock;
     IvyAiSub *sub;
 
-    sub = &actor->ai_sub;
-    cur_whip_cd = sub->whip_cd;
+    sub = &actor->ai_extra.sub;
+    cur_whip_cd = sub->whip_cd.u;
     if (cur_whip_cd != 0) {
-        sub->whip_cd = cur_whip_cd - 1;
+        sub->whip_cd.u = cur_whip_cd - 1;
     }
     cur_grab_cd = sub->grab_cd;
     if (cur_grab_cd != 0) {
@@ -1340,17 +811,17 @@ void ivy_move(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
         sub->turn_lock_timer = turn_lock - 1;
     }
     ivy_select_target((Re2Actor *)actor);
-    F5_FPTR_GET(k_ivy_move_state_tbl[actor->routine.b.r1], IvyStateArgsFn)(actor, anim_a, anim_b);
+    F5_FPTR_GET(k_ivy_move_state_tbl[actor->routine.bytes.routine_1], IvyStateArgsFn)(actor, anim_a, anim_b);
     ivy_trigger_tendril_lash(actor);
     ivy_update_petal_bloom(actor);
-    ik_update_head_yaw_only(actor, (s16) (actor->rot_y + (actor->ai_sub.facing_flipped << IVY_HALF_TURN_SHIFT)));
+    ik_update_head_yaw_only(actor, (s16) (actor->rot_y.u + (actor->ai_extra.sub.facing_flipped << IVY_HALF_TURN_SHIFT)));
     ivy_apply_petal_rotations(actor);
-    actor->ai_sub.saved_r1 = actor->routine.b.r1;
-    actor->ai_sub.saved_r2 = actor->routine.b.r2;
-    actor->ai_sub.saved_r3 = actor->routine.b.r3;
-    if (sub->has_partner != 0) {
-        if (F5_PTR_GET(sub->partner_actor, IvyActorWork)->hp < 0) {
-            sub->has_partner = 0U;
+    actor->ai_extra.sub.saved_r1 = actor->routine.bytes.routine_1;
+    actor->ai_extra.sub.saved_r2 = actor->routine.bytes.routine_2;
+    actor->ai_extra.sub.saved_r3 = actor->routine.bytes.routine_3;
+    if (sub->has_partner.u != 0) {
+        if (F5_PTR_GET(sub->partner_actor, IvyActor)->hp.s < 0) {
+            sub->has_partner.u = 0U;
         }
     }
     if ((((Re2GameState *)g_game_state)->ivy_global_flg & IVY_GLOBAL_FLG_DANGER) && (((Re2GameState *)g_game_state)->pl_hp > 0)) {
@@ -1358,123 +829,123 @@ void ivy_move(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
     }
 }
 
-void ivy_idle(IvyIdleWork *actor, s32 anim_a, s32 anim_b) {
-    IvyIdleWork *pl;
+void ivy_idle(IvyActor *actor, s32 anim_a, s32 anim_b) {
+    IvyActor *pl;
 
-    if (actor->target_partner != 0) {
-        pl = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], IvyIdleWork);
+    if (actor->ai_extra.sub.target_partner != 0) {
+        pl = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], IvyActor);
     } else {
-        pl = (IvyIdleWork *)g_player_actor;
+        pl = (IvyActor *)g_player_actor;
     }
-    switch (actor->routine_sub.b.b0) {
+    switch (actor->routine.bytes.routine_2) {
     case IVY_IDLE_INIT:
-        if (actor->attr_flags == IVY_ATTR_WAIT_SCRIPT) {
-            if (actor->ai_timer == 0) {
+        if (actor->attr_flags.u == IVY_ATTR_WAIT_SCRIPT) {
+            if (actor->script_trigger == 0) {
                 return;
             }
-            actor->attr_flags &= ANGLE_MASK;
+            actor->attr_flags.u &= ANGLE_MASK;
         }
-        actor->routine_sub.b.b0 = IVY_IDLE_WAIT_RANGE;
-        actor->atk_cooldown_a = 1;
-        actor->spit_cooldown = 3;
-        actor->anim_state = ((actor->facing_flipped * IVY_ANIM_FLIP_STRIDE) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
-        actor->move_flags |= 2;
+        actor->routine.bytes.routine_2 = IVY_IDLE_WAIT_RANGE;
+        actor->ai_extra.sub.tendril_cmd.s = 1;
+        actor->ai_extra.sub.tendril_slot.s = 3;
+        actor->anim_state.s_word = ((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
+        actor->move_flags.u |= 2;
         ((Re2GameState *)g_game_state)->ivy_global_flg &= IVY_GLOBAL_FLG_ATTACKING_CLR;
-        actor->bloom_state = 1;
+        actor->ai_extra.sub.bloom_state.s = 1;
     case IVY_IDLE_WAIT_RANGE:
-        if ((actor->target_partner ? (actor->dist_to_partner & IVY_PARTNER_DIST_MASK) : actor->dist_to_player) < IVY_DIST_IDLE_WAKE) {
-            if (pl->hp >= 0) {
-                actor->routine_sub.b.b0 = IVY_IDLE_ALERT_DELAY;
-                actor->idle_timer = IVY_IDLE_ALERT_FRAMES;
-                actor->atk_cooldown_a = 3;
-                actor->spit_cooldown = 3;
-                actor->move_flags &= IVY_MOVE_FLG_LOCK_CLR;
+        if ((actor->ai_extra.sub.target_partner ? (actor->dist_to_partner.u & IVY_PARTNER_DIST_MASK) : actor->dist_to_player.u) < IVY_DIST_IDLE_WAKE) {
+            if (pl->hp.s >= 0) {
+                actor->routine.bytes.routine_2 = IVY_IDLE_ALERT_DELAY;
+                actor->phase_timer = IVY_IDLE_ALERT_FRAMES;
+                actor->ai_extra.sub.tendril_cmd.s = 3;
+                actor->ai_extra.sub.tendril_slot.s = 3;
+                actor->move_flags.u &= IVY_MOVE_FLG_LOCK_CLR;
             }
         }
         break;
     case IVY_IDLE_ALERT_DELAY:
-        if (--actor->idle_timer == 0) {
-            actor->routine_1 = 1;
-            actor->routine_sub.h = 0;
-            actor->turn_cooldown = 0;
+        if (--actor->phase_timer == 0) {
+            actor->routine.sbytes.routine_1 = 1;
+            actor->routine.u16s.lo = 0;
+            actor->ai_extra.sub.vent_turn_cd.s = 0;
         }
         break;
     }
     skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM);
-    ivy_check_half_hp_bloom((IvyActorWork *)actor);
-    ivy_check_burn_death((IvyActorWork *)actor);
+    ivy_check_half_hp_bloom(actor);
+    ivy_check_burn_death(actor);
 }
 
-void ivy_check_burn_death(IvyActorWork *actor) {
-    if (actor->ai_sub.burn_flags == S16_SIGN_BIT) {
-        if (actor->ai_sub.charred_flag == 0) {
-            actor->routine.w = IVY_RTN_BURN_DEATH;
+void ivy_check_burn_death(IvyActor *actor) {
+    if (actor->ai_extra.sub.burn_flags == S16_SIGN_BIT) {
+        if (actor->ai_extra.sub.charred_flag == 0) {
+            actor->routine.s_word = IVY_RTN_BURN_DEATH;
             return;
         }
-        actor->routine.w = IVY_RTN_CORPSE;
+        actor->routine.s_word = IVY_RTN_CORPSE;
     }
 }
 
-void ivy_walk(IvyWalkWork *actor, s32 anim_a, s32 anim_b) {
-    IvyWalkWork *target;
-    IvyWalkSub *sub;
+void ivy_walk(IvyActor *actor, s32 anim_a, s32 anim_b) {
+    IvyActor *target;
+    IvyAiSub *sub;
 
-    if (actor->ai_sub.target_partner != 0) {
-        target = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], IvyWalkWork);
+    if (actor->ai_extra.sub.target_partner != 0) {
+        target = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], IvyActor);
     } else {
-        target = (IvyWalkWork *)g_player_actor;
+        target = (IvyActor *)g_player_actor;
     }
-    sub = &actor->ai_sub;
-    switch (actor->routine.b.b2) {
+    sub = &actor->ai_extra.sub;
+    switch (actor->routine.bytes.routine_2) {
     case IVY_WALK_INIT:
-        if (actor->attr_flags == IVY_ATTR_WAIT_SCRIPT) {
-            if (actor->ai_timer == 0) {
+        if (actor->attr_flags.u == IVY_ATTR_WAIT_SCRIPT) {
+            if (actor->script_trigger == 0) {
                 return;
             }
-            actor->attr_flags &= ANGLE_MASK;
+            actor->attr_flags.u &= ANGLE_MASK;
         }
-        actor->routine.b.b2 = IVY_WALK_ADVANCE;
-        actor->anim_state = ((actor->facing_flipped * IVY_ANIM_FLIP_STRIDE + 1) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
+        actor->routine.bytes.routine_2 = IVY_WALK_ADVANCE;
+        actor->anim_state.s_word = ((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE + 1) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
         actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM);
-        actor->move_flags &= ~2;
-        sub->atk_cooldown_a = 3;
-        sub->spit_cooldown = 3;
+        actor->move_flags.u &= ~2;
+        sub->tendril_cmd.s = 3;
+        sub->tendril_slot.s = 3;
         ((Re2GameState *)g_game_state)->ivy_global_flg &= ~IVY_GLOBAL_FLG_ATTACKING;
-        actor->be_flg &= ~4;
-        sub->bloom_state = 0;
-        actor->ai_sub.turn_cooldown = 0;
+        actor->be_flg.u &= ~4;
+        sub->bloom_state.s = 0;
+        actor->ai_extra.sub.vent_turn_cd.u = 0;
         break;
     case IVY_WALK_ADVANCE:
-        blk_path_update_enemy_route(actor, &target->pos_x, 0, 0);
-        actor->rot_y += ivy_direction_check((IvyActorWork *)actor, actor->route_tgt_x, actor->route_tgt_z, 6);
+        blk_path_update_enemy_route(actor, &target->pos_x.w, 0, 0);
+        actor->rot_y.s += ivy_direction_check(actor, actor->route_tgt_x, actor->route_tgt_z, 6);
         actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM);
         actor_apply_local_vel_xz(actor, 0);
-        if (sub->walk_timer == 0) {
-            actor->routine.b.b2 = IVY_WALK_PAUSE_START;
+        if (sub->lash_cd.u == 0) {
+            actor->routine.bytes.routine_2 = IVY_WALK_PAUSE_START;
         }
-        if (sub->turn_cooldown >= IVY_WALK_STUCK_LIMIT) {
-            actor->routine.b.b1 = 3;
-            actor->routine.h.h2 = 0;
+        if (sub->vent_turn_cd.u >= IVY_WALK_STUCK_LIMIT) {
+            actor->routine.bytes.routine_1 = 3;
+            actor->routine.u16s.lo = 0;
         }
         break;
     case IVY_WALK_PAUSE_START:
-        actor->routine.b.b2 = IVY_WALK_PAUSE_WAIT;
-        actor->walk_wait_timer = IVY_WALK_PAUSE_FRAMES;
+        actor->routine.bytes.routine_2 = IVY_WALK_PAUSE_WAIT;
+        actor->phase_timer = IVY_WALK_PAUSE_FRAMES;
     case IVY_WALK_PAUSE_WAIT:
-        blk_path_update_enemy_route(actor, &target->pos_x, 0, 0);
-        actor->rot_y += ivy_direction_check((IvyActorWork *)actor, actor->route_tgt_x, actor->route_tgt_z, 6);
-        sub->walk_phase = 0;
+        blk_path_update_enemy_route(actor, &target->pos_x.w, 0, 0);
+        actor->rot_y.s += ivy_direction_check(actor, actor->route_tgt_x, actor->route_tgt_z, 6);
+        sub->whip_cd.s = 0;
         actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM);
-        if (--actor->walk_wait_timer == 0) {
-            actor->routine.b.b2 = IVY_WALK_ADVANCE;
-            actor->ai_sub.turn_cooldown = 0;
+        if (--actor->phase_timer == 0) {
+            actor->routine.bytes.routine_2 = IVY_WALK_ADVANCE;
+            actor->ai_extra.sub.vent_turn_cd.u = 0;
         }
         break;
     }
-    ivy_walk_check_transitions((IvyActor *)actor);
+    ivy_walk_check_transitions(actor);
 }
 
 void ivy_walk_check_transitions(IvyActor *actor) {
@@ -1482,182 +953,141 @@ void ivy_walk_check_transitions(IvyActor *actor) {
     s32 dist;
     s16 r;
 
-    if (actor->target_partner != 0) {
+    if (actor->ai_extra.sub.target_partner != 0) {
         target = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], IvyActor);
     } else {
         target = (IvyActor *)g_player_actor;
     }
-    if (actor->target_partner != 0) {
-        dist = actor->dist_to_partner & IVY_PARTNER_DIST_MASK;
+    if (actor->ai_extra.sub.target_partner != 0) {
+        dist = actor->dist_to_partner.s & IVY_PARTNER_DIST_MASK;
     } else {
-        dist = actor->dist_to_player;
+        dist = actor->dist_to_player.s;
     }
     actor_trigger_anim_sfx(actor);
-    actor->rot_y.u = (u16)(actor->rot_y.u + ANGLE_180) + (actor->facing_flipped << IVY_HALF_TURN_SHIFT);
-    r = actor_calc_turn_step_xz(actor, target->pos_x, target->pos_z, ANGLE_45);
-    actor->rot_y.u = (u16)(actor->rot_y.u - ANGLE_180) - (actor->facing_flipped << IVY_HALF_TURN_SHIFT);
-    if (dist < IVY_DIST_WALK_FLIP && r == 0 && actor->turn_dir == 0) {
-        actor->routine_1 = 2;
-        actor->routine_sub = 0;
+    actor->rot_y.u = (u16)(actor->rot_y.u + ANGLE_180) + (actor->ai_extra.sub.facing_flipped << IVY_HALF_TURN_SHIFT);
+    r = actor_calc_turn_step_xz(actor, target->pos_x.w, target->pos_z.w, ANGLE_45);
+    actor->rot_y.u = (u16)(actor->rot_y.u - ANGLE_180) - (actor->ai_extra.sub.facing_flipped << IVY_HALF_TURN_SHIFT);
+    if (dist < IVY_DIST_WALK_FLIP && r == 0 && actor->ai_extra.sub.turn_lock_timer == 0) {
+        actor->routine.bytes.routine_1 = 2;
+        actor->routine.s16s.lo = 0;
     }
-    if (target->hp < 0) {
-        actor->routine_1 = 0;
-        actor->routine_sub = 0;
+    if (target->hp.s < 0) {
+        actor->routine.bytes.routine_1 = 0;
+        actor->routine.s16s.lo = 0;
     }
     ivy_select_attack(actor);
-    ivy_check_half_hp_bloom((IvyActorWork *)actor);
-    ivy_check_burn_death((IvyActorWork *)actor);
+    ivy_check_half_hp_bloom(actor);
+    ivy_check_burn_death(actor);
 }
 
-typedef struct IvyAttackActor IvyAttackActor;
-typedef struct {
-    u8 target_idx;
-    u8 has_partner;
-    u8 pad02[6];
-    u8 whip_cd;
-    u8 grab_cd;
-    u8 spit_cd;
-    u8 pad0B[0xE];
-    u8 flipped;
-    F5_PTR_CELL(IvyAttackActor) partner;
-    u16 burn_flags;
-    u8 pad22[4];
-    u8 spit_mode;
-} IvyAttackSub;
-struct IvyAttackActor {
-    u8 pad00[4];
-    u8 main_state;
-    u8 ai_state;
-    s16 sub_state;
-    u8 pad08[0x20];
-    s32 pos_x;
-    s32 pos_y;
-    s32 pos_z;
-    u8 pad34[0x32];
-    s16 yaw;
-    u8 pad68[0x18A];
-    s16 hp;
-    u8 pad1F4[0x40];
-    F5_PTR_CELL(Re2PartsWork) parts;
-    u8 pad238[0x25];
-    u8 head_part_idx;
-    u8 pad25E[0x11];
-    u8 invuln_flags;
-    u8 pad270[0x1C];
-    s32 player_dist;
-    s32 partner_dist;
-    u8 pad294[0x20];
-    IvyAttackSub sub;
-};
-
 void ivy_select_attack(void *actor_raw) {
-    IvyAttackActor *actor = (IvyAttackActor *)actor_raw;
+    IvyActor *actor = (IvyActor *)actor_raw;
     s32 part_dist;
-    IvyAttackActor *target;
-    IvyAttackSub *sub;
+    IvyActor *target;
+    IvyAiSub *sub;
     s32 dist;
     s16 ang;
     s16 res;
 
-    target = (actor->sub.target_idx != 0) ? (IvyAttackActor *)F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], u8) : (IvyAttackActor *)g_player_actor;
-    sub = &actor->sub;
-    dist = (actor->sub.target_idx != 0) ? (actor->partner_dist & IVY_PARTNER_DIST_MASK) : actor->player_dist;
-    if (target->hp < 0) {
+    target = (actor->ai_extra.sub.target_partner != 0) ? (IvyActor *)F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], u8) : (IvyActor *)g_player_actor;
+    sub = &actor->ai_extra.sub;
+    dist = (actor->ai_extra.sub.target_partner != 0) ? (actor->dist_to_partner.s & IVY_PARTNER_DIST_MASK) : actor->dist_to_player.s;
+    if (target->hp.s < 0) {
         return;
     }
     if (((Re2GameState *)g_game_state)->ivy_global_flg & IVY_GLOBAL_FLG_GRAB_LOCK) {
         sub->grab_cd = IVY_COOLDOWN_MED;
-        sub->whip_cd = IVY_COOLDOWN_MED;
+        sub->whip_cd.u = IVY_COOLDOWN_MED;
         return;
     }
     {
         s16 res0;
-        Re2PartsWork *pt = &F5_PTR_GET(actor->parts, Re2PartsWork)[actor->head_part_idx];
+        Re2PartsWork *pt = &F5_PTR_GET(actor->parts, Re2PartsWork)[actor->head_part_idx.u];
         ang = pt->rot_y_5a;
-        if (sub->target_idx == 0 && (((Re2GameState *)g_game_state)->ivy_global_flg & IVY_GLOBAL_FLG_DANGER) && !(actor->sub.burn_flags & S16_SIGN_BIT) && sub->flipped == 0) {
-            res0 = actor_calc_turn_step_xz(actor, target->pos_x, target->pos_z, (s16)((actor->sub.flipped << IVY_HALF_TURN_SHIFT) + ANGLE_22_5));
-            if (dist < IVY_DIST_DECAP_MAX && res0 == 0 && target->hp == 0) {
-                actor->ai_state = 6;
-                actor->sub_state = 0;
-                target->hp = -1;
+        if (sub->target_partner == 0 && (((Re2GameState *)g_game_state)->ivy_global_flg & IVY_GLOBAL_FLG_DANGER) && !(actor->ai_extra.sub.burn_flags & S16_SIGN_BIT) && sub->facing_flipped == 0) {
+            res0 = actor_calc_turn_step_xz(actor, target->pos_x.w, target->pos_z.w, (s16)((actor->ai_extra.sub.facing_flipped << IVY_HALF_TURN_SHIFT) + ANGLE_22_5));
+            if (dist < IVY_DIST_DECAP_MAX && res0 == 0 && target->hp.s == 0) {
+                actor->routine.bytes.routine_1 = 6;
+                actor->routine.s16s.lo = 0;
+                target->hp.s = -1;
                 actor->invuln_flags |= S8_SIGN_BIT;
             }
-        } else if (sub->has_partner == 0 || F5_PTR_GET(sub->partner, IvyAttackActor)->sub.flipped != 0 || !(((Re2GameState *)g_game_state)->ivy_global_flg & IVY_GLOBAL_FLG_DANGER)) {
+        } else if (sub->has_partner.u == 0 || F5_PTR_GET(sub->partner_actor, IvyActor)->ai_extra.sub.facing_flipped != 0 || !(((Re2GameState *)g_game_state)->ivy_global_flg & IVY_GLOBAL_FLG_DANGER)) {
             if (sub->grab_cd == 0) {
-                s16 r1 = ivy_check_part_to_player((IvyActor *)actor, IVY_PART_MOUTH, 1, &part_dist);
-                res = ivy_check_part_to_player((IvyActor *)actor, IVY_PART_MOUTH, ANGLE_45, &part_dist);
-                if (part_dist < IVY_DIST_GRAB_MAX && res == 0 && ((ANGLE_180 - ang) * r1) >= 0 && !(actor->sub.burn_flags & S16_SIGN_BIT) && sub->target_idx == 0 && !(target->invuln_flags & S8_SIGN_BIT)) {
-                    actor->ai_state = IVY_AI_STATE_GRAB;
-                    actor->sub_state = 0;
+                s16 r1 = ivy_check_part_to_player(actor, IVY_PART_MOUTH, 1, &part_dist);
+                res = ivy_check_part_to_player(actor, IVY_PART_MOUTH, ANGLE_45, &part_dist);
+                if (part_dist < IVY_DIST_GRAB_MAX && res == 0 && ((ANGLE_180 - ang) * r1) >= 0 && !(actor->ai_extra.sub.burn_flags & S16_SIGN_BIT) && sub->target_partner == 0 && !(target->invuln_flags & S8_SIGN_BIT)) {
+                    actor->routine.bytes.routine_1 = IVY_AI_STATE_GRAB;
+                    actor->routine.s16s.lo = 0;
                     ((Re2GameState *)g_game_state)->ivy_global_flg |= IVY_GLOBAL_FLG_GRAB_LOCK;
                     pad_rumble_add_small(3, 0);
                     pad_rumble_add_large(6, IVY_RUMBLE_AMP_GRAB, 0);
                     return;
                 }
             }
-            actor->yaw += ang;
-            res = ivy_direction_check((IvyActorWork *)actor, target->pos_x, target->pos_z, ANGLE_22_5);
-            actor->yaw -= ang;
-            if (dist < IVY_DIST_WHIP_MAX && res == 0 && sub->whip_cd == 0 && !(((Re2GameState *)g_game_state)->ivy_global_flg & IVY_GLOBAL_FLG_ATTACKING) && target->main_state == 1 && target->ai_state != 2) {
-                actor->ai_state = 4;
-                actor->sub_state = 0;
+            actor->rot_y.s += ang;
+            res = ivy_direction_check(actor, target->pos_x.w, target->pos_z.w, ANGLE_22_5);
+            actor->rot_y.s -= ang;
+            if (dist < IVY_DIST_WHIP_MAX && res == 0 && sub->whip_cd.u == 0 && !(((Re2GameState *)g_game_state)->ivy_global_flg & IVY_GLOBAL_FLG_ATTACKING) && target->routine.bytes.routine_0 == 1 && target->routine.bytes.routine_1 != 2) {
+                actor->routine.bytes.routine_1 = 4;
+                actor->routine.s16s.lo = 0;
                 return;
             }
-            actor->yaw += ang;
-            res = ivy_direction_check((IvyActorWork *)actor, target->pos_x, target->pos_z, ANGLE_22_5);
-            actor->yaw -= ang;
-            if (dist >= IVY_DIST_SPIT_MIN && dist < IVY_DIST_SPIT_MAX && res == 0 && sub->spit_cd == 0 && !(actor->sub.burn_flags & S16_SIGN_BIT)) {
-                actor->ai_state = 5;
-                actor->sub_state = 0;
+            actor->rot_y.s += ang;
+            res = ivy_direction_check(actor, target->pos_x.w, target->pos_z.w, ANGLE_22_5);
+            actor->rot_y.s -= ang;
+            if (dist >= IVY_DIST_SPIT_MIN && dist < IVY_DIST_SPIT_MAX && res == 0 && sub->spit_cd == 0 && !(actor->ai_extra.sub.burn_flags & S16_SIGN_BIT)) {
+                actor->routine.bytes.routine_1 = 5;
+                actor->routine.s16s.lo = 0;
                 sub->spit_mode = 0;
             }
         }
     }
 }
 
-void ivy_turn_around(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
-    if (actor->routine.b.r2 == 0) {
-        ivy_turn_step((IvyTurnStepWork *)actor, anim_a, anim_b);
+void ivy_turn_around(IvyActor *actor, s32 anim_a, s32 anim_b) {
+    if (actor->routine.bytes.routine_2 == 0) {
+        ivy_turn_step(actor, anim_a, anim_b);
         return;
     }
     ivy_turn_pivot(actor, anim_a, anim_b);
 }
 
-void ivy_turn_step(IvyTurnStepWork *actor, s32 anim_a, s32 anim_b) {
-    IvyTurnStepSub *sub = &actor->sub;
+void ivy_turn_step(IvyActor *actor, s32 anim_a, s32 anim_b) {
+    IvyAiSub *sub = &actor->ai_extra.sub;
 
-    if (actor->routine_3 == 0) {
-        actor->routine_3 = 1;
-        actor->move_flags |= 2;
-        actor->anim_state = ((actor->facing_flipped * IVY_ANIM_FLIP_STRIDE + 7) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
+    if (actor->routine.bytes.routine_3 == 0) {
+        actor->routine.bytes.routine_3 = 1;
+        actor->move_flags.u |= 2;
+        actor->anim_state.s_word = ((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE + 7) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
         actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM);
         ((Re2GameState *)g_game_state)->ivy_global_flg &= IVY_GLOBAL_FLG_ATTACKING_CLR;
-        actor->be_flg &= ~4;
-        sub->bloom_state = 1;
+        actor->be_flg.u &= ~4;
+        sub->bloom_state.s = 1;
     } else {
         actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
         if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM) != 0) {
-            ivy_finish_turn_flip((IvyActorWork *)actor);
+            ivy_finish_turn_flip(actor);
             return;
         }
         actor_apply_local_vel_xz(actor, 0);
     }
-    actor->col_ofs_x -= actor->vel_x;
+    actor->col_ofs_x.u -= actor->vel_x.u;
 }
 
-void ivy_finish_turn_flip(IvyActorWork *actor) {
+void ivy_finish_turn_flip(IvyActor *actor) {
     s16 col_x;
-    IvyActorWork *target;
+    IvyActor *target;
     u8 flipped;
     IvyAiSub *ai;
 
-    if (actor->ai_sub.target_partner != 0) {
-        target = (IvyActorWork *)F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], s32);
-        ai = &actor->ai_sub;
+    if (actor->ai_extra.sub.target_partner != 0) {
+        target = (IvyActor *)F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], s32);
+        ai = &actor->ai_extra.sub;
     } else {
-        target = (IvyActorWork *)g_player_actor;
-        ai = &actor->ai_sub;
+        target = (IvyActor *)g_player_actor;
+        ai = &actor->ai_extra.sub;
     }
     col_x = -IVY_COL_OFS_X;
     flipped = ai->facing_flipped ^ 1;
@@ -1665,91 +1095,91 @@ void ivy_finish_turn_flip(IvyActorWork *actor) {
     if (flipped == 0) {
         col_x = IVY_COL_OFS_X;
     }
-    actor->col_ofs_x = col_x;
+    actor->col_ofs_x.s = col_x;
     ai->turn_lock_timer = IVY_TURN_LOCK_FRAMES;
-    actor->routine.b.r1 = 1;
-    actor->routine.h.h2 = 0;
-    actor->move_flags &= IVY_MOVE_FLG_LOCK_CLR;
+    actor->routine.bytes.routine_1 = 1;
+    actor->routine.s16s.lo = 0;
+    actor->move_flags.u &= IVY_MOVE_FLG_LOCK_CLR;
     ivy_check_half_hp_bloom(actor);
-    if (((target->routine.w & IVY_RTN_UPPER_MASK) == RE2_RTN_MOVE_2) && ((IVY_FLIP_SPIT_RAND_MASK >> (actor_rand_u8() & BIT_MASK_4)) & 1)) {
-        actor->routine.b.r1 = 5;
+    if (((target->routine.s_word & IVY_RTN_UPPER_MASK) == RE2_RTN_MOVE_2) && ((IVY_FLIP_SPIT_RAND_MASK >> (actor_rand_u8() & BIT_MASK_4)) & 1)) {
+        actor->routine.bytes.routine_1 = 5;
         ai->spit_mode = 1;
     }
     ai->spit_cd = 0;
-    ai->whip_cd = 0;
+    ai->whip_cd.u = 0;
     ai->grab_cd = 0;
 }
 
-void ivy_turn_pivot(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
-    IvyAiSub *p = &actor->ai_sub;
+void ivy_turn_pivot(IvyActor *actor, s32 anim_a, s32 anim_b) {
+    IvyAiSub *p = &actor->ai_extra.sub;
     s32 cur_col_x;
     s32 next_col_x;
 
-    if (actor->routine.b.r3 == 0) {
-        actor->routine.b.r3 = 1U;
-        actor->move_flags |= 2;
+    if (actor->routine.bytes.routine_3 == 0) {
+        actor->routine.bytes.routine_3 = 1U;
+        actor->move_flags.u |= 2;
         ((Re2GameState *)g_game_state)->ivy_global_flg &= IVY_GLOBAL_FLG_ATTACKING_CLR;
-        actor->anim_state.w = ((actor->ai_sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + 5) << IVY_WORD_SHIFT_24;
+        actor->anim_state.s_word = ((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + 5) << IVY_WORD_SHIFT_24;
     }
-    cur_col_x = actor->col_ofs_x;
+    cur_col_x = actor->col_ofs_x.s;
     if (p->facing_flipped != 0) {
         next_col_x = cur_col_x + IVY_TURN_COL_X_STEP;
     } else {
         next_col_x = cur_col_x - IVY_TURN_COL_X_STEP;
     }
-    actor->col_ofs_x = next_col_x;
+    actor->col_ofs_x.s = next_col_x;
     if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM) != 0) {
-        actor->ai_sub.whip_cd = k_ivy_attack_cooldown_tbl[actor_rand_u8() & 7];
+        actor->ai_extra.sub.whip_cd.u = k_ivy_attack_cooldown_tbl[actor_rand_u8() & 7];
         ivy_finish_turn_flip(actor);
     }
 }
 
-void ivy_rotate_unstuck(IvyRotateUnstuckWork *actor, s32 anim_a, s32 anim_b) {
-    IvyRotateUnstuckWork *p;
+void ivy_rotate_unstuck(IvyActor *actor, s32 anim_a, s32 anim_b) {
+    IvyActor *p;
 
-    if (actor->target_partner != 0) {
-        p = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], IvyRotateUnstuckWork);
+    if (actor->ai_extra.sub.target_partner != 0) {
+        p = F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], IvyActor);
     } else {
-        p = (IvyRotateUnstuckWork *)g_player_actor;
+        p = (IvyActor *)g_player_actor;
     }
-    if (actor->sub.parts.sub_state == 0) {
-        actor->sub.parts.sub_state = 1;
-        actor->turn_timer = -ivy_direction_check((IvyActorWork *)actor, p->pos_x, p->pos_z, 1);
-        if (actor->turn_timer == 0) {
-            actor->turn_timer = (actor_rand_u8() & 1) ? 1 : -1;
+    if (actor->routine.bytes.routine_2 == 0) {
+        actor->routine.bytes.routine_2 = 1;
+        actor->phase_timer = -ivy_direction_check(actor, p->pos_x.w, p->pos_z.w, 1);
+        if (actor->phase_timer == 0) {
+            actor->phase_timer = (actor_rand_u8() & 1) ? 1 : -1;
         }
-        actor->turn_step = ANGLE_90;
-        actor->turn_timer *= 6;
+        actor->grab_dist_ofs.s = ANGLE_90;
+        actor->phase_timer *= 6;
     }
-    actor->rot_y += actor->turn_timer;
-    actor->turn_step -= 6;
+    actor->rot_y.u += actor->phase_timer;
+    actor->grab_dist_ofs.s -= 6;
     actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
     skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM);
-    if (actor->turn_step < 0) {
-        actor->routine_1 = 1;
-        actor->sub.half = 0;
+    if (actor->grab_dist_ofs.s < 0) {
+        actor->routine.sbytes.routine_1 = 1;
+        actor->routine.u16s.lo = 0;
     }
-    ivy_walk_check_transitions((IvyActor *)actor);
+    ivy_walk_check_transitions(actor);
 }
 
-void ivy_whip_attack(IvyActorWork *actor) {
-    F5_FPTR_GET(k_ivy_whip_attack_tbl[actor->routine.b.r2], IvyDispatchFn)();
+void ivy_whip_attack(IvyActor *actor) {
+    F5_FPTR_GET(k_ivy_whip_attack_tbl[actor->routine.bytes.routine_2], IvyDispatchFn)();
     ivy_check_burn_death(actor);
 }
 
-void ivy_whip_start(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
-    actor->routine.b.r2 = 1;
-    actor->ai_sub.whip_hit_window = IVY_WHIP_HIT_WINDOW;
-    actor->anim_state.w = (((actor->ai_sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + 2) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
-    actor->move_flags &= IVY_MOVE_FLG_LOCK_CLR;
+void ivy_whip_start(IvyActor *actor, s32 anim_a, s32 anim_b) {
+    actor->routine.bytes.routine_2 = 1;
+    actor->ai_extra.sub.whip_hit_window.s = IVY_WHIP_HIT_WINDOW;
+    actor->anim_state.s_word = (((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + 2) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
+    actor->move_flags.u &= IVY_MOVE_FLG_LOCK_CLR;
     actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
     skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM);
     actor->vel_z = 0;
-    actor->vel_x = 0;
+    actor->vel_x.s = 0;
     ((Re2GameState *)g_game_state)->ivy_global_flg |= IVY_GLOBAL_FLG_ATTACKING;
     actor->action_sub_cnt = 0;
-    actor->ai_sub.lash_cd = IVY_COOLDOWN_LASH;
-    actor->ai_sub.bloom_state = 0;
+    actor->ai_extra.sub.lash_cd.u = IVY_COOLDOWN_LASH;
+    actor->ai_extra.sub.bloom_state.s = 0;
 }
 
 void ivy_whip_swing(Re2Actor *actor, s32 anim_a, s32 anim_b) {
@@ -1763,7 +1193,7 @@ void ivy_whip_swing(Re2Actor *actor, s32 anim_a, s32 anim_b) {
         p = (Re2Actor *)g_player_actor;
     }
     actor_calc_turn_step_xz(actor, p->pos_x.w, p->pos_z.w, IVY_WHIP_TURN_STEP);
-    ivy_direction_check((IvyActorWork *)actor, p->pos_x.w, p->pos_z.w, IVY_WHIP_CHECK_ARC);
+    ivy_direction_check((IvyActor *)actor, p->pos_x.w, p->pos_z.w, IVY_WHIP_CHECK_ARC);
     actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
     r = skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM);
     actor_apply_local_vel_xz(actor, 0);
@@ -1779,7 +1209,7 @@ void ivy_whip_swing(Re2Actor *actor, s32 anim_a, s32 anim_b) {
         actor->jump_stage++;
         actor->leap_target_idx++;
         hit = 0;
-        if (ivy_check_part_wall_hit((IvyActorWork *)actor, IVY_PART_L_WHIP_TIP, IVY_WHIP_WALL_RAD) != 0 || ivy_check_part_wall_hit((IvyActorWork *)actor, IVY_PART_R_WHIP_TIP, IVY_WHIP_WALL_RAD) != 0) {
+        if (ivy_check_part_wall_hit((IvyActor *)actor, IVY_PART_L_WHIP_TIP, IVY_WHIP_WALL_RAD) != 0 || ivy_check_part_wall_hit((IvyActor *)actor, IVY_PART_R_WHIP_TIP, IVY_WHIP_WALL_RAD) != 0) {
             hit = 1;
         }
         if (hit != 0) {
@@ -1787,17 +1217,17 @@ void ivy_whip_swing(Re2Actor *actor, s32 anim_a, s32 anim_b) {
         }
     }
     if (r != 0) {
-        ivy_whip_finish((IvyActorWork *)actor);
+        ivy_whip_finish((IvyActor *)actor);
     }
 }
 
-void ivy_whip_finish(IvyActorWork *actor) {
+void ivy_whip_finish(IvyActor *actor) {
     s16 col_x;
     s8 grab_delay;
     IvyAiSub *sub;
 
-    sub = &actor->ai_sub;
-    sub->whip_cd = k_ivy_attack_cooldown_tbl[actor_rand_u8() & 7];
+    sub = &actor->ai_extra.sub;
+    sub->whip_cd.u = k_ivy_attack_cooldown_tbl[actor_rand_u8() & 7];
     sub->spit_cd = k_ivy_attack_cooldown_tbl[actor_rand_u8() & 7] + IVY_COOLDOWN_MED;
     grab_delay = 0;
     if (actor->action_sub_cnt != 0) {
@@ -1805,19 +1235,19 @@ void ivy_whip_finish(IvyActorWork *actor) {
     }
     sub->grab_cd = grab_delay;
     col_x = -IVY_COL_OFS_X;
-    if (actor->ai_sub.facing_flipped == 0) {
+    if (actor->ai_extra.sub.facing_flipped == 0) {
         col_x = IVY_COL_OFS_X;
     }
-    actor->col_ofs_x = col_x;
-    actor->routine.b.r1 = 1;
-    actor->routine.h.h2 = 0;
+    actor->col_ofs_x.s = col_x;
+    actor->routine.bytes.routine_1 = 1;
+    actor->routine.s16s.lo = 0;
     ivy_check_half_hp_bloom(actor);
 }
 
-void ivy_whip_recoil(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
-    if (actor->routine.b.r3 == 0) {
-        actor->routine.b.r3 = 1U;
-        actor->anim_state.w = (((actor->ai_sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + 6) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
+void ivy_whip_recoil(IvyActor *actor, s32 anim_a, s32 anim_b) {
+    if (actor->routine.bytes.routine_3 == 0) {
+        actor->routine.bytes.routine_3 = 1U;
+        actor->anim_state.s_word = (((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + 6) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
     }
     actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
     if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM) != 0) {
@@ -1829,53 +1259,53 @@ void ivy_whip_recoil(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
     }
 }
 
-void ivy_spit_acid(IvyActorWork *actor) {
-    F5_FPTR_GET(k_ivy_spit_acid_tbl[actor->routine.b.r2], IvyDispatchFn)();
+void ivy_spit_acid(IvyActor *actor) {
+    F5_FPTR_GET(k_ivy_spit_acid_tbl[actor->routine.bytes.routine_2], IvyDispatchFn)();
 }
 
-void ivy_spit_start(IvyActorWork *actor) {
+void ivy_spit_start(IvyActor *actor) {
     u8 spit_type;
     IvyAiSub *sub;
 
-    sub = &actor->ai_sub;
+    sub = &actor->ai_extra.sub;
     spit_type = sub->spit_mode;
     if (actor->enemy_type != EM_ID_IVY) {
         spit_type += 8;
     }
     sub->spit_param = spit_type;
-    sub->lash_cd = IVY_COOLDOWN_LASH;
-    actor->be_flg &= ~4;
-    sub->bloom_state = 0;
-    actor->routine.h.h2 = IVY_SUB_STEP_1;
-    actor->anim_state.w = (actor->ai_sub.facing_flipped * IVY_ANIM_FLIP_WORD_STRIDE) + IVY_ANIM_BLEND_3F;
-    if (sub->petal_active == 0) {
-        actor->routine.h.h2 = IVY_SUB_STEP_2;
-        sub->petal_bloom_state = 1;
+    sub->lash_cd.u = IVY_COOLDOWN_LASH;
+    actor->be_flg.s &= ~4;
+    sub->bloom_state.s = 0;
+    actor->routine.s16s.lo = IVY_SUB_STEP_1;
+    actor->anim_state.s_word = (actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_WORD_STRIDE) + IVY_ANIM_BLEND_3F;
+    if (sub->petal_active.u == 0) {
+        actor->routine.s16s.lo = IVY_SUB_STEP_2;
+        sub->petal_bloom_state.u = 1;
         sub->petal_bloom_done = 0;
-        sub->petal_bloom_speed = IVY_PETAL_BLOOM_SPEED_FAST;
+        sub->petal_bloom_speed.u = IVY_PETAL_BLOOM_SPEED_FAST;
     }
 }
 
-void ivy_spit_closed_shoot(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
-    SVECTOR sv;
+void ivy_spit_closed_shoot(IvyActor *actor, s32 anim_a, s32 anim_b) {
+    Re2SVec sv;
     s32 flag;
-    IvyPartView2 *parts;
+    Re2PartsWork *parts;
     s32 ang;
 
     skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM);
     flag = *F5_PTR_GET(actor->step_tbl_ptr, s32);
-    if (actor->routine.b.r3 == 0) {
+    if (actor->routine.bytes.routine_3 == 0) {
         if (flag & IVY_STEP_FLG_HIT) {
-            actor->routine.b.r3 = 1;
-            parts = F5_PTR_GET(actor->parts, IvyPartView2);
+            actor->routine.bytes.routine_3 = 1;
+            parts = F5_PTR_GET(actor->parts, Re2PartsWork);
             {
-                u32 off = (u8)actor->head_part_idx * sizeof(IvyPartView2);
-                ang = (s16)actor->rot_y + ((IvyPartView2 *)((u8 *)parts + off))->rot_y + (actor->ai_sub.facing_flipped << IVY_HALF_TURN_SHIFT);
+                u32 off = (u8)actor->head_part_idx.s * sizeof(Re2PartsWork);
+                ang = actor->rot_y.s + ((Re2PartsWork *)((u8 *)parts + off))->rot_y_5a + (actor->ai_extra.sub.facing_flipped << IVY_HALF_TURN_SHIFT);
             }
             sv.vz = 0;
             sv.vy = 0;
             sv.vx = 0;
-            esp_spawn_basic((actor->ai_sub.spit_param << IVY_WORD_SHIFT_16) | IVY_ESP_SPIT_BASE, (s16)ang, parts[IVY_PART_MOUTH].world_mtx, &sv);
+            esp_spawn_basic((actor->ai_extra.sub.spit_param << IVY_WORD_SHIFT_16) | IVY_ESP_SPIT_BASE, (s16)ang, parts[IVY_PART_MOUTH].world_mtx, &sv);
             sndmgr_queue_actor_sfx(3, actor);
         }
     } else if (flag & IVY_STEP_FLG_END) {
@@ -1883,35 +1313,35 @@ void ivy_spit_closed_shoot(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
     }
 }
 
-void ivy_spit_bloom_shoot(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
-    IvySpitVec16 sv;
+void ivy_spit_bloom_shoot(IvyActor *actor, s32 anim_a, s32 anim_b) {
+    IvyVec16 sv;
     IvyAiSub *p;
-    IvyPartView2 *parts;
+    Re2PartsWork *parts;
     u8 *p2;
     u16 a;
     u16 b;
     u32 c;
 
-    p = &actor->ai_sub;
-    switch (actor->routine.b.r3) {
+    p = &actor->ai_extra.sub;
+    switch (actor->routine.bytes.routine_3) {
     case IVY_SPIT_WAIT_BLOOM:
         if (p->petal_bloom_done == 0) {
             break;
         }
     case IVY_SPIT_FIRE:
-        actor->routine.b.r3 = IVY_SPIT_WAIT_CLOSE;
-        p->petal_bloom_state = 2;
+        actor->routine.bytes.routine_3 = IVY_SPIT_WAIT_CLOSE;
+        p->petal_bloom_state.u = 2;
         p->petal_bloom_done = 0;
-        p->petal_bloom_speed = IVY_PETAL_BLOOM_SPEED_FAST;
-        parts = F5_PTR_GET(actor->parts, IvyPartView2);
-        a = actor->rot_y;
-        c = actor->ai_sub.facing_flipped;
-        b = (u16)parts[IVY_PART_HEAD].rot_y;
+        p->petal_bloom_speed.u = IVY_PETAL_BLOOM_SPEED_FAST;
+        parts = F5_PTR_GET(actor->parts, Re2PartsWork);
+        a = actor->rot_y.u;
+        c = actor->ai_extra.sub.facing_flipped;
+        b = (u16)parts[IVY_PART_HEAD].rot_y_5a;
         p2 = parts[IVY_PART_MOUTH].world_mtx;
         sv.vz = 0;
         sv.vy = 0;
         sv.vx = 0;
-        esp_spawn_basic((actor->ai_sub.spit_param << IVY_WORD_SHIFT_16) | IVY_ESP_SPIT_BASE, (s16)(a + b + (c << IVY_HALF_TURN_SHIFT)), p2, &sv);
+        esp_spawn_basic((actor->ai_extra.sub.spit_param << IVY_WORD_SHIFT_16) | IVY_ESP_SPIT_BASE, (s16)(a + b + (c << IVY_HALF_TURN_SHIFT)), p2, &sv);
         sndmgr_queue_actor_sfx(3, actor);
         break;
     case IVY_SPIT_WAIT_CLOSE:
@@ -1923,94 +1353,85 @@ void ivy_spit_bloom_shoot(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
     skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM);
 }
 
-void ivy_spit_finish(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
+void ivy_spit_finish(IvyActor *actor, s32 anim_a, s32 anim_b) {
     u8 base_cd;
     s32 r;
 
     r = actor_rand_u8();
     base_cd = k_ivy_spit_cooldown_tbl[r & 7];
-    actor->routine.b.r1 = 1;
-    actor->routine.h.h2 = 0;
+    actor->routine.bytes.routine_1 = 1;
+    actor->routine.s16s.lo = 0;
     actor->vel_z = 0;
-    actor->vel_x = 0;
-    actor->ai_sub.spit_cd = base_cd + IVY_COOLDOWN_SPIT_BONUS;
+    actor->vel_x.s = 0;
+    actor->ai_extra.sub.spit_cd = base_cd + IVY_COOLDOWN_SPIT_BONUS;
 }
 
-void ivy_decapitate_attack(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
-    F5_FPTR_GET(k_ivy_decapitate_tbl[actor->routine.b.r2], IvyStateArgsFn)(actor, anim_a, anim_b);
-    actor->ai_sub.lash_slot_timers[0] = 1;
-    actor->ai_sub.lash_slot_timers[1] = 1;
+void ivy_decapitate_attack(IvyActor *actor, s32 anim_a, s32 anim_b) {
+    F5_FPTR_GET(k_ivy_decapitate_tbl[actor->routine.bytes.routine_2], IvyStateArgsFn)(actor, anim_a, anim_b);
+    actor->ai_extra.sub.lash_slot_timers[0] = 1;
+    actor->ai_extra.sub.lash_slot_timers[1] = 1;
 }
 
-void ivy_decapitate_align(IvyDecapAlignWork *actor, s32 anim_a, s32 anim_b) {
-    IvyDecapAlignWork *p_pl = (IvyDecapAlignWork *)g_player_actor;
+void ivy_decapitate_align(IvyActor *actor, s32 anim_a, s32 anim_b) {
+    IvyActor *p_pl = (IvyActor *)g_player_actor;
     s16 flag = 0;
     s16 dir;
 
-    if (actor->routine.b.r3 == 0) {
-        actor->routine.b.r3 = 1;
-        actor->atk_cooldown_a = 5;
-        actor->spit_cooldown = 3;
-        actor->be_flg |= 2;
-        actor->move_flags |= 2;
-        actor->anim_state = (actor->facing_flipped * IVY_ANIM_FLIP_WORD_STRIDE) + IVY_ANIM_BLEND_3F;
+    if (actor->routine.bytes.routine_3 == 0) {
+        actor->routine.bytes.routine_3 = 1;
+        actor->ai_extra.sub.tendril_cmd.s = 5;
+        actor->ai_extra.sub.tendril_slot.u = 3;
+        actor->be_flg.u |= 2;
+        actor->move_flags.u |= 2;
+        actor->anim_state.s_word = (actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_WORD_STRIDE) + IVY_ANIM_BLEND_3F;
         ((Re2GameState *)g_game_state)->ivy_global_flg |= IVY_GLOBAL_FLG_ATTACKING;
-        actor->be_flg &= ~4;
-        F5_PTR_SET(p_pl->grapple_actor, void, actor);
-        p_pl->anim_bank_a = actor->anim_bank_a;
-        p_pl->routine.w = IVY_PL_RTN_DECAP;
-        p_pl->anim_bank_b = actor->anim_bank_b;
+        actor->be_flg.u &= ~4;
+        F5_PTR_SET(p_pl->grapple_actor, IvyActor, actor);
+        p_pl->grapple_anim_bank_a = actor->grapple_anim_bank_a;
+        p_pl->routine.s_word = IVY_PL_RTN_DECAP;
+        p_pl->grapple_anim_bank_b = actor->grapple_anim_bank_b;
         p_pl->invuln_flags |= S8_SIGN_BIT;
-        ((IvyDecapAlignWork *)g_player_actor)->be_flg |= IVY_BE_FLG_GRAB_LOCK;
-        p_pl->vel_x = IVY_DECAP_PL_APPROACH_VEL;
+        ((IvyActor *)g_player_actor)->be_flg.u |= IVY_BE_FLG_GRAB_LOCK;
+        p_pl->vel_x.s = IVY_DECAP_PL_APPROACH_VEL;
         p_pl->vel_z = 0;
         sndmgr_queue_actor_sfx(IVY_SFX_DECAP_START, actor);
     }
     skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM);
     dir = actor_calc_turn_step_xz(p_pl, actor->pos_x.w, actor->pos_z.w, ANGLE_22_5);
     if (dir != 0) {
-        p_pl->rot_y += dir;
+        p_pl->rot_y.u += dir;
     } else {
         flag |= 1;
     }
-    if (actor->dist_to_player >= IVY_DIST_GRAB_MAX_U) {
-        actor_apply_local_vel_xz(p_pl, (s16)actor_atan2_xz(p_pl->pos_x.h.lo, p_pl->pos_z.h.lo, actor->pos_x.h.lo, actor->pos_z.h.lo) - (s16)p_pl->rot_y);
+    if (actor->dist_to_player.u >= IVY_DIST_GRAB_MAX_U) {
+        actor_apply_local_vel_xz(p_pl, (s16)actor_atan2_xz(p_pl->pos_x.h.lo, p_pl->pos_z.h.lo, actor->pos_x.h.lo, actor->pos_z.h.lo) - p_pl->rot_y.s);
     } else {
         flag |= 2;
     }
     if (flag == 3) {
-        actor->routine.h.h2 = IVY_SUB_STEP_1;
-        actor->spit_cooldown = INVALID_IDX_U8;
+        actor->routine.s16s.lo = IVY_SUB_STEP_1;
+        actor->ai_extra.sub.tendril_slot.u = INVALID_IDX_U8;
     }
 }
 
-typedef struct {
-    u8 pad00[5];
-    s8 state_b1;
-    s8 state_b2;
-    s8 state_b3;
-    u8 pad08[0x5E];
-    s16 yaw;
-} IvyPlayerLiftRef;
-
-void ivy_decapitate_lift(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
-    IvyPlayerLiftRef *p = (IvyPlayerLiftRef *)(s32 *)g_player_actor;
+void ivy_decapitate_lift(IvyActor *actor, s32 anim_a, s32 anim_b) {
+    IvyActor *p = (IvyActor *)(s32 *)g_player_actor;
     u8 step;
 
-    step = actor->routine.b.r3;
+    step = actor->routine.bytes.routine_3;
     switch (step) {
     case IVY_DECAP_LIFT_INIT:
-        actor->anim_state.w = IVY_ANIM_DECAP_LIFT;
-        actor->routine.b.r3 = 1U;
-        actor->ai_sub.petal_active = 0;
-        actor->rot_y += (actor->ai_sub.facing_flipped << IVY_HALF_TURN_SHIFT);
+        actor->anim_state.s_word = IVY_ANIM_DECAP_LIFT;
+        actor->routine.bytes.routine_3 = 1U;
+        actor->ai_extra.sub.petal_active.u = 0;
+        actor->rot_y.u += (actor->ai_extra.sub.facing_flipped << IVY_HALF_TURN_SHIFT);
         actor_sync_grapple_origin(p, anim_a, anim_b, 0);
         {
-            u16 ang = actor->rot_y;
-            p->state_b1 = 1;
-            p->state_b2 = 0;
-            p->state_b3 = 0;
-            p->yaw = ang + ANGLE_180;
+            u16 ang = actor->rot_y.u;
+            p->routine.sbytes.routine_1 = 1;
+            p->routine.sbytes.routine_2 = 0;
+            p->routine.sbytes.routine_3 = 0;
+            p->rot_y.s = ang + ANGLE_180;
         }
         ((Re2GameState *)g_game_state)->sys_flags |= IVY_SYS_FLG_DECAP_LOCK;
         pad_rumble_add_small(3, 0);
@@ -2021,34 +1442,34 @@ void ivy_decapitate_lift(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
 
     case IVY_DECAP_LIFT_RAISE:
         if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM) != 0) {
-            actor->routine.b.r3 = 2U;
-            actor->anim_state.w = IVY_ANIM_DECAP_HOLD;
+            actor->routine.bytes.routine_3 = 2U;
+            actor->anim_state.s_word = IVY_ANIM_DECAP_HOLD;
             return;
         }
         return;
     case IVY_DECAP_LIFT_HOLD:
         if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM) != 0) {
-            actor->routine.h.h2 = IVY_SUB_STEP_2;
+            actor->routine.s16s.lo = IVY_SUB_STEP_2;
         }
         break;
     }
 }
 
-void ivy_decapitate_bite(IvyDecapBiteWork *actor, s32 anim_a, s32 anim_b) {
+void ivy_decapitate_bite(IvyActor *actor, s32 anim_a, s32 anim_b) {
     Re2Actor *pl = (Re2Actor *)g_player_actor;
     u32 flags;
     u32 i;
 
-    switch (actor->routine_3) {
+    switch (actor->routine.bytes.routine_3) {
     case IVY_DECAP_BITE_INIT:
-        actor->routine_3 = IVY_DECAP_BITE_CHOMP;
-        actor->anim_state = IVY_ANIM_DECAP_BITE;
+        actor->routine.bytes.routine_3 = IVY_DECAP_BITE_CHOMP;
+        actor->anim_state.s_word = IVY_ANIM_DECAP_BITE;
         pad_rumble_add_large(IVY_RUMBLE_DUR_MED, IVY_RUMBLE_AMP_MED, 0);
         pad_rumble_add_ramp(IVY_RUMBLE_DUR_LONG, IVY_RUMBLE_AMP_MED, IVY_RUMBLE_DECAY_LOW, IVY_RUMBLE_DELAY_20);
     case IVY_DECAP_BITE_CHOMP:
         if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM) != 0) {
-            actor->routine_3 = IVY_DECAP_BITE_IDLE;
-            actor->anim_state = IVY_ANIM_BLEND_3F;
+            actor->routine.bytes.routine_3 = IVY_DECAP_BITE_IDLE;
+            actor->anim_state.s_word = IVY_ANIM_BLEND_3F;
         }
         flags = *F5_PTR_GET(actor->step_tbl_ptr, u32);
         if (flags & IVY_STEP_FLG_HIT) {
@@ -2078,8 +1499,8 @@ void ivy_decapitate_bite(IvyDecapBiteWork *actor, s32 anim_a, s32 anim_b) {
         }
         break;
     case IVY_DECAP_BITE_IDLE:
-        actor->petal_mode = 1;
-        actor->petal_angle = ANGLE_22_5;
+        actor->ai_extra.sub.petal_active.s = 1;
+        actor->ai_extra.sub.petal_angle.s = ANGLE_22_5;
         if (!(actor_rand_u8() & BIT_MASK_4)) {
             ivy_spawn_esp((Re2Actor *)actor, (u8)((actor_rand_u8() & BYTE_MASK) % 3 + IVY_PART_MOUTH), 4);
         }
@@ -2088,70 +1509,70 @@ void ivy_decapitate_bite(IvyDecapBiteWork *actor, s32 anim_a, s32 anim_b) {
     }
 }
 
-void ivy_bloom_open(IvyBloomWork *actor, s32 anim_a, s32 anim_b) {
-    IvyBloomSub *sub = &actor->sub;
+void ivy_bloom_open(IvyActor *actor, s32 anim_a, s32 anim_b) {
+    IvyAiSub *sub = &actor->ai_extra.sub;
 
-    if (actor->routine.b.r2 == 0) {
-        actor->routine.b.r2 = 1;
-        actor->anim_state = ((actor->facing_flipped * IVY_ANIM_FLIP_STRIDE) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
-        actor->move_flags |= 2;
-        sub->saved_r1 = 1;
-        sub->saved_r2 = 0;
-        sub->saved_r3 = 8;
+    if (actor->routine.bytes.routine_2 == 0) {
+        actor->routine.bytes.routine_2 = 1;
+        actor->anim_state.s_word = ((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
+        actor->move_flags.u |= 2;
+        sub->petal_bloom_state.s = 1;
+        sub->petal_bloom_done = 0;
+        sub->petal_bloom_speed.s = 8;
         ((Re2GameState *)g_game_state)->ivy_global_flg &= IVY_GLOBAL_FLG_ATTACKING_CLR;
-        sub->bloom_state = 0;
+        sub->bloom_state.s = 0;
     } else {
         if ((actor_rand_u8() & 7) == 0) {
             ivy_spawn_esp((Re2Actor *)actor, (actor_rand_u8() & BYTE_MASK) % 3 + IVY_PART_MOUTH, 4);
         }
-        if (sub->saved_r2 != 0) {
-            actor->routine.w = RE2_RTN_MOVE_1;
+        if (sub->petal_bloom_done != 0) {
+            actor->routine.s_word = RE2_RTN_MOVE_1;
             actor->invuln_flags &= BIT_MASK_7;
         }
     }
     skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM);
 }
 
-void ivy_ceiling_ambush(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
-    F5_FPTR_GET(k_ivy_ceiling_ambush_tbl[actor->routine.b.r2], k_ivy_ceiling_ambush_tbl_PcFn)(actor, anim_a, anim_b);
-    actor->ai_sub.lash_slot_timers[0] = 1;
-    actor->ai_sub.lash_slot_timers[1] = 1;
+void ivy_ceiling_ambush(IvyActor *actor, s32 anim_a, s32 anim_b) {
+    F5_FPTR_GET(k_ivy_ceiling_ambush_tbl[actor->routine.bytes.routine_2], k_ivy_ceiling_ambush_tbl_PcFn)(actor, anim_a, anim_b);
+    actor->ai_extra.sub.lash_slot_timers[0] = 1;
+    actor->ai_extra.sub.lash_slot_timers[1] = 1;
 }
 
-void ivy_ceiling_wait(IvyActorWork *actor) {
-    IvyActorWork *target;
+void ivy_ceiling_wait(IvyActor *actor) {
+    IvyActor *target;
 
-    if (actor->ai_sub.target_partner != 0) {
-        target = (IvyActorWork *)F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], void);
+    if (actor->ai_extra.sub.target_partner != 0) {
+        target = (IvyActor *)F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], void);
     } else {
-        target = (IvyActorWork *)g_player_actor;
+        target = (IvyActor *)g_player_actor;
     }
-    actor->move_flags = 1;
-    actor->head_part_idx = 0;
-    if (actor->attr_flags == IVY_SPAWN_CEILING_EVENT) {
+    actor->move_flags.u = 1;
+    actor->head_part_idx.s = 0;
+    if (actor->attr_flags.u == IVY_SPAWN_CEILING_EVENT) {
         if (actor->script_trigger != 0) {
-            actor->routine.h.h2 = IVY_SUB_STEP_1;
+            actor->routine.s16s.lo = IVY_SUB_STEP_1;
         }
-    } else if ((actor->ai_sub.target_partner != 0 && (actor->dist_to_partner & IVY_PARTNER_DIST_MASK) < IVY_DIST_CEIL_TRIG_U) ||
-               (actor->ai_sub.target_partner == 0 && actor->dist_to_player < IVY_DIST_CEIL_TRIG_U)) {
-        if (target->hp >= 0) {
-            actor->routine.h.h2 = IVY_SUB_STEP_1;
+    } else if ((actor->ai_extra.sub.target_partner != 0 && (actor->dist_to_partner.u & IVY_PARTNER_DIST_MASK) < IVY_DIST_CEIL_TRIG_U) ||
+               (actor->ai_extra.sub.target_partner == 0 && actor->dist_to_player.u < IVY_DIST_CEIL_TRIG_U)) {
+        if (target->hp.s >= 0) {
+            actor->routine.s16s.lo = IVY_SUB_STEP_1;
         }
     }
-    actor->rot_y = actor_atan2_xz(actor->pos_x.h.lo, actor->pos_z.h.lo,
+    actor->rot_y.u = actor_atan2_xz(actor->pos_x.h.lo, actor->pos_z.h.lo,
                                  target->pos_x.h.lo, target->pos_z.h.lo);
-    actor->ai_sub.tendril_cmd = 8;
-    actor->ai_sub.tendril_slot = 3;
+    actor->ai_extra.sub.tendril_cmd.u = 8;
+    actor->ai_extra.sub.tendril_slot.u = 3;
 }
 
-void ivy_ceiling_drop(IvyActorWork *actor) {
+void ivy_ceiling_drop(IvyActor *actor) {
     u16 next_vel_y;
 
-    if (actor->routine.b.r3 == 0) {
-        actor->routine.b.r3 = 1U;
+    if (actor->routine.bytes.routine_3 == 0) {
+        actor->routine.bytes.routine_3 = 1U;
         actor->vel_y = IVY_CEIL_DROP_INIT_VEL;
-        actor->ai_sub.bloom_state = 0;
-        actor->be_flg = (actor->be_flg & ~IVY_BE_FLG_HIDE) | 4;
+        actor->ai_extra.sub.bloom_state.s = 0;
+        actor->be_flg.s = (actor->be_flg.s & ~IVY_BE_FLG_HIDE) | 4;
     }
     next_vel_y = actor->vel_y + IVY_CEIL_DROP_GRAVITY;
     actor->vel_y = next_vel_y;
@@ -2160,32 +1581,32 @@ void ivy_ceiling_drop(IvyActorWork *actor) {
     }
     actor_apply_local_vel_yz(actor, 0, 0);
     if (actor->pos_y >= actor->ground_y) {
-        actor->routine.h.h2 = IVY_SUB_STEP_2;
-        actor->be_flg &= ~8;
-        actor->attr_flags &= ANGLE_MASK;
+        actor->routine.s16s.lo = IVY_SUB_STEP_2;
+        actor->be_flg.s &= ~8;
+        actor->attr_flags.u &= ANGLE_MASK;
         actor->pos_y = actor->ground_y;
         sndmgr_queue_actor_sfx(IVY_SFX_CEIL_LAND, actor);
     }
 }
 
-void ivy_ceiling_land(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
+void ivy_ceiling_land(IvyActor *actor, s32 anim_a, s32 anim_b) {
     u8 step;
 
-    step = actor->routine.b.r3;
+    step = actor->routine.bytes.routine_3;
     switch (step) {
     case IVY_CEIL_LAND_INIT:
         actor->phase_timer = IVY_COOLDOWN_SHORT;
-        actor->routine.b.r3 = 1U;
-        actor->head_part_idx = IVY_PART_HEAD;
-        actor->move_flags &= IVY_MOVE_FLG_GROUND_CLR;
+        actor->routine.bytes.routine_3 = 1U;
+        actor->head_part_idx.s = IVY_PART_HEAD;
+        actor->move_flags.u &= IVY_MOVE_FLG_GROUND_CLR;
 
     case IVY_CEIL_LAND_IMPACT:
         if ((skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM) != 0) || (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM) != 0)) {
-            actor->routine.b.r3 = 2U;
-            actor->anim_state.w = IVY_ANIM_CEIL_RECOVER;
+            actor->routine.bytes.routine_3 = 2U;
+            actor->anim_state.s_word = IVY_ANIM_CEIL_RECOVER;
             skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_BLEND_NORM);
-            actor->ai_sub.tendril_cmd = IVY_TENDRIL_CMD_LAND_RECOVER;
-            actor->ai_sub.tendril_slot = 3;
+            actor->ai_extra.sub.tendril_cmd.u = IVY_TENDRIL_CMD_LAND_RECOVER;
+            actor->ai_extra.sub.tendril_slot.u = 3;
             return;
         }
         return;
@@ -2193,33 +1614,33 @@ void ivy_ceiling_land(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_BLEND_NORM);
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_BLEND_NORM);
         if (*F5_PTR_GET(actor->step_tbl_ptr, s32) & IVY_STEP_FLG_END) {
-            actor->routine.b.r1 = 1;
-            actor->routine.h.h2 = 0;
+            actor->routine.bytes.routine_1 = 1;
+            actor->routine.s16s.lo = 0;
             actor->invuln_flags &= BIT_MASK_7;
         }
         break;
     }
 }
 
-void ivy_pod_dormant(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
+void ivy_pod_dormant(IvyActor *actor, s32 anim_a, s32 anim_b) {
     u16 grow_scale;
     u16 shrink_scale;
     u8 step;
     IvyAiSub *sub;
 
-    step = actor->routine.b.r2;
-    sub = &actor->ai_sub;
+    step = actor->routine.bytes.routine_2;
+    sub = &actor->ai_extra.sub;
     switch (step) {
     case IVY_POD_INIT:
-        actor->move_flags |= 2;
-        actor->routine.b.r2 = 1U;
-        actor->be_flg |= IVY_BE_FLG_POD_LOCK;
-        actor->anim_state.w = (((actor->ai_sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + IVY_ANIM_ID_COLLAPSE) << IVY_WORD_SHIFT_24) + IVY_ANIM_POD_FRAME_OFS;
+        actor->move_flags.u |= 2;
+        actor->routine.bytes.routine_2 = 1U;
+        actor->be_flg.s |= IVY_BE_FLG_POD_LOCK;
+        actor->anim_state.s_word = (((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + IVY_ANIM_ID_COLLAPSE) << IVY_WORD_SHIFT_24) + IVY_ANIM_POD_FRAME_OFS;
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_POD);
-        sub->tendril_cmd = 9;
-        sub->tendril_slot = 3;
-        sub->petal_angle = IVY_POD_PETAL_ANGLE;
-        sub->petal_active = 1;
+        sub->tendril_cmd.u = 9;
+        sub->tendril_slot.u = 3;
+        sub->petal_angle.u = IVY_POD_PETAL_ANGLE;
+        sub->petal_active.u = 1;
         sub->charred_flag = 1;
         actor->pod_scale = FX_ONE;
         break;
@@ -2227,7 +1648,7 @@ void ivy_pod_dormant(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
         grow_scale = actor->pod_scale + 4;
         actor->pod_scale = grow_scale;
         if ((s16) grow_scale >= IVY_POD_SCALE_MAX_PLUS1) {
-            actor->routine.b.r2 = 2U;
+            actor->routine.bytes.routine_2 = 2U;
             actor->pod_scale = IVY_POD_SCALE_MAX;
         }
         break;
@@ -2235,7 +1656,7 @@ void ivy_pod_dormant(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
         shrink_scale = actor->pod_scale - 4;
         actor->pod_scale = shrink_scale;
         if ((s16) shrink_scale < IVY_POD_SCALE_MIN_PLUS1) {
-            actor->routine.b.r2 = 1U;
+            actor->routine.bytes.routine_2 = 1U;
             actor->pod_scale = FX_ONE;
         }
         break;
@@ -2245,110 +1666,110 @@ void ivy_pod_dormant(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
     ivy_check_burn_death(actor);
 }
 
-void ivy_grab_attack(IvyActorWork *actor) {
-    IvyActorFn *p = (IvyActorFn *)((u8 *)k_ivy_grab_attack_tbl + ((u32)actor->routine.b.r2 << 2));
+void ivy_grab_attack(IvyActor *actor) {
+    IvyActorFn *p = (IvyActorFn *)((u8 *)k_ivy_grab_attack_tbl + ((u32)actor->routine.bytes.routine_2 << 2));
     (*p)(actor);
-    actor->ai_sub.lash_slot_timers[0] = 1;
-    actor->ai_sub.lash_slot_timers[1] = 1;
+    actor->ai_extra.sub.lash_slot_timers[0] = 1;
+    actor->ai_extra.sub.lash_slot_timers[1] = 1;
 }
 
-void ivy_grab_catch(IvyGrabCatchWork *actor, s32 anim_a, s32 anim_b) {
-    IvyGrabCatchWork *s1 = (IvyGrabCatchWork *)g_player_actor;
+void ivy_grab_catch(IvyActor *actor, s32 anim_a, s32 anim_b) {
+    IvyActor *s1 = (IvyActor *)g_player_actor;
     s16 turn;
 
-    if (actor->routine.b.r3 == 0) {
-        u8 tmp = actor->petal_mode;
-        actor->routine.b.r3 = 1;
-        actor->bloom_state = 1;
-        actor->grab_timer = IVY_COOLDOWN_MED;
-        actor->spray_timer = IVY_COOLDOWN_GRAB_REL;
-        actor->grab_hold_timer = IVY_GRAB_HOLD_INIT;
-        actor->atk_cooldown_a = 5;
-        actor->spit_cooldown = 3;
-        actor->petal_mode = 0;
-        actor->grab_phase = IVY_COOLDOWN_LASH;
-        actor->anim_state = ((actor->facing_flipped * IVY_ANIM_FLIP_STRIDE + 8) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
-        actor->grab_sub = tmp;
-        actor->move_flags |= 2;
-        F5_PTR_SET(s1->grapple_actor, IvyGrabCatchWork, actor);
-        s1->anim_bank_a = actor->anim_bank_a;
-        s1->routine.w = IVY_PL_RTN_GRABBED;
-        s1->anim_bank_b = actor->anim_bank_b;
+    if (actor->routine.bytes.routine_3 == 0) {
+        u8 tmp = actor->ai_extra.sub.petal_active.u;
+        actor->routine.bytes.routine_3 = 1;
+        actor->ai_extra.sub.bloom_state.u = 1;
+        actor->phase_timer = IVY_COOLDOWN_MED;
+        actor->grab_dist_ofs.s = IVY_COOLDOWN_GRAB_REL;
+        actor->ai_extra.sub.grab_active_flg = IVY_GRAB_HOLD_INIT;
+        actor->ai_extra.sub.tendril_cmd.u = 5;
+        actor->ai_extra.sub.tendril_slot.u = 3;
+        actor->ai_extra.sub.petal_active.u = 0;
+        actor->ai_extra.sub.lash_cd.u = IVY_COOLDOWN_LASH;
+        actor->anim_state.s_word = ((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE + 8) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
+        actor->ai_extra.sub.spit_param = tmp;
+        actor->move_flags.u |= 2;
+        F5_PTR_SET(s1->grapple_actor, IvyActor, actor);
+        s1->grapple_anim_bank_a = actor->grapple_anim_bank_a;
+        s1->routine.s_word = IVY_PL_RTN_GRABBED;
+        s1->grapple_anim_bank_b = actor->grapple_anim_bank_b;
         s1->invuln_flags |= S8_SIGN_BIT;
-        s1->be_flg |= IVY_BE_FLG_GRAB_LOCK;
+        s1->be_flg.u |= IVY_BE_FLG_GRAB_LOCK;
         actor_sync_grapple_origin(s1, anim_a, anim_b, 0);
         sndmgr_queue_actor_sfx(IVY_SFX_GRAB_START, actor);
     }
-    turn = actor_calc_turn_step_xz(s1, actor->pos_x, actor->pos_z, ANGLE_22_5);
+    turn = actor_calc_turn_step_xz(s1, actor->pos_x.w, actor->pos_z.w, ANGLE_22_5);
     if (turn != 0) {
-        s1->rot_y += turn;
+        s1->rot_y.u += turn;
     }
     if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM) != 0) {
-        actor->routine.h.h2 = IVY_SUB_STEP_1;
-        s1->rot_y = actor->rot_y + ((actor->facing_flipped ^ 1) << IVY_HALF_TURN_SHIFT);
+        actor->routine.u16s.lo = IVY_SUB_STEP_1;
+        s1->rot_y.u = actor->rot_y.u + ((actor->ai_extra.sub.facing_flipped ^ 1) << IVY_HALF_TURN_SHIFT);
     }
 }
 
-void ivy_grab_acid_spray(IvyGrabSprayWork *actor, s32 anim_a, s32 anim_b) {
-    SVECTOR vec;
-    IvyGrabSprayWork *pl = (IvyGrabSprayWork *)g_player_actor;
+void ivy_grab_acid_spray(IvyActor *actor, s32 anim_a, s32 anim_b) {
+    Re2SVec vec;
+    IvyActor *pl = (IvyActor *)g_player_actor;
     s32 r;
 
-    switch (actor->st.b.routine_3) {
+    switch (actor->routine.bytes.routine_3) {
     case IVY_GRAB_SPRAY_INIT:
-        actor->st.b.routine_3 = IVY_GRAB_SPRAY_WAIT;
-        actor->atk_cooldown_a = 3;
-        actor->spit_cooldown = 3;
-        actor->anim_state.w = ((actor->facing_flipped * IVY_ANIM_FLIP_STRIDE + 9) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
+        actor->routine.bytes.routine_3 = IVY_GRAB_SPRAY_WAIT;
+        actor->ai_extra.sub.tendril_cmd.u = 3;
+        actor->ai_extra.sub.tendril_slot.u = 3;
+        actor->anim_state.word = ((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE + 9) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
     case IVY_GRAB_SPRAY_WAIT:
-        if (--actor->spray_timer == 0) {
-            actor->st.b.routine_3 = IVY_GRAB_SPRAY_START;
-            actor->grab_hold_timer--;
+        if (--actor->grab_dist_ofs.s == 0) {
+            actor->routine.bytes.routine_3 = IVY_GRAB_SPRAY_START;
+            actor->ai_extra.sub.grab_active_flg--;
         }
         break;
     case IVY_GRAB_SPRAY_START:
-        if ((((Re2GameState *)g_game_state)->ivy_global_flg & IVY_GLOBAL_FLG_DANGER) && actor->facing_flipped == 0) {
-            actor->routine_1 = 6;
-            actor->st.w = IVY_SUB_STEP_2;
+        if ((((Re2GameState *)g_game_state)->ivy_global_flg & IVY_GLOBAL_FLG_DANGER) && actor->ai_extra.sub.facing_flipped == 0) {
+            actor->routine.bytes.routine_1 = 6;
+            actor->routine.u16s.lo = IVY_SUB_STEP_2;
             actor_sync_grapple_origin(pl, anim_a, anim_b, 0);
-            ivy_decapitate_bite((IvyDecapBiteWork *)actor, anim_a, anim_b);
-            pl->routine_0 = RE2_ROUTINE_SPAWN;
-            pl->routine_1 = 2;
-            pl->st.b.routine_2 = 0;
-            pl->st.b.routine_3 = 0;
+            ivy_decapitate_bite(actor, anim_a, anim_b);
+            pl->routine.bytes.routine_0 = RE2_ROUTINE_SPAWN;
+            pl->routine.bytes.routine_1 = 2;
+            pl->routine.bytes.routine_2 = 0;
+            pl->routine.bytes.routine_3 = 0;
             ((Re2GameState *)g_game_state)->sys_flags |= IVY_SYS_FLG_DECAP_LOCK;
             return;
         }
-        actor->st.b.routine_3 = IVY_GRAB_SPRAY_STREAM;
-        actor->spray_cnt = 3;
-        actor->acid_tick = 1;
+        actor->routine.bytes.routine_3 = IVY_GRAB_SPRAY_STREAM;
+        actor->action_sub_cnt = 3;
+        actor->hit_delay_cnt = 1;
         sndmgr_queue_actor_sfx(3, actor);
     case IVY_GRAB_SPRAY_STREAM:
-        if (--actor->acid_tick == 0) {
-            IvyPartView2 *p = F5_PTR_GET(actor->parts, IvyPartView2);
-            vec.vx = actor->facing_flipped ? -IVY_GRAB_SPRAY_OFS_X : IVY_GRAB_SPRAY_OFS_X;
+        if (--actor->hit_delay_cnt == 0) {
+            Re2PartsWork *p = F5_PTR_GET(actor->parts, Re2PartsWork);
+            vec.vx = actor->ai_extra.sub.facing_flipped ? -IVY_GRAB_SPRAY_OFS_X : IVY_GRAB_SPRAY_OFS_X;
             vec.vy = IVY_GRAB_SPRAY_OFS_Y;
             vec.vz = 0;
-            esp_spawn_basic(IVY_ESP_GRAB_SPRAY, (s16)(actor->rot_y + (actor->facing_flipped << IVY_HALF_TURN_SHIFT)), p[IVY_PART_MOUTH].world_mtx, &vec);
-            actor->acid_tick = 4;
-            if (--actor->spray_cnt == 0) {
-                actor->st.b.routine_3 = IVY_GRAB_SPRAY_WAIT;
-                actor->spray_timer = IVY_GRAB_SPRAY_DELAY;
+            esp_spawn_basic(IVY_ESP_GRAB_SPRAY, (s16)(actor->rot_y.s + (actor->ai_extra.sub.facing_flipped << IVY_HALF_TURN_SHIFT)), p[IVY_PART_MOUTH].world_mtx, &vec);
+            actor->hit_delay_cnt = 4;
+            if (--actor->action_sub_cnt == 0) {
+                actor->routine.bytes.routine_3 = IVY_GRAB_SPRAY_WAIT;
+                actor->grab_dist_ofs.s = IVY_GRAB_SPRAY_DELAY;
                 r = pl_apply_damage(IVY_GRAB_SPRAY_DMG, 0);
                 if (r != IVY_DMG_RESULT_LETHAL) {
-                    pl->st.b.routine_2 = 2;
-                    pl->st.b.routine_3 = 0;
+                    pl->routine.bytes.routine_2 = 2;
+                    pl->routine.bytes.routine_3 = 0;
                     if (r != IVY_DMG_RESULT_NORMAL) {
                         ((Re2GameState *)g_game_state)->ivy_global_flg |= IVY_GLOBAL_FLG_DANGER;
                     }
                 } else {
-                    pl->be_flg &= ~IVY_BE_FLG_GRAB_LOCK;
-                    ivy_apply_kill((IvyActorWork *)pl);
+                    pl->be_flg.u &= ~IVY_BE_FLG_GRAB_LOCK;
+                    ivy_apply_kill(pl);
                     actor->col_rad = IVY_GRAB_KILL_COL_SIZE;
                     actor->col_height = IVY_GRAB_KILL_COL_SIZE;
-                    actor->st.w = IVY_SUB_STEP_2;
-                    actor->be_flg |= 4;
-                    actor->be_flg &= ~2;
+                    actor->routine.u16s.lo = IVY_SUB_STEP_2;
+                    actor->be_flg.u |= 4;
+                    actor->be_flg.u &= ~2;
                 }
             }
         }
@@ -2356,182 +1777,182 @@ void ivy_grab_acid_spray(IvyGrabSprayWork *actor, s32 anim_a, s32 anim_b) {
     }
 
     if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM)) {
-        actor->anim_state.b.b2 = IVY_ANIM_BLEND_BYTE_3F;
+        actor->anim_state.bytes.routine_2 = IVY_ANIM_BLEND_BYTE_3F;
     }
-    actor->grab_timer -= actor_check_struggle_input();
-    if ((actor->grab_timer < 0 && pl->hp >= 0) || !(actor->grab_hold_timer & BIT_MASK_7)) {
-        actor->st.w = IVY_SUB_STEP_2;
-        pl->routine_1 = 2;
-        pl->st.b.routine_2 = 0;
-        pl->st.b.routine_3 = 0;
-        actor->grab_hold_timer = 0;
+    actor->phase_timer -= actor_check_struggle_input();
+    if ((actor->phase_timer < 0 && pl->hp.s >= 0) || !(actor->ai_extra.sub.grab_active_flg & BIT_MASK_7)) {
+        actor->routine.u16s.lo = IVY_SUB_STEP_2;
+        pl->routine.bytes.routine_1 = 2;
+        pl->routine.bytes.routine_2 = 0;
+        pl->routine.bytes.routine_3 = 0;
+        actor->ai_extra.sub.grab_active_flg = 0;
     }
 }
 
-void ivy_grab_release(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
+void ivy_grab_release(IvyActor *actor, s32 anim_a, s32 anim_b) {
     IvyAiSub *sub;
 
-    sub = &actor->ai_sub;
-    if (actor->routine.b.r3 == 0) {
-        actor->routine.b.r3 = 1U;
-        actor->anim_state.w = (((actor->ai_sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + IVY_ANIM_ID_GRAB_RELEASE) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
-        sub->petal_active = sub->spit_param;
+    sub = &actor->ai_extra.sub;
+    if (actor->routine.bytes.routine_3 == 0) {
+        actor->routine.bytes.routine_3 = 1U;
+        actor->anim_state.s_word = (((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + IVY_ANIM_ID_GRAB_RELEASE) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
+        sub->petal_active.u = sub->spit_param;
     }
     if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM) != 0) {
-        actor->routine.b.r1 = 1;
-        actor->routine.h.h2 = 0;
-        sub->whip_cd = IVY_COOLDOWN_MED;
+        actor->routine.bytes.routine_1 = 1;
+        actor->routine.s16s.lo = 0;
+        sub->whip_cd.u = IVY_COOLDOWN_MED;
         sub->spit_cd = IVY_COOLDOWN_MED;
         sub->grab_cd = IVY_COOLDOWN_GRAB_REL;
         ((Re2GameState *)g_game_state)->ivy_global_flg &= IVY_GLOBAL_FLG_GRAB_LOCK_CLR;
-        actor->ai_sub.bloom_state = 0;
-        actor->be_flg &= ~IVY_BE_FLG_GRAB_LOCK;
+        actor->ai_extra.sub.bloom_state.s = 0;
+        actor->be_flg.s &= ~IVY_BE_FLG_GRAB_LOCK;
     }
 }
 
-void ivy_vent_emerge(IvyActorWork *actor) {
-    F5_FPTR_GET(k_ivy_vent_emerge_tbl[actor->routine.b.r2], IvyDispatchFn)();
+void ivy_vent_emerge(IvyActor *actor) {
+    F5_FPTR_GET(k_ivy_vent_emerge_tbl[actor->routine.bytes.routine_2], IvyDispatchFn)();
 }
 
-void ivy_vent_wait(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
-    if (actor->routine.b.r3 == 0) {
-        actor->routine.b.r3 = 1U;
-        actor->anim_state.w = IVY_ANIM_CEIL_RECOVER;
-        actor->move_flags |= 2;
+void ivy_vent_wait(IvyActor *actor, s32 anim_a, s32 anim_b) {
+    if (actor->routine.bytes.routine_3 == 0) {
+        actor->routine.bytes.routine_3 = 1U;
+        actor->anim_state.s_word = IVY_ANIM_CEIL_RECOVER;
+        actor->move_flags.u |= 2;
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_BLEND_NORM);
-        actor->ai_sub.tendril_cmd = 8;
-        actor->ai_sub.tendril_slot = 3;
+        actor->ai_extra.sub.tendril_cmd.u = 8;
+        actor->ai_extra.sub.tendril_slot.u = 3;
     }
     if (bitflag_test(&g_common_flags, IVY_COMMON_FLG_VENT_OPEN) != 0) {
-        actor->routine.h.h2 = IVY_SUB_STEP_1;
+        actor->routine.s16s.lo = IVY_SUB_STEP_1;
     }
 }
 
-void ivy_vent_stand_up(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
+void ivy_vent_stand_up(IvyActor *actor, s32 anim_a, s32 anim_b) {
     u8 step;
     IvyAiSub *sub;
 
-    step = actor->routine.b.r3;
-    sub = &actor->ai_sub;
+    step = actor->routine.bytes.routine_3;
+    sub = &actor->ai_extra.sub;
     switch (step) {
     case IVY_VENT_STAND_INIT:
-        actor->routine.b.r3 = 1U;
+        actor->routine.bytes.routine_3 = 1U;
         actor->phase_timer = IVY_VENT_STAND_TICKS;
 
     case IVY_VENT_STAND_RISE:
         if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_BLEND_NORM) != 0) {
-            actor->anim_state.w = IVY_ANIM_BLEND_7F;
-            actor->routine.b.r3 = 2U;
+            actor->anim_state.s_word = IVY_ANIM_BLEND_7F;
+            actor->routine.bytes.routine_3 = 2U;
         }
         if (actor->phase_timer != 0) {
             actor->phase_timer--;
-            sub->tendril_cmd = 4;
-            sub->tendril_slot = 3;
+            sub->tendril_cmd.u = 4;
+            sub->tendril_slot.u = 3;
             return;
         }
         return;
     case IVY_VENT_STAND_WAIT_TRIG:
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_HALF);
         if (actor->script_trigger != 0) {
-            actor->routine.b.r1 = 1;
-            actor->routine.h.h2 = 0;
-            actor->ai_sub.vent_turn_cd = 0;
-            actor->attr_flags &= ANGLE_MASK;
+            actor->routine.bytes.routine_1 = 1;
+            actor->routine.s16s.lo = 0;
+            actor->ai_extra.sub.vent_turn_cd.u = 0;
+            actor->attr_flags.u &= ANGLE_MASK;
             sub->spit_cd = IVY_COOLDOWN_GRAB_REL;
         }
         break;
     }
 }
 
-void ivy_damage(IvyActorWork *actor) {
-    s32 idx = actor->routine.b.r1 - 1;
+void ivy_damage(IvyActor *actor) {
+    s32 idx = actor->routine.bytes.routine_1 - 1;
     F5_FPTR_GET(k_ivy_damage_weapon_tbl[idx], k_ivy_damage_weapon_tbl_PcFn)(actor);
     ivy_trigger_tendril_lash(actor);
     ivy_update_petal_bloom(actor);
-    ik_update_head_yaw_only(actor, (s16) (actor->rot_y + (actor->ai_sub.facing_flipped << IVY_HALF_TURN_SHIFT)));
+    ik_update_head_yaw_only(actor, (s16) (actor->rot_y.u + (actor->ai_extra.sub.facing_flipped << IVY_HALF_TURN_SHIFT)));
     ivy_apply_petal_rotations(actor);
 }
 
-void ivy_damage_light(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
+void ivy_damage_light(IvyActor *actor, s32 anim_a, s32 anim_b) {
     u8 prev_r1;
 
-    if (actor->ai_sub.charred_flag == 0) {
-        actor->ai_sub.tendril_cmd = 6;
-        actor->ai_sub.tendril_slot = 3;
+    if (actor->ai_extra.sub.charred_flag == 0) {
+        actor->ai_extra.sub.tendril_cmd.u = 6;
+        actor->ai_extra.sub.tendril_slot.u = 3;
     }
-    if (actor->routine.b.r1 != 1) {
-        if (((actor->hit_count % 3) & BYTE_MASK) || (actor->ai_sub.charred_flag != 0)) {
+    if (actor->routine.bytes.routine_1 != 1) {
+        if (((actor->hit_count % 3) & BYTE_MASK) || (actor->ai_extra.sub.charred_flag != 0)) {
             ivy_spawn_esp((Re2Actor *)actor, IVY_PART_TORSO, 1);
         } else {
             ivy_spawn_esp((Re2Actor *)actor, ((actor_rand_u8() & 1) * 4) | 3, 1);
         }
     }
-    if (actor->routine.b.r1 != WPN_FLAMETHROWER) {
+    if (actor->routine.bytes.routine_1 != WPN_FLAMETHROWER) {
         sndmgr_queue_actor_sfx(2, actor);
     }
     actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
-    prev_r1 = actor->ai_sub.saved_r1;
+    prev_r1 = actor->ai_extra.sub.saved_r1;
     if (prev_r1 != 0) {
-        actor->routine.w = (prev_r1 << IVY_WORD_SHIFT_16) + (actor->ai_sub.saved_r2 << 8) + actor->ai_sub.saved_r3 + RE2_RTN_MOVE_0;
+        actor->routine.s_word = (prev_r1 << IVY_WORD_SHIFT_16) + (actor->ai_extra.sub.saved_r2 << 8) + actor->ai_extra.sub.saved_r3 + RE2_RTN_MOVE_0;
         return;
     }
-    actor->routine.w = RE2_RTN_MOVE_1;
-    actor->ai_sub.tendril_cmd = 3;
-    actor->ai_sub.tendril_slot = 3;
-    actor->move_flags &= IVY_MOVE_FLG_LOCK_CLR;
+    actor->routine.s_word = RE2_RTN_MOVE_1;
+    actor->ai_extra.sub.tendril_cmd.u = 3;
+    actor->ai_extra.sub.tendril_slot.u = 3;
+    actor->move_flags.u &= IVY_MOVE_FLG_LOCK_CLR;
 }
 
-void ivy_damage_knockback(IvyDmgKnockbackWork *actor, s32 anim_a, s32 anim_b) {
-    if (actor->knockback_flag != 0) {
-        ivy_damage_light((IvyActorWork *)actor, anim_a, anim_b);
+void ivy_damage_knockback(IvyActor *actor, s32 anim_a, s32 anim_b) {
+    if (actor->ai_extra.sub.charred_flag != 0) {
+        ivy_damage_light(actor, anim_a, anim_b);
         return;
     }
-    if (actor->routine.b.r2 == 0) {
-        actor->routine.h.h2 = IVY_SUB_STEP_1;
+    if (actor->routine.bytes.routine_2 == 0) {
+        actor->routine.u16s.lo = IVY_SUB_STEP_1;
         ((Re2GameState *)g_game_state)->ivy_global_flg &= ~IVY_GLOBAL_FLG_ATTACKING;
-        { s32 t = actor_same_facing_hemi(actor, (s32 *)g_player_actor) & BYTE_MASK; s32 b = actor->facing_flipped * IVY_ANIM_FLIP_STRIDE + 3; actor->anim_state = (t + b) << IVY_WORD_SHIFT_24; }
+        { s32 t = actor_same_facing_hemi(actor, (s32 *)g_player_actor) & BYTE_MASK; s32 b = actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE + 3; actor->anim_state.s_word = (t + b) << IVY_WORD_SHIFT_24; }
         actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
         skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), FX_QUARTER);
         actor->saved_be_flg = 0;
         actor->saved_rot_y = 0;
-        if (actor->knockback_flag == 0) {
-            actor->atk_cooldown_a = 6;
-            actor->spit_cooldown = 3;
+        if (actor->ai_extra.sub.charred_flag == 0) {
+            actor->ai_extra.sub.tendril_cmd.s = 6;
+            actor->ai_extra.sub.tendril_slot.s = 3;
         }
-        if ((actor->hit_count % 3) != 0 || actor->knockback_flag != 0) {
+        if ((actor->hit_count % 3) != 0 || actor->ai_extra.sub.charred_flag != 0) {
             ivy_spawn_esp((Re2Actor *)actor, IVY_PART_TORSO, 0);
         } else {
             ivy_spawn_esp((Re2Actor *)actor, ((actor_rand_u8() & 1) << 2) | 3, 0);
         }
         sndmgr_queue_actor_sfx(IVY_SFX_KNOCKBACK, actor);
-        actor->be_flg &= ~4;
+        actor->be_flg.u &= ~4;
         return;
     }
     actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
     if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), FX_QUARTER) != 0) {
-        if (actor->knockback_flag == 0) { actor->routine.w = RE2_RTN_MOVE_1; } else { actor->routine.w = IVY_RTN_POD_IDLE; }
-        actor->col_ofs_x = (actor->facing_flipped == 0) ? IVY_COL_OFS_X : -IVY_COL_OFS_X;
+        if (actor->ai_extra.sub.charred_flag == 0) { actor->routine.s_word = RE2_RTN_MOVE_1; } else { actor->routine.s_word = IVY_RTN_POD_IDLE; }
+        actor->col_ofs_x.s = (actor->ai_extra.sub.facing_flipped == 0) ? IVY_COL_OFS_X : -IVY_COL_OFS_X;
         return;
     }
     actor_apply_local_vel_xz(actor, 0);
 }
 
-void ivy_damage_gunshot(IvyActorWork *actor) {
-    if (actor->ai_sub.charred_flag == 0) {
-        actor->ai_sub.tendril_cmd = 6;
-        actor->ai_sub.tendril_slot = 3;
+void ivy_damage_gunshot(IvyActor *actor) {
+    if (actor->ai_extra.sub.charred_flag == 0) {
+        actor->ai_extra.sub.tendril_cmd.u = 6;
+        actor->ai_extra.sub.tendril_slot.u = 3;
     }
     ivy_spawn_esp((Re2Actor *)actor, k_ivy_gunshot_fx_part_tbl[actor_rand_u8() & 7], 0);
-    if (actor->routine.b.r1 == WPN_GATLING_GUN) {
+    if (actor->routine.bytes.routine_1 == WPN_GATLING_GUN) {
         ivy_spawn_esp((Re2Actor *)actor, k_ivy_gunshot_fx_part_tbl[actor_rand_u8() & 7], 1);
     }
     sndmgr_queue_actor_sfx(2, actor);
-    actor->routine.w = (actor->ai_sub.saved_r1 << IVY_WORD_SHIFT_16) + (actor->ai_sub.saved_r2 << 8) + actor->ai_sub.saved_r3 + RE2_RTN_MOVE_0;
+    actor->routine.s_word = (actor->ai_extra.sub.saved_r1 << IVY_WORD_SHIFT_16) + (actor->ai_extra.sub.saved_r2 << 8) + actor->ai_extra.sub.saved_r3 + RE2_RTN_MOVE_0;
 }
 
-void ivy_damage_heavy_hit(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
-    if (actor->routine.b.r2 == 0) {
-        if ((((u8)(actor->hit_count % 3)) != 0) || (actor->ai_sub.charred_flag != 0)) {
+void ivy_damage_heavy_hit(IvyActor *actor, s32 anim_a, s32 anim_b) {
+    if (actor->routine.bytes.routine_2 == 0) {
+        if ((((u8)(actor->hit_count % 3)) != 0) || (actor->ai_extra.sub.charred_flag != 0)) {
             ivy_spawn_esp((Re2Actor *)actor, IVY_PART_MOUTH, 2);
         } else {
             ivy_spawn_esp((Re2Actor *)actor, 5, 2);
@@ -2554,45 +1975,45 @@ void ivy_spawn_multi_esp(void *actor, s32 esp_idx, u32 count) {
     }
 }
 
-void ivy_damage_grenade(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
-    if (actor->routine.b.r2 == 0) {
+void ivy_damage_grenade(IvyActor *actor, s32 anim_a, s32 anim_b) {
+    if (actor->routine.bytes.routine_2 == 0) {
         ivy_spawn_multi_esp(actor, 2, 6);
     }
     ivy_damage_light(actor, anim_a, anim_b);
 }
 
-void ivy_damage_flame(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
+void ivy_damage_flame(IvyActor *actor, s32 anim_a, s32 anim_b) {
     ivy_damage_light(actor, anim_a, anim_b);
-    actor->ai_sub.tendril_cmd = IVY_TENDRIL_CMD_FLAME_DROP;
-    actor->ai_sub.tendril_slot = actor_rand_u8() & 3;
+    actor->ai_extra.sub.tendril_cmd.u = IVY_TENDRIL_CMD_FLAME_DROP;
+    actor->ai_extra.sub.tendril_slot.u = actor_rand_u8() & 3;
     ivy_spawn_multi_esp(actor, 7, 2);
 }
 
-void ivy_damage_spark(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
+void ivy_damage_spark(IvyActor *actor, s32 anim_a, s32 anim_b) {
     ivy_spawn_esp((Re2Actor *)actor, k_ivy_fx_part_id_tbl[actor_rand_u8() & BIT_MASK_4], IVY_ESP_DEF_SPARK);
     ivy_spawn_esp((Re2Actor *)actor, k_ivy_fx_part_id_tbl[actor_rand_u8() & BIT_MASK_4], IVY_ESP_DEF_SPARK);
-    actor->ai_sub.spark_timer = IVY_COOLDOWN_SHORT;
+    actor->ai_extra.sub.spark_timer = IVY_COOLDOWN_SHORT;
     ivy_damage_light(actor, anim_a, anim_b);
 }
 
-void ivy_damage_explosion(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
-    if ((actor->routine.b.r2 == 0) && (actor->ai_sub.explosion_cd == 0)) {
-        actor->ai_sub.explosion_cd = IVY_TURN_LOCK_FRAMES;
+void ivy_damage_explosion(IvyActor *actor, s32 anim_a, s32 anim_b) {
+    if ((actor->routine.bytes.routine_2 == 0) && (actor->ai_extra.sub.explosion_cd == 0)) {
+        actor->ai_extra.sub.explosion_cd = IVY_TURN_LOCK_FRAMES;
         ivy_spawn_multi_esp(actor, 2, 6);
     }
     ivy_damage_light(actor, anim_a, anim_b);
 }
 
-void ivy_die(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
-    F5_FPTR_GET(k_ivy_death_weapon_tbl[(s32)actor->routine.b.r1 - 1], k_ivy_death_weapon_tbl_PcFn)(actor, anim_a, anim_b);
-    ik_update_head_yaw_only(actor, (s16) (actor->rot_y + (actor->ai_sub.facing_flipped << IVY_HALF_TURN_SHIFT)));
+void ivy_die(IvyActor *actor, s32 anim_a, s32 anim_b) {
+    F5_FPTR_GET(k_ivy_death_weapon_tbl[(s32)actor->routine.bytes.routine_1 - 1], k_ivy_death_weapon_tbl_PcFn)(actor, anim_a, anim_b);
+    ik_update_head_yaw_only(actor, (s16) (actor->rot_y.u + (actor->ai_extra.sub.facing_flipped << IVY_HALF_TURN_SHIFT)));
     actor_set_defeated_flag(actor);
 }
 
-void ivy_die_normal(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
-    if (actor->routine.b.r2 == 0) {
+void ivy_die_normal(IvyActor *actor, s32 anim_a, s32 anim_b) {
+    if (actor->routine.bytes.routine_2 == 0) {
         ivy_die_start(actor, anim_a, anim_b);
-        if (actor->routine.b.r1 != 1) {
+        if (actor->routine.bytes.routine_1 != 1) {
             ivy_spawn_esp((Re2Actor *)actor, IVY_PART_TORSO, 1);
         }
     } else {
@@ -2600,65 +2021,65 @@ void ivy_die_normal(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
     }
 }
 
-void ivy_die_start(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
-    IvyActorWork *pl;
+void ivy_die_start(IvyActor *actor, s32 anim_a, s32 anim_b) {
+    IvyActor *pl;
 
-    pl = (IvyActorWork *)g_player_actor;
-    if (actor->ai_sub.grab_active_flg != 0) {
-        pl->routine.b.r1 = 2;
-        pl->routine.b.r2 = 0;
-        pl->routine.b.r3 = 0;
-        actor->ai_sub.grab_active_flg = 0U;
+    pl = (IvyActor *)g_player_actor;
+    if (actor->ai_extra.sub.grab_active_flg != 0) {
+        pl->routine.bytes.routine_1 = 2;
+        pl->routine.bytes.routine_2 = 0;
+        pl->routine.bytes.routine_3 = 0;
+        actor->ai_extra.sub.grab_active_flg = 0U;
     }
-    if (actor->ai_sub.charred_flag != 0) {
-        actor->routine.w = IVY_RTN_CORPSE;
+    if (actor->ai_extra.sub.charred_flag != 0) {
+        actor->routine.s_word = IVY_RTN_CORPSE;
         return;
     }
-    actor->routine.b.r2 = 1;
-    actor->anim_state.w = (((actor->ai_sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + IVY_ANIM_ID_COLLAPSE) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
+    actor->routine.bytes.routine_2 = 1;
+    actor->anim_state.s_word = (((actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE) + IVY_ANIM_ID_COLLAPSE) << IVY_WORD_SHIFT_24) + IVY_ANIM_BLEND_3F;
     ((Re2GameState *)g_game_state)->ivy_global_flg &= IVY_GLOBAL_FLG_ATTACKING_CLR;
-    actor->move_flags |= 2;
-    actor->be_flg |= 4;
+    actor->move_flags.u |= 2;
+    actor->be_flg.s |= 4;
 }
 
-void ivy_die_fall(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
+void ivy_die_fall(IvyActor *actor, s32 anim_a, s32 anim_b) {
     actor_extract_anim_root_delta(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
     if (skelanim_step_euler_keyframe(actor, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM) != 0) {
-        actor->routine.w = IVY_RTN_CORPSE;
+        actor->routine.s_word = IVY_RTN_CORPSE;
     }
     actor_apply_local_vel_xz(actor, 0);
     actor_trigger_anim_sfx(actor);
-    if (actor->ai_sub.charred_flag == 0) {
-        actor->ai_sub.tendril_cmd = 6;
-        actor->ai_sub.tendril_slot = 3;
+    if (actor->ai_extra.sub.charred_flag == 0) {
+        actor->ai_extra.sub.tendril_cmd.u = 6;
+        actor->ai_extra.sub.tendril_slot.u = 3;
     }
     if (*F5_PTR_GET(actor->step_tbl_ptr, s32) & IVY_STEP_FLG_HIT) {
-        actor->ai_sub.tendril_cmd = IVY_TENDRIL_CMD_FALL_DONE;
-        actor->ai_sub.tendril_slot = 3;
+        actor->ai_extra.sub.tendril_cmd.u = IVY_TENDRIL_CMD_FALL_DONE;
+        actor->ai_extra.sub.tendril_slot.u = 3;
     }
 }
 
-void ivy_detach_parts(IvyActorWork *actor, u32 start_idx, u32 end_idx) {
+void ivy_detach_parts(IvyActor *actor, u32 start_idx, u32 end_idx) {
     u32 i;
     s32 part_flags;
-    IvyPartView2 *p;
+    Re2PartsWork *p;
     u16 rot;
 
     for (i = start_idx; i < end_idx; i++) {
-        p = &F5_PTR_GET(actor->parts, IvyPartView2)[i];
+        p = &F5_PTR_GET(actor->parts, Re2PartsWork)[i];
         part_flags = p->flags;
         if (g_game_state_save_hi.detach_fx_flg & 8) {
             part_flags |= IVY_PART_FLG_DETACH_GORE;
         }
         p->flags = part_flags & IVY_PART_FLG_ATTACHED_CLR;
-        rot = actor->rot_y;
-        p->sway_amp = 0;
-        p->sway_step_x = IVY_DETACH_VEL_XZ;
-        p->sway_ofs_y = IVY_DETACH_VEL_Y;
-        p->sway_step_y = IVY_DETACH_STEP_A;
-        p->gravity = IVY_DETACH_GRAVITY;
+        rot = actor->rot_y.u;
+        p->ik_limit_c = 0;
+        p->cur_rot_z = IVY_DETACH_VEL_XZ;
+        p->vel_y = IVY_DETACH_VEL_Y;
+        p->ang_vel_x = IVY_DETACH_STEP_A;
+        p->gravity_y = IVY_DETACH_GRAVITY;
         p->tint_color = IVY_TINT_DETACHED;
-        p->sway_ofs_x.u = rot;
+        p->col_ofs_x = rot;
     }
 }
 
@@ -2670,7 +2091,7 @@ void ivy_die_shotgun(Re2Actor *actor, s32 anim_a, s32 anim_b) {
 
     routine_id = actor->routine.bytes.routine_1;
     if (actor->routine.bytes.routine_2 == 0) {
-        ivy_die_start((IvyActorWork *)actor, anim_a, anim_b);
+        ivy_die_start((IvyActor *)actor, anim_a, anim_b);
         rem = actor->hit_zone % 3;
         actor->ik_flg |= 1;
         if (rem != 0 || actor->knockback_flag != 0) {
@@ -2682,31 +2103,31 @@ void ivy_die_shotgun(Re2Actor *actor, s32 anim_a, s32 anim_b) {
         }
         ivy_spawn_esp((Re2Actor *)actor, s1 - 1, 0);
         if (actor->hit_zone < 3 || routine_id == 6 || routine_id == 8) {
-            ivy_detach_parts((IvyActorWork *)actor, s1, s2);
+            ivy_detach_parts((IvyActor *)actor, s1, s2);
         }
     } else {
-        ivy_die_fall((IvyActorWork *)actor, anim_a, anim_b);
+        ivy_die_fall((IvyActor *)actor, anim_a, anim_b);
     }
 }
 
-void ivy_die_grenade(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
-    if (actor->routine.b.r2 == 0) {
+void ivy_die_grenade(IvyActor *actor, s32 anim_a, s32 anim_b) {
+    if (actor->routine.bytes.routine_2 == 0) {
         ivy_die_dismember_start(actor, anim_a, anim_b);
-        actor->ai_sub.tendril_cmd = IVY_TENDRIL_CMD_BLAST_OFF;
-        actor->ai_sub.tendril_slot = ((u8)actor_rand_u8() % 3U) | S8_SIGN_BIT;
+        actor->ai_extra.sub.tendril_cmd.u = IVY_TENDRIL_CMD_BLAST_OFF;
+        actor->ai_extra.sub.tendril_slot.u = ((u8)actor_rand_u8() % 3U) | S8_SIGN_BIT;
         return;
     }
     ivy_die_fall(actor, anim_a, anim_b);
 }
 
-void ivy_die_dismember_start(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
+void ivy_die_dismember_start(IvyActor *actor, s32 anim_a, s32 anim_b) {
     s32 fx_part;
     s32 start_idx;
     s32 end_idx;
 
     ivy_die_start(actor, anim_a, anim_b);
-    actor->move_flags |= 1;
-    if (((actor->hit_count % 3) != 0) || (actor->ai_sub.charred_flag != 0)) {
+    actor->move_flags.u |= 1;
+    if (((actor->hit_count % 3) != 0) || (actor->ai_extra.sub.charred_flag != 0)) {
         start_idx = IVY_PART_PETAL_A;
         end_idx = IVY_PART_L_ARM_START;
     } else {
@@ -2719,72 +2140,72 @@ void ivy_die_dismember_start(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
     ivy_detach_parts(actor, start_idx, end_idx);
 }
 
-void ivy_die_fire(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
+void ivy_die_fire(IvyActor *actor, s32 anim_a, s32 anim_b) {
     IvyAiSub *sub;
 
-    sub = &actor->ai_sub;
+    sub = &actor->ai_extra.sub;
     if (sub->charred_flag == 0) {
-        if (actor->routine.b.r2 == 0) {
+        if (actor->routine.bytes.routine_2 == 0) {
             ivy_spawn_multi_esp(actor, 3, 6);
             ivy_spawn_multi_esp(actor, 3, 6);
-            actor->be_flg &= ~4;
+            actor->be_flg.s &= ~4;
             ivy_die_start(actor, anim_a, anim_b);
             ((Re2GameState *)g_game_state)->ivy_global_flg &= IVY_GLOBAL_FLG_ATTACKING_CLR;
-            sub->tendril_cmd = 7;
-            sub->tendril_slot = 3;
+            sub->tendril_cmd.u = 7;
+            sub->tendril_slot.u = 3;
             sub->burn_flags = 1;
         } else {
             ivy_die_fall(actor, anim_a, anim_b);
         }
-    } else if (actor->routine.b.r2 == 0) {
-        actor->routine.b.r2 = 1;
+    } else if (actor->routine.bytes.routine_2 == 0) {
+        actor->routine.bytes.routine_2 = 1;
         actor->phase_timer = IVY_FIRE_POD_DEATH_TICKS;
         ivy_spawn_multi_esp(actor, 3, 6);
         ivy_spawn_multi_esp(actor, 3, 6);
-        sub->tendril_cmd = 7;
-        sub->tendril_slot = 3;
+        sub->tendril_cmd.u = 7;
+        sub->tendril_slot.u = 3;
         sub->burn_flags = 1;
     } else {
         if (--actor->phase_timer == 0) {
-            actor->routine.w = IVY_RTN_CORPSE;
+            actor->routine.s_word = IVY_RTN_CORPSE;
         }
     }
     ivy_fade_part_tint(actor);
 }
 
-void ivy_die_acid(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
+void ivy_die_acid(IvyActor *actor, s32 anim_a, s32 anim_b) {
     u32 i;
-    if (actor->routine.b.r2 == 0) {
+    if (actor->routine.bytes.routine_2 == 0) {
         ivy_die_start(actor, anim_a, anim_b);
-        actor->ai_sub.tendril_cmd = IVY_TENDRIL_CMD_ACID_DIE;
-        actor->ai_sub.tendril_slot = 3;
+        actor->ai_extra.sub.tendril_cmd.u = IVY_TENDRIL_CMD_ACID_DIE;
+        actor->ai_extra.sub.tendril_slot.u = 3;
         ivy_spawn_multi_esp(actor, 8, 4);
         for (i = 0; i < IVY_PART_COUNT; i++) {
-            s32 off = i * sizeof(IvyPartView2);
-            ((IvyPartView2 *)((u8 *)F5_PTR_GET(actor->parts, IvyPartView2) + off))->tint_color = IVY_TINT_ACID_DEAD;
+            s32 off = i * sizeof(Re2PartsWork);
+            ((Re2PartsWork *)((u8 *)F5_PTR_GET(actor->parts, Re2PartsWork) + off))->tint_color = IVY_TINT_ACID_DEAD;
         }
         return;
     }
     ivy_die_fall(actor, anim_a, anim_b);
 }
 
-void ivy_die_spark(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
+void ivy_die_spark(IvyActor *actor, s32 anim_a, s32 anim_b) {
     u32 part_idx;
     IvyAiSub *sub;
-    IvyPartView2 *p;
+    Re2PartsWork *p;
 
-    sub = &actor->ai_sub;
-    if (actor->routine.b.r2 == 0) {
+    sub = &actor->ai_extra.sub;
+    if (actor->routine.bytes.routine_2 == 0) {
         ivy_die_start(actor, anim_a, anim_b);
         ivy_spawn_esp((Re2Actor *)actor, k_ivy_fx_part_id_tbl[actor_rand_u8() & BIT_MASK_4], IVY_ESP_DEF_SPARK);
         ivy_spawn_esp((Re2Actor *)actor, k_ivy_fx_part_id_tbl[actor_rand_u8() & BIT_MASK_4], IVY_ESP_DEF_SPARK);
         ivy_spawn_esp((Re2Actor *)actor, k_ivy_fx_part_id_tbl[actor_rand_u8() & BIT_MASK_4], IVY_ESP_DEF_SPARK);
-        actor->head_part_idx = 0;
+        actor->head_part_idx.s = 0;
         sub->spark_timer = IVY_SPARK_DIE_TIMER;
-        sub->tendril_cmd = 7;
-        sub->tendril_slot = 3;
+        sub->tendril_cmd.u = 7;
+        sub->tendril_slot.u = 3;
         for (part_idx = 0; part_idx < IVY_PART_COUNT_U; part_idx++) {
-            p = &F5_PTR_GET(actor->parts, IvyPartView2)[part_idx];
+            p = &F5_PTR_GET(actor->parts, Re2PartsWork)[part_idx];
             p->tint_color = IVY_TINT_SPARK_DEAD;
         }
     } else {
@@ -2793,16 +2214,16 @@ void ivy_die_spark(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
     sub->burn_flags = 1;
 }
 
-void ivy_fade_part_tint(IvyActorWork *actor) {
+void ivy_fade_part_tint(IvyActor *actor) {
     s32 tint;
     s32 green;
     s32 red;
     s32 blue;
     u32 part_idx;
-    IvyPartView2 *part;
+    Re2PartsWork *part;
 
     for (part_idx = 0; part_idx < IVY_PART_COUNT_U; part_idx++) {
-        part = &F5_PTR_GET(actor->parts, IvyPartView2)[part_idx];
+        part = &F5_PTR_GET(actor->parts, Re2PartsWork)[part_idx];
         tint = part->tint_color;
         red = tint & BYTE_MASK;
         if (red != 0) {
@@ -2820,11 +2241,11 @@ void ivy_fade_part_tint(IvyActorWork *actor) {
     }
 }
 
-void ivy_die_magnum(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
-    if (actor->routine.b.r2 == 0) {
+void ivy_die_magnum(IvyActor *actor, s32 anim_a, s32 anim_b) {
+    if (actor->routine.bytes.routine_2 == 0) {
         ivy_die_dismember_start(actor, anim_a, anim_b);
-        actor->ai_sub.tendril_cmd = IVY_TENDRIL_CMD_BLAST_OFF;
-        actor->ai_sub.tendril_slot = 3;
+        actor->ai_extra.sub.tendril_cmd.u = IVY_TENDRIL_CMD_BLAST_OFF;
+        actor->ai_extra.sub.tendril_slot.u = 3;
         if (actor_rand_u8() & 1) {
             ivy_detach_parts(actor, IVY_PART_L_ARM_START, IVY_PART_R_ARM_START);
             ivy_spawn_esp((Re2Actor *)actor, IVY_PART_L_ARM_START, 0);
@@ -2840,70 +2261,70 @@ void ivy_die_magnum(IvyActorWork *actor, s32 anim_a, s32 anim_b) {
 void ivy_event_noop(void) {
 }
 
-void ivy_player_grab_update(IvyActorWork *player) {
-    F5_FPTR_GET(k_ivy_pl_grab_tbl[player->routine.b.r1], IvyDispatchFn)();
+void ivy_player_grab_update(IvyActor *player) {
+    F5_FPTR_GET(k_ivy_pl_grab_tbl[player->routine.bytes.routine_1], IvyDispatchFn)();
 }
 
-void ivy_player_grab_pull(IvyActorWork *player, s32 anim_a, s32 anim_b) {
+void ivy_player_grab_pull(IvyActor *player, s32 anim_a, s32 anim_b) {
     s32 dx;
     s32 dz;
     s32 pull_ofs;
     s8 rem_steps;
-    IvyActorWork *grabber;
+    IvyActor *grabber;
 
-    grabber = F5_PTR_GET(player->grapple_actor, IvyActorWork);
-    if (player->routine.b.r2 == 0) {
-        player->routine.b.r2 = 1U;
-        player->anim_state.w = IVY_ANIM_BLEND_3F;
-        player->move_flags |= 1;
+    grabber = F5_PTR_GET(player->grapple_actor, IvyActor);
+    if (player->routine.bytes.routine_2 == 0) {
+        player->routine.bytes.routine_2 = 1U;
+        player->anim_state.s_word = IVY_ANIM_BLEND_3F;
+        player->move_flags.u |= 1;
         dx = player->pos_x.w - grabber->pos_x.w;
         dz = player->pos_z.w - grabber->pos_z.w;
-        player->grab_dist_ofs = gte_sqrt_u32((dx * dx) + (dz * dz)) - IVY_GRAB_PULL_BASE_DIST;
+        player->grab_dist_ofs.u = gte_sqrt_u32((dx * dx) + (dz * dz)) - IVY_GRAB_PULL_BASE_DIST;
         player->action_sub_cnt = 7;
         sndmgr_queue_sfx_3d(IVY_SFX_PL_GRAB_START, &player->pos_x);
     }
     rem_steps = player->action_sub_cnt;
     if (rem_steps != 0) {
-        pull_ofs = rem_steps * ((s32) (player->grab_dist_ofs << IVY_WORD_SHIFT_16) >> IVY_WORD_SHIFT_19);
+        pull_ofs = rem_steps * ((s32) (player->grab_dist_ofs.u << IVY_WORD_SHIFT_16) >> IVY_WORD_SHIFT_19);
         player->action_sub_cnt--;
     } else {
         pull_ofs = 0;
     }
     ivy_position_grabbed_player((Re2Actor *)player, (Re2Actor *)grabber, pull_ofs + IVY_GRAB_PULL_BASE_DIST);
     if (skelanim_step_euler_keyframe(player, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM) != 0) {
-        player->routine.b.r1 = 1;
-        player->routine.h.h2 = 0;
+        player->routine.bytes.routine_1 = 1;
+        player->routine.s16s.lo = 0;
     }
 }
 
-void ivy_player_grab_struggle(IvyActorWork *player, s32 anim_a, s32 anim_b) {
-    IvyActorWork *grabber;
+void ivy_player_grab_struggle(IvyActor *player, s32 anim_a, s32 anim_b) {
+    IvyActor *grabber;
     s32 pull_ofs;
     s8 rem_steps;
     u8 next_delay;
     u8 step;
 
-    step = player->routine.b.r2;
-    grabber = F5_PTR_GET(player->grapple_actor, IvyActorWork);
+    step = player->routine.bytes.routine_2;
+    grabber = F5_PTR_GET(player->grapple_actor, IvyActor);
     switch (step) {
     case IVY_PLGRAB_STRUGGLE_HOLD:
         break;
     case IVY_PLGRAB_STRUGGLE_INIT:
-        player->anim_state.w = IVY_PL_ANIM_GRAB_STRUGGLE;
-        player->routine.b.r2 = 1U;
+        player->anim_state.s_word = IVY_PL_ANIM_GRAB_STRUGGLE;
+        player->routine.bytes.routine_2 = 1U;
         player->action_sub_cnt = IVY_GRAB_STRUGGLE_STEPS;
         pad_rumble_add_large(IVY_RUMBLE_DUR_MED, IVY_RUMBLE_AMP_MED, 0);
         pad_rumble_add_ramp(IVY_RUMBLE_DUR_LONG, IVY_RUMBLE_AMP_MED, IVY_RUMBLE_DECAY_LOW, IVY_RUMBLE_DELAY_20);
         break;
     case IVY_PLGRAB_STRUGGLE_HIT:
-        if (player->routine.b.r3 == 0) {
-            player->routine.b.r3 = 1U;
+        if (player->routine.bytes.routine_3 == 0) {
+            player->routine.bytes.routine_3 = 1U;
             player->hit_delay_cnt = 1;
         }
         next_delay = player->hit_delay_cnt - 1;
         player->hit_delay_cnt = next_delay;
         if ((next_delay << IVY_WORD_SHIFT_24) == 0) {
-            player->routine.h.h2 = IVY_SUB_STEP_1;
+            player->routine.s16s.lo = IVY_SUB_STEP_1;
             sndmgr_queue_sfx_3d(IVY_SFX_PL_GRAB_HIT, &player->pos_x);
             ivy_spawn_esp((Re2Actor *)player, 0, 8);
             pad_rumble_add_small(IVY_RUMBLE_DUR_SHORT, 0);
@@ -2922,16 +2343,16 @@ void ivy_player_grab_struggle(IvyActorWork *player, s32 anim_a, s32 anim_b) {
     }
     ivy_position_grabbed_player((Re2Actor *)player, (Re2Actor *)grabber, pull_ofs + IVY_GRAB_STRUGGLE_BASE_DIST);
     if (skelanim_step_euler_keyframe(player, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_FAST) != 0) {
-        player->anim_state.b.b2 = IVY_ANIM_BLEND_BYTE_1F;
+        player->anim_state.sbytes.routine_2 = IVY_ANIM_BLEND_BYTE_1F;
     }
 }
 
-void ivy_player_grab_escape(IvyActorWork *player, s32 anim_a, s32 anim_b) {
+void ivy_player_grab_escape(IvyActor *player, s32 anim_a, s32 anim_b) {
     u16 escape_dist;
 
-    if (player->routine.b.r2 == 0) {
-        player->routine.b.r2 = 1U;
-        player->anim_state.w = IVY_PL_ANIM_GRAB_ESCAPE;
+    if (player->routine.bytes.routine_2 == 0) {
+        player->routine.bytes.routine_2 = 1U;
+        player->anim_state.s_word = IVY_PL_ANIM_GRAB_ESCAPE;
         actor_extract_anim_root_delta(player, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
         skelanim_step_euler_keyframe(player, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM);
         player->phase_timer = IVY_GRAB_STRUGGLE_BASE_DIST;
@@ -2939,101 +2360,101 @@ void ivy_player_grab_escape(IvyActorWork *player, s32 anim_a, s32 anim_b) {
     }
     actor_extract_anim_root_delta(player, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
     if (skelanim_step_euler_keyframe(player, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM) != 0) {
-        player->routine.w = RE2_RTN_MOVE_0;
+        player->routine.s_word = RE2_RTN_MOVE_0;
         player->invuln_flags &= BIT_MASK_7;
-        player->be_flg &= ~IVY_BE_FLG_GRAB_LOCK;
+        player->be_flg.s &= ~IVY_BE_FLG_GRAB_LOCK;
     }
     actor_apply_local_vel_xz(player, ANGLE_180);
-    escape_dist = player->phase_timer + player->vel_x;
+    escape_dist = player->phase_timer + player->vel_x.s;
     player->phase_timer = escape_dist;
     if ((s16) escape_dist >= IVY_GRAB_ESCAPE_UNLOCK_DIST) {
-        player->be_flg &= ~IVY_BE_FLG_GRAB_LOCK;
+        player->be_flg.s &= ~IVY_BE_FLG_GRAB_LOCK;
     }
 }
 
-void ivy_player_death_update(IvyActorWork *player) {
-    F5_FPTR_GET(k_ivy_pl_death_tbl[player->routine.b.r1], IvyDispatchFn)();
+void ivy_player_death_update(IvyActor *player) {
+    F5_FPTR_GET(k_ivy_pl_death_tbl[player->routine.bytes.routine_1], IvyDispatchFn)();
 }
 
-s32 ivy_player_decap_hold(IvyActorWork *player, s32 anim_a, s32 anim_b) {
-    if (player->routine.b.r2 == 0) {
-        player->routine.b.r2 = 1U;
-        player->anim_state.w = IVY_PL_ANIM_DECAP_HOLD;
-        player->move_flags |= 1;
+s32 ivy_player_decap_hold(IvyActor *player, s32 anim_a, s32 anim_b) {
+    if (player->routine.bytes.routine_2 == 0) {
+        player->routine.bytes.routine_2 = 1U;
+        player->anim_state.s_word = IVY_PL_ANIM_DECAP_HOLD;
+        player->move_flags.u |= 1;
     }
     return skelanim_step_euler_keyframe(player, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM);
 }
 
-void ivy_player_decap_lifted(IvyActorWork *player, s32 anim_a, s32 anim_b) {
+void ivy_player_decap_lifted(IvyActor *player, s32 anim_a, s32 anim_b) {
     s32 step;
 
-    step = player->routine.b.r2;
+    step = player->routine.bytes.routine_2;
     switch (step) {
     case IVY_PLDECAP_LIFT_INIT:
-        player->routine.b.r2 = 1U;
-        player->anim_state.w = IVY_ANIM_BLEND_3F;
-        player->move_flags |= 1;
+        player->routine.bytes.routine_2 = 1U;
+        player->anim_state.s_word = IVY_ANIM_BLEND_3F;
+        player->move_flags.u |= 1;
     case IVY_PLDECAP_LIFT_RAISE:
-        player->rot_y += ANGLE_180;
+        player->rot_y.u += ANGLE_180;
         actor_apply_grapple_offset(player, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
-        player->rot_y -= ANGLE_180;
+        player->rot_y.u -= ANGLE_180;
         if (skelanim_step_euler_keyframe(player, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM) != 0) {
-            player->routine.b.r2 = 2U;
-            player->anim_state.w = IVY_PL_ANIM_DECAP_SUSPEND;
+            player->routine.bytes.routine_2 = 2U;
+            player->anim_state.s_word = IVY_PL_ANIM_DECAP_SUSPEND;
             return;
         }
         return;
     case IVY_PLDECAP_LIFT_SUSPEND:
-        player->rot_y += ANGLE_180;
+        player->rot_y.u += ANGLE_180;
         actor_apply_grapple_offset(player, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
-        player->rot_y -= ANGLE_180;
+        player->rot_y.u -= ANGLE_180;
         if (skelanim_step_euler_keyframe(player, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM) != 0) {
-            player->routine.b.r1 = 2;
-            player->routine.h.h2 = 0;
+            player->routine.bytes.routine_1 = 2;
+            player->routine.s16s.lo = 0;
         }
         break;
     }
 }
 
-void ivy_player_decap_drop(IvyActorWork *player, s32 anim_a, s32 anim_b) {
+void ivy_player_decap_drop(IvyActor *player, s32 anim_a, s32 anim_b) {
     u8 step;
 
-    step = player->routine.b.r2;
+    step = player->routine.bytes.routine_2;
     switch (step) {
     case IVY_PLDECAP_DROP_INIT:
-        player->routine.b.r2 = 1U;
-        player->anim_state.w = IVY_PL_ANIM_DECAP_DROP;
-        player->be_flg |= 8;
+        player->routine.bytes.routine_2 = 1U;
+        player->anim_state.s_word = IVY_PL_ANIM_DECAP_DROP;
+        player->be_flg.s |= 8;
     case IVY_PLDECAP_DROP_FALL:
-        player->rot_y += ANGLE_180;
+        player->rot_y.u += ANGLE_180;
         actor_apply_grapple_offset(player, F5_PTR(void, anim_a), F5_PTR(void, anim_b), 0);
-        player->rot_y -= ANGLE_180;
-        player->routine.b.r1 += skelanim_step_euler_keyframe(player, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM);
+        player->rot_y.u -= ANGLE_180;
+        player->routine.bytes.routine_1 += skelanim_step_euler_keyframe(player, F5_PTR(void, anim_a), F5_PTR(void, anim_b), IVY_SKEL_STEP_NORM);
         break;
     case IVY_PLDECAP_DROP_DONE:
         break;
     }
 }
 
-void ivy_corpse_settle(IvyActorWork *actor) {
-    actor->ai_sub.burn_flags = 0;
-    actor->be_flg |= IVY_BE_FLG_GRAB_LOCK;
+void ivy_corpse_settle(IvyActor *actor) {
+    actor->ai_extra.sub.burn_flags = 0;
+    actor->be_flg.s |= IVY_BE_FLG_GRAB_LOCK;
     ivy_expand_blood_pool(actor);
 }
 
-void ivy_expand_blood_pool(IvyActorWork *actor) {
+void ivy_expand_blood_pool(IvyActor *actor) {
     Re2ShadowSlot *slot = F5_PTR_GET(actor->shadow_slot, Re2ShadowSlot);
 
-    switch (actor->ai_sub.blood_pool_step) {
+    switch (actor->ai_extra.sub.blood_pool_step) {
     case IVY_BLOOD_INIT:
-        actor->ai_sub.blood_pool_step = IVY_BLOOD_EXPAND;
+        actor->ai_extra.sub.blood_pool_step = IVY_BLOOD_EXPAND;
         shadow_set_slot_color(slot, IVY_BLOOD_POOL_COLOR);
         actor->hit_delay_cnt = IVY_BLOOD_POOL_TICKS;
     case IVY_BLOOD_EXPAND:
         slot->radius_x += 8;
         slot->radius_z += 8;
         if (--actor->hit_delay_cnt == 0) {
-            actor->ai_sub.blood_pool_step = IVY_BLOOD_DONE;
+            actor->ai_extra.sub.blood_pool_step = IVY_BLOOD_DONE;
         }
         break;
     case IVY_BLOOD_DONE:
@@ -3041,8 +2462,8 @@ void ivy_expand_blood_pool(IvyActorWork *actor) {
     }
 }
 
-void ivy_update_petal_bloom(IvyActorWork *actor) {
-    F5_FPTR_GET(k_ivy_petal_bloom_tbl[actor->ai_sub.petal_bloom_state], IvyPetalBloomFn)(actor, &actor->ai_sub);
+void ivy_update_petal_bloom(IvyActor *actor) {
+    F5_FPTR_GET(k_ivy_petal_bloom_tbl[actor->ai_extra.sub.petal_bloom_state.u], IvyPetalBloomFn)(actor, &actor->ai_extra.sub);
 }
 
 void ivy_petal_idle(void) {
@@ -3052,12 +2473,12 @@ void ivy_petal_open(s32 actor_addr, IvyAiSub *ai) {
     u16 next_angle;
 
     if (ai->petal_bloom_done == 0) {
-        ai->petal_active = 1;
-        next_angle = ai->petal_angle + ai->petal_bloom_speed;
-        ai->petal_angle = next_angle;
+        ai->petal_active.u = 1;
+        next_angle = ai->petal_angle.u + ai->petal_bloom_speed.u;
+        ai->petal_angle.u = next_angle;
         if ((s16) next_angle >= ANGLE_22_5) {
             ai->petal_bloom_done = 1U;
-            ai->petal_angle = (u16)ANGLE_22_5;
+            ai->petal_angle.u = (u16)ANGLE_22_5;
         }
     }
 }
@@ -3066,13 +2487,13 @@ void ivy_petal_close(s32 actor_addr, IvyAiSub *ai) {
     u16 next_angle;
 
     if (ai->petal_bloom_done == 0) {
-        ai->petal_active = 1;
-        next_angle = ai->petal_angle - ai->petal_bloom_speed;
-        ai->petal_angle = next_angle;
+        ai->petal_active.u = 1;
+        next_angle = ai->petal_angle.u - ai->petal_bloom_speed.u;
+        ai->petal_angle.u = next_angle;
         if ((next_angle << IVY_WORD_SHIFT_16) <= 0) {
             ai->petal_bloom_done = 1U;
-            ai->petal_angle = 0U;
-            ai->petal_active = 0;
+            ai->petal_angle.u = 0U;
+            ai->petal_active.u = 0;
         }
     }
 }
@@ -3092,28 +2513,28 @@ void *ivy_select_target(Re2Actor *actor) {
     return ret;
 }
 
-s32 ivy_hit_target_part(IvyHitTargetWork *actor, IvyHitTargetWork *target, s32 part_idx, s32 hit_radius) {
+s32 ivy_hit_target_part(IvyActor *actor, IvyActor *target, s32 part_idx, s32 hit_radius) {
     s32 dmg_res;
     u32 flag;
     u32 flag2;
 
-    flag = actor->hit_damage >> 15;
+    flag = actor->ai_extra.sub.burn_flags >> 15;
     flag2 = flag;
-    if (actor_within_xz_dist(target->pos_buf, F5_PTR_GET(actor->parts, IvyHitTargetPart)[part_idx].world_pos, hit_radius) != 0 && !(target->invuln_flags & S8_SIGN_BIT) && actor->floor_id == target->floor_id) {
-    if (target->hp >= 0) {
-        if (target == (IvyHitTargetWork *)g_player_actor) {
-            dmg_res = pl_apply_damage(actor->hit_part_mode, flag);
+    if (actor_within_xz_dist(&target->pos_x, &F5_PTR_GET(actor->parts, Re2PartsWork)[part_idx].world_x, hit_radius) != 0 && !(target->invuln_flags & S8_SIGN_BIT) && actor->floor_id == target->floor_id) {
+    if (target->hp.s >= 0) {
+        if (target == (IvyActor *)g_player_actor) {
+            dmg_res = pl_apply_damage(actor->ai_extra.sub.whip_hit_window.u, flag);
         } else {
-            dmg_res = partner_ai_apply_damage(actor, actor->hit_part_mode, flag2);
+            dmg_res = partner_ai_apply_damage(actor, actor->ai_extra.sub.whip_hit_window.u, flag2);
         }
         switch (dmg_res) {
         case IVY_DMG_RESULT_DANGER:
             ((Re2GameState *)g_game_state)->ivy_global_flg |= IVY_GLOBAL_FLG_DANGER;
         case IVY_DMG_RESULT_NORMAL:
-            ivy_apply_hit_stagger((IvyActorWork *)target, actor->facing_flipped ^ actor_same_facing_hemi(actor, target));
+            ivy_apply_hit_stagger(target, actor->ai_extra.sub.facing_flipped ^ actor_same_facing_hemi(actor, target));
             break;
         case IVY_DMG_RESULT_LETHAL:
-            ivy_apply_kill((IvyActorWork *)target);
+            ivy_apply_kill(target);
             break;
         default:
             break;
@@ -3130,10 +2551,10 @@ s32 ivy_check_whip_hit(void *actor) {
     u32 i;
     p0 = k_ivy_whip_hit_part_tbl;
     for (i = 0; i < 4; i++) {
-        if (ivy_hit_target_part((IvyHitTargetWork *)actor, (IvyHitTargetWork *)g_player_actor, p0->part_id, p0->radius) != 0) {
+        if (ivy_hit_target_part((IvyActor *)actor, (IvyActor *)g_player_actor, p0->part_id, p0->radius) != 0) {
             return 1;
         }
-        if ((g_game_state_hi.event_flags & IVY_STATUS_FLG_HAS_PARTNER) && (ivy_hit_target_part((IvyHitTargetWork *)actor, (IvyHitTargetWork *)F5_PTR_GET(g_game_state_hi.partner_actor, s32), p0->part_id, p0->radius) != 0)) {
+        if ((g_game_state_hi.event_flags & IVY_STATUS_FLG_HAS_PARTNER) && (ivy_hit_target_part((IvyActor *)actor, (IvyActor *)F5_PTR_GET(g_game_state_hi.partner_actor, s32), p0->part_id, p0->radius) != 0)) {
             return 1;
         }
         p0++;
@@ -3141,99 +2562,99 @@ s32 ivy_check_whip_hit(void *actor) {
     return 0;
 }
 
-void ivy_apply_hit_stagger(IvyActorWork *target, u8 hit_side) {
-    target->routine.b.r0 = RE2_ROUTINE_DAMAGE;
-    target->routine.b.r1 = hit_side + 2;
-    target->routine.b.r2 = 0;
-    target->routine.b.r3 = 0;
+void ivy_apply_hit_stagger(IvyActor *target, u8 hit_side) {
+    target->routine.bytes.routine_0 = RE2_ROUTINE_DAMAGE;
+    target->routine.bytes.routine_1 = hit_side + 2;
+    target->routine.bytes.routine_2 = 0;
+    target->routine.bytes.routine_3 = 0;
     target->invuln_flags |= S8_SIGN_BIT;
     pad_rumble_add_small(3, 0);
     pad_rumble_add_large(8, IVY_RUMBLE_AMP_HIGH, 0);
 }
 
-void ivy_apply_kill(IvyActorWork *target) {
-    target->routine.b.r0 = RE2_ROUTINE_DEAD;
-    target->routine.b.r1 = 0;
-    target->routine.b.r2 = 0;
-    target->routine.b.r3 = 0;
+void ivy_apply_kill(IvyActor *target) {
+    target->routine.bytes.routine_0 = RE2_ROUTINE_DEAD;
+    target->routine.bytes.routine_1 = 0;
+    target->routine.bytes.routine_2 = 0;
+    target->routine.bytes.routine_3 = 0;
 }
 
-void ivy_apply_petal_rotations(IvyActorWork *actor) {
+void ivy_apply_petal_rotations(IvyActor *actor) {
     s32 angle, neg_angle;
-    IvyPartView2 *parts, *p;
-    if (actor->ai_sub.petal_active != 0) {
-        parts = F5_PTR_GET(actor->parts, IvyPartView2);
-        angle = actor->ai_sub.petal_angle;
+    Re2PartsWork *parts, *p;
+    if (actor->ai_extra.sub.petal_active.u != 0) {
+        parts = F5_PTR_GET(actor->parts, Re2PartsWork);
+        angle = actor->ai_extra.sub.petal_angle.u;
         neg_angle = -angle;
         parts[IVY_PART_MOUTH].rot_z = neg_angle;
         gte_rot_matrix_yxz(&parts[IVY_PART_MOUTH].rot_x, parts[IVY_PART_MOUTH].local_mtx);
         p = &parts[IVY_PART_PETAL_A];
-        p->rot_y = angle;
+        p->rot_y_5a = angle;
         angle *= 2;
         p->rot_z = angle;
         gte_rot_matrix_yxz(&p->rot_x, p->local_mtx);
         p = &parts[IVY_PART_PETAL_B];
-        p->rot_y = neg_angle;
+        p->rot_y_5a = neg_angle;
         p->rot_z = angle;
         gte_rot_matrix_yxz(&p->rot_x, p->local_mtx);
     }
 }
 
-s32 ivy_check_half_hp_bloom(IvyActorWork *actor) {
+s32 ivy_check_half_hp_bloom(IvyActor *actor) {
     s16 cur_hp;
 
-    cur_hp = actor->hp;
-    if ((cur_hp <= actor->ai_sub.half_hp) && (cur_hp >= 0) && (actor->ai_sub.petal_active == 0)) {
-        actor->routine.b.r1 = 7;
-        actor->routine.h.h2 = 0;
+    cur_hp = actor->hp.s;
+    if ((cur_hp <= actor->ai_extra.sub.half_hp) && (cur_hp >= 0) && (actor->ai_extra.sub.petal_active.u == 0)) {
+        actor->routine.bytes.routine_1 = 7;
+        actor->routine.s16s.lo = 0;
         return 1;
     }
     return 0;
 }
 
-s32 ivy_trigger_tendril_lash(IvyActorWork *actor) {
+s32 ivy_trigger_tendril_lash(IvyActor *actor) {
     IvyAiSub *s2;
-    IvyActorWork *s0;
+    IvyActor *s0;
     s32 s3;
     s16 s1;
     s32 a0;
 
-    s2 = &actor->ai_sub;
-    if (actor->ai_sub.target_partner != 0) {
-        s0 = (IvyActorWork *)F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], void);
+    s2 = &actor->ai_extra.sub;
+    if (actor->ai_extra.sub.target_partner != 0) {
+        s0 = (IvyActor *)F5_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], void);
     } else {
-        s0 = (IvyActorWork *)g_player_actor;
+        s0 = (IvyActor *)g_player_actor;
     }
-    if (actor->ai_sub.target_partner != 0) {
-        s3 = actor->dist_to_partner & IVY_PARTNER_DIST_MASK;
+    if (actor->ai_extra.sub.target_partner != 0) {
+        s3 = actor->dist_to_partner.u & IVY_PARTNER_DIST_MASK;
     } else {
-        s3 = actor->dist_to_player;
+        s3 = actor->dist_to_player.u;
     }
     s1 = actor_calc_turn_step_xz(actor, s0->pos_x.w, s0->pos_z.w, ANGLE_22_5);
     actor_calc_turn_step_xz(actor, s0->pos_x.w, s0->pos_z.w, IVY_LASH_CHECK_ARC);
-    if (s0->hp < 0) {
+    if (s0->hp.s < 0) {
         return 0;
     }
     if (s3 >= IVY_DIST_GRAB_MAX) {
-        s2->lash_cd = IVY_COOLDOWN_LASH;
+        s2->lash_cd.u = IVY_COOLDOWN_LASH;
         return 0;
     }
-    if (s2->lash_cd != 0) {
-        s2->lash_cd -= 1;
+    if (s2->lash_cd.u != 0) {
+        s2->lash_cd.u -= 1;
         return 0;
     }
     a0 = (s1 < 0) ? 1 : 2;
     if (s2->lash_slot_timers[a0 - 1] == 0 && !(((Re2GameState *)g_game_state)->ivy_global_flg & IVY_GLOBAL_FLG_GRAB_LOCK)) {
-        s2->tendril_slot = a0;
-        s2->tendril_cmd = 4;
-        s2->lash_slot_timers[s2->tendril_slot - 1] = IVY_COOLDOWN_SHORT;
+        s2->tendril_slot.u = a0;
+        s2->tendril_cmd.u = 4;
+        s2->lash_slot_timers[s2->tendril_slot.u - 1] = IVY_COOLDOWN_SHORT;
         return 1;
     }
     return 0;
 }
 
 void ivy_spawn_esp(Re2Actor *actor, u8 part_idx, u8 esp_idx) {
-    SVec vec;
+    IvyVec16 vec;
     Re2Actor *pl;
     Re2Actor *w;
     s32 ang;
@@ -3254,48 +2675,48 @@ void ivy_spawn_esp(Re2Actor *actor, u8 part_idx, u8 esp_idx) {
     flags = ent->world_space_flg;
     type = flags & BIT_MASK_7;
     if (!(flags & S8_SIGN_BIT)) {
-        vec.x = part->world_x.s.lo;
-        vec.y = part->world_y.s.lo;
-        vec.z = part->world_z.s.lo;
+        vec.vx = part->world_x.s.lo;
+        vec.vy = part->world_y.s.lo;
+        vec.vz = part->world_z.s.lo;
         esp_spawn_basic((type << IVY_WORD_SHIFT_24) | ((ent->esp_seq_base + ent->esp_seq_ofs) << IVY_WORD_SHIFT_16) | ent->esp_param, ang, &k_gte_identity_mtx, &vec);
     } else {
-        vec.z = 0;
-        vec.y = 0;
-        vec.x = 0;
+        vec.vz = 0;
+        vec.vy = 0;
+        vec.vx = 0;
         esp_spawn_basic((type << IVY_WORD_SHIFT_24) | ((ent->esp_seq_base + ent->esp_seq_ofs) << IVY_WORD_SHIFT_16) | ent->esp_param, ang, part->world_mtx, &vec);
     }
 }
 
-s32 ivy_drop_child_tendril(IvyActorWork *actor, s32 slot_idx) {
+s32 ivy_drop_child_tendril(IvyActor *actor, s32 slot_idx) {
     IvyAiSub *sub;
 
-    sub = &actor->ai_sub;
+    sub = &actor->ai_extra.sub;
     if ((sub->tendril_mask >> slot_idx) & 1) {
-        sub->tendril_cmd = IVY_TENDRIL_CMD_DETACH_ONE;
-        sub->tendril_slot = slot_idx;
+        sub->tendril_cmd.u = IVY_TENDRIL_CMD_DETACH_ONE;
+        sub->tendril_slot.u = slot_idx;
         sub->tendril_mask &= ~(1 << slot_idx);
         return 0;
     }
     return 1;
 }
 
-s32 ivy_check_part_wall_hit(IvyActorWork *actor, s32 part_idx, s32 radius) {
-    return sca_check_actor_collision(F5_PTR_GET(actor->parts, IvyPartView2)[part_idx].world_pos, radius, 1 << actor->floor_id, FX_QUARTER);
+s32 ivy_check_part_wall_hit(IvyActor *actor, s32 part_idx, s32 radius) {
+    return sca_check_actor_collision(&F5_PTR_GET(actor->parts, Re2PartsWork)[part_idx].world_x, radius, 1 << actor->floor_id, FX_QUARTER);
 }
 
-s16 ivy_direction_check(IvyActorWork *actor, s32 target_x, s32 target_z, s32 turn_step) {
+s16 ivy_direction_check(IvyActor *actor, s32 target_x, s32 target_z, s32 turn_step) {
     s32 step_shifted;
     u16 saved_yaw;
 
-    saved_yaw = actor->rot_y;
-    actor->rot_y = saved_yaw + (actor->ai_sub.facing_flipped << IVY_HALF_TURN_SHIFT);
+    saved_yaw = actor->rot_y.u;
+    actor->rot_y.u = saved_yaw + (actor->ai_extra.sub.facing_flipped << IVY_HALF_TURN_SHIFT);
     step_shifted = actor_calc_turn_step_xz(actor, target_x, target_z, (s16) turn_step) << IVY_WORD_SHIFT_16;
-    actor->rot_y = saved_yaw;
+    actor->rot_y.u = saved_yaw;
     return step_shifted >> IVY_WORD_SHIFT_16;
 }
 
-void ivy_update_part_matrices(IvyActorWork *actor) {
-    IvyPartView2 *parts;
+void ivy_update_part_matrices(IvyActor *actor) {
+    Re2PartsWork *parts;
     u8 *local_mtx;
     u8 *p0_world;
     u8 *p9_world;
@@ -3304,7 +2725,7 @@ void ivy_update_part_matrices(IvyActorWork *actor) {
     u8 *p20_world;
 
     local_mtx = actor->local_mtx;
-    parts = F5_PTR_GET(actor->parts, IvyPartView2);
+    parts = F5_PTR_GET(actor->parts, Re2PartsWork);
     gte_rot_matrix_yxz(&actor->rot_x, local_mtx);
     p0_world = parts[0].world_mtx;
     gte_comp_matrix_asm(local_mtx, parts[0].local_mtx, p0_world);
@@ -3323,9 +2744,9 @@ void ivy_update_part_matrices(IvyActorWork *actor) {
 }
 
 void ivy_position_grabbed_player(Re2Actor *player, Re2Actor *grabber, s32 dist) {
-    SVECTOR sv1;
-    SVECTOR sv2;
-    MATRIX mat;
+    Re2SVec sv1;
+    Re2SVec sv2;
+    Re2Matrix mat;
     Re2PartsWork *base;
     Re2PartsWork *head_part;
 
@@ -3352,23 +2773,23 @@ s16 ivy_check_part_to_player(IvyActor *actor, u32 part_idx, s16 turn_step, s32 *
     Re2PartsWork *p;
     IvyActor *pl;
 
-    sav_x = actor->pos_x;
-    sav_z = actor->pos_z;
+    sav_x = actor->pos_x.w;
+    sav_z = actor->pos_z.w;
     sav_y = actor->rot_y.s;
     p = &F5_PTR_GET(actor->parts, Re2PartsWork)[part_idx];
-    actor->pos_x = p->world_x.w;
-    actor->pos_z = p->world_z.w;
+    actor->pos_x.w = p->world_x.w;
+    actor->pos_z.w = p->world_z.w;
     pl = (IvyActor *)g_player_actor;
     if (part_idx >= 9U) {
-        p = &F5_PTR_GET(actor->parts, Re2PartsWork)[actor->head_part_idx];
+        p = &F5_PTR_GET(actor->parts, Re2PartsWork)[actor->head_part_idx.u];
         actor->rot_y.s += p->col_ofs_x;
     }
-    dx = actor->pos_x - pl->pos_x;
-    dz = actor->pos_z - pl->pos_z;
+    dx = actor->pos_x.w - pl->pos_x.w;
+    dz = actor->pos_z.w - pl->pos_z.w;
     *out_dist = gte_sqrt_u32(dx * dx + dz * dz);
-    ret = ivy_direction_check((IvyActorWork *)actor, pl->pos_x, pl->pos_z, turn_step);
-    actor->pos_x = sav_x;
-    actor->pos_z = sav_z;
+    ret = ivy_direction_check(actor, pl->pos_x.w, pl->pos_z.w, turn_step);
+    actor->pos_x.w = sav_x;
+    actor->pos_z.w = sav_z;
     actor->rot_y.s = sav_y;
     return ret;
 }
@@ -3380,7 +2801,7 @@ void ivy_check_entity_collision(IvyActor *actor) {
     actor->coll_hit_idx = INVALID_IDX_U8;
     for (p = g_enemy_ptr_list; p != F5_PTR_GET(((Re2GameState *)g_game_state)->enemy_list_end, IvyCollEntityPtrCell); p++) {
         IvyActor *e = F5_PTR_GET(*p, IvyActor);
-        if (actor != e && (e->be_flg & 1)) {
+        if (actor != e && (e->be_flg.s & 1)) {
             col_actor_vs_actor(e, actor);
         }
     }
