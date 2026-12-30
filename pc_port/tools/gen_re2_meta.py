@@ -136,9 +136,41 @@ LE_SUBWORD_LOW_ALIASES = {
 }
 
 # Explicit (va_start, size, width) spans for unnamed nested sub-tables & raw blobs
+def _skin_joint_spans(entries):
+    """Build (va, size, width) spans for (blend_tbl_va, buf_va) skin-joint pairs."""
+    out = []
+    for tbl_va, buf_va in entries:
+        if buf_va > tbl_va:
+            out.append((tbl_va, buf_va - tbl_va, 2))  # BlendEntry { u16 grp_idx; u16 weight; }
+        out.append((buf_va + 0x00, 2, 1))             # u8 bone_a, bone_b
+        out.append((buf_va + 0x02, 2, 2))             # u16 count
+        out.append((buf_va + 0x04, 0x34, 4))          # pointers & zero-init runtime scratch
+    return out
+
+
+def _wpn_atk_box_spans(ranges):
+    """Build spans for WpnAttackBoxEntry (28B: u8[4] + 12*s16/u16) ranges."""
+    out = []
+    for start_va, count in ranges:
+        for k in range(count):
+            base = start_va + k * 28
+            out.append((base + 0x00, 4, 1))   # header_flags, zone0/1/2 masks
+            out.append((base + 0x04, 24, 2))  # 3x (ofs_x, ofs_z, width, depth)
+    return out
+
+
 EXPLICIT_SPANS = {
+    0: [
+        (0x80012110, 0x0004, 4),  # g_boot_build_version_str (char* pointer)
+        (0x8001286c, 0x0004, 4),  # g_rom_archive_name_ptr (char* pointer)
+    ],
     1: [
+        (0x800b8738, 0x0008, 2),  # k_esp_grenade_fly_hitbox (4 x s16)
         (0x800b8740, 0x0008, 2),  # k_esp_gas_hit_box (SVECTOR)
+        (0x800b8748, 0x0008, 2),  # k_esp_flame_pool_hitbox (4 x s16)
+        (0x800b8774, 0x0010, 2),  # k_esp_explosion_hitboxes (8 x s16)
+        (0x800b879c, 0x0008, 2),  # k_esp_flamethrower_hitbox (4 x s16)
+        (0x800b9338, 0x0008, 2),  # k_sca_box_clamp_offset_vec (4 x s16, before "DRAW3DA")
         (0x800ba23c, 0x0008, 2),  # k_filemdl_default_rot (Vec3s)
         (0x800bb680, 0x0800, 4),  # k_rsp_ucode_main3d data (S2DEX2 2.06, swap32 for RT64 GBI hash)
         (0x800bc630, 0x0800, 4),  # k_rsp_ucode_overlay2d data (F3DEX2.Rej 2.06, swap32 for RT64 GBI hash)
@@ -147,22 +179,36 @@ EXPLICIT_SPANS = {
         (0x800c4ece, 0x0002, 1), (0x800c4ed0, 0x0008, 2), (0x800c4ed8, 0x0008, 4),
         (0x800c4f08, 0x0010, 2), (0x800c4f18, 0x0004, 4), (0x800c4f1c, 0x0002, 2),
         (0x800c4f1e, 0x0002, 1), (0x800c4f20, 0x0008, 2), (0x800c4f28, 0x0008, 4),
-        # k_gte_identity_mtx (0x800e9028) & g_cam_mirror_view_mtx (0x800e9154): MATRIX (s16[10] + s32[3])
+        # k_gte_identity_mtx (0x800e9028), g_fade_letterbox_tiles (0x800e909c), g_cam_mirror_view_mtx (0x800e9154)
         (0x800e9028, 0x0014, 2), (0x800e903c, 0x000c, 4),
+        (0x800e909c, 0x0040, 2),
         (0x800e9154, 0x0014, 2), (0x800e9168, 0x000c, 4),
         (0x800eb204, 0x0060, 1),  # enemy overlay seg_id u8[48] x 2 tables (pointed to by k_em_overlay_slot_tables)
+        (0x800eb290, 0x0004, 4),  # g_em_eyeball_tex_slot (s32 = -2)
+        (0x800eb2a0, 0x0040, 2),  # k_ik_hair_chain_tables targets (4 x IkHairChainParam, all s16/u16)
         # k_prim2d_quad_vtx_template (4 x Vtx: s16[6] + u8[4])
         (0x800efda8, 0x000c, 2), (0x800efdb4, 0x0004, 1),
         (0x800efdb8, 0x000c, 2), (0x800efdc4, 0x0004, 1),
         (0x800efdc8, 0x000c, 2), (0x800efdd4, 0x0004, 1),
         (0x800efdd8, 0x000c, 2), (0x800efde4, 0x0004, 1),
         (0x8010dbe0, 0x0020, 2),  # k_pl_tex_set_ids (16 x u16)
+        # WpnAttackSeqStep { u8 atk_idx; u8 duration; } spans interleaved with WpnAttackBoxEntry
+        (0x8010fe2c, 0x0004, 1), (0x8010febc, 0x0010, 1), (0x8010ff58, 0x0010, 1),
+        (0x8010fff4, 0x0010, 1), (0x80110090, 0x0010, 1), (0x801100f4, 0x0004, 1),
+        (0x8011014c, 0x0004, 1), (0x801101a4, 0x0008, 1), (0x80110200, 0x0010, 1),
+        (0x80110264, 0x0014, 1), (0x801102cc, 0x0004, 1), (0x80110324, 0x0008, 1),
+        (0x80110380, 0x0008, 1),
         (0x80111684, 0x0a38, 2),  # per-room u16 PR2 depth-mask ROM ID arrays
         (0x801120bc, 0x0244, 4),  # PR2 L1/L2 pointer tables + k_rdt_pr2_rom_id_ptrs
         (0x80112300, 0x0108, 2),  # per-room u16 EDT ROM ID arrays
         (0x80112408, 0x0020, 4),  # k_rdt_edt_rom_id_ptrs
+        (0x80115440, 0x0558, 2),  # 16 stage voice ID tables + SFX ID list (u16[])
+        (0x80115998, 0x0100, 1),  # audio distance/volume attenuation curve (u8[256])
+        (0x80115a98, 0x0340, 2),  # per-character SFX ID tables (u16[])
         (0x8011b750, 0x0a38, 2),  # per-room u16 BG ROM ID arrays (pointed to by 0x8011c188..)
         (0x8011c188, 0x0244, 4),  # L2 room BG pointer arrays + k_camutil_room_bg_rom_id_ptrs
+        (0x8011c860, 0x00c4, 2),  # k_esprnd_tex_clut_table (EspTexClutEntry: u16 tpage, u16 clut_id)
+        (0x80124834, 0x0008, 4),  # g_t64rq_cached_tex_id (2 x s32)
         (0x80124840, 0x0038, 1),  # k_t64rq_default_light_ambient (Light bytes)
         (0x801275c0, 0x11f0, 2),  # k_t64rq_tex_set_rom_id_table (u16[] texture set descriptors)
         # RDT room sub-file ROM ID tables (RID, RVD, BLK, FLR, LIT, SCA, SCDX, SCD_A, SCD_B, MSG)
@@ -181,15 +227,55 @@ EXPLICIT_SPANS = {
         (0x8012a040, 0x160c, 2),  # per-room u16 OMD model/tex lists
         (0x8012b64c, 0x0440, 4),  # OMD L1/L2 pointer tables + k_rdt_omd_list_ptrs
         (0x8012ba8c, 0x0034, 2),  # k_rdt_rand_item_omd_list (u16 count + pairs)
-        (0x80130724, 0x0590, 1),  # k_mapui_floor_rooms_leon/claire (MapUiRoomUvEntry byte structs)
+        (0x8012fb80, 0x0140, 2),  # k_statdraw_file_page_rom_ids target u16[] arrays
+        (0x8012fd24, 0x00a0, 2),  # k_statdraw_ex_file_page_rom_ids target u16[] arrays
+        (0x8012fe68, 0x0140, 1),  # StatCombineRecipePair[] (u8[4] item combine recipes)
+        (0x801302d0, 0x00a4, 2),  # g_stat_file_meta_tbl & k_stat_ex_file_meta_tbl (PageEntry: s16, s16)
+        (0x80130d54, 0x0320, 1),  # k_statdraw_ecg_waveform_ptrs targets (5 x 160B u8 ECG waveforms)
+        (0x80132100, 0x0010, 4),  # g_doortrans_tex_range_start/end + g_doortrans_show_debug_msg (s32)
         (0x80136b50, 0x0250, 1),  # msx_hw_ucode_data (RSP mixer V1.1 ucode data only)
-    ] + [
+    ] + _skin_joint_spans([
+        (0x800eb2f0, 0x800eb414),  # k_skin_joint_pelvis_torso
+        (0x800eb44c, 0x800eb4a8),  # k_skin_joint_torso_r_arm
+        (0x800eb4e0, 0x800eb53c),  # k_skin_joint_torso_l_arm
+        (0x800eb574, 0x800eb584),  # skin joint 4 (bone 2->5)
+        (0x800eb5bc, 0x800eb604),  # k_skin_joint_pelvis_r_leg
+        (0x800eb63c, 0x800eb684),  # k_skin_joint_pelvis_l_leg
+        (0x800eb6bc, 0x800eb78c),  # k_skin_joint_r_elbow
+        (0x800eb7c4, 0x800eb8e8),  # k_skin_joint_mirror_torso
+    ]) + [
+        # 22 x 18 = 396 WpnDamageEntry (20B: 2*u32 + 6*s16 vertical hit bands) @0x8010dd80..0x8010fdd8
         span
-        for k in range(24)
+        for k in range(22 * 18)
+        for base in (0x8010dd80 + k * 20,)
+        for span in (
+            (base + 0x00, 8, 4),   # dmg_packed, flinch_packed
+            (base + 0x08, 12, 2),  # high/mid/low top/bot s16
+        )
+    ] + _wpn_atk_box_spans([
+        (0x8010fdd8, 3), (0x8010fe30, 5), (0x8010fecc, 5), (0x8010ff68, 5),
+        (0x80110004, 5), (0x801100a0, 3), (0x801100f8, 3), (0x80110150, 3),
+        (0x801101ac, 3), (0x80110210, 3), (0x80110278, 3), (0x801102d0, 3),
+        (0x8011032c, 3),
+    ]) + [
+        # 148 MapUiRoomEntry (16B: u8[4] + u16[4] + u8[4]) @0x80130374..0x80130cb4
+        span
+        for k in range(148)
+        for base in (0x80130374 + k * 16,)
+        for span in (
+            (base + 0x00, 4, 1),  # u, v, w, h
+            (base + 0x04, 8, 2),  # pos_x, pos_y, pl_ofs_x, pl_ofs_y
+            (base + 0x0c, 4, 1),  # visited_bit, special_bit, leon_mask, claire_mask
+        )
+    ] + [
+        # 20 MapUiFloorDesc (8B: ptr + u8 count + u8 map_flag_bit + u16 bg_tex_idx) @0x80130cb4..0x80130d54
+        span
+        for k in range(20)
         for base in (0x80130cb4 + k * 8,)
         for span in (
-            (base + 0x00, 4, 4),  # MapUiFloorDesc.ptr
-            (base + 0x04, 4, 2),  # MapUiFloorDesc.cnt, bg_tex_idx
+            (base + 0x00, 4, 4),  # MapUiFloorDesc.entries
+            (base + 0x04, 2, 1),  # MapUiFloorDesc.count, map_flag_bit
+            (base + 0x06, 2, 2),  # MapUiFloorDesc.bg_tex_idx
         )
     ] + [
         span
@@ -209,6 +295,12 @@ EXPLICIT_SPANS = {
         # k_title_blood_menu_sprite_init (TitleBloodSprite @0x8016048c, 20 B)
         (0x8016048c, 0x0004, 1), (0x80160490, 0x0004, 2), (0x80160494, 0x0002, 1),
         (0x80160496, 0x0002, 2), (0x80160498, 0x0004, 4), (0x8016049c, 0x0004, 2),
+        # g_title_flash_overlay_poly (2 x TitleFlashTile @0x80160888, 32 B each)
+        (0x80160888, 0x0004, 4), (0x8016088c, 0x0004, 1), (0x80160890, 0x0018, 2),
+        (0x801608a8, 0x0004, 4), (0x801608ac, 0x0004, 1), (0x801608b0, 0x0018, 2),
+        # g_title_extra_curtain_rects (2 x TitleCurtainRect @0x80160b78, 16 B each)
+        (0x80160b78, 0x0004, 4), (0x80160b7c, 0x0004, 1), (0x80160b80, 0x0008, 2),
+        (0x80160b88, 0x0004, 4), (0x80160b8c, 0x0004, 1), (0x80160b90, 0x0008, 2),
     ] + [
         # k_title_sprite_defs (52 x Entry @0x801608c8..0x80160b38, 12 B each: u16[4] + u8[4])
         span
@@ -233,6 +325,29 @@ EXPLICIT_SPANS = {
             (base + 0x10, 4, 2),  # w, h
         )
     ],
+    22: _skin_joint_spans([
+        (0x801663d0, 0x80166458),
+        (0x80166490, 0x80166528),
+        (0x80166560, 0x801665f8),
+        (0x80166630, 0x80166638),
+        (0x80166670, 0x80166678),
+    ]),
+    27: _skin_joint_spans([
+        (0x80163e40, 0x80163e68),
+        (0x80163ea0, 0x80163ed4),
+    ]),
+    31: _skin_joint_spans([
+        (0x8016c58c, 0x8016c680),
+    ]),
+    32: _skin_joint_spans([
+        (0x80167034, 0x8016731c),
+        (0x80167354, 0x80167388),
+    ]),
+    33: _skin_joint_spans([
+        (0x801672c8, 0x80167340),
+        (0x80167378, 0x801673c8),
+        (0x80167400, 0x80167440),
+    ]),
 }
 
 

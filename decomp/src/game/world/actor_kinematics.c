@@ -16,7 +16,7 @@
 
 /* Shadow pool, color banding, and F3DEX2/RDP GBI command constants */
 #define SHADOW_ROM_TEX_ID             0x1EC2
-#define SHADOW_DEFAULT_RGBA           0x80808000
+#define SHADOW_DEFAULT_RGBA           RE2_BE4(0x80808000)
 #define SHADOW_SLOT_COUNT             50
 #define SHADOW_PACKED_HI_SHIFT        16
 #define SHADOW_TEX_DATA_ALIGN_OFS     27
@@ -875,7 +875,7 @@ void shadow_alloc_slot(RE2_PTR_CELL(ShadowSlot) *out_slot, u32 packed_ofs, u32 p
     slot->flags = 5;
     RE2_PTR_SET(slot->anchor_ptr, void, anchor_ptr);
     if (color_rgb != 0) {
-        color_word = slot->color.rgba.mode | color_rgb;
+        color_word = RE2_BE4(slot->color.rgba.mode | color_rgb);
     } else {
         color_word = SHADOW_DEFAULT_RGBA;
     }

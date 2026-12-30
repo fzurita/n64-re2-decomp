@@ -184,20 +184,20 @@
 #define G1_ANIM_SPD_REV_HALF           0x10080
 
 #define G1_ANIM_FLAGS_STD              0x300
-#define G1_ANIM_IDLE                   0x1F00
+#define G1_ANIM_IDLE                   RE2_BE4(0x1F00)
 #define G1_ANIM_WALK_NORM              RE2_BE4(0x01001F00)
 #define G1_ANIM_PL_SLIDE_A             RE2_BE4(0x01060300)
 #define G1_ANIM_PL_SLIDE_B             RE2_BE4(0x02000300)
 #define G1_ANIM_JAB_A                  RE2_BE4(0x02000F00)
 #define G1_ANIM_JAB_B                  RE2_BE4(0x020A0F00)
-#define G1_ANIM_SWING_BASE             RE2_BE4(0x04000000)
+#define G1_ANIM_SWING_BASE             0x04000000
 #define G1_ANIM_COUNTER_SWING          RE2_BE4(0x04210300)
 #define G1_ANIM_SMASH                  RE2_BE4(0x06000F00)
 #define G1_ANIM_CLANG_RECOIL           RE2_BE4(0x07000200)
 #define G1_ANIM_PL_SMASH_DEATH         RE2_BE4(0x07000300)
 #define G1_ANIM_SWING_FOLLOW_BASE      RE2_BE4(0x08000000)
 #define G1_ANIM_COUNTER_FOLLOW         RE2_BE4(0x08000300)
-#define G1_ANIM_SWING_RAGE_BASE        RE2_BE4(0x0B000000)
+#define G1_ANIM_SWING_RAGE_BASE        0x0B000000
 #define G1_ANIM_WALK_RAGE              RE2_BE4(0x0C001F00)
 #define G1_ANIM_RETREAT_WALK           RE2_BE4(0x0E001F00)
 #define G1_ANIM_MUTATE_TRANSFORM       RE2_BE4(0x0F001F00)
@@ -1355,7 +1355,7 @@ void birkin_g1_pipe_swing_exec(BirkinG1Actor *actor, s32 anim_hdr, s32 anim_data
             BirkinG1PipeSwingEntry *e = &tbl.e[actor->ai_flags.u & 1];
             s32 hi = e->start_frame << 16;
             s32 lo = (e->anim_blend << 8) + G1_ANIM_SWING_BASE;
-            actor->anim_cmd.w = hi + lo;
+            actor->anim_cmd.w = RE2_BE4(hi + lo);
         }
         if (actor->ai_flags.u & 1) {
             sndmgr_queue_actor_sfx(3, actor);
@@ -1368,7 +1368,7 @@ void birkin_g1_pipe_swing_exec(BirkinG1Actor *actor, s32 anim_hdr, s32 anim_data
             s32 lo = (tbl.e[idx].anim_blend << 8) + G1_ANIM_SWING_RAGE_BASE;
             actor->swing_mode = 1;
             actor->ai_flags.u &= G1_AI_FLG_PIPE_CLANG_CLR;
-            actor->anim_cmd.w = hi + lo;
+            actor->anim_cmd.w = RE2_BE4(hi + lo);
         }
         actor_extract_anim_root_delta(actor, RE2_PTR(void, anim_hdr), RE2_PTR(void, anim_data), 0);
         actor->swing_hit_flg = 0;

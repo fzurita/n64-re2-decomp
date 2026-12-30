@@ -2493,7 +2493,7 @@ void crow_pl_pecked_update(CrowActor *actor, s32 anim_a, s32 anim_b) {
     step = actor->routine.s.lo.b.r2;
     switch (step) {
     case CROW_PL_PECKED_INIT:
-        actor->anim_cmd.word = CROW_ANIM_FLAGS_STD;
+        actor->anim_cmd.word = RE2_BE4(CROW_ANIM_FLAGS_STD);
         actor->routine.s.lo.b.r2 = 1U;
     case CROW_PL_PECKED_ENTER:
         if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), CROW_ANIM_STEP_NORMAL) != 0) {

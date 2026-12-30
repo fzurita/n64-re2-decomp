@@ -465,7 +465,7 @@ void zombie_die_head_blowoff(ZombieDeathActor *actor, s32 anim_seq, s32 skel_dat
         }
         actor->state.parts.sub_state = 1;
         actor->blood_timer.s = ZMB_HEADBLOW_BLOOD_FRAMES;
-        actor->anim.s_word = ((4 - actor->blow_side) << 24) + ZMB_ANIM_BLEND_3;
+        actor->anim.s_word = RE2_BE4(((4 - actor->blow_side) << 24) + ZMB_ANIM_BLEND_3);
         actor->vel_x = recoil_vel_tbl[actor->blow_side];
         actor->vel_z = 0;
         actor_apply_local_vel_xz(actor, 0);
@@ -586,7 +586,7 @@ void zombie_die_head_blowoff(ZombieDeathActor *actor, s32 anim_seq, s32 skel_dat
             actor->state.parts.sub_state = 5;
             return;
         }
-        actor->anim.s_word = (fall_anim_tbl[actor->blow_side] << 24) + ((actor->blow_side * ZMB_HEADBLOW_FALL_SIDE_FRAME + ZMB_HEADBLOW_FALL_BASE_FRAME) << 16) + ZMB_ANIM_BLEND_7;
+        actor->anim.s_word = RE2_BE4((fall_anim_tbl[actor->blow_side] << 24) + ((actor->blow_side * ZMB_HEADBLOW_FALL_SIDE_FRAME + ZMB_HEADBLOW_FALL_BASE_FRAME) << 16) + ZMB_ANIM_BLEND_7);
         actor->state.parts.sub_state = 3;
     case ZOMBIE_HEADBLOW_COLLAPSE:
         actor->state.parts.sub_state += skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_seq), RE2_PTR(void, skel_data), ZMB_SKEL_STEP_FAST);
@@ -599,7 +599,7 @@ void zombie_die_head_blowoff(ZombieDeathActor *actor, s32 anim_seq, s32 skel_dat
         break;
     case ZOMBIE_HEADBLOW_STUMBLE_INIT:
         actor->state.parts.sub_state = 6;
-        actor->anim.s_word = (actor->walk_anim_id << 24) + ZMB_ANIM_BLEND_15;
+        actor->anim.s_word = RE2_BE4((actor->walk_anim_id << 24) + ZMB_ANIM_BLEND_15);
         actor->wait_timer = (actor_rand_u8() & BIT_MASK_5) + ZMB_STUMBLE_MIN_WAIT_HEAD;
     case ZOMBIE_HEADBLOW_STUMBLE_WALK:
         actor->wait_timer -= 1;
@@ -634,7 +634,7 @@ void zombie_die_blast(ZombieDeathActor *actor, s32 anim_seq, s32 skel_data) {
             actor->zombie_flags |= ZMB_FLG_FALL_BACK;
         }
         p = &RE2_PTR_GET(actor->parts, Re2PartsWork)[8];
-        actor->anim.s_word = (fall_anim_tbl[actor->fall_side] << 24) + (actor->fall_side * ZMB_ANIM_SIDE_FRAME_OFS) + ZMB_ANIM_BLEND_3;
+        actor->anim.s_word = RE2_BE4((fall_anim_tbl[actor->fall_side] << 24) + (actor->fall_side * RE2_BE4(ZMB_ANIM_SIDE_FRAME_OFS)) + ZMB_ANIM_BLEND_3);
         one = 1;
         actor->state.parts.sub_state = one;
         actor->invuln_flags |= S8_SIGN_BIT;
@@ -690,7 +690,7 @@ void zombie_die_blast(ZombieDeathActor *actor, s32 anim_seq, s32 skel_data) {
         break;
     case ZOMBIE_BLAST_STUMBLE_INIT:
         actor->state.parts.sub_state = 4;
-        actor->anim.s_word = (actor->walk_anim_id << 24) + ZMB_ANIM_BLEND_15;
+        actor->anim.s_word = RE2_BE4((actor->walk_anim_id << 24) + ZMB_ANIM_BLEND_15);
         actor->wait_timer = (actor_rand_u8() & BIT_MASK_6) + ZMB_STUMBLE_MIN_WAIT_BLAST;
     case ZOMBIE_BLAST_STUMBLE_WALK:
         if (--actor->wait_timer == -1) {
@@ -870,7 +870,7 @@ void zombie_event_idle(ZombieDeathActor *actor, s32 anim_seq, s32 skel_data) {
     step = actor->state.parts.sub_state;
     switch (step) {                              
     case ZOMBIE_EVT_SUB_INIT:
-        actor->anim.s_word = ZMB_ANIM_BLEND_15;
+        actor->anim.s_word = RE2_BE4(ZMB_ANIM_BLEND_15);
         actor->state.parts.sub_state = 1U;
         
     case ZOMBIE_EVT_SUB_LOOP:
@@ -889,7 +889,7 @@ void zombie_event_walk(ZombieDeathActor *actor) {
     switch (step) {                              
     case ZOMBIE_EVT_SUB_INIT:
         actor->state.parts.sub_state = 1U;
-        actor->anim.s_word = (actor->walk_anim_id << 24) + ZMB_ANIM_BLEND_15;
+        actor->anim.s_word = RE2_BE4((actor->walk_anim_id << 24) + ZMB_ANIM_BLEND_15);
         
     case ZOMBIE_EVT_SUB_LOOP:
         actor_turn_toward_xz(actor, actor->nav_x, actor->nav_z, ZMB_EVENT_WALK_TURN_SPD);

@@ -84,7 +84,7 @@
 #define GAMEOVER_DL_CALL_HI               0xDE000000
 #define GAMEOVER_BLOOD_BLEND_BANNER       0xB5
 #define GAMEOVER_BLOOD_BLEND_SPLATTER     0x95
-#define GAMEOVER_BANNER_COLOR_INIT        0x20202002
+#define GAMEOVER_BANNER_COLOR_INIT        RE2_BE4(0x20202002)
 #define GAMEOVER_BANNER_CENTER_X          240
 #define GAMEOVER_BANNER_CENTER_Z          88
 #define GAMEOVER_BANNER_INIT_Y            530
@@ -993,7 +993,7 @@ void gameover_build_splatter_grids(void) {
                     p->blend_mode = GAMEOVER_BLOOD_BLEND_SPLATTER;
                     RE2_PTR_SET(p->tex_info, s32, g_gameover_banner_tex_info);
                     p->clut = 0;
-                    p->hdr.color_code = 2;
+                    p->hdr.color_code = RE2_BE4(2);
                     if (l == 7) {
                         w = GAMEOVER_SPLATTER_TILE_W_LAST;
                     } else {

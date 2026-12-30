@@ -712,6 +712,27 @@ static void swap_rdt_blk(uint8_t *buf, size_t sz)
     }
 }
 
+static void swap_sabun_morph(uint8_t *buf, size_t sz)
+{
+    if (sz < 12u) return;
+    uint32_t part_mask = rd32be(buf + 0);
+    swap32_span(buf, sz, 0u, 3u); /* part_mask, frames_offset, frame_stride */
+    size_t off = 12u;
+    for (int bit = 0; bit < 32 && off + 12u <= sz; bit++) {
+        if ((part_mask & (1u << bit)) == 0) continue;
+        int32_t cnt = (int32_t)rd32be(buf + off + 8u);
+        swap32_span(buf, sz, off, 3u); /* MorphChunkHdr: base_offset, frame_stride, count */
+        if (cnt < 0 || off + 12u + (size_t)cnt * 4u > sz) break;
+        if (cnt > 0) {
+            swap16_span(buf, sz, off + 12u, (size_t)cnt * 2u); /* u16 pairs[2*cnt] */
+        }
+        off += 12u + (size_t)cnt * 4u;
+    }
+    if (off < sz) {
+        swap16_span(buf, sz, off, (sz - off) / 2u); /* s16 bone & vertex delta frames */
+    }
+}
+
 /* Hook called after rom_archive_load_entry / rom_archive_load_entry_sync
  * completes decompression into dst_buf. */
 void pc_re2_on_archive_asset_loaded(int32_t entry_id, void *dst_buf, int32_t out_size, const void *tag)
@@ -768,8 +789,10 @@ void pc_re2_on_archive_asset_loaded(int32_t entry_id, void *dst_buf, int32_t out
         swap_rdt_lit(buf, sz);
     } else if (strcmp(tag_str, "BLK") == 0) {
         swap_rdt_blk(buf, sz);
-    } else if (strcmp(tag_str, "SCD") == 0 || strcmp(tag_str, "SCD (X)") == 0) {
+    } else if (strcmp(tag_str, "SCD") == 0 || strcmp(tag_str, "SCD (X)") == 0 || strcmp(tag_str, "DOOR_SCD") == 0) {
         swap_scd_bytecode(buf, sz);
+    } else if (strcmp(tag_str, "SABUN") == 0) {
+        swap_sabun_morph(buf, sz);
     } else if (entry_id == RE2_ENTRY_ASSET_TAG) {
         /* AssetTagLut: Entry { u32 key : 29; u32 tag : 3; } (swapped bitfield in patch) */
         swap32_span(buf, sz, 0, sz / 4u);

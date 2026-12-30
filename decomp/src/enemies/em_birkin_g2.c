@@ -80,7 +80,7 @@
 #define G2_ANIM_BLEND_SHORT             0x0300
 #define G2_ANIM_BLEND_MED               0x0700
 #define G2_ANIM_BLEND_LONG              0x0F00
-#define G2_ANIM_BLEND_HOLD              0xFF00
+#define G2_ANIM_BLEND_HOLD              RE2_BE4(0xFF00)
 #define G2_ANIM_EVOLVE_RAGE             RE2_BE4(0x0E000F00)
 #define G2_ANIM_MUTATE_JUMP             RE2_BE4(0x0F000000)
 #define G2_ANIM_ROOF_DESCEND            RE2_BE4(0x10000000)

@@ -76,8 +76,8 @@
 
 /* Animation commands, speeds, and event flags */
 #define G3_ANIM_FLAGS_BLEND         0xF00
-#define G3_ANIM_CMD_COMBO_PAUSE     0x3F00
-#define G3_ANIM_CMD_GRAB_IDLE       0xFF00
+#define G3_ANIM_CMD_COMBO_PAUSE     RE2_BE4(0x3F00)
+#define G3_ANIM_CMD_GRAB_IDLE       RE2_BE4(0xFF00)
 #define G3_ANIM_WALK_PERCH          RE2_BE4(0x01000F00)
 #define G3_ANIM_DEATH_WALK          RE2_BE4(0x02000F00)
 #define G3_ANIM_STAGGER             RE2_BE4(0x04000F00)
@@ -91,10 +91,10 @@
 #define G3_ANIM_GRAB_REACH          RE2_BE4(0x0B000F00)
 #define G3_ANIM_ATTACK_MISS         RE2_BE4(0x0C000F00)
 #define G3_ANIM_LEAP_TAKEOFF        RE2_BE4(0x0D000F00)
-#define G3_ANIM_EVT_DROP_LAND       0x0E000000
+#define G3_ANIM_EVT_DROP_LAND       RE2_BE4(0x0E000000)
 #define G3_ANIM_DROP_SLAM_LAND      RE2_BE4(0x0E000300)
 #define G3_ANIM_DEATH_LEDGE_LAND    RE2_BE4(0x0F000100)
-#define G3_ANIM_EVT_PERCH_POSE      0x10130F00
+#define G3_ANIM_EVT_PERCH_POSE      RE2_BE4(0x10130F00)
 #define G3_ANIM_DEATH_EDGE_ALIGN    RE2_BE4(0x11000F00)
 #define G3_ANIM_DEATH_THRASH        RE2_BE4(0x12000F00)
 #define G3_ANIM_DEATH_LEAP_START    RE2_BE4(0x13000F00)
@@ -1142,7 +1142,7 @@ void birkin_g3_idle_taunt(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b) 
 
     if (work->state.b.step == 0) {
         work->state.b.step = 1U;
-        work->anim.word = G3_ANIM_FLAGS_BLEND;
+        work->anim.word = RE2_BE4(G3_ANIM_FLAGS_BLEND);
         work->timer.u = G3_TAUNT_FRAMES_U;
         sndmgr_queue_actor_sfx(G3_SFX_ROAR_A, work);
         work->render_flags.u &= G3_RENDER_FLAG_LOCK_CLR;
@@ -2575,7 +2575,7 @@ void birkin_g3_event_drop_in(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_
     case BIRKIN_G3_EVT_DROP_LAND:
         if (skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL) != 0) {
             work->state.b.step = 3;
-            work->anim.word = G3_ANIM_FLAGS_BLEND;
+            work->anim.word = RE2_BE4(G3_ANIM_FLAGS_BLEND);
         }
         break;
     case BIRKIN_G3_EVT_DROP_WAIT:
@@ -2628,7 +2628,7 @@ void birkin_g3_event_leap_away(BirkinG3Work *work, s32 anim_bank_a, s32 anim_ban
 
     switch (work->state.b.step) {                              
     case BIRKIN_G3_EVT_LEAP_INIT:
-        work->anim.word = G3_ANIM_FLAGS_BLEND;
+        work->anim.word = RE2_BE4(G3_ANIM_FLAGS_BLEND);
         work->state.b.step = 1U;
         work->vel_y = -G3_EVT_DROP_VEL_Y;
         
@@ -2667,7 +2667,7 @@ void birkin_g3_event_idle_end(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank
 
     if (work->state.b.step == 0) {
         work->state.b.step = 1U;
-        work->anim.word = G3_ANIM_FLAGS_BLEND;
+        work->anim.word = RE2_BE4(G3_ANIM_FLAGS_BLEND);
     }
     skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank_a), RE2_PTR(void, anim_bank_b), G3_ANIM_SPEED_NORMAL);
     work->cutscene_timer = 1;

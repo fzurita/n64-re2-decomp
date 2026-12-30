@@ -364,9 +364,9 @@ extern s32 g_pad_rumble_stop_req;
 extern u8 g_screen_overlay_mode;
 extern s32 g_gfx_zbuf_addr;
 extern PrologueBgmSlotState g_snd_bgm_slot_states;
-extern s32 k_prologue_script_scenario_a;
-extern s32 k_prologue_script_leon_b;
-extern s32 k_prologue_script_claire_b;
+extern PrologueScriptItem k_prologue_script_scenario_a[];
+extern PrologueScriptItem k_prologue_script_leon_b[];
+extern PrologueScriptItem k_prologue_script_claire_b[];
 extern u16 k_prologue_bg_tex_ids[];
 extern RE2_PTR_CELL(u8) g_prologue_bg_scratch_buf;
 extern RE2_PTR_CELL(u8) g_prologue_pal_scratch_buf;
@@ -608,7 +608,7 @@ void prologue_init_sequence(void) {
         sndmgr_load_main_bgm();
         ((Re2GameState *)g_game_state)->morph_pool_ptr = (s32)RE2_PTR_ADDR(saved);
         g_prologue_sprite_count = PROLOGUE_SPR_CNT_SCEN_A;
-        RE2_PTR_SET(g_prologue_active_script_ptr, void, &k_prologue_script_scenario_a);
+        RE2_PTR_SET(g_prologue_active_script_ptr, void, k_prologue_script_scenario_a);
         prim_load_rom_tex(RE2_PTR_GET(g_arena_room_scratch_buf, u8), &g_prologue_slide0_tex, k_prologue_bg_tex_ids[0], 0);
         prim_load_rom_tex(RE2_PTR_GET(g_arena_room_scratch_buf, u8) + PROLOGUE_SLIDE1_BUF_OFS, &g_prologue_slide1_tex, k_prologue_bg_tex_ids[1], 0);
         prim_load_rom_tex(RE2_PTR_GET(g_arena_room_scratch_buf, u8) + PROLOGUE_SLIDE2_BUF_OFS, &g_prologue_slide2_tex, k_prologue_bg_tex_ids[2], 0);
@@ -627,7 +627,7 @@ void prologue_init_sequence(void) {
         sndmgr_load_main_bgm();
         ((Re2GameState *)g_game_state)->morph_pool_ptr = (s32)RE2_PTR_ADDR(saved);
         g_prologue_sprite_count = PROLOGUE_SPR_CNT_LEON_B;
-        RE2_PTR_SET(g_prologue_active_script_ptr, void, &k_prologue_script_leon_b);
+        RE2_PTR_SET(g_prologue_active_script_ptr, void, k_prologue_script_leon_b);
         prim_load_rom_tex(RE2_PTR_GET(g_arena_room_scratch_buf, u8), &g_prologue_slide0_tex, k_prologue_bg_tex_ids[8], 0);
         prim_load_rom_tex(RE2_PTR_GET(g_arena_room_scratch_buf, u8) + PROLOGUE_SLIDE1_BUF_OFS, &g_prologue_slide1_tex, k_prologue_bg_tex_ids[9], 0);
         break;
@@ -646,7 +646,7 @@ void prologue_init_sequence(void) {
         sndmgr_load_main_bgm();
         ((Re2GameState *)g_game_state)->morph_pool_ptr = (s32)RE2_PTR_ADDR(saved);
         g_prologue_sprite_count = PROLOGUE_SPR_CNT_CLAIRE_B;
-        RE2_PTR_SET(g_prologue_active_script_ptr, void, &k_prologue_script_claire_b);
+        RE2_PTR_SET(g_prologue_active_script_ptr, void, k_prologue_script_claire_b);
         prim_load_rom_tex(RE2_PTR_GET(g_arena_room_scratch_buf, u8), &g_prologue_slide0_tex, k_prologue_bg_tex_ids[7], 0);
         prim_load_rom_tex(RE2_PTR_GET(g_arena_room_scratch_buf, u8) + PROLOGUE_SLIDE1_BUF_OFS, &g_prologue_slide1_tex, k_prologue_bg_tex_ids[9], 0);
         break;
@@ -1423,7 +1423,7 @@ void prologue_render_text_sprites(void) {
             y2 = y + spr->draw_h;
             u2 = spr->tex_u + spr->tex_w;
             v2 = spr->tex_v + spr->tex_h;
-            poly->u0.col = col;
+            poly->u0.col = RE2_BE4(col);
             cur = poly;
             poly->x0 = x;
             poly->y0 = y;
@@ -1478,7 +1478,7 @@ void prologue_setup_fade_channel(s32 chan_idx, s16 alpha, s32 color, void *rect_
 
     slot = &g_fade_channels[chan_idx];
     slot->alpha = alpha;
-    slot->color.word = color | (slot->color.bytes.code << 24);
+    slot->color.word = RE2_BE4(color | (slot->color.bytes.code << 24));
     if (rect != NULL) {
         slot->rect.s.x = rect->x;
         slot->rect.s.y = rect->y;

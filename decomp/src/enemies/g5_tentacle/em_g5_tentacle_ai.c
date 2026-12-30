@@ -716,7 +716,7 @@ void g5_tentacle_idle_think_noop(void) {
 
 void g5_tentacle_idle(G5TentacleActionWork *tentacle) {
     if (tentacle->state.b.sub == 0) {
-        tentacle->anim_state = G5_ANIM_IDLE_BLEND;
+        tentacle->anim_state = RE2_BE4(G5_ANIM_IDLE_BLEND);
         tentacle->state.b.sub = 1U;
         tentacle->shadow_flags &= G5_SHADOW_FLG_HIDE_CLR;
         tentacle->timer = (s16) ((actor_rand_u8() & BIT_MASK_6) + G5_IDLE_TIMER_BASE);
@@ -756,7 +756,7 @@ void g5_tentacle_probe_thrust(G5ProbeWork *tentacle, s32 anim_tbl, s32 anim_data
         p->scale_x += G5_SCALE_STEP_PROBE;
         if (p->scale_x > FX_HALF) {
             tentacle->state.b.sub = 2;
-            tentacle->anim_state = G5_ANIM_SHORT_BLEND;
+            tentacle->anim_state = RE2_BE4(G5_ANIM_SHORT_BLEND);
         }
         break;
     case G5_PROBE_EXTEND_FULL:
@@ -771,7 +771,7 @@ void g5_tentacle_probe_thrust(G5ProbeWork *tentacle, s32 anim_tbl, s32 anim_data
     case G5_PROBE_HOLD:
         if (--tentacle->timer == -1) {
             tentacle->state.b.sub = 4;
-            tentacle->anim_state = G5_ANIM_SHORT_BLEND;
+            tentacle->anim_state = RE2_BE4(G5_ANIM_SHORT_BLEND);
         }
         break;
     case G5_PROBE_RETRACT:
@@ -905,7 +905,7 @@ void g5_tentacle_whip_strike(G5TentacleActionWork *tentacle, s32 anim_tbl, s32 a
     case G5_WHIP_RECOIL:
         if (--tentacle->timer == -1) {
             tentacle->state.b.sub = 5;
-            tentacle->anim_state = G5_ANIM_IDLE_BLEND;
+            tentacle->anim_state = RE2_BE4(G5_ANIM_IDLE_BLEND);
             tentacle->timer = 8;
         }
         p = RE2_PTR_GET(tentacle->parts, G5TentaclePart);
@@ -991,7 +991,7 @@ void g5_tentacle_lash_attack(G5LashWork *tentacle, s32 anim_tbl, s32 anim_data) 
     case G5_LASH_ACTIVE:
         if (skelanim_step_euler_keyframe(tentacle, RE2_PTR(void, anim_tbl), RE2_PTR(void, anim_data), G5_ANIM_RATE_MED) != 0) {
             tentacle->state.b.phase = 4;
-            tentacle->anim_state.w = G5_ANIM_MED_BLEND;
+            tentacle->anim_state.w = RE2_BE4(G5_ANIM_MED_BLEND);
         }
         if (k_g5_tentacle_lash_frame_tbl[tentacle->lash_variant][0] < tentacle->anim_state.b.anim_frame &&
             tentacle->anim_state.b.anim_frame < k_g5_tentacle_lash_frame_tbl[tentacle->lash_variant][1]) {
@@ -1112,7 +1112,7 @@ void g5_tentacle_retract(G5TentacleActionWork *tentacle, s32 anim_tbl, s32 anim_
     part = RE2_PTR_GET(tentacle->parts, G5TentaclePart);
     switch (step) {
     case G5_RETRACT_INIT:
-        tentacle->anim_state = G5_ANIM_MED_BLEND;
+        tentacle->anim_state = RE2_BE4(G5_ANIM_MED_BLEND);
         tentacle->state.b.sub = 1U;
     case G5_RETRACT_SHRINK:
         skelanim_step_euler_keyframe(tentacle, RE2_PTR(void, anim_tbl), RE2_PTR(void, anim_data), G5_ANIM_RATE_MED);

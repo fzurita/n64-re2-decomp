@@ -27,7 +27,7 @@
 #define PC_TERM_SFX_SELECT           0x02090000
 #define PC_TERM_SFX_CURSOR           0x02100000
 
-#define PC_TERM_CURSOR_ENTER_POS_XY  0x0901
+#define PC_TERM_CURSOR_ENTER_POS_XY  RE2_BE2(0x0901)
 #define PC_TERM_PULSE_MIN            0x40
 #define PC_TERM_PULSE_MAX            0x60
 #define PC_TERM_KEY_CELL_STEP        0x18
@@ -60,7 +60,7 @@
 #define PC_TERM_DEC_HUNDREDS         100
 #define PC_TERM_DEC_TENS             10
 #define PC_TERM_GLYPH_LINE_HEIGHT    10
-#define PC_TERM_GLYPH_WH_PACKED      0x0008000A
+#define PC_TERM_GLYPH_WH_PACKED      RE2_PACK_BE_U16_PAIR(8, 10)
 #define PC_TERM_GLYPH_UV_MASK        0xFEF8
 #define PC_TERM_SPRT_CMD_BASE_U      0x64000000U
 #define PC_TERM_SHIFT_FLAGS          24
@@ -755,7 +755,7 @@ void pc_term_render_sprites(s32 sprite_count) {
             u32 d = src->attr.bytes.semi_trans << 24;
             u8 c = src->attr.bytes.shade.u;
             u32 t = c + PC_TERM_SPRT_CMD_BASE_U;
-            dst->rgba_cmd.word = d + t + (c << 8) + (c << 16);
+            dst->rgba_cmd.word = RE2_BE4(d + t + (c << 8) + (c << 16));
             dst->xy_packed = src->xy.packed;
             dst->wh_packed = src->wh.packed;
             dst->uv_clut = src->uv_clut.packed;
@@ -784,7 +784,7 @@ void pc_term_unpack_sprite_entry(PcTermSpriteSlot *dst, PcTermSpriteSlot *src) {
     dst->xy.spacked = src->xy.spacked;
     dst->wh.spacked = src->wh.spacked;
     dst->uv_clut.spacked = src->uv_clut.spacked + src->uv_clut.half.clut;
-    dst->attr.flags_word = (src->attr.bytes.flags << PC_TERM_SHIFT_FLAGS) + (src->attr.bytes.semi_trans << PC_TERM_SHIFT_SEMI) + (src->attr.bytes.shade.u << PC_TERM_SHIFT_SHADE) + src->attr.bytes.visible.u;
+    dst->attr.flags_word = RE2_BE4((src->attr.bytes.flags << PC_TERM_SHIFT_FLAGS) + (src->attr.bytes.semi_trans << PC_TERM_SHIFT_SEMI) + (src->attr.bytes.shade.u << PC_TERM_SHIFT_SHADE) + src->attr.bytes.visible.u);
 }
 
 s32 pc_term_render_delay_spin(void) {

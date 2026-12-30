@@ -22,7 +22,7 @@
 
 /* Title menu fade / pulse / layout / RNG constants */
 #define TITLE_RGB_FULL              0x80
-#define TITLE_RGB_NEUTRAL_PACKED    0x808080
+#define TITLE_RGB_NEUTRAL_PACKED    RE2_BE4(0x808080)
 #define TITLE_FADE_STEP_RGB         0x10
 #define TITLE_PULSE_MAX             0x30
 #define TITLE_PULSE_UPPER_LIMIT     0x31
