@@ -282,7 +282,7 @@ typedef struct {
 } WpnFxVec3ShotgunCustom;
 
 extern s32 g_sca_query_hit_flags;
-typedef s32 (*WpnGunStateFn)();
+typedef void (*WpnGunStateFn)(Re2Actor *, s32, s32, s32);
 typedef void (*WpnFireHandlerFn)(void *);
 extern RE2_FPTR_CELL(WpnGunStateFn) k_wpn_gun_state_table[];
 extern s8 k_analog_stick_deadzone_pos_x;
@@ -442,8 +442,8 @@ void wpn_action_knife_recoil(WpnFirePlayer *player, s32 skel_data, s32 anim_data
     }
 }
 
-void wpn_dispatch_gun_state(Re2Actor *player) {
-    RE2_FPTR_GET(k_wpn_gun_state_table[player->routine.bytes.routine_2], WpnGunStateFn)();
+void wpn_dispatch_gun_state(Re2Actor *player, s32 skel_data, s32 anim_data, s32 key_held) {
+    RE2_FPTR_GET(k_wpn_gun_state_table[player->routine.bytes.routine_2], WpnGunStateFn)(player, skel_data, anim_data, key_held);
 }
 
 void wpn_action_raise_aim(Re2Actor *player, s32 skel_data, s32 anim_data, s32 key_held) {

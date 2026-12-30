@@ -106,6 +106,7 @@ typedef struct {
     s32 w[8];
 } Chunk32;
 typedef void (*LickerLabCbFn)(void *);
+typedef void (*LickerLabPlAttackCbFn)(void *, s32, s32);
 typedef struct {
     s32 xy;
     s16 vz;
@@ -206,7 +207,7 @@ typedef struct {
     Re2SVec v[4];
 } Sv4;
 
-typedef s32 (*LickerLabAiFn)(void);
+typedef s32 (*LickerLabAiFn)(void *, s32, s32);
 typedef void (*LickerLabMainStateFn)(void *, s32, s32);
 
 extern Re2SVec k_licker_lab_ceiling_drop_vec;
@@ -249,7 +250,7 @@ extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 extern void licker_lab_update_shadow_and_blood(void *);
 extern void licker_lab_set_floor_hitboxes(void *);
 extern void licker_lab_set_wall_hitboxes(void *);
-extern void licker_lab_pl_attack_dispatch(void *);
+extern void licker_lab_pl_attack_dispatch(void *, s32, s32);
 extern void actor_apply_local_vel_xz(LickerLabWork *, s32);
 extern void actor_turn_toward_xz(LickerLabWork *, s32, s32, s32);
 extern u32 actor_same_facing_hemi(LickerLabWork *, void *);
@@ -393,7 +394,7 @@ void licker_lab_init(LickerLabWork *work, s32 anim_a, s32 anim_b) {
 
     work->anim_state.s_word = LICKER_ANIM_INIT_POSE;
     skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), FX_ONE);
-    RE2_FPTR_SET(((Re2GameState *)g_game_state)->pl_attack_cb_182e8, LickerLabCbFn, licker_lab_pl_attack_dispatch);
+    RE2_FPTR_SET(((Re2GameState *)g_game_state)->pl_attack_cb_182e8, LickerLabPlAttackCbFn, licker_lab_pl_attack_dispatch);
     work->hit_flags = 0;
     work->invuln_timer = 0;
     work->hit_z = 0;
@@ -512,8 +513,8 @@ void licker_lab_init(LickerLabWork *work, s32 anim_a, s32 anim_b) {
     RE2_FPTR_SET(work->post_cb, LickerLabCbFn, licker_lab_update_shadow_and_blood);
 }
 
-void licker_lab_ai_dispatch(LickerLabWork *work) {
-    RE2_FPTR_GET(k_licker_lab_ai_state_tbl[work->state.bytes.routine_1], LickerLabAiFn)();
+void licker_lab_ai_dispatch(LickerLabWork *work, s32 anim_a, s32 anim_b) {
+    RE2_FPTR_GET(k_licker_lab_ai_state_tbl[work->state.bytes.routine_1], LickerLabAiFn)(work, anim_a, anim_b);
 }
 
 void licker_lab_state_leap_slash(LickerLabWork *work, s32 anim_a, s32 anim_b) {

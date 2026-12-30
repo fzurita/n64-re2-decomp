@@ -56,7 +56,7 @@ typedef struct {
     s32 w0;
     s32 w1;
 } WeaponHitConeParams;
-typedef s32 (*PartnerGunStateFn)();
+typedef void (*PartnerGunStateFn)(Re2Actor *, s32, s32);
 
 extern RE2_FPTR_CELL(PartnerGunStateFn) k_partner_gun_state_table[];
 extern u8 k_adaai_enemy_class_table[];
@@ -76,7 +76,7 @@ extern void wpn_spawn_water_splash_ring(void *);
 extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 
 void partner_gun_dispatch_state(Re2Actor *partner, s32 anim_data, s32 skel_data) {
-    RE2_FPTR_GET(k_partner_gun_state_table[partner->routine.bytes.routine_2], PartnerGunStateFn)();
+    RE2_FPTR_GET(k_partner_gun_state_table[partner->routine.bytes.routine_2], PartnerGunStateFn)(partner, anim_data, skel_data);
 }
 
 void partner_gun_noop_a(void) {

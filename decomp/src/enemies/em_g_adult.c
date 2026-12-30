@@ -368,8 +368,8 @@ extern RE2_FPTR_CELL(GAdultExecFn) k_g_adult_move_exec_tbl[];
 extern s32 g_player_state_word;
 extern s32 k_gte_identity_mtx;
 extern DmgEntry k_g_adult_weapon_dmg_tbl[];
-extern RE2_FPTR_CELL(GAdultNoArgFn) k_g_adult_event_grab_tbl[];
-extern RE2_FPTR_CELL(GAdultNoArgFn) k_g_adult_pl_death_tbl[];
+extern RE2_FPTR_CELL(GAdultState3Fn) k_g_adult_event_grab_tbl[];
+extern RE2_FPTR_CELL(GAdultState3Fn) k_g_adult_pl_death_tbl[];
 extern s32 g_em_eyeball_tex_slot;
 
 extern void actor_trigger_anim_sfx(void *);
@@ -591,8 +591,8 @@ void g_adult_update_blood_spray(GAdultWork *work);
 void g_adult_arm_sever_react(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b);
 void g_adult_update_severed_arm(Re2Actor *work, GAdultPart *arm_part);
 void g_adult_die_melt(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b);
-void g_adult_player_grab_update(GAdultWork *pl);
-void g_adult_player_death_update(GAdultWork *pl);
+void g_adult_player_grab_update(GAdultWork *pl, s32 anim_bank_a, s32 anim_bank_b);
+void g_adult_player_death_update(GAdultWork *pl, s32 anim_bank_a, s32 anim_bank_b);
 void g_adult_update_eyeball_uv(s32 work, s32 eye_part);
 
 extern u8 g_game_state[];
@@ -943,7 +943,7 @@ void g_adult_init(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
 }
 
 void g_adult_move(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
-    RE2_FPTR_GET(((RE2_FPTR_CELL(GAdultNoArgFn) *)k_g_adult_move_mode_tbl)[work->status_flags.u & BIT_MASK_6], GAdultNoArgFn)();
+    RE2_FPTR_GET(((RE2_FPTR_CELL(GAdultState3Fn) *)k_g_adult_move_mode_tbl)[work->status_flags.u & BIT_MASK_6], GAdultState3Fn)(work, anim_bank_a, anim_bank_b);
 }
 
 void g_adult_move_normal(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
@@ -2734,8 +2734,8 @@ void g_adult_die_melt(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
     }
 }
 
-void g_adult_event(GAdultWork *work) {
-    RE2_FPTR_GET(k_g_adult_event_grab_tbl[work->state.bytes.sub.u], GAdultNoArgFn)();
+void g_adult_event(GAdultWork *work, s32 anim_bank_a, s32 anim_bank_b) {
+    RE2_FPTR_GET(k_g_adult_event_grab_tbl[work->state.bytes.sub.u], GAdultState3Fn)(work, anim_bank_a, anim_bank_b);
 }
 
 void g_adult_stub_a(void) {
@@ -2746,8 +2746,8 @@ void g_adult_stub_b(void) {
 
 }
 
-void g_adult_player_grab_update(GAdultWork *pl) {
-    RE2_FPTR_GET(k_g_adult_event_grab_tbl[pl->state.bytes.sub.u], GAdultNoArgFn)();
+void g_adult_player_grab_update(GAdultWork *pl, s32 anim_bank_a, s32 anim_bank_b) {
+    RE2_FPTR_GET(k_g_adult_event_grab_tbl[pl->state.bytes.sub.u], GAdultState3Fn)(pl, anim_bank_a, anim_bank_b);
 }
 
 void g_adult_player_hit_knockback(GAdultWork *pl, s32 anim_bank_a, s32 anim_bank_b) {
@@ -2818,8 +2818,8 @@ void g_adult_player_slam_slide(GAdultWork *pl, s32 anim_bank_a, s32 anim_bank_b)
     actor_apply_local_vel_xz(pl, ANGLE_180);
 }
 
-void g_adult_player_death_update(GAdultWork *pl) {
-    RE2_FPTR_GET(k_g_adult_pl_death_tbl[pl->state.bytes.sub.u], GAdultNoArgFn)();
+void g_adult_player_death_update(GAdultWork *pl, s32 anim_bank_a, s32 anim_bank_b) {
+    RE2_FPTR_GET(k_g_adult_pl_death_tbl[pl->state.bytes.sub.u], GAdultState3Fn)(pl, anim_bank_a, anim_bank_b);
 }
 
 void g_adult_update_eyeball_uv(s32 work, s32 eye_part) {

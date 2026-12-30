@@ -12,7 +12,7 @@ typedef JpegDecomp *j_decompress_ptr;
 typedef void *JSAMPARRAY;
 typedef struct JpegErr JpegErr;
 typedef struct DjpegDest DjpegDest;
-typedef s32 (*JpegFillInputBufFn)(void);
+typedef s32 (*JpegFillInputBufFn)(JpegDecomp *);
 typedef s32 (*JpegErrorExitFn)(JpegDecomp *);
 typedef void (*JpegPutPixelRowsFn)(JpegDecomp *, DjpegDest *, u32);
 typedef void (*JpegFinishOutputFn)(JpegDecomp *, DjpegDest *);
@@ -70,7 +70,7 @@ s32 jpeg_read_input_byte(JpegDecomp *cinfo) {
 
     src = RE2_PTR_GET(cinfo->src, JpegSrcMgr);
     if (src->bytes_in_buffer == 0) {
-        if (RE2_FPTR_GET(src->fill_input_buffer, JpegFillInputBufFn)() == 0) {
+        if (RE2_FPTR_GET(src->fill_input_buffer, JpegFillInputBufFn)(cinfo) == 0) {
             RE2_PTR_GET(cinfo->err, JpegErr)->msg_code = JPEG_ERR_CANT_SUSPEND;
             RE2_FPTR_GET(RE2_PTR_GET(cinfo->err, JpegErr)->error_exit, JpegErrorExitFn)(cinfo);
         }

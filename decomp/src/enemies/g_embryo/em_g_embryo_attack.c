@@ -350,12 +350,12 @@ typedef struct GEmbryoAttackActor {
     u16 latch_flags;
 } GEmbryoAttackActor;
 
-typedef s32 (*EmbryoStateFn)();
+typedef void (*EmbryoStateFn)(void *, s32, s32);
 
 extern s32 g_player_state_word;
 extern u8 g_game_state[];
 extern EmbryoSfxTable k_g_embryo_latch_angle_tbl;
-typedef void (*k_g_embryo_die_weapon_tbl_PcFn)(void *);
+typedef void (*k_g_embryo_die_weapon_tbl_PcFn)(void *, s32, s32);
 extern RE2_FPTR_CELL(k_g_embryo_die_weapon_tbl_PcFn) k_g_embryo_die_weapon_tbl[];
 extern s32 k_g_embryo_pl_latched_tbl;
 extern s32 k_g_embryo_pl_death_tbl;
@@ -998,8 +998,8 @@ void g_embryo_damage_noop(void) {
 
 }
 
-void g_embryo_die_dispatch(void *actor) {
-    RE2_FPTR_GET(k_g_embryo_die_weapon_tbl[(s32)((Re2Actor *)actor)->routine.bytes.routine_1 - 1], k_g_embryo_die_weapon_tbl_PcFn)(actor);
+void g_embryo_die_dispatch(void *actor, s32 anim_bank_a, s32 anim_bank_b) {
+    RE2_FPTR_GET(k_g_embryo_die_weapon_tbl[(s32)((Re2Actor *)actor)->routine.bytes.routine_1 - 1], k_g_embryo_die_weapon_tbl_PcFn)(actor, anim_bank_a, anim_bank_b);
 }
 
 void g_embryo_die_splat(GEmbryoAttackActor *work, s32 anim_bank_a, s32 anim_bank_b) {
@@ -1175,8 +1175,8 @@ void g_embryo_dead_dissolve(Re2Actor *work, s32 anim_bank_a, s32 anim_bank_b) {
     }
 }
 
-void g_embryo_pl_latched_dispatch(void *actor) {
-    RE2_FPTR_LOAD(&(&k_g_embryo_pl_latched_tbl)[((Re2Actor *)actor)->routine.bytes.routine_1], EmbryoStateFn)();
+void g_embryo_pl_latched_dispatch(void *actor, s32 anim_bank_a, s32 anim_bank_b) {
+    RE2_FPTR_LOAD(&(&k_g_embryo_pl_latched_tbl)[((Re2Actor *)actor)->routine.bytes.routine_1], EmbryoStateFn)(actor, anim_bank_a, anim_bank_b);
 }
 
 void g_embryo_pl_latched_update(GEmbryoAttackActor *work, s32 anim_bank_a, s32 anim_bank_b) {
@@ -1248,6 +1248,6 @@ void g_embryo_pl_latched_update(GEmbryoAttackActor *work, s32 anim_bank_a, s32 a
     }
 }
 
-void g_embryo_pl_death_dispatch(void *actor) {
-    RE2_FPTR_LOAD(&(&k_g_embryo_pl_death_tbl)[((Re2Actor *)actor)->routine.bytes.routine_1], EmbryoStateFn)();
+void g_embryo_pl_death_dispatch(void *actor, s32 anim_bank_a, s32 anim_bank_b) {
+    RE2_FPTR_LOAD(&(&k_g_embryo_pl_death_tbl)[((Re2Actor *)actor)->routine.bytes.routine_1], EmbryoStateFn)(actor, anim_bank_a, anim_bank_b);
 }

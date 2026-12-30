@@ -170,7 +170,7 @@ struct ZombieEventActor {
     u8 float_phase;
 };
 
-typedef s32 (*ZombieBiteStateFn)();
+typedef void (*ZombieBiteStateFn)(Re2Actor *, s32, s32);
 
 extern u8 g_game_state[];
 extern Chunk8 k_zombie_feast_anim_tbl;
@@ -469,10 +469,10 @@ void zombie_dead_corpse(ZombieEventActor *actor, s32 anim_seq, s32 skel_data) {
     }
 }
 
-void zombie_pl_bite_dispatch(Re2Actor *actor) {
+void zombie_pl_bite_dispatch(Re2Actor *actor, s32 anim_seq, s32 skel_data) {
     s16 water_y;
 
-    RE2_FPTR_GET(k_zombie_pl_bite_state_tbl[actor->routine.bytes.routine_1], ZombieBiteStateFn)();
+    RE2_FPTR_GET(k_zombie_pl_bite_state_tbl[actor->routine.bytes.routine_1], ZombieBiteStateFn)(actor, anim_seq, skel_data);
     water_y = actor->water_y;
     if ((water_y != 0) && ((RE2_PTR_GET(actor->parts, Re2PartsWork)->world_y.w - ZOMBIE_WATER_SPLASH_Y_OFS) < water_y) && ((actor->anim_state.bytes.routine_1 & BIT_MASK_4) == 1)) {
         zombie_spawn_water_splash(actor);

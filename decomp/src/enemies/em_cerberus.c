@@ -415,7 +415,7 @@ extern RE2_FPTR_CELL(k_cerberus_main_state_tbl_PcFn) k_cerberus_main_state_tbl[]
 extern u16 k_cerberus_hp_normal_tbl[];
 extern u16 k_cerberus_hp_easy_tbl[];
 extern u8 k_cerberus_init_ai_state_tbl[];
-typedef s32 (*CerberusStateFn)();
+typedef s32 (*CerberusStateFn)(CerberusActor *, s32, s32);
 typedef s32 (*CerberusSubstateFn)(void *, s32, s32);
 extern RE2_FPTR_CELL(CerberusStateFn) k_cerberus_ai_state_tbl[];
 extern u8 k_cerberus_wander_delay_tbl[];
@@ -436,11 +436,11 @@ extern RE2_FPTR_CELL(CerberusSubstateFn) k_cerberus_damage_std_tbl[];
 extern u16 k_cerberus_damage_stun_tbl[];
 extern RE2_FPTR_CELL(CerberusSubstateFn) k_cerberus_damage_combo_tbl[];
 extern RE2_FPTR_CELL(CerberusStateFn) k_cerberus_damage_launch_tbl[];
-typedef void (*k_cerberus_die_weapon_tbl_PcFn)(void *);
+typedef void (*k_cerberus_die_weapon_tbl_PcFn)(CerberusActor *, s32, s32);
 extern RE2_FPTR_CELL(k_cerberus_die_weapon_tbl_PcFn) k_cerberus_die_weapon_tbl[];
-typedef void (*k_cerberus_die_std_weapon_tbl_PcFn)(void *);
+typedef void (*k_cerberus_die_std_weapon_tbl_PcFn)(CerberusActor *, s32, s32);
 extern RE2_FPTR_CELL(k_cerberus_die_std_weapon_tbl_PcFn) k_cerberus_die_std_weapon_tbl[];
-typedef void (*k_cerberus_die_std_sub_tbl_PcFn)(void *);
+typedef void (*k_cerberus_die_std_sub_tbl_PcFn)(CerberusActor *, s32, s32);
 extern RE2_FPTR_CELL(k_cerberus_die_std_sub_tbl_PcFn) k_cerberus_die_std_sub_tbl[];
 extern RE2_FPTR_CELL(CerberusStateFn) k_cerberus_die_midair_tbl[];
 extern Re2GameStateSaveHi g_game_state_save_hi;
@@ -624,9 +624,9 @@ void cerberus_init(CerberusActor *actor, s32 anim_chunk, s32 anim_delta) {
     RE2_PTR_SET(((Re2GameState *)g_game_state)->rdt_em_ptr, void, (void *)cerberus_pl_death_mauled);
 }
 
-void cerberus_ai_dispatch(CerberusActor *actor) {
+void cerberus_ai_dispatch(CerberusActor *actor, s32 anim_chunk, s32 anim_delta) {
 
-    RE2_FPTR_GET(k_cerberus_ai_state_tbl[actor->state.bytes.routine_1], CerberusStateFn)();
+    RE2_FPTR_GET(k_cerberus_ai_state_tbl[actor->state.bytes.routine_1], CerberusStateFn)(actor, anim_chunk, anim_delta);
     if (*RE2_PTR_GET(actor->anim_snd_flags, s32) & CERB_ANIM_SND_STEP_BIT) {
         sndmgr_queue_actor_sfx(8, actor);
     }
@@ -948,9 +948,9 @@ void cerberus_run_circle(CerberusActor *actor) {
     }
 }
 
-void cerberus_state_lunge_dispatch(CerberusActor *actor) {
+void cerberus_state_lunge_dispatch(CerberusActor *actor, s32 anim_chunk, s32 anim_delta) {
 
-    RE2_FPTR_GET(k_cerberus_lunge_substate_tbl[actor->state.bytes.routine_2], CerberusStateFn)();
+    RE2_FPTR_GET(k_cerberus_lunge_substate_tbl[actor->state.bytes.routine_2], CerberusStateFn)(actor, anim_chunk, anim_delta);
     cerberus_update_shadow(actor);
     cerberus_spawn_fx(actor, 4, 0);
 }
@@ -1110,8 +1110,8 @@ void cerberus_lunge_bounce(CerberusActor *actor, s32 anim_chunk, s32 anim_delta)
     }
 }
 
-void cerberus_state_rest_dispatch(CerberusActor *actor) {
-    RE2_FPTR_GET(k_cerberus_rest_substate_tbl[actor->state.bytes.routine_2], CerberusStateFn)();
+void cerberus_state_rest_dispatch(CerberusActor *actor, s32 anim_chunk, s32 anim_delta) {
+    RE2_FPTR_GET(k_cerberus_rest_substate_tbl[actor->state.bytes.routine_2], CerberusStateFn)(actor, anim_chunk, anim_delta);
 }
 
 void cerberus_rest_wait(CerberusActor *actor, s32 anim_chunk, s32 anim_delta) {
@@ -1630,8 +1630,8 @@ void cerberus_taunt_circle(CerberusActor *actor, s32 anim_chunk, s32 anim_delta)
     skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_chunk), RE2_PTR(void, anim_delta), CERB_ANIM_STEP_NORMAL);
 }
 
-void cerberus_state_window_jump_dispatch(CerberusActor *actor) {
-    RE2_FPTR_GET(k_cerberus_win_jump_tbl[actor->state.bytes.routine_2], CerberusStateFn)();
+void cerberus_state_window_jump_dispatch(CerberusActor *actor, s32 anim_chunk, s32 anim_delta) {
+    RE2_FPTR_GET(k_cerberus_win_jump_tbl[actor->state.bytes.routine_2], CerberusStateFn)(actor, anim_chunk, anim_delta);
     cerberus_update_shadow(actor);
 }
 
@@ -1691,8 +1691,8 @@ void cerberus_window_jump_land(CerberusActor *actor, s32 anim_chunk, s32 anim_de
     }
 }
 
-void cerberus_state_fence_jump_dispatch(CerberusActor *actor) {
-    RE2_FPTR_GET(k_cerberus_fence_jump_tbl[actor->state.bytes.routine_2], CerberusStateFn)();
+void cerberus_state_fence_jump_dispatch(CerberusActor *actor, s32 anim_chunk, s32 anim_delta) {
+    RE2_FPTR_GET(k_cerberus_fence_jump_tbl[actor->state.bytes.routine_2], CerberusStateFn)(actor, anim_chunk, anim_delta);
     cerberus_update_shadow(actor);
 }
 
@@ -1751,8 +1751,8 @@ void cerberus_fence_jump_recoil(CerberusActor *actor, s32 anim_chunk, s32 anim_d
     }
 }
 
-void cerberus_state_drop_in_dispatch(CerberusActor *actor) {
-    RE2_FPTR_GET(k_cerberus_drop_in_tbl[actor->state.bytes.routine_2], CerberusStateFn)();
+void cerberus_state_drop_in_dispatch(CerberusActor *actor, s32 anim_chunk, s32 anim_delta) {
+    RE2_FPTR_GET(k_cerberus_drop_in_tbl[actor->state.bytes.routine_2], CerberusStateFn)(actor, anim_chunk, anim_delta);
 }
 
 void cerberus_drop_in_launch(CerberusActor *actor, s32 anim_chunk, s32 anim_delta) {
@@ -2120,8 +2120,8 @@ void cerberus_damage_spark(CerberusActor *actor, s32 anim_chunk, s32 anim_delta)
     }
 }
 
-void cerberus_damage_launch_dispatch(CerberusActor *actor) {
-    RE2_FPTR_GET(k_cerberus_damage_launch_tbl[actor->state.bytes.routine_2], CerberusStateFn)();
+void cerberus_damage_launch_dispatch(CerberusActor *actor, s32 anim_chunk, s32 anim_delta) {
+    RE2_FPTR_GET(k_cerberus_damage_launch_tbl[actor->state.bytes.routine_2], CerberusStateFn)(actor, anim_chunk, anim_delta);
 }
 
 void cerberus_damage_launch_init(CerberusActor *actor, s32 anim_chunk, s32 anim_delta) {
@@ -2146,15 +2146,15 @@ void cerberus_set_hurtbox_size(CerberusActor *actor, s32 stand_flag) {
     }
 }
 
-void cerberus_die_dispatch(CerberusActor *actor) {
-    RE2_FPTR_GET(k_cerberus_die_weapon_tbl[actor->state.bytes.routine_1 - 1], k_cerberus_die_weapon_tbl_PcFn)(actor);
+void cerberus_die_dispatch(CerberusActor *actor, s32 anim_chunk, s32 anim_delta) {
+    RE2_FPTR_GET(k_cerberus_die_weapon_tbl[actor->state.bytes.routine_1 - 1], k_cerberus_die_weapon_tbl_PcFn)(actor, anim_chunk, anim_delta);
 }
 
-void cerberus_die_std_dispatch(CerberusActor *actor) {
+void cerberus_die_std_dispatch(CerberusActor *actor, s32 anim_chunk, s32 anim_delta) {
     if (actor->state.bytes.routine_2 == 0) {
-        RE2_FPTR_GET(k_cerberus_die_std_weapon_tbl[actor->state.bytes.routine_1 - 1], k_cerberus_die_std_weapon_tbl_PcFn)(actor);
+        RE2_FPTR_GET(k_cerberus_die_std_weapon_tbl[actor->state.bytes.routine_1 - 1], k_cerberus_die_std_weapon_tbl_PcFn)(actor, anim_chunk, anim_delta);
     } else {
-        RE2_FPTR_GET(k_cerberus_die_std_sub_tbl[actor->state.bytes.routine_2], k_cerberus_die_std_sub_tbl_PcFn)(actor);
+        RE2_FPTR_GET(k_cerberus_die_std_sub_tbl[actor->state.bytes.routine_2], k_cerberus_die_std_sub_tbl_PcFn)(actor, anim_chunk, anim_delta);
     }
 }
 
@@ -2190,9 +2190,9 @@ void cerberus_die_collapse(CerberusActor *actor, s32 anim_chunk, s32 anim_delta)
     }
 }
 
-void cerberus_die_midair_dispatch(CerberusActor *actor) {
+void cerberus_die_midair_dispatch(CerberusActor *actor, s32 anim_chunk, s32 anim_delta) {
 
-    RE2_FPTR_GET(k_cerberus_die_midair_tbl[actor->state.bytes.routine_2], CerberusStateFn)();
+    RE2_FPTR_GET(k_cerberus_die_midair_tbl[actor->state.bytes.routine_2], CerberusStateFn)(actor, anim_chunk, anim_delta);
     cerberus_spawn_fx(actor, 3, 0);
     cerberus_spawn_fx(actor, 2, 0);
     cerberus_spawn_fx(actor, 2, (actor_rand_u8() & 1) + 1);
@@ -2278,9 +2278,9 @@ void cerberus_die_midair_fall(CerberusActor *actor, s32 anim_chunk, s32 anim_del
     }
 }
 
-void cerberus_die_blast_dispatch(CerberusActor *actor) {
+void cerberus_die_blast_dispatch(CerberusActor *actor, s32 anim_chunk, s32 anim_delta) {
 
-    RE2_FPTR_GET(k_cerberus_die_blast_tbl[actor->state.bytes.routine_2], CerberusStateFn)();
+    RE2_FPTR_GET(k_cerberus_die_blast_tbl[actor->state.bytes.routine_2], CerberusStateFn)(actor, anim_chunk, anim_delta);
     cerberus_spawn_fx(actor, 3, 0);
     cerberus_spawn_fx(actor, 2, 0);
     cerberus_spawn_fx(actor, 2, (actor_rand_u8() & 1) + 1);
@@ -2348,12 +2348,12 @@ void cerberus_die_acid_init(CerberusActor *actor, s32 anim_chunk, s32 anim_delta
     }
 }
 
-void cerberus_die_spark_dispatch(CerberusActor *actor) {
+void cerberus_die_spark_dispatch(CerberusActor *actor, s32 anim_chunk, s32 anim_delta) {
 
 
     u8 next_timer;
 
-    RE2_FPTR_GET(k_cerberus_die_spark_tbl[actor->state.bytes.routine_2], CerberusStateFn)();
+    RE2_FPTR_GET(k_cerberus_die_spark_tbl[actor->state.bytes.routine_2], CerberusStateFn)(actor, anim_chunk, anim_delta);
     next_timer = actor->spark_timer.u + 1;
     actor->spark_timer.u = next_timer;
     if (next_timer & 1) {

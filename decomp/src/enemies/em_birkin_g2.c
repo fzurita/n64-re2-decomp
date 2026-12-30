@@ -763,10 +763,10 @@ extern s8 g_birkin_g2_eye_uv_x;
 extern s8 g_birkin_g2_eye_uv_y;
 extern BirkinG2EyeUvVel g_birkin_g2_eye_uv_vel_x;
 extern BirkinG2EyeUvVel g_birkin_g2_eye_uv_vel_y;
-typedef s32 (*BirkinG2NoArgFn)(void);
+typedef void (*BirkinG2State3Fn)(void *, s32, s32);
 typedef s32 (*BirkinG2ThinkFn)(Re2Actor *);
 typedef s32 (*BirkinG2ExecFn)(Re2Actor *, s32, s32);
-extern RE2_FPTR_CELL(BirkinG2NoArgFn) k_birkin_g2_move_mode_tbl[];
+extern RE2_FPTR_CELL(BirkinG2State3Fn) k_birkin_g2_move_mode_tbl[];
 typedef void (*k_birkin_g2_phase1_think_tbl_PcFn)(void *);
 extern RE2_FPTR_CELL(k_birkin_g2_phase1_think_tbl_PcFn) k_birkin_g2_phase1_think_tbl[];
 typedef void (*k_birkin_g2_phase1_exec_tbl_PcFn)(void *, s32, s32);
@@ -780,10 +780,10 @@ extern RE2_FPTR_CELL(BirkinG2ExecFn) k_birkin_g2_roof_exec_tbl[];
 extern s32 g_sca_query_hit_flags;
 extern s32 k_gte_identity_mtx;
 extern u8 k_birkin_g2_flinch_weight_tbl[];
-extern RE2_FPTR_CELL(BirkinG2NoArgFn) k_birkin_g2_event_grab_tbl[];
-extern RE2_FPTR_CELL(BirkinG2NoArgFn) k_birkin_g2_pl_death_tbl[];
+extern RE2_FPTR_CELL(BirkinG2State3Fn) k_birkin_g2_event_grab_tbl[];
+extern RE2_FPTR_CELL(BirkinG2State3Fn) k_birkin_g2_pl_death_tbl[];
 extern s32 g_em_eyeball_tex_slot;
-typedef void (*k_birkin_g2_eyelid_morph_tbl_PcFn)(void *);
+typedef void (*k_birkin_g2_eyelid_morph_tbl_PcFn)(void *, void *);
 extern RE2_FPTR_CELL(k_birkin_g2_eyelid_morph_tbl_PcFn) k_birkin_g2_eyelid_morph_tbl[];
 
 extern void actor_trigger_anim_sfx(void *);
@@ -808,8 +808,8 @@ void birkin_g2_spawn_spark_fx(BirkinG2Actor *actor);
 void birkin_g2_update_blood_spray(BirkinG2Actor *actor);
 void birkin_g2_damage_flinch(BirkinG2Actor *actor, s32 anim_bank, s32 anim_data);
 void birkin_g2_die_collapse(BirkinG2Actor *actor, s32 anim_bank, s32 anim_data);
-void birkin_g2_player_grab_update(void *player_ptr);
-void birkin_g2_player_death_update(void *player_ptr);
+void birkin_g2_player_grab_update(void *player_ptr, s32 anim_bank, s32 anim_data);
+void birkin_g2_player_death_update(void *player_ptr, s32 anim_bank, s32 anim_data);
 void birkin_g2_update_eyeball_uv(s32 actor_ptr, s32 eye_part_ptr);
 void birkin_g2_update_eyelid_morph(void *actor_ptr, void *eye_part_ptr);
 void birkin_g2_get_right_claw_matrix(void *actor_ptr, s32 out_mtx);
@@ -1088,7 +1088,7 @@ void birkin_g2_init(BirkinG2Actor *actor, s32 anim_bank, s32 anim_data) {
 void birkin_g2_move(void *actor_ptr, s32 anim_bank, s32 anim_data) {
     BirkinG2Actor *work = actor_ptr;
     u32 idx = work->mode_flags.u & BIT_MASK_6;
-    RE2_FPTR_GET(k_birkin_g2_move_mode_tbl[idx], BirkinG2NoArgFn)();
+    RE2_FPTR_GET(k_birkin_g2_move_mode_tbl[idx], BirkinG2State3Fn)(actor_ptr, anim_bank, anim_data);
 }
 
 void birkin_g2_move_phase1(BirkinG2Actor *actor, s32 anim_bank, s32 anim_data) {
@@ -3236,8 +3236,8 @@ void birkin_g2_die_collapse(BirkinG2Actor *actor, s32 anim_bank, s32 anim_data) 
     }
 }
 
-void birkin_g2_event(BirkinG2Actor *actor) {
-    RE2_FPTR_GET(k_birkin_g2_event_grab_tbl[actor->state.b.sub], BirkinG2NoArgFn)();
+void birkin_g2_event(BirkinG2Actor *actor, s32 anim_bank, s32 anim_data) {
+    RE2_FPTR_GET(k_birkin_g2_event_grab_tbl[actor->state.b.sub], BirkinG2State3Fn)(actor, anim_bank, anim_data);
 }
 
 void birkin_g2_stub_b(void) {
@@ -3248,9 +3248,9 @@ void birkin_g2_stub_c(void) {
 
 }
 
-void birkin_g2_player_grab_update(void *player_ptr) {
+void birkin_g2_player_grab_update(void *player_ptr, s32 anim_bank, s32 anim_data) {
     BirkinG2Actor *work = player_ptr;
-    RE2_FPTR_GET(k_birkin_g2_event_grab_tbl[work->state.b.sub], BirkinG2NoArgFn)();
+    RE2_FPTR_GET(k_birkin_g2_event_grab_tbl[work->state.b.sub], BirkinG2State3Fn)(work, anim_bank, anim_data);
 }
 
 void birkin_g2_player_held(BirkinG2Actor *player, s32 anim_bank, s32 anim_data) {
@@ -3272,9 +3272,9 @@ void birkin_g2_player_held(BirkinG2Actor *player, s32 anim_bank, s32 anim_data) 
     }
 }
 
-void birkin_g2_player_death_update(void *player_ptr) {
+void birkin_g2_player_death_update(void *player_ptr, s32 anim_bank, s32 anim_data) {
     BirkinG2Actor *work = player_ptr;
-    RE2_FPTR_GET(k_birkin_g2_pl_death_tbl[work->state.b.sub], BirkinG2NoArgFn)();
+    RE2_FPTR_GET(k_birkin_g2_pl_death_tbl[work->state.b.sub], BirkinG2State3Fn)(work, anim_bank, anim_data);
 }
 
 void birkin_g2_player_impale_death(BirkinG2Actor *player, s32 anim_bank, s32 anim_data) {
@@ -3436,7 +3436,7 @@ void birkin_g2_update_eyeball_uv(s32 actor_ptr, s32 eye_part_ptr) {
 
 void birkin_g2_update_eyelid_morph(void *actor_ptr, void *eye_part_ptr) {
     BirkinG2Actor *work = actor_ptr;
-    RE2_FPTR_GET(k_birkin_g2_eyelid_morph_tbl[work->eyelid_mode.u], k_birkin_g2_eyelid_morph_tbl_PcFn)(work);
+    RE2_FPTR_GET(k_birkin_g2_eyelid_morph_tbl[work->eyelid_mode.u], k_birkin_g2_eyelid_morph_tbl_PcFn)(work, eye_part_ptr);
 }
 
 void birkin_g2_eyelid_idle(void) {

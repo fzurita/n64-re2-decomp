@@ -495,7 +495,7 @@ extern IvyTendrilSpawnDef k_ivy_tendril_spawn_defs[];
 extern u8 k_ivy_tendril_spawn_presets[][4];
 extern u8 k_ivy_init_substate_tbl[];
 typedef s32 (*IvyStateArgsFn)(void *, s32, s32);
-typedef s32 (*IvyDispatchFn)();
+typedef s32 (*IvyDispatchFn)(void *, s32, s32);
 typedef void (*IvyActorFn)(void *);
 typedef s32 (*IvyPetalBloomFn)(void *, void *);
 
@@ -512,7 +512,7 @@ typedef void (*k_ivy_ceiling_ambush_tbl_PcFn)(void *, s32, s32);
 extern RE2_FPTR_CELL(k_ivy_ceiling_ambush_tbl_PcFn) k_ivy_ceiling_ambush_tbl[];
 extern RE2_FPTR_CELL(IvyActorFn) k_ivy_grab_attack_tbl[];
 extern RE2_FPTR_CELL(IvyDispatchFn) k_ivy_vent_emerge_tbl[];
-typedef void (*k_ivy_damage_weapon_tbl_PcFn)(void *);
+typedef void (*k_ivy_damage_weapon_tbl_PcFn)(void *, s32, s32);
 extern RE2_FPTR_CELL(k_ivy_damage_weapon_tbl_PcFn) k_ivy_damage_weapon_tbl[];
 extern u8 k_ivy_gunshot_fx_part_tbl[];
 typedef void (*k_ivy_death_weapon_tbl_PcFn)(void *, s32, s32);
@@ -577,8 +577,8 @@ void ivy_die_start(IvyActor *actor, s32 anim_a, s32 anim_b);
 void ivy_die_fall(IvyActor *actor, s32 anim_a, s32 anim_b);
 void ivy_die_dismember_start(IvyActor *actor, s32 anim_a, s32 anim_b);
 void ivy_fade_part_tint(IvyActor *actor);
-void ivy_player_grab_update(IvyActor *player);
-void ivy_player_death_update(IvyActor *player);
+void ivy_player_grab_update(IvyActor *player, s32 anim_a, s32 anim_b);
+void ivy_player_death_update(IvyActor *player, s32 anim_a, s32 anim_b);
 void ivy_expand_blood_pool(IvyActor *actor);
 void ivy_update_petal_bloom(IvyActor *actor);
 void *ivy_select_target(Re2Actor *actor);
@@ -1161,8 +1161,8 @@ void ivy_rotate_unstuck(IvyActor *actor, s32 anim_a, s32 anim_b) {
     ivy_walk_check_transitions(actor);
 }
 
-void ivy_whip_attack(IvyActor *actor) {
-    RE2_FPTR_GET(k_ivy_whip_attack_tbl[actor->routine.bytes.routine_2], IvyDispatchFn)();
+void ivy_whip_attack(IvyActor *actor, s32 anim_a, s32 anim_b) {
+    RE2_FPTR_GET(k_ivy_whip_attack_tbl[actor->routine.bytes.routine_2], IvyDispatchFn)(actor, anim_a, anim_b);
     ivy_check_burn_death(actor);
 }
 
@@ -1258,8 +1258,8 @@ void ivy_whip_recoil(IvyActor *actor, s32 anim_a, s32 anim_b) {
     }
 }
 
-void ivy_spit_acid(IvyActor *actor) {
-    RE2_FPTR_GET(k_ivy_spit_acid_tbl[actor->routine.bytes.routine_2], IvyDispatchFn)();
+void ivy_spit_acid(IvyActor *actor, s32 anim_a, s32 anim_b) {
+    RE2_FPTR_GET(k_ivy_spit_acid_tbl[actor->routine.bytes.routine_2], IvyDispatchFn)(actor, anim_a, anim_b);
 }
 
 void ivy_spit_start(IvyActor *actor) {
@@ -1809,8 +1809,8 @@ void ivy_grab_release(IvyActor *actor, s32 anim_a, s32 anim_b) {
     }
 }
 
-void ivy_vent_emerge(IvyActor *actor) {
-    RE2_FPTR_GET(k_ivy_vent_emerge_tbl[actor->routine.bytes.routine_2], IvyDispatchFn)();
+void ivy_vent_emerge(IvyActor *actor, s32 anim_a, s32 anim_b) {
+    RE2_FPTR_GET(k_ivy_vent_emerge_tbl[actor->routine.bytes.routine_2], IvyDispatchFn)(actor, anim_a, anim_b);
 }
 
 void ivy_vent_wait(IvyActor *actor, s32 anim_a, s32 anim_b) {
@@ -1863,9 +1863,9 @@ void ivy_vent_stand_up(IvyActor *actor, s32 anim_a, s32 anim_b) {
     }
 }
 
-void ivy_damage(IvyActor *actor) {
+void ivy_damage(IvyActor *actor, s32 anim_a, s32 anim_b) {
     s32 idx = actor->routine.bytes.routine_1 - 1;
-    RE2_FPTR_GET(k_ivy_damage_weapon_tbl[idx], k_ivy_damage_weapon_tbl_PcFn)(actor);
+    RE2_FPTR_GET(k_ivy_damage_weapon_tbl[idx], k_ivy_damage_weapon_tbl_PcFn)(actor, anim_a, anim_b);
     ivy_trigger_tendril_lash(actor);
     ivy_update_petal_bloom(actor);
     ik_update_head_yaw_only(actor, (s16) (actor->rot_y.u + (actor->ai_extra.sub.facing_flipped << IVY_HALF_TURN_SHIFT)));
@@ -2260,8 +2260,8 @@ void ivy_die_magnum(IvyActor *actor, s32 anim_a, s32 anim_b) {
 void ivy_event_noop(void) {
 }
 
-void ivy_player_grab_update(IvyActor *player) {
-    RE2_FPTR_GET(k_ivy_pl_grab_tbl[player->routine.bytes.routine_1], IvyDispatchFn)();
+void ivy_player_grab_update(IvyActor *player, s32 anim_a, s32 anim_b) {
+    RE2_FPTR_GET(k_ivy_pl_grab_tbl[player->routine.bytes.routine_1], IvyDispatchFn)(player, anim_a, anim_b);
 }
 
 void ivy_player_grab_pull(IvyActor *player, s32 anim_a, s32 anim_b) {
@@ -2371,8 +2371,8 @@ void ivy_player_grab_escape(IvyActor *player, s32 anim_a, s32 anim_b) {
     }
 }
 
-void ivy_player_death_update(IvyActor *player) {
-    RE2_FPTR_GET(k_ivy_pl_death_tbl[player->routine.bytes.routine_1], IvyDispatchFn)();
+void ivy_player_death_update(IvyActor *player, s32 anim_a, s32 anim_b) {
+    RE2_FPTR_GET(k_ivy_pl_death_tbl[player->routine.bytes.routine_1], IvyDispatchFn)(player, anim_a, anim_b);
 }
 
 s32 ivy_player_decap_hold(IvyActor *player, s32 anim_a, s32 anim_b) {

@@ -810,7 +810,7 @@ extern u16 k_birkin_g1_retreat_yaw_room_b[];
 extern s8 k_birkin_g1_body_pulse_curve[];
 extern s32 k_birkin_g1_face_anim_roar;
 extern s32 k_birkin_g1_face_anim_mutate;
-typedef void (*k_birkin_g1_embryo_organ_tbl_PcFn)(void *);
+typedef void (*k_birkin_g1_embryo_organ_tbl_PcFn)(void *, void *);
 extern RE2_FPTR_CELL(k_birkin_g1_embryo_organ_tbl_PcFn) k_birkin_g1_embryo_organ_tbl[];
 extern s32 k_gte_identity_mtx;
 extern u8 k_birkin_g1_flinch_weight_tbl[];
@@ -821,7 +821,7 @@ extern BirkinG1EyeUvPolyIds k_birkin_g1_eye_uv_poly_ids;
 extern BirkinG1FacePolyGrpA k_birkin_g1_face_poly_grp_a;
 extern BirkinG1FacePolyGrpB k_birkin_g1_face_poly_grp_b;
 extern BirkinG1FacePolyGrpC k_birkin_g1_face_poly_grp_c;
-typedef void (*k_birkin_g1_eyelid_morph_tbl_PcFn)(void *);
+typedef void (*k_birkin_g1_eyelid_morph_tbl_PcFn)(void *, void *);
 extern RE2_FPTR_CELL(k_birkin_g1_eyelid_morph_tbl_PcFn) k_birkin_g1_eyelid_morph_tbl[];
 
 extern void actor_trigger_anim_sfx(BirkinG1Actor *);
@@ -854,8 +854,8 @@ void birkin_g1_spawn_rocket_fx(BirkinG1Actor *actor);
 void birkin_g1_spawn_spark_fx(BirkinG1Actor *actor);
 void birkin_g1_update_blood_spray(BirkinG1Actor *actor);
 void birkin_g1_die_counter_retreat(BirkinG1Actor *actor, s32 anim_hdr, s32 anim_data);
-void birkin_g1_player_grab_update(BirkinG1Actor *actor);
-void birkin_g1_player_death_update(BirkinG1Actor *actor);
+void birkin_g1_player_grab_update(BirkinG1Actor *actor, s32 anim_hdr, s32 anim_data);
+void birkin_g1_player_death_update(BirkinG1Actor *actor, s32 anim_hdr, s32 anim_data);
 void birkin_g1_update_eyeball_uv(void *actor, void *eye_part);
 void birkin_g1_step_face_anim(BirkinG1Actor *actor, void *head_part, BirkinG1FaceAnimKey *anim_keys);
 void birkin_g1_update_eyelid_morph(BirkinG1Actor *actor, void *eye_part);
@@ -1181,7 +1181,7 @@ void birkin_g1_init(BirkinG1Actor *actor, s32 anim_hdr, s32 anim_data) {
 }
 
 void birkin_g1_move(BirkinG1Actor *actor, s32 anim_hdr, s32 anim_data) {
-    RE2_FPTR_LOAD(&(&k_birkin_g1_move_mode_tbl)[actor->attr_flags & BIT_MASK_6], BirkinG1VoidFn)();
+    RE2_FPTR_LOAD(&(&k_birkin_g1_move_mode_tbl)[actor->attr_flags & BIT_MASK_6], BirkinG1ExecFn)(actor, anim_hdr, anim_data);
 }
 
 void birkin_g1_move_normal(BirkinG1Actor *actor, s32 anim_hdr, s32 anim_data) {
@@ -2416,7 +2416,7 @@ void birkin_g1_implant_scene_exec(BirkinG1Actor *actor, s32 anim_hdr, s32 anim_d
 }
 
 void birkin_g1_update_embryo_organ(BirkinG1Actor *actor, void *part) {
-    RE2_FPTR_GET(k_birkin_g1_embryo_organ_tbl[actor->flinch_decay_timer.u], k_birkin_g1_embryo_organ_tbl_PcFn)(actor);
+    RE2_FPTR_GET(k_birkin_g1_embryo_organ_tbl[actor->flinch_decay_timer.u], k_birkin_g1_embryo_organ_tbl_PcFn)(actor, part);
 }
 
 void birkin_g1_embryo_hide(s32 actor, s32 *part_flags) {
@@ -3217,8 +3217,8 @@ void birkin_g1_die_counter_retreat(BirkinG1Actor *actor, s32 anim_hdr, s32 anim_
     }
 }
 
-void birkin_g1_event(BirkinG1Actor *actor) {
-    RE2_FPTR_LOAD(&(&k_birkin_g1_event_grab_tbl)[actor->state.b.b1], BirkinG1VoidFn)();
+void birkin_g1_event(BirkinG1Actor *actor, s32 anim_hdr, s32 anim_data) {
+    RE2_FPTR_LOAD(&(&k_birkin_g1_event_grab_tbl)[actor->state.b.b1], BirkinG1ExecFn)(actor, anim_hdr, anim_data);
 }
 
 void birkin_g1_stub_b(void) {
@@ -3227,8 +3227,8 @@ void birkin_g1_stub_b(void) {
 void birkin_g1_stub_c(void) {
 }
 
-void birkin_g1_player_grab_update(BirkinG1Actor *actor) {
-    RE2_FPTR_LOAD(&(&k_birkin_g1_event_grab_tbl)[actor->state.b.b1], BirkinG1VoidFn)();
+void birkin_g1_player_grab_update(BirkinG1Actor *actor, s32 anim_hdr, s32 anim_data) {
+    RE2_FPTR_LOAD(&(&k_birkin_g1_event_grab_tbl)[actor->state.b.b1], BirkinG1ExecFn)(actor, anim_hdr, anim_data);
 }
 
 void birkin_g1_player_hit_knockback(BirkinG1Actor *actor, s32 anim_hdr, s32 anim_data) {
@@ -3296,8 +3296,8 @@ void birkin_g1_player_slam_slide(BirkinG1Actor *actor, s32 anim_hdr, s32 anim_da
     actor_apply_local_vel_xz(actor, ANGLE_180);
 }
 
-void birkin_g1_player_death_update(BirkinG1Actor *actor) {
-    RE2_FPTR_LOAD(&(&k_birkin_g1_pl_death_tbl)[actor->state.b.b1], BirkinG1VoidFn)();
+void birkin_g1_player_death_update(BirkinG1Actor *actor, s32 anim_hdr, s32 anim_data) {
+    RE2_FPTR_LOAD(&(&k_birkin_g1_pl_death_tbl)[actor->state.b.b1], BirkinG1ExecFn)(actor, anim_hdr, anim_data);
 }
 
 void birkin_g1_player_smash_death(BirkinG1Actor *actor, s32 anim_hdr, s32 anim_data) {
@@ -3449,7 +3449,7 @@ void birkin_g1_step_face_anim(BirkinG1Actor *actor, void *head_part, BirkinG1Fac
 }
 
 void birkin_g1_update_eyelid_morph(BirkinG1Actor *actor, void *eye_part) {
-    RE2_FPTR_GET(k_birkin_g1_eyelid_morph_tbl[actor->eyelid_state.u], k_birkin_g1_eyelid_morph_tbl_PcFn)(actor);
+    RE2_FPTR_GET(k_birkin_g1_eyelid_morph_tbl[actor->eyelid_state.u], k_birkin_g1_eyelid_morph_tbl_PcFn)(actor, eye_part);
 }
 
 void birkin_g1_eyelid_idle(void) {

@@ -42,7 +42,7 @@ typedef void (*k_wpn_fire_fx_handler_table_PcFn)(Re2Actor *, s16 *);
 extern RE2_FPTR_CELL(k_wpn_fire_fx_handler_table_PcFn) k_wpn_fire_fx_handler_table[];
 typedef void (*k_wpn_fire_end_handler_table_PcFn)(Re2Actor *);
 extern RE2_FPTR_CELL(k_wpn_fire_end_handler_table_PcFn) k_wpn_fire_end_handler_table[];
-typedef s32 (*WpnStateFn)();
+typedef void (*WpnStateFn)(Re2Actor *, s32, s32, s32);
 extern RE2_FPTR_CELL(WpnStateFn) k_wpn_gatling_state_table[];
 
 extern void pl_check_muzzle_screen_flash(Re2Actor *, void *);
@@ -127,6 +127,6 @@ do_fire:
     RE2_FPTR_GET(k_wpn_fire_end_handler_table[(player->status_flags & WPN_ID_MASK) - 1], k_wpn_fire_end_handler_table_PcFn)(player);
 }
 
-void wpn_dispatch_gatling_state(Re2Actor *player) {
-    RE2_FPTR_GET(k_wpn_gatling_state_table[player->routine.bytes.routine_2], WpnStateFn)();
+void wpn_dispatch_gatling_state(Re2Actor *player, s32 anim_hdr, s32 anim_data, s32 input_bits) {
+    RE2_FPTR_GET(k_wpn_gatling_state_table[player->routine.bytes.routine_2], WpnStateFn)(player, anim_hdr, anim_data, input_bits);
 }

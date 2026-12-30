@@ -422,6 +422,7 @@ typedef enum BirkinG5JawDeathStep {
 } BirkinG5JawDeathStep;
 
 typedef void (*BirkinG5ActorCbFn)(void *);
+typedef void (*BirkinG5PlCbFn)(void *, s32, s32);
 
 typedef union BirkinG5Split32 {
     s32 w;
@@ -590,11 +591,10 @@ typedef struct BirkinG5Actor {
 
 typedef void (*k_birkin_g5_main_state_tbl_PcFn)(BirkinG5Actor *, s32, s32);
 extern RE2_FPTR_CELL(k_birkin_g5_main_state_tbl_PcFn) k_birkin_g5_main_state_tbl[];
-typedef s32 (*BirkinG5VoidFn)(void);
 typedef s32 (*BirkinG5WorkFn)(void *);
 typedef s32 (*BirkinG5StateFn)(void *, s32, s32);
 
-extern RE2_FPTR_CELL(BirkinG5VoidFn) k_birkin_g5_ai_mode_tbl[];
+extern RE2_FPTR_CELL(BirkinG5StateFn) k_birkin_g5_ai_mode_tbl[];
 extern RE2_FPTR_CELL(BirkinG5WorkFn) k_birkin_g5_move_think_tbl[];
 extern RE2_FPTR_CELL(BirkinG5StateFn) k_birkin_g5_move_exec_tbl[];
 extern s32 k_birkin_g5_tentacle_cmd_tbl[][2];
@@ -604,8 +604,8 @@ extern s32 g_player_state_word;
 extern s32 k_gte_identity_mtx;
 extern u8 k_birkin_g5_flinch_weight_tbl[];
 extern Re2SVec k_birkin_g5_death_path_pts[];
-extern RE2_FPTR_CELL(BirkinG5VoidFn) k_birkin_g5_attack_pl_hit_tbl[];
-extern RE2_FPTR_CELL(BirkinG5VoidFn) k_birkin_g5_pl_dead_tbl[];
+extern RE2_FPTR_CELL(BirkinG5StateFn) k_birkin_g5_attack_pl_hit_tbl[];
+extern RE2_FPTR_CELL(BirkinG5StateFn) k_birkin_g5_pl_dead_tbl[];
 extern s32 g_birkin_g5_skin_joint_0;
 extern s32 g_birkin_g5_skin_joint_1;
 typedef void (*k_birkin_g5_jaw_state_tbl_PcFn)(void *, void *);
@@ -652,8 +652,8 @@ extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 extern void sndmgr_queue_actor_sfx(s32, void *);
 void birkin_g5_damage_flinch(BirkinG5Actor *actor, s32 anim_chunk, s32 anim_delta);
 void birkin_g5_death_collapse(BirkinG5Actor *actor, s32 anim_chunk, s32 anim_delta);
-void birkin_g5_player_hit_dispatch(void *actor);
-void birkin_g5_player_dead_dispatch(void *actor);
+void birkin_g5_player_hit_dispatch(void *actor, s32 anim_chunk, s32 anim_delta);
+void birkin_g5_player_dead_dispatch(void *actor, s32 anim_chunk, s32 anim_delta);
 s32 birkin_g5_init_morph(void *actor, s32 buf_ptr);
 void birkin_g5_step_morph(void *actor);
 void birkin_g5_jaw_dispatch(void *actor, void *jaw_part);
@@ -818,8 +818,8 @@ void birkin_g5_init(BirkinG5Actor *actor, s32 anim_chunk, s32 anim_delta) {
     actor->anim_ctrl.s_word = 0;
     actor->be_flg |= G5_BE_FLG_INIT;
     skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_chunk), RE2_PTR(void, anim_delta), G5_ANIM_STEP_INIT);
-    RE2_FPTR_SET(((Re2GameState *)g_game_state)->pl_hit_cb_tbl[actor->actor_id - G5_ACTOR_ID_BASE], BirkinG5ActorCbFn, &birkin_g5_player_hit_dispatch);
-    RE2_FPTR_SET(((Re2GameState *)g_game_state)->em_pl_death_tbl[actor->actor_id - G5_ACTOR_ID_BASE], BirkinG5ActorCbFn, &birkin_g5_player_dead_dispatch);
+    RE2_FPTR_SET(((Re2GameState *)g_game_state)->pl_hit_cb_tbl[actor->actor_id - G5_ACTOR_ID_BASE], BirkinG5PlCbFn, &birkin_g5_player_hit_dispatch);
+    RE2_FPTR_SET(((Re2GameState *)g_game_state)->em_pl_death_tbl[actor->actor_id - G5_ACTOR_ID_BASE], BirkinG5PlCbFn, &birkin_g5_player_dead_dispatch);
     actor->be_flg |= BE_FLAG_COLLIDE;
     shadow_alloc_slot(actor->u208.col_work_buf, 0, G5_SHADOW_SIZE_PACK, 0, &RE2_PTR_GET(actor->parts, Re2PartsWork)->world_x);
     RE2_PTR_GET(actor->parts, Re2PartsWork)->flags |= G5_PART_BE_SKIN_OVERLAY;
@@ -890,7 +890,7 @@ void birkin_g5_init(BirkinG5Actor *actor, s32 anim_chunk, s32 anim_delta) {
 void birkin_g5_ai_dispatch(void *actor, s32 anim_chunk, s32 anim_delta) {
     BirkinG5Actor *w = (BirkinG5Actor *)actor;
     u32 idx = w->form_flags & BIT_MASK_6;
-    RE2_FPTR_GET(k_birkin_g5_ai_mode_tbl[idx], BirkinG5VoidFn)();
+    RE2_FPTR_GET(k_birkin_g5_ai_mode_tbl[idx], BirkinG5StateFn)(actor, anim_chunk, anim_delta);
 }
 
 void birkin_g5_state_dispatch(void *actor, s32 anim_chunk, s32 anim_delta) {
@@ -1973,8 +1973,8 @@ void birkin_g5_death_collapse(BirkinG5Actor *actor, s32 anim_chunk, s32 anim_del
     }
 }
 
-void birkin_g5_attack_dispatch(void *actor) {
-    RE2_FPTR_GET(k_birkin_g5_attack_pl_hit_tbl[((BirkinG5Actor *)actor)->routine.bytes.routine_1], BirkinG5VoidFn)();
+void birkin_g5_attack_dispatch(void *actor, s32 anim_chunk, s32 anim_delta) {
+    RE2_FPTR_GET(k_birkin_g5_attack_pl_hit_tbl[((BirkinG5Actor *)actor)->routine.bytes.routine_1], BirkinG5StateFn)(actor, anim_chunk, anim_delta);
 }
 
 void birkin_g5_attack_noop(void) {
@@ -1985,8 +1985,8 @@ void birkin_g5_corpse_noop(void) {
 
 }
 
-void birkin_g5_player_hit_dispatch(void *actor) {
-    RE2_FPTR_GET(k_birkin_g5_attack_pl_hit_tbl[((BirkinG5Actor *)actor)->routine.bytes.routine_1], BirkinG5VoidFn)();
+void birkin_g5_player_hit_dispatch(void *actor, s32 anim_chunk, s32 anim_delta) {
+    RE2_FPTR_GET(k_birkin_g5_attack_pl_hit_tbl[((BirkinG5Actor *)actor)->routine.bytes.routine_1], BirkinG5StateFn)(actor, anim_chunk, anim_delta);
 }
 
 void birkin_g5_player_hit_noop(void) {
@@ -1997,8 +1997,8 @@ void birkin_g5_player_hit_alt_noop(void) {
 
 }
 
-void birkin_g5_player_dead_dispatch(void *actor) {
-    RE2_FPTR_GET(k_birkin_g5_pl_dead_tbl[((BirkinG5Actor *)actor)->routine.bytes.routine_1], BirkinG5VoidFn)();
+void birkin_g5_player_dead_dispatch(void *actor, s32 anim_chunk, s32 anim_delta) {
+    RE2_FPTR_GET(k_birkin_g5_pl_dead_tbl[((BirkinG5Actor *)actor)->routine.bytes.routine_1], BirkinG5StateFn)(actor, anim_chunk, anim_delta);
 }
 
 void birkin_g5_player_dead_devour(BirkinG5Actor *actor, s32 anim_chunk, s32 anim_delta) {

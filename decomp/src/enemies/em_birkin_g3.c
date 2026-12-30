@@ -641,14 +641,14 @@ extern s16 g_birkin_g3_eye_uv_vel_x;
 extern s16 g_birkin_g3_eye_uv_vel_y;
 extern s8 g_birkin_g3_eye_uv_target_x;
 extern s8 g_birkin_g3_eye_uv_target_y;
-typedef s32 (*BirkinG3StateFn)();
+typedef void (*BirkinG3StateFn)(BirkinG3Work *, s32, s32);
 typedef void (*BirkinG3HitFxWeaponFn)(void *, s32, s32);
 
 extern RE2_FPTR_CELL(BirkinG3StateFn) k_birkin_g3_ai_state_tbl[];
 extern RE2_FPTR_CELL(BirkinG3StateFn) k_birkin_g3_mutate_state_tbl[];
 extern u8 k_birkin_g3_mutate_morph_parts[];
 extern u16 k_birkin_g3_zone_turn_yaw_tbl[];
-typedef void (*k_birkin_g3_claw_slash_tbl_PcFn)();
+typedef void (*k_birkin_g3_claw_slash_tbl_PcFn)(BirkinG3Work *, s32, s32);
 extern RE2_FPTR_CELL(k_birkin_g3_claw_slash_tbl_PcFn) k_birkin_g3_claw_slash_tbl[];
 extern RE2_FPTR_CELL(BirkinG3StateFn) k_birkin_g3_combo_attack_tbl[];
 extern RE2_FPTR_CELL(BirkinG3StateFn) k_birkin_g3_grab_attack_tbl[];
@@ -862,7 +862,7 @@ void birkin_g3_init(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b) {
 void birkin_g3_ai_dispatch(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b) {
     BirkinG3SubState *sub = &work->sub.s;
 
-    RE2_FPTR_GET(k_birkin_g3_ai_state_tbl[work->state.h.sub_u], BirkinG3StateFn)();
+    RE2_FPTR_GET(k_birkin_g3_ai_state_tbl[work->state.h.sub_u], BirkinG3StateFn)(work, anim_bank_a, anim_bank_b);
     sub->saved_sub = work->state.h.sub_u;
     sub->saved_phase = work->state.b.step;
     sub->saved_step = work->state.b.sub_step;
@@ -872,8 +872,8 @@ void birkin_g3_ai_dispatch(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b)
     birkin_g3_update_screen_shake(work);
 }
 
-void birkin_g3_mutate_dispatch(BirkinG3Work *work) {
-    RE2_FPTR_GET(k_birkin_g3_mutate_state_tbl[work->state.b.step], BirkinG3StateFn)();
+void birkin_g3_mutate_dispatch(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b) {
+    RE2_FPTR_GET(k_birkin_g3_mutate_state_tbl[work->state.b.step], BirkinG3StateFn)(work, anim_bank_a, anim_bank_b);
 }
 
 void birkin_g3_mutate_setup(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b) {
@@ -1317,11 +1317,11 @@ void birkin_g3_check_turn_needed(BirkinG3Work *work) {
     }
 }
 
-void birkin_g3_claw_slash_dispatch(BirkinG3Work *work) {
+void birkin_g3_claw_slash_dispatch(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b) {
 
     s32 part_id;
 
-    RE2_FPTR_GET(k_birkin_g3_claw_slash_tbl[work->state.b.step], k_birkin_g3_claw_slash_tbl_PcFn)(work);
+    RE2_FPTR_GET(k_birkin_g3_claw_slash_tbl[work->state.b.step], k_birkin_g3_claw_slash_tbl_PcFn)(work, anim_bank_a, anim_bank_b);
     do {
         part_id = k_birkin_g3_claw_hit_part_tbl[work->sub.s.turn_val.s * 2];
     } while (0);
@@ -1486,8 +1486,8 @@ void birkin_g3_check_player_dead(BirkinG3Work *work) {
     }
 }
 
-void birkin_g3_combo_attack_dispatch(BirkinG3Work *work) {
-    RE2_FPTR_GET(k_birkin_g3_combo_attack_tbl[work->state.b.step], BirkinG3StateFn)();
+void birkin_g3_combo_attack_dispatch(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b) {
+    RE2_FPTR_GET(k_birkin_g3_combo_attack_tbl[work->state.b.step], BirkinG3StateFn)(work, anim_bank_a, anim_bank_b);
 }
 
 void birkin_g3_combo_lunge(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b) {
@@ -1607,8 +1607,8 @@ void birkin_g3_combo_recover(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_
     }
 }
 
-void birkin_g3_grab_attack_dispatch(BirkinG3Work *work) {
-    RE2_FPTR_GET(k_birkin_g3_grab_attack_tbl[work->state.b.step], BirkinG3StateFn)();
+void birkin_g3_grab_attack_dispatch(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b) {
+    RE2_FPTR_GET(k_birkin_g3_grab_attack_tbl[work->state.b.step], BirkinG3StateFn)(work, anim_bank_a, anim_bank_b);
 }
 
 void birkin_g3_grab_attempt(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b) {
@@ -1771,8 +1771,8 @@ void birkin_g3_grab_recover(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b
     }
 }
 
-void birkin_g3_leap_attack_dispatch(BirkinG3Work *work) {
-    RE2_FPTR_GET(k_birkin_g3_leap_attack_tbl[work->state.b.step], BirkinG3StateFn)();
+void birkin_g3_leap_attack_dispatch(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b) {
+    RE2_FPTR_GET(k_birkin_g3_leap_attack_tbl[work->state.b.step], BirkinG3StateFn)(work, anim_bank_a, anim_bank_b);
 }
 
 void birkin_g3_leap_ascend(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b) {
@@ -2524,8 +2524,8 @@ void birkin_g3_death_sequence(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank
     birkin_g3_update_screen_shake((BirkinG3Work *)work);
 }
 
-void birkin_g3_event_dispatch(BirkinG3Work *work) {
-    RE2_FPTR_GET(k_birkin_g3_event_state_tbl[work->state.h.sub_u], BirkinG3StateFn)();
+void birkin_g3_event_dispatch(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b) {
+    RE2_FPTR_GET(k_birkin_g3_event_state_tbl[work->state.h.sub_u], BirkinG3StateFn)(work, anim_bank_a, anim_bank_b);
 }
 
 void birkin_g3_event_perch_wait(BirkinG3Work *work) {

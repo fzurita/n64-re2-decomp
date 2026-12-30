@@ -721,8 +721,8 @@ extern s32 k_birkin_g4_dmg_table_base;
 extern RE2_PTR_CELL(void) g_wpn_em_dmg_table_ptrs[];
 extern BirkinG4EyeUvState g_birkin_g4_eye_uv_states[3];
 extern s16 g_birkin_g4_init_morph_param;
-typedef void (*BirkinG4VoidFn)(void);
-extern RE2_FPTR_CELL(BirkinG4VoidFn) k_birkin_g4_ai_form_tbl[];
+typedef void (*BirkinG4FormFn)(void *, s32, s32);
+extern RE2_FPTR_CELL(BirkinG4FormFn) k_birkin_g4_ai_form_tbl[];
 extern s32 k_birkin_g4_dmg_table_transformed;
 extern s16 g_birkin_g4_avoid_obstacle_timer;
 extern s8 k_birkin_g4_jaw_pulse_curve[];
@@ -740,7 +740,7 @@ extern s32 g_player_actor;
 extern BirkinG4CrateNode k_birkin_g4_crate_jump_nodes[];
 extern u8 g_birkin_g4_valid_jump_node_ids[];
 extern s32 k_gte_identity_mtx;
-extern RE2_FPTR_CELL(BirkinG4VoidFn) k_birkin_g4_damage_form_tbl[];
+extern RE2_FPTR_CELL(BirkinG4FormFn) k_birkin_g4_damage_form_tbl[];
 extern u8 k_birkin_g4_flinch_weight_tbl[];
 
 extern void actor_trigger_anim_sfx(void *);
@@ -756,8 +756,8 @@ extern void birkin_g4_update_jump_nodes(void *);
 extern void birkin_g4_step_morph(void *);
 extern void shadow_alloc_slot(void *, s32, s32, s32, void *);
 extern void morph_anim_eval_bones_only(void *, BirkinPartWork *);
-extern void birkin_g4_player_hit_dispatch(void *);
-extern void birkin_g4_player_dead_dispatch(void *);
+extern void birkin_g4_player_hit_dispatch(void *, s32, s32);
+extern void birkin_g4_player_dead_dispatch(void *, s32, s32);
 extern s32 birkin_g4_init_morph(void *, s32);
 extern void birkin_g4_get_right_claw_mtx(BirkinG4Work *, MATRIX *);
 extern void birkin_g4_get_left_claw_mtx(BirkinG4Work *, MATRIX *);
@@ -1014,7 +1014,7 @@ void birkin_g4_init(BirkinG4Work *actor, s32 anim_a, s32 anim_b) {
 
 void birkin_g4_ai_dispatch(void *actor, s32 anim_a, s32 anim_b) {
     BirkinG4Work *work = actor;
-    RE2_FPTR_GET(k_birkin_g4_ai_form_tbl[work->form_flags & BIT_MASK_6], BirkinG4VoidFn)();
+    RE2_FPTR_GET(k_birkin_g4_ai_form_tbl[work->form_flags & BIT_MASK_6], BirkinG4FormFn)(actor, anim_a, anim_b);
     if ((work->ai_flags & G4_AI_FLG_DEAD_CHECK_MASK) == G4_AI_FLG_DEAD_PENDING) {
         work->routine.s = RE2_RTN_DEAD_0;
     }
@@ -3005,9 +3005,9 @@ void birkin_g4_update_blood_spray(BirkinG4Work *actor) {
     }
 }
 
-void birkin_g4_damage_dispatch(BirkinG4Work *actor) {
+void birkin_g4_damage_dispatch(BirkinG4Work *actor, s32 anim_a, s32 anim_b) {
     u32 idx = actor->form_flags & 1;
-    RE2_FPTR_GET(k_birkin_g4_damage_form_tbl[idx], BirkinG4VoidFn)();
+    RE2_FPTR_GET(k_birkin_g4_damage_form_tbl[idx], BirkinG4FormFn)(actor, anim_a, anim_b);
 }
 
 void birkin_g4_biped_damage(BirkinG4Work *actor, s32 anim_a, s32 anim_b) {

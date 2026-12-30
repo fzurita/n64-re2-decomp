@@ -598,7 +598,7 @@ struct TyrantKnockbackBackWork {
 };
 
 typedef s32 (*SuperTyrantDamageReactFn)(s32, s32, s32);
-typedef s32 (*SuperTyrantDispatchFn)();
+typedef s32 (*SuperTyrantDispatchFn)(void *, s32, s32);
 
 extern u8 g_game_state[];
 extern u8 g_player_actor[];
@@ -1079,10 +1079,10 @@ s32 super_tyrant_damage(TyrantDamageDispatchWork *work, s32 anim_bank_a, s32 ani
     return RE2_FPTR_GET(k_super_tyrant_damage_react_tbl[work->react_type], SuperTyrantDamageReactFn)((s32)RE2_PTR_ADDR(work), anim_bank_a, anim_bank_b);
 }
 
-void super_tyrant_damage_ignore(TyrantDamageDispatchWork *work) {
+void super_tyrant_damage_ignore(TyrantDamageDispatchWork *work, s32 anim_bank_a, s32 anim_bank_b) {
     work->routine.w = work->saved_routine;
     if (work->routine.b.routine_0 == RE2_ROUTINE_MOVE) {
-        RE2_FPTR_GET(k_super_tyrant_move_exec_tbl[work->routine.b.routine_1], SuperTyrantDispatchFn)();
+        RE2_FPTR_GET(k_super_tyrant_move_exec_tbl[work->routine.b.routine_1], SuperTyrantDispatchFn)(work, anim_bank_a, anim_bank_b);
         return;
     }
     work->routine.w = RE2_RTN_MOVE_1;
@@ -1117,8 +1117,8 @@ void super_tyrant_damage_flinch_heavy(TyrantDamageDispatchWork *work) {
     }
 }
 
-void super_tyrant_die(void) {
-    RE2_FPTR_GET(k_super_tyrant_death_cb, SuperTyrantDispatchFn)();
+void super_tyrant_die(void *work, s32 anim_bank_a, s32 anim_bank_b) {
+    RE2_FPTR_GET(k_super_tyrant_death_cb, SuperTyrantDispatchFn)(work, anim_bank_a, anim_bank_b);
 }
 
 void super_tyrant_die_rocket_cutscene(TyrantRocketWork *work, s32 anim_bank_a, s32 anim_bank_b) {
@@ -1343,8 +1343,8 @@ void super_tyrant_die_rocket_cutscene(TyrantRocketWork *work, s32 anim_bank_a, s
     }
 }
 
-void super_tyrant_player_grab_update(TyrantDamageDispatchWork *work) {
-    RE2_FPTR_GET(k_super_tyrant_pl_grab_tbl[work->routine.b.routine_1], SuperTyrantDispatchFn)();
+void super_tyrant_player_grab_update(TyrantDamageDispatchWork *work, s32 anim_bank_a, s32 anim_bank_b) {
+    RE2_FPTR_GET(k_super_tyrant_pl_grab_tbl[work->routine.b.routine_1], SuperTyrantDispatchFn)(work, anim_bank_a, anim_bank_b);
 }
 
 void super_tyrant_player_impaled(Re2Actor *work, s32 anim_bank_a, s32 anim_bank_b) {

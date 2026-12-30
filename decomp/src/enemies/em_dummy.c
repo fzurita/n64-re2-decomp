@@ -130,7 +130,7 @@ typedef struct {
     u8 invuln_flags;
 } DummyEmKnockbackWork;
 
-typedef s32 (*DummyEmFn0)(void);
+typedef void (*DummyEmState3Fn)(void *, s32, s32);
 typedef s32 (*DummyEmRoutineFn1)(Re2Actor *);
 typedef s32 (*DummyEmRoutineFn3)(Re2Actor *, s32, s32);
 typedef void (*DummyEmDamageReactFn)(void *, s32, s32);
@@ -139,14 +139,14 @@ extern u8 g_game_state[];
 extern s32 g_player_pos;
 typedef void (*k_dummy_em_main_state_tbl_PcFn)(void *, s32, s32);
 extern RE2_FPTR_CELL(k_dummy_em_main_state_tbl_PcFn) k_dummy_em_main_state_tbl[];
-extern RE2_FPTR_CELL(DummyEmFn0) k_dummy_em_ai_mode_tbl;
+extern RE2_FPTR_CELL(DummyEmState3Fn) k_dummy_em_ai_mode_tbl;
 extern RE2_FPTR_CELL(DummyEmRoutineFn1) k_dummy_em_mode_a_think_tbl[];
 extern RE2_FPTR_CELL(DummyEmRoutineFn3) k_dummy_em_mode_a_exec_tbl[];
 extern RE2_FPTR_CELL(DummyEmRoutineFn3) ovl34_D_80162628_b[];
 typedef void (*k_dummy_em_death_react_tbl_PcFn)(void *, s32, s32, u8);
 extern RE2_FPTR_CELL(k_dummy_em_death_react_tbl_PcFn) k_dummy_em_death_react_tbl[][9];
-extern RE2_FPTR_CELL(DummyEmFn0) k_dummy_em_attack_pl_hit_tbl[];
-extern RE2_FPTR_CELL(DummyEmFn0) k_dummy_em_pl_dead_tbl[];
+extern RE2_FPTR_CELL(DummyEmState3Fn) k_dummy_em_attack_pl_hit_tbl[];
+extern RE2_FPTR_CELL(DummyEmState3Fn) k_dummy_em_pl_dead_tbl[];
 extern RE2_FPTR_CELL(DummyEmDamageReactFn) k_dummy_em_damage_react_tbl[][9];
 
 extern void col_resolve_actor_all(void *);
@@ -158,8 +158,8 @@ extern void actor_extract_anim_root_delta(DummyEmStaggerWork *, void *, void *, 
 extern void actor_apply_local_vel_xz(void *, s32);
 extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 extern void sndmgr_queue_sfx_3d(s32, void *);
-void dummy_em_player_hit_dispatch(DummyEmWork *em);
-void dummy_em_player_dead_dispatch(DummyEmWork *em);
+void dummy_em_player_hit_dispatch(DummyEmWork *em, s32 anim_data, s32 skel_data);
+void dummy_em_player_dead_dispatch(DummyEmWork *em, s32 anim_data, s32 skel_data);
 
 void dummy_em_main(DummyEmWork *em) {
     s32 pad[2];
@@ -210,8 +210,8 @@ void dummy_em_init(DummyEmWork *em) {
     em->be_flg |= BE_FLAG_COLLIDE;
 }
 
-void dummy_em_ai_dispatch(DummyEmWork *em) {
-    RE2_FPTR_GET((&k_dummy_em_ai_mode_tbl)[em->status_flags & BIT_MASK_6], DummyEmFn0)();
+void dummy_em_ai_dispatch(DummyEmWork *em, s32 anim_data, s32 skel_data) {
+    RE2_FPTR_GET((&k_dummy_em_ai_mode_tbl)[em->status_flags & BIT_MASK_6], DummyEmState3Fn)(em, anim_data, skel_data);
 }
 
 void dummy_em_mode_a_dispatch(Re2Actor *em, s32 anim_data, s32 skel_data) {
@@ -362,8 +362,8 @@ void dummy_em_death_noop(void) {
 
 }
 
-void dummy_em_attack_dispatch(DummyEmWork *em) {
-    RE2_FPTR_GET(k_dummy_em_attack_pl_hit_tbl[em->routine.b.sub_state], DummyEmFn0)();
+void dummy_em_attack_dispatch(DummyEmWork *em, s32 anim_data, s32 skel_data) {
+    RE2_FPTR_GET(k_dummy_em_attack_pl_hit_tbl[em->routine.b.sub_state], DummyEmState3Fn)(em, anim_data, skel_data);
 }
 
 void dummy_em_attack_noop(void) {
@@ -374,8 +374,8 @@ void dummy_em_corpse_noop(void) {
 
 }
 
-void dummy_em_player_hit_dispatch(DummyEmWork *em) {
-    RE2_FPTR_GET(k_dummy_em_attack_pl_hit_tbl[em->routine.b.sub_state], DummyEmFn0)();
+void dummy_em_player_hit_dispatch(DummyEmWork *em, s32 anim_data, s32 skel_data) {
+    RE2_FPTR_GET(k_dummy_em_attack_pl_hit_tbl[em->routine.b.sub_state], DummyEmState3Fn)(em, anim_data, skel_data);
 }
 
 void dummy_em_player_hit_stagger(DummyEmStaggerWork *em, s32 anim_data, s32 skel_data) {
@@ -441,6 +441,6 @@ void dummy_em_player_hit_knockback(DummyEmKnockbackWork *em, s32 anim_data, s32 
     actor_apply_local_vel_xz(em, ANGLE_180);
 }
 
-void dummy_em_player_dead_dispatch(DummyEmWork *em) {
-    RE2_FPTR_GET(k_dummy_em_pl_dead_tbl[em->routine.b.sub_state], DummyEmFn0)();
+void dummy_em_player_dead_dispatch(DummyEmWork *em, s32 anim_data, s32 skel_data) {
+    RE2_FPTR_GET(k_dummy_em_pl_dead_tbl[em->routine.b.sub_state], DummyEmState3Fn)(em, anim_data, skel_data);
 }

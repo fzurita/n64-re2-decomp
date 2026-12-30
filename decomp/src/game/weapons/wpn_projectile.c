@@ -210,7 +210,7 @@ typedef union {
     } bf;
 } WpnAimPoseFlags;
 
-typedef s32 (*WpnAutoStateFn)();
+typedef void (*WpnAutoStateFn)(Re2Actor *, s32, s32, s32);
 
 extern Arr4s k_wpn_bowgun_bolt_hitbox;
 extern GteMatrix k_gte_identity_mtx;
@@ -798,8 +798,8 @@ s32 wpn_find_nearest_enemy_bone(Re2Actor *enemy, GteMatrix *bolt_mtx, u8 *bone_m
     return best_packed;
 }
 
-void wpn_dispatch_auto_weapon_state(Re2Actor *player) {
-    RE2_FPTR_GET(k_wpn_auto_state_table[player->routine.bytes.routine_2], WpnAutoStateFn)();
+void wpn_dispatch_auto_weapon_state(Re2Actor *player, s32 anim_tbl, s32 anim_data, s32 pad_input) {
+    RE2_FPTR_GET(k_wpn_auto_state_table[player->routine.bytes.routine_2], WpnAutoStateFn)(player, anim_tbl, anim_data, pad_input);
 }
 
 void wpn_action_hold_aim_heavy(Re2Actor *player, s32 anim_tbl, s32 anim_data, u32 pad_input) {

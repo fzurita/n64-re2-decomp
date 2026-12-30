@@ -406,7 +406,6 @@ struct MothWork {
     MothAiExtra extra; /* 0x2b4 */
 };
 
-typedef s32 (*MothFn0)(void);
 typedef s32 (*MothStateFn)(void *, s32, s32);
 typedef void (*MothDeathFn)(void *, s32, s32);
 typedef s32 (*MothWingStateFn)(void *, void *);
@@ -419,15 +418,15 @@ extern u8 k_moth_far_action_tbl[];
 extern u8 k_moth_close_action_tbl[];
 extern RE2_FPTR_CELL(MothStateFn) k_moth_swoop_state_tbl;
 extern s16 k_moth_takeoff_param_tbl[];
-extern RE2_FPTR_CELL(MothFn0) k_moth_grab_state_tbl;
+extern RE2_FPTR_CELL(MothStateFn) k_moth_grab_state_tbl;
 extern u8 k_moth_grab_drain_part_tbl[];
 extern u16 k_moth_crawl_wobble_pitch_tbl[];
-extern RE2_FPTR_CELL(MothFn0) k_moth_wall_perch_state_tbl;
+extern RE2_FPTR_CELL(MothStateFn) k_moth_wall_perch_state_tbl;
 extern u8 k_moth_wall_perch_jitter_tbl[];
-extern RE2_FPTR_CELL(MothFn0) k_moth_wall_ambush_state_tbl;
+extern RE2_FPTR_CELL(MothStateFn) k_moth_wall_ambush_state_tbl;
 typedef void (*k_moth_arc_fly_state_tbl_PcFn)(void *, s32, s32);
 extern RE2_FPTR_CELL(k_moth_arc_fly_state_tbl_PcFn) k_moth_arc_fly_state_tbl[];
-extern RE2_FPTR_CELL(MothFn0) k_moth_damage_weapon_tbl[];
+extern RE2_FPTR_CELL(MothStateFn) k_moth_damage_weapon_tbl[];
 extern u8 k_moth_weapon_fx_id_tbl[];
 extern u8 k_moth_weapon_wing_fx_tbl[];
 extern RE2_FPTR_CELL(MothStateFn) k_moth_knockdown_state_tbl;
@@ -435,8 +434,8 @@ typedef void (*k_moth_flame_dmg_state_tbl_PcFn)(void *, s32, s32);
 extern RE2_FPTR_CELL(k_moth_flame_dmg_state_tbl_PcFn) k_moth_flame_dmg_state_tbl[];
 extern s32 k_moth_scorch_tint_tbl[];
 extern RE2_FPTR_CELL(MothStateFn) k_moth_flamethrower_state_tbl;
-extern RE2_FPTR_CELL(MothFn0) k_moth_death_weapon_tbl[];
-extern RE2_FPTR_CELL(MothFn0) k_moth_death_flame_state_tbl;
+extern RE2_FPTR_CELL(MothStateFn) k_moth_death_weapon_tbl[];
+extern RE2_FPTR_CELL(MothStateFn) k_moth_death_flame_state_tbl;
 extern u8 k_moth_pl_grab_fx_part_tbl[];
 extern RE2_FPTR_CELL(MothWingStateFn) k_moth_wing_state_tbl;
 extern s32 k_gte_identity_mtx;
@@ -827,8 +826,8 @@ void moth_land_recover(MothWork *work) {
     moth_check_wall_flee(work);
 }
 
-void moth_grab_dispatch(MothWork *work) {
-    RE2_FPTR_GET((&k_moth_grab_state_tbl)[work->state.b.step], MothFn0)();
+void moth_grab_dispatch(MothWork *work, s32 anim_bank, s32 anim_data) {
+    RE2_FPTR_GET((&k_moth_grab_state_tbl)[work->state.b.step], MothStateFn)(work, anim_bank, anim_data);
 }
 
 void moth_grab_start(MothWork *work) {
@@ -1135,8 +1134,8 @@ void moth_turn_toward_wall(MothWork *work, s32 anim_bank, s32 anim_data) {
     skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
 }
 
-void moth_wall_perch_dispatch(MothWork *work) {
-    RE2_FPTR_GET((&k_moth_wall_perch_state_tbl)[work->state.b.step], MothFn0)();
+void moth_wall_perch_dispatch(MothWork *work, s32 anim_bank, s32 anim_data) {
+    RE2_FPTR_GET((&k_moth_wall_perch_state_tbl)[work->state.b.step], MothStateFn)(work, anim_bank, anim_data);
 }
 
 s32 moth_wall_perch_cling(MothWork *work, s32 anim_bank, s32 anim_data) {
@@ -1370,8 +1369,8 @@ void moth_crawl_pursue(MothWork *work, s32 anim_bank, s32 anim_data) {
     actor_trigger_anim_sfx(work);
 }
 
-void moth_wall_ambush_dispatch(MothWork *work) {
-    RE2_FPTR_GET((&k_moth_wall_ambush_state_tbl)[work->state.b.step], MothFn0)();
+void moth_wall_ambush_dispatch(MothWork *work, s32 anim_bank, s32 anim_data) {
+    RE2_FPTR_GET((&k_moth_wall_ambush_state_tbl)[work->state.b.step], MothStateFn)(work, anim_bank, anim_data);
 }
 
 s32 moth_wall_ambush_setup(MothWork *work, s32 anim_bank, s32 anim_data) {
@@ -1575,9 +1574,9 @@ void moth_crawl_chase_long(MothWork *work, s32 anim_bank, s32 anim_data) {
     actor_trigger_anim_sfx(work);
 }
 
-void moth_damage_dispatch(MothWork *work) {
+void moth_damage_dispatch(MothWork *work, s32 anim_bank, s32 anim_data) {
     work->rot_x.s = 0;
-    RE2_FPTR_GET(k_moth_damage_weapon_tbl[work->state.b.sub - 1], MothFn0)();
+    RE2_FPTR_GET(k_moth_damage_weapon_tbl[work->state.b.sub - 1], MothStateFn)(work, anim_bank, anim_data);
 }
 
 void moth_damage_light(void *work_ptr, s32 anim_bank, s32 anim_data) {
@@ -1635,7 +1634,7 @@ void moth_damage_knockdown_dispatch(MothWork *work, s32 anim_bank, s32 anim_data
     MothAiExtra *extra;
 
     extra = &work->extra;
-    ((MothFn0)RE2_FPTR_GET((&k_moth_knockdown_state_tbl)[work->state.b.step], MothStateFn))();
+    RE2_FPTR_GET((&k_moth_knockdown_state_tbl)[work->state.b.step], MothStateFn)(work, anim_bank, anim_data);
     if (work->state.b.step != 0) {
         skelanim_step_euler_keyframe(work, RE2_PTR(void, anim_bank), RE2_PTR(void, anim_data), MOTH_ANIM_SPD_1X);
     }
@@ -1926,15 +1925,15 @@ void moth_damage_flamethrower_burn(MothWork *work, s32 anim_bank, s32 anim_data)
     moth_damage_fall_setup(work, anim_bank, anim_data);
 }
 
-void moth_death_dispatch(MothWork *work) {
+void moth_death_dispatch(MothWork *work, s32 anim_bank, s32 anim_data) {
     work->rot_x.s = 0;
-    RE2_FPTR_GET(k_moth_death_weapon_tbl[work->state.b.sub - 1], MothFn0)();
+    RE2_FPTR_GET(k_moth_death_weapon_tbl[work->state.b.sub - 1], MothStateFn)(work, anim_bank, anim_data);
     actor_set_defeated_flag(work);
 }
 
-void moth_death_standard_dispatch(MothWork *work) {
+void moth_death_standard_dispatch(MothWork *work, s32 anim_bank, s32 anim_data) {
 
-    ((MothFn0)RE2_FPTR_GET((&k_moth_death_std_state_tbl)[work->state.b.step], MothDeathFn))();
+    RE2_FPTR_GET((&k_moth_death_std_state_tbl)[work->state.b.step], MothDeathFn)(work, anim_bank, anim_data);
 }
 
 void moth_death_start(void *work_ptr, s32 anim_bank, s32 anim_data) {
@@ -2022,8 +2021,8 @@ void moth_death_explosive(Re2Actor *work, s32 anim_bank, s32 anim_data) {
     RE2_FPTR_GET((&k_moth_death_std_state_tbl)[work->routine.bytes.routine_2], MothDeathFn)(work, anim_bank, anim_data);
 }
 
-void moth_death_flame_dispatch(MothWork *work) {
-    RE2_FPTR_GET((&k_moth_death_flame_state_tbl)[work->state.b.step], MothFn0)();
+void moth_death_flame_dispatch(MothWork *work, s32 anim_bank, s32 anim_data) {
+    RE2_FPTR_GET((&k_moth_death_flame_state_tbl)[work->state.b.step], MothStateFn)(work, anim_bank, anim_data);
 }
 
 void moth_death_flame_char(MothWork *work, s32 anim_bank, s32 anim_data) {

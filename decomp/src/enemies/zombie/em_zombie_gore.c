@@ -159,7 +159,7 @@ struct ZombieGoreActor {
 };
 
 extern ZombieBiteOffsetTbl k_zombie_leg_bite_offsets;
-typedef void (*k_zombie_pl_death_state_tbl_PcFn)(void);
+typedef void (*k_zombie_pl_death_state_tbl_PcFn)(ZombieGoreActor *, s32, s32);
 extern RE2_FPTR_CELL(k_zombie_pl_death_state_tbl_PcFn) k_zombie_pl_death_state_tbl[];
 extern Re2SVec k_zombie_severed_head_vel;
 extern Re2GameState g_game_state;
@@ -310,10 +310,10 @@ void zombie_pl_bite_leg(ZombieGoreActor *actor, s32 anim_hdr, s32 anim_data) {
     }
 }
 
-void zombie_pl_death_dispatch(ZombieGoreActor *actor) {
+void zombie_pl_death_dispatch(ZombieGoreActor *actor, s32 anim_hdr, s32 anim_data) {
     s16 water_level;
 
-    RE2_FPTR_GET(k_zombie_pl_death_state_tbl[actor->state.bytes.routine_1], k_zombie_pl_death_state_tbl_PcFn)();
+    RE2_FPTR_GET(k_zombie_pl_death_state_tbl[actor->state.bytes.routine_1], k_zombie_pl_death_state_tbl_PcFn)(actor, anim_hdr, anim_data);
     water_level = actor->water_level;
     if ((water_level != 0) && ((RE2_PTR_GET(actor->parts, Re2PartsWork)[0].world_y.w - ZOMBIE_WATER_SPLASH_THRESH) < water_level) && ((actor->anim.bytes.routine_1 & BIT_MASK_4) == 1)) {
         zombie_spawn_water_splash((Re2Actor *)actor);

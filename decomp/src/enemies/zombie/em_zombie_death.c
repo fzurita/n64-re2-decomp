@@ -256,7 +256,7 @@ typedef struct {
 extern s32 g_player_actor;
 extern u8 g_game_state[];
 extern ZombieDownAnimTbl k_zombie_down_die_anim_tbl;
-typedef void (*k_zombie_event_state_tbl_PcFn)();
+typedef void (*k_zombie_event_state_tbl_PcFn)(ZombieDeathActor *, s32, s32);
 extern RE2_FPTR_CELL(k_zombie_event_state_tbl_PcFn) k_zombie_event_state_tbl[];
 
 extern s32 actor_same_facing_hemi(ZombieDeathActor *, void *);
@@ -860,8 +860,8 @@ void zombie_down_die(Re2Actor *actor, s32 anim_seq, s32 skel_data) {
     }
 }
 
-void zombie_event_dispatch(ZombieDeathActor *actor) {
-    RE2_FPTR_GET(k_zombie_event_state_tbl[actor->state.parts.death_type], k_zombie_event_state_tbl_PcFn)();
+void zombie_event_dispatch(ZombieDeathActor *actor, s32 anim_seq, s32 skel_data) {
+    RE2_FPTR_GET(k_zombie_event_state_tbl[actor->state.parts.death_type], k_zombie_event_state_tbl_PcFn)(actor, anim_seq, skel_data);
 }
 
 void zombie_event_idle(ZombieDeathActor *actor, s32 anim_seq, s32 skel_data) {

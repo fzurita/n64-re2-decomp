@@ -339,7 +339,7 @@ typedef union {
 
 typedef struct AlligatorActor AlligatorActor;
 typedef void (*AlligatorStateCbFn)(void *);
-typedef void (*AlligatorBossHookFn)(AlligatorActor *);
+typedef void (*AlligatorBossHookFn)(AlligatorActor *, s32, s32);
 
 struct AlligatorActor {
     Re2Word32 be_flag;
@@ -533,7 +533,7 @@ s32 alligator_update_canister_bite(AlligatorActor *work);
 s32 alligator_ease_in_delta(s32 total_frames, s32 frame, s32 delta);
 s32 alligator_ease_out_delta(s32 total_frames, s32 frame, s32 delta);
 void alligator_update_blast_rumble(AlligatorActor *work);
-void alligator_pl_attack_dispatch(AlligatorActor *pl);
+void alligator_pl_attack_dispatch(AlligatorActor *pl, s32 anim_table, s32 anim_data);
 
 typedef s32 (*AlligatorExecFn)(void *, s32, s32);
 typedef s32 (*AlligatorThinkFn)(void *);
@@ -1660,8 +1660,8 @@ s32 alligator_die_dispatch(AlligatorActor *work, s32 anim_table, s32 anim_data) 
 void alligator_unused_stub(void) {
 }
 
-void alligator_pl_attack_dispatch(AlligatorActor *pl) {
-    RE2_FPTR_LOAD(&(&k_alligator_die_state_tbl)[pl->routine.bytes.routine_1], AlligatorVoidFn)();
+void alligator_pl_attack_dispatch(AlligatorActor *pl, s32 anim_table, s32 anim_data) {
+    RE2_FPTR_LOAD(&(&k_alligator_die_state_tbl)[pl->routine.bytes.routine_1], AlligatorDieExecFn)(pl, anim_table, anim_data);
 }
 
 void alligator_pl_swallowed(AlligatorActor *pl, s32 anim_table, s32 anim_data) {

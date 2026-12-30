@@ -774,8 +774,28 @@ static LONG CALLBACK win_crash_veh(EXCEPTION_POINTERS *ep)
         HMODULE mod = NULL;
         GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, (LPCSTR)addr, &mod);
         uintptr_t rva = mod ? ((uintptr_t)addr - (uintptr_t)mod) : (uintptr_t)addr;
-        fprintf(stderr, "\n[re2_crash] win32 exc=0x%08lx addr=%p rva=0x%llx vi=%u\n",
-                (unsigned long)code, addr, (unsigned long long)rva, g_vi_ticks);
+        ULONG_PTR fault = (ep->ExceptionRecord->NumberParameters >= 2)
+                          ? ep->ExceptionRecord->ExceptionInformation[1] : 0;
+        CONTEXT *ctx = ep->ContextRecord;
+        fprintf(stderr,
+                "\n[re2_crash] win32 exc=0x%08lx addr=%p rva=0x%llx fault=0x%llx vi=%u\n"
+                "  rcx=0x%llx rdx=0x%llx r8=0x%llx r9=0x%llx r13=0x%llx rsp=0x%llx\n",
+                (unsigned long)code, addr, (unsigned long long)rva,
+                (unsigned long long)fault, g_vi_ticks,
+                ctx ? (unsigned long long)ctx->Rcx : 0ull,
+                ctx ? (unsigned long long)ctx->Rdx : 0ull,
+                ctx ? (unsigned long long)ctx->R8  : 0ull,
+                ctx ? (unsigned long long)ctx->R9  : 0ull,
+                ctx ? (unsigned long long)ctx->R13 : 0ull,
+                ctx ? (unsigned long long)ctx->Rsp : 0ull);
+        void *bt[16];
+        USHORT nf = RtlCaptureStackBackTrace(0, 16, bt, NULL);
+        for (USHORT i = 0; i < nf; i++) {
+            HMODULE fm = NULL;
+            GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, (LPCSTR)bt[i], &fm);
+            uintptr_t frva = fm ? ((uintptr_t)bt[i] - (uintptr_t)fm) : (uintptr_t)bt[i];
+            fprintf(stderr, "  bt[%u] %p (rva=0x%llx)\n", (unsigned)i, bt[i], (unsigned long long)frva);
+        }
         fflush(stderr);
     }
     return EXCEPTION_CONTINUE_SEARCH;

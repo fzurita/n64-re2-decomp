@@ -158,7 +158,7 @@ typedef struct {
     s8 v[3];
 } Arr3;
 
-typedef s32 (*WpnAutoDispatchFn)();
+typedef void (*WpnAutoDispatchFn)(WpnAutoPlayerWork *, s32, s32, s32);
 
 extern Arr5S16 k_wpn_auto_fire_anim_ids;
 extern Arr5S16 k_wpn_auto_hold_anim_ids;
@@ -345,8 +345,8 @@ void wpn_action_reload_auto(WpnAutoPlayerWork *pl, s32 anim_data, s32 skel_data)
     }
 }
 
-void wpn_dispatch_sparkshot_state(WpnAutoPlayerWork *pl) {
-    RE2_FPTR_GET(k_wpn_sparkshot_state_table[pl->u6.b.routine_2], WpnAutoDispatchFn)();
+void wpn_dispatch_sparkshot_state(WpnAutoPlayerWork *pl, s32 anim_data, s32 skel_data, s32 input_mask) {
+    RE2_FPTR_GET(k_wpn_sparkshot_state_table[pl->u6.b.routine_2], WpnAutoDispatchFn)(pl, anim_data, skel_data, input_mask);
 }
 
 void wpn_action_fire_sparkshot(WpnSparkPlayerWork *p, s32 anim_data, s32 skel_data, s32 input_mask) {
@@ -445,6 +445,6 @@ void wpn_action_fire_sparkshot(WpnSparkPlayerWork *p, s32 anim_data, s32 skel_da
     }
 }
 
-void wpn_dispatch_burst_state(WpnAutoPlayerWork *pl) {
-    RE2_FPTR_GET(k_wpn_burst_state_table[pl->u6.b.routine_2], WpnAutoDispatchFn)();
+void wpn_dispatch_burst_state(WpnAutoPlayerWork *pl, s32 anim_data, s32 skel_data, s32 input_mask) {
+    RE2_FPTR_GET(k_wpn_burst_state_table[pl->u6.b.routine_2], WpnAutoDispatchFn)(pl, anim_data, skel_data, input_mask);
 }

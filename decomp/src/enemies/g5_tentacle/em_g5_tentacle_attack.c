@@ -439,8 +439,10 @@ extern G5SmashParamEntry k_g5_tentacle_smash_param_tbl[];
 typedef void (*k_g5_tentacle_damage_react_tbl_PcFn)(void *, s32, s32);
 extern RE2_FPTR_CELL(k_g5_tentacle_damage_react_tbl_PcFn) k_g5_tentacle_damage_react_tbl[][9];
 typedef void (*G5TentacleStateFn)();
+typedef void (*G5TentacleState3Fn)(void *, s32, s32);
+typedef void (*G5TentacleState4Fn)(void *, s32, s32, s32);
 
-extern RE2_FPTR_CELL(G5TentacleStateFn) k_g5_tentacle_pl_dead_tbl[];
+extern RE2_FPTR_CELL(G5TentacleState3Fn) k_g5_tentacle_pl_dead_tbl[];
 extern s32 g_g5_tentacle_skin_joint_0;
 extern s32 g_g5_tentacle_skin_joint_1;
 extern s32 g_g5_tentacle_skin_joint_2;
@@ -1309,16 +1311,16 @@ void g5_tentacle_death_dispatch(Re2Actor *actor, s32 anim_a, s32 anim_b) {
     s32 row = actor->routine.bytes.routine_1 - 1;
     s32 col = actor->hit_zone;
 
-    RE2_FPTR_GET(k_g5_tentacle_death_hit_tbl[row * 9 + col], G5TentacleStateFn)(actor, anim_a, anim_b, col);
+    RE2_FPTR_GET(k_g5_tentacle_death_hit_tbl[row * 9 + col], G5TentacleState4Fn)(actor, anim_a, anim_b, col);
 }
 
 void g5_tentacle_death_noop(void) {
 
 }
 
-void g5_tentacle_attack_dispatch(Re2Actor *actor) {
+void g5_tentacle_attack_dispatch(Re2Actor *actor, s32 anim_a, s32 anim_b) {
 
-    RE2_FPTR_GET(k_g5_tentacle_death_hit_tbl[actor->routine.bytes.routine_1], G5TentacleStateFn)();
+    RE2_FPTR_GET(k_g5_tentacle_death_hit_tbl[actor->routine.bytes.routine_1], G5TentacleState3Fn)(actor, anim_a, anim_b);
 }
 
 void g5_tentacle_attack_noop(void) {
@@ -1329,9 +1331,9 @@ void g5_tentacle_corpse_noop(void) {
 
 }
 
-void g5_tentacle_player_hit_dispatch(Re2Actor *player) {
+void g5_tentacle_player_hit_dispatch(Re2Actor *player, s32 anim_a, s32 anim_b) {
 
-    RE2_FPTR_GET(k_g5_tentacle_death_hit_tbl[player->routine.bytes.routine_1], G5TentacleStateFn)();
+    RE2_FPTR_GET(k_g5_tentacle_death_hit_tbl[player->routine.bytes.routine_1], G5TentacleState3Fn)(player, anim_a, anim_b);
 }
 
 void g5_tentacle_player_hit_knockback(G5TentacleActor *player) {
@@ -1539,8 +1541,8 @@ void g5_tentacle_player_hit_slam_b(G5TentacleActor *player, s32 anim_a, s32 anim
     }
 }
 
-void g5_tentacle_player_dead_dispatch(Re2Actor *player) {
-    RE2_FPTR_GET(k_g5_tentacle_pl_dead_tbl[player->routine.bytes.routine_1], G5TentacleStateFn)();
+void g5_tentacle_player_dead_dispatch(Re2Actor *player, s32 anim_a, s32 anim_b) {
+    RE2_FPTR_GET(k_g5_tentacle_pl_dead_tbl[player->routine.bytes.routine_1], G5TentacleState3Fn)(player, anim_a, anim_b);
 }
 
 void g5_tentacle_update_chain_mtx(void *actor, void *parts) {

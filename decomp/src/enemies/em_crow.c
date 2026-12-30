@@ -369,11 +369,11 @@ void crow_alert_flock(s32 flag_mask);
 void crow_spawn_blood_fx(Re2Actor *actor);
 void crow_spawn_feathers_fx(Re2Actor *actor, s32 count);
 void crow_set_collision_radius(CrowActor *actor, s16 radius);
-void crow_pl_pecked_dispatch(CrowActor *actor);
+void crow_pl_pecked_dispatch(CrowActor *actor, s32 anim_a, s32 anim_b);
 
 typedef void (*CrowMainStateFn)(void *, s32, s32);
 typedef s32 (*CrowStateExecFn)(s32, s32, s32);
-typedef s32 (*CrowVoidFn)(void);
+typedef void (*CrowState3Fn)(CrowActor *, s32, s32);
 
 extern u8 g_game_state[];
 extern u8 g_player_actor[];
@@ -2087,8 +2087,8 @@ void crow_event_fly_in(CrowActor *actor, s32 anim_a, s32 anim_b) {
     }
 }
 
-void crow_dead_dispatch(CrowActor *actor) {
-    RE2_FPTR_LOAD(&(&k_crow_dead_state_tbl)[actor->routine.s.r1.u], CrowVoidFn)();
+void crow_dead_dispatch(CrowActor *actor, s32 anim_a, s32 anim_b) {
+    RE2_FPTR_LOAD(&(&k_crow_dead_state_tbl)[actor->routine.s.r1.u], CrowState3Fn)(actor, anim_a, anim_b);
 }
 
 void crow_dead_corpse_bleed(CrowActor *actor, s32 anim_a, s32 anim_b) {
@@ -2483,8 +2483,8 @@ void crow_set_collision_radius(CrowActor *actor, s16 radius) {
     actor->col_radius_z = radius;
 }
 
-void crow_pl_pecked_dispatch(CrowActor *actor) {
-    RE2_FPTR_LOAD(&(&k_crow_pl_pecked_state_tbl)[actor->routine.s.r1.u], CrowVoidFn)();
+void crow_pl_pecked_dispatch(CrowActor *actor, s32 anim_a, s32 anim_b) {
+    RE2_FPTR_LOAD(&(&k_crow_pl_pecked_state_tbl)[actor->routine.s.r1.u], CrowState3Fn)(actor, anim_a, anim_b);
 }
 
 void crow_pl_pecked_update(CrowActor *actor, s32 anim_a, s32 anim_b) {

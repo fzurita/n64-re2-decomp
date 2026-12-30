@@ -161,7 +161,7 @@ typedef struct {
     } ai;
 } SpiderActorWork;
 
-typedef s32 (*SpiderFloorStateFn)();
+typedef void (*SpiderFloorStateFn)(SpiderActorWork *, s32, s32);
 
 extern u8 g_game_state[];
 typedef void (*k_spider_main_state_tbl_PcFn)(Re2Actor *, s32, s32);
@@ -324,8 +324,8 @@ void spider_ai_dispatch(SpiderActorWork *actor, void *anim_data_ptr, void *parts
     }
 }
 
-void spider_floor_dispatch(SpiderActorWork *actor) {
-    RE2_FPTR_LOAD(&(&k_spider_floor_state_tbl)[actor->routine.bytes.routine_1], SpiderFloorStateFn)();
+void spider_floor_dispatch(SpiderActorWork *actor, s32 anim_data_ptr, s32 parts_ptr) {
+    RE2_FPTR_LOAD(&(&k_spider_floor_state_tbl)[actor->routine.bytes.routine_1], SpiderFloorStateFn)(actor, anim_data_ptr, parts_ptr);
 }
 
 void spider_idle_anim_step(SpiderActorWork *actor, s32 anim_data_ptr, s32 parts_ptr) {

@@ -167,7 +167,7 @@ struct SpiderlingActor {
     } ai;
 };
 
-typedef s32 (*SpiderlingAiStateFn)(void);
+typedef s32 (*SpiderlingAiStateFn)(void *, s32, s32);
 
 typedef void (*k_spiderling_main_state_tbl_PcFn)(Re2Actor *, s32, s32);
 extern RE2_FPTR_CELL(k_spiderling_main_state_tbl_PcFn) k_spiderling_main_state_tbl[];
@@ -276,8 +276,8 @@ void spiderling_init(SpiderlingActor *work) {
     }
 }
 
-void spiderling_ai_dispatch(SpiderlingActor *work) {
-    RE2_FPTR_GET(k_spiderling_ai_state_tbl[work->state.bytes.routine_1], SpiderlingAiStateFn)();
+void spiderling_ai_dispatch(SpiderlingActor *work, s32 anim_a, s32 anim_b) {
+    RE2_FPTR_GET(k_spiderling_ai_state_tbl[work->state.bytes.routine_1], SpiderlingAiStateFn)(work, anim_a, anim_b);
 }
 
 void spiderling_state_idle(s32 work, s32 anim_a, s32 anim_b) {

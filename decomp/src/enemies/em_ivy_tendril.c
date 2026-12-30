@@ -272,10 +272,10 @@ typedef struct {
 typedef void (*k_ivy_tendril_main_state_tbl_PcFn)(IvyTendrilActor *, s32, s32);
 extern RE2_FPTR_CELL(k_ivy_tendril_main_state_tbl_PcFn) k_ivy_tendril_main_state_tbl[];
 extern s32 g_ivy_tendril_shaft_resist_cnt;
-typedef s32 (*IvyTendrilStateFn)();
+typedef s32 (*IvyTendrilStateFn)(void *, s32, s32);
 
 extern RE2_FPTR_CELL(IvyTendrilStateFn) k_ivy_tendril_move_state_tbl[];
-typedef void (*k_ivy_tendril_lash_state_tbl_PcFn)(void *);
+typedef void (*k_ivy_tendril_lash_state_tbl_PcFn)(void *, s32, s32);
 extern RE2_FPTR_CELL(k_ivy_tendril_lash_state_tbl_PcFn) k_ivy_tendril_lash_state_tbl[];
 extern RE2_FPTR_CELL(IvyTendrilStateFn) k_ivy_tendril_parent_die_tbl[];
 typedef void (*k_ivy_tendril_corpse_ambush_tbl_PcFn)(void *, s32, s32);
@@ -312,7 +312,7 @@ extern void *skin_alloc_joint_blend_bufs(void *, void *, void *, void *);
 extern void skin_blend_joint_vertices(void *, void *, void *);
 extern void skin_submit_root_part_dl(void *);
 void ivy_tendril_master_noop(void);
-void ivy_tendril_move_dispatch(IvyTendrilActor *actor);
+void ivy_tendril_move_dispatch(IvyTendrilActor *actor, s32 anim_data, s32 anim_work);
 void ivy_tendril_return_to_idle(IvyTendrilActor *actor);
 void ivy_tendril_shaft_idle(IvyTendrilActor *actor, s32 anim_data, s32 anim_work);
 void ivy_tendril_shaft_attack(IvyTendrilActor *actor, s32 anim_data, s32 anim_work);
@@ -419,24 +419,24 @@ void ivy_tendril_init(IvyTendrilActor *work) {
     }
 }
 
-void ivy_tendril_move(IvyTendrilActor *actor) {
+void ivy_tendril_move(IvyTendrilActor *actor, s32 anim_data, s32 anim_work) {
     if (actor->type_info.bytes.lo == 0) {
         ivy_tendril_master_noop();
         return;
     }
-    ivy_tendril_move_dispatch(actor);
+    ivy_tendril_move_dispatch(actor, anim_data, anim_work);
 }
 
 void ivy_tendril_master_noop(void) {
 
 }
 
-void ivy_tendril_move_dispatch(IvyTendrilActor *actor) {
+void ivy_tendril_move_dispatch(IvyTendrilActor *actor, s32 anim_data, s32 anim_work) {
     s32 cmd_state;
     u8 cmd_id;
     IvyParentCtrl *parent_ctrl;
 
-    RE2_FPTR_GET(k_ivy_tendril_move_state_tbl[actor->state.bytes.routine_1], IvyTendrilStateFn)();
+    RE2_FPTR_GET(k_ivy_tendril_move_state_tbl[actor->state.bytes.routine_1], IvyTendrilStateFn)(actor, anim_data, anim_work);
     if ((actor->ext.sub.is_shaft_tendril.u == 0) && (parent_ctrl = &RE2_PTR_GET(actor->parent_actor, IvyTendrilActor)->ext.ctrl, cmd_id = parent_ctrl->command_id, (cmd_id != 0)) && (cmd_state = ((cmd_id & BIT_MASK_7) - 1) & BYTE_MASK, (actor->state.bytes.routine_1 != cmd_state))) {
         if (cmd_id & IVY_CMD_TARGET_SINGLE_BIT) {
             if (parent_ctrl->command_mask != actor->ext.sub.tendril_idx) {
@@ -463,10 +463,10 @@ void ivy_tendril_idle_sway(IvyTendrilActor *actor, s32 anim_data, s32 anim_work)
     ivy_tendril_attach_to_parent(actor, 0);
 }
 
-void ivy_tendril_lash_attack(IvyTendrilActor *actor) {
+void ivy_tendril_lash_attack(IvyTendrilActor *actor, s32 anim_data, s32 anim_work) {
 
     Re2Actor *p;
-    RE2_FPTR_GET(k_ivy_tendril_lash_state_tbl[actor->state.bytes.routine_2], k_ivy_tendril_lash_state_tbl_PcFn)(actor);
+    RE2_FPTR_GET(k_ivy_tendril_lash_state_tbl[actor->state.bytes.routine_2], k_ivy_tendril_lash_state_tbl_PcFn)(actor, anim_data, anim_work);
     if (RE2_PTR_GET(actor->parent_actor, IvyTendrilActor)->ext.ctrl.target_partner != 0) {
         p = RE2_PTR_GET(((Re2GameState *)g_game_state)->target_actor_ptrs[1], Re2Actor);
     } else {
@@ -719,8 +719,8 @@ void ivy_tendril_shaft_attack(IvyTendrilActor *actor, s32 anim_data, s32 anim_wo
     }
 }
 
-void ivy_tendril_parent_die(IvyTendrilActor *actor) {
-    RE2_FPTR_GET(k_ivy_tendril_parent_die_tbl[actor->state.bytes.routine_1], IvyTendrilStateFn)();
+void ivy_tendril_parent_die(IvyTendrilActor *actor, s32 anim_data, s32 anim_work) {
+    RE2_FPTR_GET(k_ivy_tendril_parent_die_tbl[actor->state.bytes.routine_1], IvyTendrilStateFn)(actor, anim_data, anim_work);
 }
 
 void ivy_tendril_collapse(IvyTendrilActor *work, s32 anim_data, s32 anim_work) {
@@ -1014,9 +1014,9 @@ void ivy_tendril_dissolve(IvyTendrilActor *actor) {
     }
 }
 
-void ivy_tendril_shaft_damage(IvyTendrilActor *actor) {
+void ivy_tendril_shaft_damage(IvyTendrilActor *actor, s32 anim_data, s32 anim_work) {
     if (actor->ext.sub.is_shaft_tendril.u != 0) {
-        RE2_FPTR_GET(k_ivy_tendril_shaft_dmg_tbl[actor->state.bytes.routine_1 - 1], IvyTendrilStateFn)();
+        RE2_FPTR_GET(k_ivy_tendril_shaft_dmg_tbl[actor->state.bytes.routine_1 - 1], IvyTendrilStateFn)(actor, anim_data, anim_work);
     }
 }
 

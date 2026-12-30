@@ -173,7 +173,7 @@ typedef struct {
     u16 h4;
 } Ovl36Tbl;
 
-typedef s32 (*LarvaSpawnerStateFn)();
+typedef s32 (*LarvaSpawnerStateFn)(void *);
 
 typedef void (*k_larva_main_state_tbl_PcFn)();
 extern RE2_FPTR_CELL(k_larva_main_state_tbl_PcFn) k_larva_main_state_tbl[];
@@ -502,7 +502,7 @@ void larva_drop_from_ceiling(LarvaActor *actor, s32 anim_tbl, s32 anim_data) {
 }
 
 void larva_spawner_ceiling(LarvaActor *actor) {
-    RE2_FPTR_GET(k_larva_spawner_ceil_tbl[actor->routine.bytes.routine_2], LarvaSpawnerStateFn)();
+    RE2_FPTR_GET(k_larva_spawner_ceil_tbl[actor->routine.bytes.routine_2], LarvaSpawnerStateFn)(actor);
     larva_count_active(actor);
 }
 
@@ -610,7 +610,7 @@ void larva_circle_patrol(LarvaActor *actor, s32 anim_tbl, s32 anim_data) {
 }
 
 void larva_spawner_trigger(LarvaActor *actor) {
-    RE2_FPTR_GET(k_larva_spawner_trig_tbl[actor->routine.bytes.routine_2], LarvaSpawnerStateFn)();
+    RE2_FPTR_GET(k_larva_spawner_trig_tbl[actor->routine.bytes.routine_2], LarvaSpawnerStateFn)(actor);
     larva_count_active(actor);
 }
 

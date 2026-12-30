@@ -273,7 +273,7 @@ extern Re2GameState g_game_state;
 extern Re2SVec k_licker_ceiling_drop_vec;
 typedef s32 (*LickerDamageStateFn)(LickerDamageActor *, s32, s32);
 typedef s32 (*LickerStateFn)(void *, s32, s32);
-typedef s32 (*LickerPlAttackStateFn)(void);
+typedef s32 (*LickerPlAttackStateFn)(void *, s32, s32);
 extern RE2_FPTR_CELL(LickerDamageStateFn) k_licker_damage_state_tbl[];
 extern s32 g_licker_active_tongue_id;
 extern RE2_FPTR_CELL(LickerStateFn) k_licker_ai_state_tbl[];
@@ -1260,8 +1260,8 @@ void licker_noop_b(void) {
 
 }
 
-void licker_pl_attack_dispatch(LickerDamageActor *actor) {
-    RE2_FPTR_GET(k_licker_pl_attack_state_tbl[actor->routine.bytes.routine_1], LickerPlAttackStateFn)();
+void licker_pl_attack_dispatch(LickerDamageActor *actor, s32 anim_bank, s32 anim_data) {
+    RE2_FPTR_GET(k_licker_pl_attack_state_tbl[actor->routine.bytes.routine_1], LickerPlAttackStateFn)(actor, anim_bank, anim_data);
 }
 
 void licker_die_from_ceiling(LickerDamageActor *actor, s32 anim_bank, s32 anim_data) {

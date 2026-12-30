@@ -341,7 +341,7 @@ extern RE2_FPTR_CELL(k_zombie_main_state_tbl_PcFn) k_zombie_main_state_tbl[];
 extern ZombieGaitTable k_zombie_init_gait_tbl;
 extern u16 k_zombie_hp_normal_tbl[];
 extern u16 k_zombie_hp_easy_tbl[];
-typedef void (*k_zombie_ai_mode_tbl_PcFn)(void);
+typedef void (*k_zombie_ai_mode_tbl_PcFn)(ZombieMainActor *, s32, s32);
 extern RE2_FPTR_CELL(k_zombie_ai_mode_tbl_PcFn) k_zombie_ai_mode_tbl[];
 typedef void (*k_zombie_stand_think_tbl_PcFn)(void *);
 extern RE2_FPTR_CELL(k_zombie_stand_think_tbl_PcFn) k_zombie_stand_think_tbl[];
@@ -370,8 +370,8 @@ extern void shadow_alloc_slot(void **, s32, s32, s32, void *);
 extern void shadow_post_render_noop(void *, s32, s32, s32);
 extern void t64rq_bind_secondary_tex_variant(ZombieMainActor *, Re2PartsWork *, s32);
 extern void zombie_apply_burn_fx(ZombieMainActor *);
-extern void zombie_pl_bite_dispatch(void *);
-extern void zombie_pl_death_dispatch(void *);
+extern void zombie_pl_bite_dispatch(void *, s32, s32);
+extern void zombie_pl_death_dispatch(void *, s32, s32);
 extern void actor_pin_foot_ik_anchor(void *, s32, s32);
 extern u32 blk_path_pick_random_zone(void);
 extern s32 actor_calc_turn_step_yaw(void *, s16, s32);
@@ -676,9 +676,9 @@ void zombie_init(ZombieMainActor *actor, s32 anim_hdr, s32 anim_data) {
     RE2_PTR_SET(((Re2GameState *)g_game_state)->em_pl_death_tbl[actor->actor_id - EM_ID_ZOMBIE_COP], void, (void *)zombie_pl_death_dispatch);
 }
 
-void zombie_ai_dispatch(ZombieMainActor *actor) {
+void zombie_ai_dispatch(ZombieMainActor *actor, s32 anim_hdr, s32 anim_data) {
     u32 idx = actor->attr_flags & BIT_MASK_6;
-    RE2_FPTR_GET(k_zombie_ai_mode_tbl[idx], k_zombie_ai_mode_tbl_PcFn)();
+    RE2_FPTR_GET(k_zombie_ai_mode_tbl[idx], k_zombie_ai_mode_tbl_PcFn)(actor, anim_hdr, anim_data);
 }
 
 void zombie_stand_dispatch(ZombieMainActor *actor, s32 anim_hdr, s32 anim_data) {

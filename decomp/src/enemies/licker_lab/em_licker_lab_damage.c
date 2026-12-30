@@ -223,7 +223,7 @@ typedef struct {
 extern Re2GameState g_game_state;
 extern Re2SVec k_licker_lab_ceiling_drop_vec;
 typedef void (*LickerLabStateFn)(void *, s32, s32);
-typedef s32 (*LickerLabAttackFn)(void);
+typedef s32 (*LickerLabAttackFn)(void *, s32, s32);
 
 extern RE2_FPTR_CELL(LickerLabStateFn) k_licker_lab_damage_state_tbl[];
 extern s32 g_licker_lab_active_tongue_id;
@@ -1065,8 +1065,8 @@ void licker_lab_die_from_ceiling(void *actor, s32 anim_hdr, s32 anim_data) {
     }
 }
 
-void licker_lab_pl_attack_dispatch(LickerLabDamageActor *actor) {
-    RE2_FPTR_GET(k_licker_lab_pl_attack_tbl[actor->routine.bytes.routine_1], LickerLabAttackFn)();
+void licker_lab_pl_attack_dispatch(LickerLabDamageActor *actor, s32 anim_hdr, s32 anim_data) {
+    RE2_FPTR_GET(k_licker_lab_pl_attack_tbl[actor->routine.bytes.routine_1], LickerLabAttackFn)(actor, anim_hdr, anim_data);
 }
 
 void licker_lab_spawn_esp_world(Re2Actor *actor, s32 esp_id, s32 flags, s32 scale, s32 yaw, s32 part_idx, s32 local_ofs) {

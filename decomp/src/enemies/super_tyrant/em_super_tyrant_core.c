@@ -316,7 +316,7 @@ extern void col_check_actor_bg(SuperTyrantActor *, s32);
 extern s32 blk_path_update_enemy_route(SuperTyrantActor *, void *, s32, s32);
 extern s32 statmenu_has_weapon_ammo(s32);
 extern void shadow_alloc_slot(void *, s32, s32, s32, void *);
-extern void super_tyrant_player_grab_update(void *);
+extern void super_tyrant_player_grab_update(void *, s32, s32);
 extern void em_util_reset_anim_on_state(void *, s32);
 extern s32 em_util_move_toward_xz(void *, SuperTyrantSwipeTargetPos *, s32);
 extern void pad_rumble_add_small(s32, s32);

@@ -105,7 +105,7 @@ typedef struct {
 } Zone;
 typedef struct LickerActor LickerActor;
 typedef void (*LickerExtraCbFn)(LickerActor *);
-typedef s32 (*LickerAiStateFn)();
+typedef s32 (*LickerAiStateFn)(void *, s32, s32);
 typedef void (*LickerMainStateFn)(LickerActor *, s32, s32);
 
 struct LickerActor {
@@ -223,7 +223,7 @@ extern s32 bitflag_test(void *, s32);
 extern void licker_update_shadow_and_blood(void *);
 extern void licker_set_floor_hitboxes(void *);
 extern void licker_set_wall_hitboxes(void *);
-extern void licker_pl_attack_dispatch(void *);
+extern void licker_pl_attack_dispatch(void *, s32, s32);
 extern s32 em_util_step_anim_secondary(void *, s32, s32, s32);
 extern s32 em_util_step_anim_move_surface(void *, s32, s32, s32);
 extern void em_util_turn_surface_to_pos(void *, Vec32 *, s32);
@@ -507,8 +507,8 @@ void licker_init(LickerActor *actor, s32 anim_hdr, void *anim_data) {
     RE2_PTR_SET(actor->post_update_cb, void, (void *)&licker_update_shadow_and_blood);
 }
 
-void licker_ai_dispatch(LickerActor *actor) {
-    RE2_FPTR_GET(k_licker_ai_state_tbl[actor->state.bytes.routine_1], LickerAiStateFn)();
+void licker_ai_dispatch(LickerActor *actor, s32 anim_hdr, s32 anim_data) {
+    RE2_FPTR_GET(k_licker_ai_state_tbl[actor->state.bytes.routine_1], LickerAiStateFn)(actor, anim_hdr, anim_data);
 }
 
 void licker_state_climb_wall(LickerActor *actor) {

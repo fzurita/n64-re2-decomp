@@ -168,7 +168,7 @@ typedef struct {
     s32 t[3];
 } MATRIX;
 typedef struct G5InitWork G5InitWork;
-typedef void (*G5PlayerCbFn)(void *);
+typedef void (*G5PlayerCbFn)(void *, s32, s32);
 typedef struct {
     u8 pad00[0x18284];
     s32 morph_pool_ptr;
@@ -437,7 +437,7 @@ struct G5LashWork {
     u8 pad2BE[6];
     u8 active_tentacle_mask;
 };
-typedef s32 (*G5TentacleAiModeFn)();
+typedef void (*G5TentacleAiModeFn)(G5InitWork *, s32, s32);
 typedef void (*G5TentacleModeBThinkFn)(void *);
 typedef void (*G5TentacleModeBExecFn)(void *, s32, s32);
 
@@ -469,8 +469,8 @@ extern s32 skelanim_step_euler_keyframe(void *, void *, void *, u32);
 extern u32 actor_rand_u8(void);
 extern s32 actor_atan2_xz(s32, s32, s32, s32);
 extern void g5_tentacle_turn_pitch(void *, s32, s32, s32);
-extern void g5_tentacle_player_hit_dispatch(void *);
-extern void g5_tentacle_player_dead_dispatch(void *);
+extern void g5_tentacle_player_hit_dispatch(void *, s32, s32);
+extern void g5_tentacle_player_dead_dispatch(void *, s32, s32);
 extern s32 g5_tentacle_init_morph(G5InitWork *, s32);
 extern G5InitWork *g5_tentacle_spawn_tip_hitbox(s32, G5InitWork *);
 extern s32 gte_ratan(s32);
@@ -696,8 +696,8 @@ void g5_tentacle_init(G5InitWork *tentacle, s32 anim_tbl, s32 anim_data) {
     }
 }
 
-void g5_tentacle_ai_dispatch(G5InitWork *tentacle) {
-    RE2_FPTR_LOAD(&(&k_g5_tentacle_ai_mode_tbl)[tentacle->form_flags & BIT_MASK_6], G5TentacleAiModeFn)();
+void g5_tentacle_ai_dispatch(G5InitWork *tentacle, s32 anim_tbl, s32 anim_data) {
+    RE2_FPTR_LOAD(&(&k_g5_tentacle_ai_mode_tbl)[tentacle->form_flags & BIT_MASK_6], G5TentacleAiModeFn)(tentacle, anim_tbl, anim_data);
 }
 
 void g5_tentacle_mode_a_dispatch(G5InitWork *tentacle, s32 anim_tbl, s32 anim_data) {

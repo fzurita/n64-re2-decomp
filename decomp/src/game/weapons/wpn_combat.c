@@ -202,7 +202,7 @@ typedef struct {
     u16 vz;
 } WpnSplashPos16;
 
-typedef s32 (*WpnKnifeStateFn)();
+typedef void (*WpnKnifeStateFn)(Re2Actor *, s32, s32, s32);
 
 extern s32 k_tag_weapon;
 extern s32 k_tag_wep_tm3;
@@ -1391,6 +1391,6 @@ void wpn_input_aim_noop(void) {
 
 }
 
-void wpn_dispatch_knife_state(Re2Actor *actor) {
-    RE2_FPTR_LOAD(&(&k_wpn_knife_state_table)[actor->routine.bytes.routine_2], WpnKnifeStateFn)();
+void wpn_dispatch_knife_state(Re2Actor *actor, s32 skel_data, s32 anim_data, s32 key_held) {
+    RE2_FPTR_LOAD(&(&k_wpn_knife_state_table)[actor->routine.bytes.routine_2], WpnKnifeStateFn)(actor, skel_data, anim_data, key_held);
 }

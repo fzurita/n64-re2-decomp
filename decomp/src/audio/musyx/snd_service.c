@@ -6,8 +6,8 @@ extern s16 sndSintab[1024];
 extern s32 last_rnd;
 typedef void (*SalAllocCb)(void *, s32);
 extern RE2_FPTR_CELL(SalAllocCb) global_alloc_fptr_w;
-typedef void (*SalVoidCb)(void);
-extern RE2_FPTR_CELL(SalVoidCb) msx_hw_hooks_freeFn;
+typedef void (*SalFreeCb)(void *);
+extern RE2_FPTR_CELL(SalFreeCb) msx_hw_hooks_freeFn;
 
 extern u32 synthGetTicksPerSec(SYNTH_VOICE *);
 s32 sndRand(void);
@@ -45,8 +45,8 @@ void salMalloc(void *p) {
     RE2_FPTR_GET(global_alloc_fptr_w, SalAllocCb)(p, 0);
 }
 
-void salFree(void) {
-    RE2_FPTR_GET(msx_hw_hooks_freeFn, SalVoidCb)();
+void salFree(void *p) {
+    RE2_FPTR_GET(msx_hw_hooks_freeFn, SalFreeCb)(p);
 }
 
 #pragma pack(push, 4)

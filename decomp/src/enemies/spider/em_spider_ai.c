@@ -478,7 +478,6 @@ struct SpiderActor {
     } ai; /* 0x2b4 */
 };
 
-typedef s32 (*SpiderFn0)(void);
 typedef s32 (*SpiderStateFn)(void *, s32, s32);
 
 extern u8 g_game_state[];
@@ -488,11 +487,11 @@ extern RE2_PTR_CELL(void) g_sca_hit_list[];
 extern SpiderColBox32 k_spider_surface_hitbox_tbl[];
 extern SpiderFloorWalkParam k_spider_floor_walk_params[];
 extern SpiderTurnStepTbl k_spider_turn_step_tbl;
-extern RE2_FPTR_CELL(SpiderFn0) k_spider_ceiling_state_tbl;
+extern RE2_FPTR_CELL(SpiderStateFn) k_spider_ceiling_state_tbl;
 extern u16 k_spider_ceil_avoid_speed;
-extern RE2_FPTR_CELL(SpiderFn0) k_spider_wall_state_tbl;
+extern RE2_FPTR_CELL(SpiderStateFn) k_spider_wall_state_tbl;
 extern s16 k_spider_wall_descent_angles[];
-extern RE2_FPTR_CELL(SpiderFn0) k_spider_wall_ambush_tbl;
+extern RE2_FPTR_CELL(SpiderStateFn) k_spider_wall_ambush_tbl;
 extern RE2_FPTR_CELL(SpiderStateFn) k_spider_damage_weapon_tbl[];
 extern RE2_FPTR_CELL(SpiderStateFn) k_spider_damage_light_tbl;
 extern u8 k_spider_flinch_recover_tbl[];
@@ -506,9 +505,9 @@ extern RE2_FPTR_CELL(SpiderStateFn) k_spider_die_std_surface_tbl;
 extern RE2_FPTR_CELL(SpiderStateFn) k_spider_die_ceiling_tbl;
 extern s32 k_gte_identity_mtx;
 extern Re2SVec k_spider_water_splash_offsets[];
-extern RE2_FPTR_CELL(SpiderFn0) k_spider_die_wall_tbl;
+extern RE2_FPTR_CELL(SpiderStateFn) k_spider_die_wall_tbl;
 extern RE2_FPTR_CELL(SpiderStateFn) k_spider_die_abdomen_tbl;
-extern RE2_FPTR_CELL(SpiderFn0) k_spider_die_wall_abdomen_tbl;
+extern RE2_FPTR_CELL(SpiderStateFn) k_spider_die_wall_abdomen_tbl;
 extern u8 k_spider_water_bob_offsets[];
 extern SpiderFxDesc k_spider_fx_desc_tbl[];
 extern u8 k_spider_footstep_se_tbl[];
@@ -875,8 +874,8 @@ void spider_sidestep_evade(SpiderActor *actor, s32 anim_data, s32 anim_work) {
     }
 }
 
-void spider_ceiling_dispatch(SpiderActor *actor) {
-    RE2_FPTR_GET((&k_spider_ceiling_state_tbl)[actor->routine.bytes.routine_1], SpiderFn0)();
+void spider_ceiling_dispatch(SpiderActor *actor, s32 anim_data, s32 anim_work) {
+    RE2_FPTR_GET((&k_spider_ceiling_state_tbl)[actor->routine.bytes.routine_1], SpiderStateFn)(actor, anim_data, anim_work);
 }
 
 void spider_ceiling_idle(SpiderActor *actor, s32 anim_data, s32 anim_work) {
@@ -1129,8 +1128,8 @@ void spider_ceiling_avoid_peer(SpiderActor *actor, s32 anim_data, s32 anim_work)
     }
 }
 
-void spider_wall_dispatch(SpiderActor *actor) {
-    RE2_FPTR_GET((&k_spider_wall_state_tbl)[actor->routine.bytes.routine_1], SpiderFn0)();
+void spider_wall_dispatch(SpiderActor *actor, s32 anim_data, s32 anim_work) {
+    RE2_FPTR_GET((&k_spider_wall_state_tbl)[actor->routine.bytes.routine_1], SpiderStateFn)(actor, anim_data, anim_work);
 }
 
 void spider_wall_init_pose(void *actor, s32 anim_data, s32 anim_work) {
@@ -1522,8 +1521,8 @@ s32 spider_calc_wall_spit_angle(void *actor) {
     return ((((SpiderActor *)actor)->ai.sub.wall_dir_idx << SPIDER_WALL_DIR_SHIFT) + (wall_yaw - (wall_yaw >> 2))) & ANGLE_MASK;
 }
 
-void spider_wall_ambush_dispatch(SpiderActor *actor) {
-    RE2_FPTR_GET((&k_spider_wall_ambush_tbl)[actor->routine.bytes.routine_1], SpiderFn0)();
+void spider_wall_ambush_dispatch(SpiderActor *actor, s32 anim_data, s32 anim_work) {
+    RE2_FPTR_GET((&k_spider_wall_ambush_tbl)[actor->routine.bytes.routine_1], SpiderStateFn)(actor, anim_data, anim_work);
 }
 
 void spider_wall_ambush_init(SpiderActor *actor, s32 anim_data, s32 anim_work) {
@@ -2088,8 +2087,8 @@ void spider_die_land_finish(SpiderActor *actor, s32 anim_data, s32 anim_work) {
     }
 }
 
-void spider_die_wall_dispatch(SpiderActor *actor) {
-    RE2_FPTR_GET((&k_spider_die_wall_tbl)[actor->routine.bytes.routine_2], SpiderFn0)();
+void spider_die_wall_dispatch(SpiderActor *actor, s32 anim_data, s32 anim_work) {
+    RE2_FPTR_GET((&k_spider_die_wall_tbl)[actor->routine.bytes.routine_2], SpiderStateFn)(actor, anim_data, anim_work);
 }
 
 void spider_die_wall_init(SpiderActor *actor, s32 anim_data, s32 anim_work) {
@@ -2213,8 +2212,8 @@ void spider_die_ceiling_abdomen_burst(SpiderActor *actor, s32 anim_data, s32 ani
     spider_die_ceiling_dispatch(actor, anim_data, anim_work);
 }
 
-void spider_die_wall_abdomen_dispatch(SpiderActor *actor) {
-    RE2_FPTR_GET((&k_spider_die_wall_abdomen_tbl)[actor->routine.bytes.routine_2], SpiderFn0)();
+void spider_die_wall_abdomen_dispatch(SpiderActor *actor, s32 anim_data, s32 anim_work) {
+    RE2_FPTR_GET((&k_spider_die_wall_abdomen_tbl)[actor->routine.bytes.routine_2], SpiderStateFn)(actor, anim_data, anim_work);
 }
 
 void spider_die_wall_abdomen_init(SpiderActor *actor, s32 anim_data, s32 anim_work) {

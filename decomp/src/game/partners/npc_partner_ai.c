@@ -322,7 +322,7 @@ extern s32 g_player_actor;
 extern s32 g_scenario_flags;
 extern Pair2 k_npcai_fade_part_pairs[];
 extern s32 g_npcai_fade_prim_alpha;
-typedef s32 (*NpcStateFn)();
+typedef void (*NpcStateFn)(Re2Actor *, s32, s32);
 extern RE2_FPTR_CELL(NpcStateFn) k_npcai_damage_state_table[];
 extern RE2_FPTR_CELL(NpcStateFn) k_npcai_death_state_table[];
 extern RE2_FPTR_CELL(NpcStateFn) k_npcai_dead_loop_state_table[];
@@ -973,16 +973,16 @@ void npcai_init_static_noop(void) {
 
 }
 
-void npcai_dispatch_damage_state(Re2Actor *actor) {
-    RE2_FPTR_GET(k_npcai_damage_state_table[actor->routine.bytes.routine_1], NpcStateFn)();
+void npcai_dispatch_damage_state(Re2Actor *actor, s32 anim_chunk, s32 anim_delta) {
+    RE2_FPTR_GET(k_npcai_damage_state_table[actor->routine.bytes.routine_1], NpcStateFn)(actor, anim_chunk, anim_delta);
 }
 
-void npcai_dispatch_death_state(Re2Actor *actor) {
-    RE2_FPTR_GET(k_npcai_death_state_table[actor->routine.bytes.routine_1], NpcStateFn)();
+void npcai_dispatch_death_state(Re2Actor *actor, s32 anim_chunk, s32 anim_delta) {
+    RE2_FPTR_GET(k_npcai_death_state_table[actor->routine.bytes.routine_1], NpcStateFn)(actor, anim_chunk, anim_delta);
 }
 
-void npcai_dispatch_dead_loop_state(Re2Actor *actor) {
-    RE2_FPTR_GET(k_npcai_dead_loop_state_table[actor->routine.bytes.routine_1], NpcStateFn)();
+void npcai_dispatch_dead_loop_state(Re2Actor *actor, s32 anim_chunk, s32 anim_delta) {
+    RE2_FPTR_GET(k_npcai_dead_loop_state_table[actor->routine.bytes.routine_1], NpcStateFn)(actor, anim_chunk, anim_delta);
 }
 
 void npcai_unused_stub_a(void) {

@@ -1494,6 +1494,12 @@ int pc_interactive_init(void) {
             g_fullscreen.store(true);
             g_fs_pending.store(1);
         }
+        const char *sp = std::getenv("RE2_SPEED");
+        if (sp && sp[0]) {
+            int sm = std::atoi(sp);
+            if (sm == 0 || sm == 1 || sm == 2 || sm == 4)
+                g_speed_mult.store(sm);
+        }
     }
     g_audio_on.store(audio_wanted);
     g_armed.store(true);

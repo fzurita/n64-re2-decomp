@@ -465,7 +465,7 @@ typedef union {
 
 typedef struct TyrantActor TyrantActor;
 typedef void (*TyrantFxCb)(void *);
-typedef void (*TyrantPlGrabCb)(void);
+typedef void (*TyrantPlGrabCb)(void *, s32, s32);
 typedef void (*TyrantRenderCb)(TyrantActor *);
 
 typedef struct {
@@ -626,7 +626,7 @@ extern RE2_FPTR_CELL(k_tyrant_move_think_tbl_PcFn) k_tyrant_move_think_tbl[];
 extern s32 k_gte_identity_mtx;
 extern s32 g_tyrant_flinch_bag_rem;
 extern s32 g_tyrant_flinch_bag_bits;
-typedef s32 (*TyrantStateFn)();
+typedef s32 (*TyrantStateFn)(void *, s32, s32);
 
 extern RE2_FPTR_CELL(TyrantStateFn) k_tyrant_damage_react_tbl[];
 extern RE2_FPTR_CELL(TyrantStateFn) k_tyrant_death_grab_tbl[];
@@ -650,7 +650,7 @@ void tyrant_spawn_hit_blood(TyrantActor *actor, s32 count, s32 esp_type, s32 esp
 void tyrant_tick_bleed_fx(TyrantActor *actor);
 void tyrant_spawn_flame_fx(TyrantActor *actor);
 void tyrant_tick_spark_fx(TyrantActor *actor);
-void tyrant_player_grab_update(TyrantActor *player);
+void tyrant_player_grab_update(TyrantActor *player, s32 anim_data, s32 bone_data);
 
 extern RE2_FPTR_CELL(TyrantStateFn) k_tyrant_move_exec_tbl[];
 extern u8 g_game_state[];
@@ -2453,11 +2453,11 @@ void tyrant_damage_kneel_down(TyrantActor *actor) {
     }
 }
 
-void tyrant_damage_ignore(TyrantActor *actor) {
+void tyrant_damage_ignore(TyrantActor *actor, s32 anim_data, s32 bone_data) {
 
     actor->routine.word = actor->saved_routine;
     if (actor->routine.bytes.routine_0 == 1) {
-        RE2_FPTR_GET(k_tyrant_move_exec_tbl[actor->routine.bytes.routine_1], TyrantStateFn)();
+        RE2_FPTR_GET(k_tyrant_move_exec_tbl[actor->routine.bytes.routine_1], TyrantStateFn)(actor, anim_data, bone_data);
         return;
     }
     actor->routine.word = RE2_RTN_MOVE_1;
@@ -2475,8 +2475,8 @@ s32 tyrant_die(TyrantActor *actor, s32 anim_data, s32 bone_data) {
     return RE2_FPTR_GET(k_tyrant_death_grab_tbl[actor->hit_zone], TyrantStateFn)(actor, anim_data, bone_data);
 }
 
-void tyrant_player_grab_update(TyrantActor *player) {
-    RE2_FPTR_GET(k_tyrant_death_grab_tbl[player->routine.bytes.routine_1], TyrantStateFn)();
+void tyrant_player_grab_update(TyrantActor *player, s32 anim_data, s32 bone_data) {
+    RE2_FPTR_GET(k_tyrant_death_grab_tbl[player->routine.bytes.routine_1], TyrantStateFn)(player, anim_data, bone_data);
 }
 
 void tyrant_player_knockback_front(TyrantActor *player) {

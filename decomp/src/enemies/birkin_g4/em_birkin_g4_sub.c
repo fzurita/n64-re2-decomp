@@ -451,14 +451,15 @@ typedef struct BirkinG4SubActor {
     u8 jaw_bone_a;
     u8 jaw_bone_b;
 } BirkinG4SubActor;
-typedef void (*BirkinG4StateFn)();
+typedef void (*BirkinG4StateFn)(void *, s32, s32);
+typedef void (*BirkinG4JawStateFn)(BirkinG4SubActor *, void *);
 
 extern s32 k_gte_identity_mtx;
 extern BirkinG4CollapseTbl k_birkin_g4_death_collapse_params;
 extern u32 g_birkin_g4_death_shadow_color;
 extern RE2_FPTR_CELL(BirkinG4StateFn) k_birkin_g4_attack_pl_hit_tbl;
 extern RE2_FPTR_CELL(BirkinG4StateFn) k_birkin_g4_pl_dead_tbl;
-extern RE2_FPTR_CELL(BirkinG4StateFn) k_birkin_g4_jaw_state_tbl;
+extern RE2_FPTR_CELL(BirkinG4JawStateFn) k_birkin_g4_jaw_state_tbl;
 extern s8 k_birkin_g4_jaw_pulse_curve[];
 extern u16 k_birkin_g4_jaw_open_amp_tbl[];
 extern s32 g_player_actor;
@@ -748,8 +749,8 @@ void birkin_g4_death_collapse(BirkinG4SubActor *actor, s32 skel_data, s32 anim_d
     }
 }
 
-void birkin_g4_attack_dispatch(Re2Actor *actor) {
-    RE2_FPTR_GET((&k_birkin_g4_attack_pl_hit_tbl)[actor->routine.bytes.routine_1], BirkinG4StateFn)();
+void birkin_g4_attack_dispatch(Re2Actor *actor, s32 skel_data, s32 anim_data) {
+    RE2_FPTR_GET((&k_birkin_g4_attack_pl_hit_tbl)[actor->routine.bytes.routine_1], BirkinG4StateFn)(actor, skel_data, anim_data);
 }
 
 void birkin_g4_attack_noop(void) {
@@ -760,8 +761,8 @@ void birkin_g4_corpse_noop(void) {
 
 }
 
-void birkin_g4_player_hit_dispatch(Re2Actor *actor) {
-    RE2_FPTR_GET((&k_birkin_g4_attack_pl_hit_tbl)[actor->routine.bytes.routine_1], BirkinG4StateFn)();
+void birkin_g4_player_hit_dispatch(Re2Actor *actor, s32 skel_data, s32 anim_data) {
+    RE2_FPTR_GET((&k_birkin_g4_attack_pl_hit_tbl)[actor->routine.bytes.routine_1], BirkinG4StateFn)(actor, skel_data, anim_data);
 }
 
 void birkin_g4_player_hit_maul(BirkinG4SubActor *player, s32 skel_data, s32 anim_data) {
@@ -839,8 +840,8 @@ void birkin_g4_player_hit_unused_noop(void) {
 
 }
 
-void birkin_g4_player_dead_dispatch(Re2Actor *actor) {
-    RE2_FPTR_GET((&k_birkin_g4_pl_dead_tbl)[actor->routine.bytes.routine_1], BirkinG4StateFn)();
+void birkin_g4_player_dead_dispatch(Re2Actor *actor, s32 skel_data, s32 anim_data) {
+    RE2_FPTR_GET((&k_birkin_g4_pl_dead_tbl)[actor->routine.bytes.routine_1], BirkinG4StateFn)(actor, skel_data, anim_data);
 }
 
 void birkin_g4_player_dead_slash(BirkinG4SubActor *player, s32 skel_data, s32 anim_data) {
@@ -1128,7 +1129,7 @@ void birkin_g4_align_claw_root(BirkinG4SubActor *actor, s32 calc_dist, s32 is_le
 void birkin_g4_jaw_dispatch(BirkinG4SubActor *actor, void *jaw_part) {
 
     if (actor->status_flags & 1) {
-        RE2_FPTR_GET((&k_birkin_g4_jaw_state_tbl)[actor->jaw_state.u], BirkinG4StateFn)();
+        RE2_FPTR_GET((&k_birkin_g4_jaw_state_tbl)[actor->jaw_state.u], BirkinG4JawStateFn)(actor, jaw_part);
         morph_anim_eval_part_and_bones(actor, jaw_part);
     }
 }
