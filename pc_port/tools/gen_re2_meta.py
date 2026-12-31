@@ -187,11 +187,17 @@ EXPLICIT_SPANS = {
         (0x800ba23c, 0x0008, 2),  # k_filemdl_default_rot (Vec3s)
         (0x800bb680, 0x0800, 4),  # k_rsp_ucode_main3d data (S2DEX2 2.06, swap32 for RT64 GBI hash)
         (0x800bc630, 0x0800, 4),  # k_rsp_ucode_overlay2d data (F3DEX2.Rej 2.06, swap32 for RT64 GBI hash)
-        # g_gfx_bg_color_sprite (0x800c4eb8) & g_gfx_bg_zbuf_sprite (0x800c4f08): native-LE uObjBg
+        # g_gfx_bg_color_sprite (0x800c4eb8), spare uObjBg (0x800c4ee0), & g_gfx_bg_zbuf_sprite (0x800c4f08): native-LE uObjBg
         (0x800c4eb8, 0x0010, 2), (0x800c4ec8, 0x0004, 4), (0x800c4ecc, 0x0002, 2),
         (0x800c4ece, 0x0002, 1), (0x800c4ed0, 0x0008, 2), (0x800c4ed8, 0x0008, 4),
+        (0x800c4ee0, 0x0010, 2), (0x800c4ef0, 0x0004, 4), (0x800c4ef4, 0x0002, 2),
+        (0x800c4ef6, 0x0002, 1), (0x800c4ef8, 0x0008, 2), (0x800c4f00, 0x0008, 4),
         (0x800c4f08, 0x0010, 2), (0x800c4f18, 0x0004, 4), (0x800c4f1c, 0x0002, 2),
         (0x800c4f1e, 0x0002, 1), (0x800c4f20, 0x0008, 2), (0x800c4f28, 0x0008, 4),
+        # g_gfx_bg_color_tlut_cmd (0x800c4f30) & g_gfx_bg_alt_tlut_cmd (0x800c4f48): native-LE uObjTxtr
+        # Layout: u32 type, u32 image, u16 tmem, u16 val1, u16 val2, u16 sid, u32 flag, u32 mask
+        (0x800c4f30, 0x0008, 4), (0x800c4f38, 0x0008, 2), (0x800c4f40, 0x0008, 4),
+        (0x800c4f48, 0x0008, 4), (0x800c4f50, 0x0008, 2), (0x800c4f58, 0x0008, 4),
         # k_gte_identity_mtx (0x800e9028), g_fade_letterbox_tiles (0x800e909c), g_cam_mirror_view_mtx (0x800e9154)
         (0x800e9028, 0x0014, 2), (0x800e903c, 0x000c, 4),
         (0x800e909c, 0x0040, 2),
