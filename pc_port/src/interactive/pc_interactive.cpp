@@ -798,6 +798,7 @@ void draw_controls_window() {
     } else {
         ImGui::TextDisabled("Click Rebind on any action to map a key, gamepad button, trigger, or right stick.");
     }
+    ImGui::TextDisabled("Combat: Hold R (Aim: E / RShift / Pad RT or RB), then press A or Z (Fire: Space / J / Z / Pad A).");
     if (ImGui::BeginTable("bindings_tbl", 3,
                           ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg |
                           ImGuiTableFlags_SizingStretchProp)) {
@@ -822,10 +823,13 @@ void draw_controls_window() {
                             : (a == PC_BIND_B) ? " / K / LCtrl"
                             : (a == PC_BIND_R) ? " / RShift"
                             : (a == PC_BIND_START) ? " / Enter / I" : "";
-            std::snprintf(desc, sizeof(desc), "%s%s%s%s",
+            const char *palt = (a == PC_BIND_B) ? " / West"
+                             : (a == PC_BIND_R) ? " / RB" : "";
+            std::snprintf(desc, sizeof(desc), "%s%s%s%s%s",
                           (kn && kn[0]) ? kn : "-", alt,
                           (pn && pn[0]) ? "  |  Pad: " : "",
-                          (pn && pn[0]) ? pn : "");
+                          (pn && pn[0]) ? pn : "",
+                          (pn && pn[0]) ? palt : "");
             ImGui::TextUnformatted(desc);
             ImGui::TableSetColumnIndex(2);
             ImGui::PushID(a);
@@ -1033,7 +1037,7 @@ void draw_about_window() {
     ImGui::Separator();
     ImGui::TextWrapped("Hotkeys: F5 quick save, F7/F9 quick load, F6 cycle slot, "
                        "Ctrl+0-9 select slot, Ctrl+S/L state files, F8 fast-forward (2x), "
-                       "F11 fullscreen, P pause, ESC close/exit.");
+                       "F11 fullscreen, Ctrl+P pause emulator, ESC close/exit.");
     if (ImGui::Button("Close")) g_show_about = false;
     ImGui::End();
 }
@@ -1064,7 +1068,8 @@ void draw_frame_overlay() {
     if (!io.WantTextInput) {
         const int cap_act = g_capture_act.load();
         if (cap_act < 0) {
-            if (!io.KeyCtrl && !io.KeyAlt && ImGui::IsKeyPressed(ImGuiKey_P, false)) {
+            if ((io.KeyCtrl && !io.KeyAlt && ImGui::IsKeyPressed(ImGuiKey_P, false)) ||
+                ImGui::IsKeyPressed(ImGuiKey_Pause, false)) {
                 const bool p = g_paused.load();
                 g_paused.store(!p);
                 if (!p) g_audio_flush_req.store(true);
@@ -1258,7 +1263,7 @@ void draw_frame_overlay() {
             }
             {
                 const bool paused = g_paused.load();
-                if (ImGui::MenuItem("Pause", "P", paused)) {
+                if (ImGui::MenuItem("Pause", "Ctrl+P", paused)) {
                     g_paused.store(!paused);
                     if (!paused) g_audio_flush_req.store(true);
                     pc_toast(!paused ? "Paused" : "Resumed", 0);
@@ -1377,6 +1382,7 @@ void draw_frame_overlay() {
             const ImGuiWindowFlags sf = ImGuiWindowFlags_NoDecoration |
                 ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings |
                 ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNav |
+                ImGuiWindowFlags_NoInputs |
                 ImGuiWindowFlags_NoScrollbar |
                 ImGuiWindowFlags_NoScrollWithMouse;
             if (ImGui::Begin("##pcinteractive_status", nullptr, sf)) {
@@ -1432,9 +1438,9 @@ void draw_frame_overlay() {
                                io.MousePos.x >= 0.0f &&
                                io.MousePos.x <= io.DisplaySize.x &&
                                io.MousePos.y >= 0.0f && io.MousePos.y < mb_h;
-    const bool cap = popup_open || hover_menubar || g_show_controls ||
-                     g_show_about || g_show_storage || g_show_states ||
-                     io.WantTextInput || io.WantCaptureKeyboard;
+    const bool any_dlg = g_show_controls || g_show_about || g_show_storage ||
+                         g_show_states || g_show_rt64_editor;
+    const bool cap = popup_open || hover_menubar || any_dlg || io.WantTextInput;
     g_ui_capture.store(cap);
     g_last_overlay_ns.store(SDL_GetTicksNS());
     g_overlay_frames.fetch_add(1u, std::memory_order_relaxed);

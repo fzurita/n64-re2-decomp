@@ -100,6 +100,7 @@ typedef unsigned long long ulonglong;
 #define RE2_LE_SWAP_XY_PAIR(a)           ((void)0)
 #define RE2_LE_MIRROR_U16_HI(u)          ((void)0)
 #define RE2_STICK_THRESH(held, bit, press, rel) (press)
+#define RE2_TILE_CLAMP_W(load_w, exact_w) (load_w)
 #define RE2_BE_SET_SXY(sv_u, be_expr, x_val, y_val) ((sv_u).xy = (be_expr))
 #define RE2_BE32_ARRAY_SWAP(ptr, n)      do {} while (0)
 #define RE2_PHYS0_PTR(T, p)              ((T *)(p))
@@ -204,6 +205,10 @@ static __inline__ u32 _re2_swap_h16(u32 v) {
 #define RE2_LE_SWAP_XY_PAIR(a)           do { s16 _re2_t = ((s16 *)(a))[0]; ((s16 *)(a))[0] = ((s16 *)(a))[1]; ((s16 *)(a))[1] = _re2_t; } while (0)
 #define RE2_LE_MIRROR_U16_HI(u)          do { (u).w.h = (u).w.l; } while (0)
 #define RE2_STICK_THRESH(held, bit, press, rel) (((held) & (bit)) ? (rel) : (press))
+static __inline__ s32 _re2_tile_clamp_w(s32 load_w, s32 exact_w) {
+    return (exact_w > 0 && exact_w < load_w) ? exact_w : load_w;
+}
+#define RE2_TILE_CLAMP_W(load_w, exact_w) _re2_tile_clamp_w((s32)(load_w), (s32)(exact_w))
 #define RE2_BE_SET_SXY(sv_u, be_expr, x_val, y_val) do { (sv_u).s.x = (s16)(x_val); (sv_u).s.y = (s16)(y_val); } while (0)
 static __inline__ void _re2_be32_array_swap(u32 *p, u32 n) {
     u32 i;
