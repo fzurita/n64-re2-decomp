@@ -840,31 +840,174 @@ static LONG CALLBACK win_crash_veh(EXCEPTION_POINTERS *ep)
 #endif
 
 /* Savestate host hooks */
+extern int pc_hle_libultra_state_rw(int save, void *buf, size_t *io_len);
+
 static int re2_boot_state_save(uint8_t **out_buf, size_t *out_len)
 {
-    uint32_t *p = (uint32_t *)malloc(8 * sizeof(uint32_t));
-    if (!p) return -1;
+    size_t lib_len = 0;
+    if (pc_hle_libultra_state_rw(1, NULL, &lib_len) != 0)
+        return -1;
+    size_t hdr_len = 8 * sizeof(uint32_t);
+    uint8_t *buf = (uint8_t *)malloc(hdr_len + lib_len);
+    if (!buf) return -1;
+    uint32_t *p = (uint32_t *)buf;
     p[0] = g_vi_ticks; p[1] = g_vi_posts; p[2] = g_ai_buf_len; p[3] = g_pending_sp_dp_mask;
     p[4] = (uint32_t)(g_ai_accum_us & 0xFFFFFFFFu);
     p[5] = (uint32_t)(g_ai_accum_us >> 32);
     p[6] = g_sp_gfx; p[7] = g_sp_aud;
-    *out_buf = (uint8_t *)p;
-    *out_len = 8 * sizeof(uint32_t);
+    if (pc_hle_libultra_state_rw(1, buf + hdr_len, &lib_len) != 0) {
+        free(buf);
+        return -1;
+    }
+    *out_buf = buf;
+    *out_len = hdr_len + lib_len;
     return 0;
 }
 static int re2_boot_state_load(const uint8_t *buf, size_t len)
 {
-    if (!buf || len < 8 * sizeof(uint32_t)) return -1;
+    size_t hdr_len = 8 * sizeof(uint32_t);
+    size_t lib_len = 0;
+    if (pc_hle_libultra_state_rw(1, NULL, &lib_len) != 0)
+        return -1;
+    if (!buf || len < hdr_len + lib_len) return -1;
     const uint32_t *p = (const uint32_t *)buf;
     g_vi_ticks = p[0]; g_vi_posts = p[1]; g_ai_buf_len = p[2]; g_pending_sp_dp_mask = p[3];
     g_ai_accum_us = (uint64_t)p[4] | ((uint64_t)p[5] << 32);
     g_sp_gfx = p[6]; g_sp_aud = p[7];
+    if (pc_hle_libultra_state_rw(0, (void *)(buf + hdr_len), &lib_len) != 0)
+        return -1;
     return 0;
 }
 static uint32_t re2_get_ram_bytes(void) { return 0x00800000u; }
 static uint32_t re2_get_vi_ticks(void)  { return g_vi_ticks; }
-static void re2_get_elf_sha256(char out[65]) {
-    snprintf(out, 65, "%s", "1add2c0217662b307cdfd876b35fbf7a1add2c0217662b307cdfd876b35fbf7a");
+
+/* Self-contained SHA-256 of the running host executable so VM snapshots
+ * (which embed host x86_64 fiber stacks & .bss addresses) are safely rejected
+ * whenever the executable has been rebuilt instead of crashing on resume. */
+typedef struct {
+    uint32_t state[8];
+    uint64_t bitlen;
+    uint8_t  buf[64];
+    size_t   buflen;
+} Re2Sha256Ctx;
+
+static void re2_sha256_transform(Re2Sha256Ctx *ctx, const uint8_t data[64])
+{
+    static const uint32_t k[64] = {
+        0x428a2f98u,0x71374491u,0xb5c0fbcfu,0xe9b5dba5u,0x3956c25bu,0x59f111f1u,0x923f82a4u,0xab1c5ed5u,
+        0xd807aa98u,0x12835b01u,0x243185beu,0x550c7dc3u,0x72be5d74u,0x80deb1feu,0x9bdc06a7u,0xc19bf174u,
+        0xe49b69c1u,0xefbe4786u,0x0fc19dc6u,0x240ca1ccu,0x2de92c6fu,0x4a7484aau,0x5cb0a9dcu,0x76f988dau,
+        0x983e5152u,0xa831c66du,0xb00327c8u,0xbf597fc7u,0xc6e00bf3u,0xd5a79147u,0x06ca6351u,0x14292967u,
+        0x27b70a85u,0x2e1b2138u,0x4d2c6dfcu,0x53380d13u,0x650a7354u,0x766a0abbu,0x81c2c92eu,0x92722c85u,
+        0xa2bfe8a1u,0xa81a664bu,0xc24b8b70u,0xc76c51a3u,0xd192e819u,0xd6990624u,0xf40e3585u,0x106aa070u,
+        0x19a4c116u,0x1e376c08u,0x2748774cu,0x34b0bcb5u,0x391c0cb3u,0x4ed8aa4au,0x5b9cca4fu,0x682e6ff3u,
+        0x748f82eeu,0x78a5636fu,0x84c87814u,0x8cc70208u,0x90befffau,0xa4506cebu,0xbef9a3f7u,0xc67178f2u
+    };
+    uint32_t m[64];
+    for (int i = 0; i < 16; i++) {
+        m[i] = ((uint32_t)data[i * 4] << 24) | ((uint32_t)data[i * 4 + 1] << 16) |
+               ((uint32_t)data[i * 4 + 2] << 8) | (uint32_t)data[i * 4 + 3];
+    }
+    for (int i = 16; i < 64; i++) {
+        uint32_t s0 = ((m[i - 15] >> 7) | (m[i - 15] << 25)) ^ ((m[i - 15] >> 18) | (m[i - 15] << 14)) ^ (m[i - 15] >> 3);
+        uint32_t s1 = ((m[i - 2] >> 17) | (m[i - 2] << 15)) ^ ((m[i - 2] >> 19) | (m[i - 2] << 13)) ^ (m[i - 2] >> 10);
+        m[i] = m[i - 16] + s0 + m[i - 7] + s1;
+    }
+    uint32_t a = ctx->state[0], b = ctx->state[1], c = ctx->state[2], d = ctx->state[3];
+    uint32_t e = ctx->state[4], f = ctx->state[5], g = ctx->state[6], h = ctx->state[7];
+    for (int i = 0; i < 64; i++) {
+        uint32_t S1 = ((e >> 6) | (e << 26)) ^ ((e >> 11) | (e << 21)) ^ ((e >> 25) | (e << 7));
+        uint32_t ch = (e & f) ^ ((~e) & g);
+        uint32_t t1 = h + S1 + ch + k[i] + m[i];
+        uint32_t S0 = ((a >> 2) | (a << 30)) ^ ((a >> 13) | (a << 19)) ^ ((a >> 22) | (a << 10));
+        uint32_t maj = (a & b) ^ (a & c) ^ (b & c);
+        uint32_t t2 = S0 + maj;
+        h = g; g = f; f = e; e = d + t1;
+        d = c; c = b; b = a; a = t1 + t2;
+    }
+    ctx->state[0] += a; ctx->state[1] += b; ctx->state[2] += c; ctx->state[3] += d;
+    ctx->state[4] += e; ctx->state[5] += f; ctx->state[6] += g; ctx->state[7] += h;
+}
+
+static void re2_sha256_update(Re2Sha256Ctx *ctx, const uint8_t *data, size_t len)
+{
+    for (size_t i = 0; i < len; i++) {
+        ctx->buf[ctx->buflen++] = data[i];
+        if (ctx->buflen == 64) {
+            re2_sha256_transform(ctx, ctx->buf);
+            ctx->bitlen += 512;
+            ctx->buflen = 0;
+        }
+    }
+}
+
+static void re2_sha256_final(Re2Sha256Ctx *ctx, uint8_t out[32])
+{
+    size_t i = ctx->buflen;
+    ctx->bitlen += (uint64_t)ctx->buflen * 8u;
+    ctx->buf[i++] = 0x80u;
+    if (i > 56) {
+        while (i < 64) ctx->buf[i++] = 0;
+        re2_sha256_transform(ctx, ctx->buf);
+        i = 0;
+    }
+    while (i < 56) ctx->buf[i++] = 0;
+    for (int j = 7; j >= 0; j--)
+        ctx->buf[56 + (7 - j)] = (uint8_t)(ctx->bitlen >> (j * 8));
+    re2_sha256_transform(ctx, ctx->buf);
+    for (int j = 0; j < 8; j++) {
+        out[j * 4 + 0] = (uint8_t)(ctx->state[j] >> 24);
+        out[j * 4 + 1] = (uint8_t)(ctx->state[j] >> 16);
+        out[j * 4 + 2] = (uint8_t)(ctx->state[j] >> 8);
+        out[j * 4 + 3] = (uint8_t)(ctx->state[j]);
+    }
+}
+
+static void re2_get_elf_sha256(char out[65])
+{
+    static char s_cached[65];
+    static int  s_ready;
+    if (!s_ready) {
+        char exe_path[1024] = {0};
+#ifdef _WIN32
+        DWORD n = GetModuleFileNameA(NULL, exe_path, (DWORD)(sizeof(exe_path) - 1));
+        if (n == 0 || n >= sizeof(exe_path) - 1) exe_path[0] = '\0';
+#else
+        ssize_t n = readlink("/proc/self/exe", exe_path, sizeof(exe_path) - 1);
+        if (n > 0) exe_path[n] = '\0';
+        else exe_path[0] = '\0';
+#endif
+        Re2Sha256Ctx ctx;
+        ctx.state[0] = 0x6a09e667u; ctx.state[1] = 0xbb67ae85u;
+        ctx.state[2] = 0x3c6ef372u; ctx.state[3] = 0xa54ff53au;
+        ctx.state[4] = 0x510e527fu; ctx.state[5] = 0x9b05688cu;
+        ctx.state[6] = 0x1f83d9abu; ctx.state[7] = 0x5be0cd19u;
+        ctx.bitlen = 0;
+        ctx.buflen = 0;
+
+        FILE *f = exe_path[0] ? fopen(exe_path, "rb") : NULL;
+        if (f) {
+            uint8_t chunk[16384];
+            size_t got;
+            while ((got = fread(chunk, 1, sizeof(chunk), f)) > 0)
+                re2_sha256_update(&ctx, chunk, got);
+            fclose(f);
+        } else {
+            /* Fallback: hash build timestamp so mismatched builds still differ. */
+            const char *fb = __DATE__ " " __TIME__;
+            re2_sha256_update(&ctx, (const uint8_t *)fb, strlen(fb));
+        }
+        uint8_t digest[32];
+        re2_sha256_final(&ctx, digest);
+        static const char hex[] = "0123456789abcdef";
+        for (int i = 0; i < 32; i++) {
+            s_cached[i * 2 + 0] = hex[digest[i] >> 4];
+            s_cached[i * 2 + 1] = hex[digest[i] & 0xFu];
+        }
+        s_cached[64] = '\0';
+        s_ready = 1;
+    }
+    memcpy(out, s_cached, 65);
 }
 static void re2_post_load_hook(void) {
     g_last_field_ns = 0;

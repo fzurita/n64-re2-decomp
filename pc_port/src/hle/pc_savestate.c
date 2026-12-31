@@ -455,7 +455,7 @@ int pc_savestate_load_file(const char *path, char *err_buf, size_t err_sz)
         if (cur_hex[0] && fh.elf_sha256[0] &&
             memcmp(fh.elf_sha256, cur_hex, 64) != 0) {
             fclose(f);
-            if (err_buf) snprintf(err_buf, err_sz, "incompatible game ELF digest");
+            if (err_buf) snprintf(err_buf, err_sz, "saved by a different build (create a new state)");
             return -1;
         }
     }

@@ -815,7 +815,55 @@ int32_t __osPfsRWInode(void *pfs, void *inode, uint8_t flag, uint8_t bank) { (vo
 uint16_t __osSumcalc(uint8_t *ptr, int32_t length) { uint32_t s = 0; while (length-- > 0) s += *ptr++; return (uint16_t)s; }
 int32_t __osIdCheckSum(uint16_t *ptr, uint16_t *csum, uint16_t *icsum) { (void)ptr; if (csum) *csum = 0; if (icsum) *icsum = 0; return 0; }
 
-/* Savestate hooks expected by pc_savestate.c */
+/* Savestate hooks for host-side libultra .bss state (timers, VI contexts, PI/VI mgr structs) */
+typedef struct {
+    GuestOSTimer     base_timer;
+    GuestOSViContext vi_ctx[2];
+    uint8_t          cart_rom_handle[0x74];
+    uint32_t         pi_evt_buf[2];
+    uint8_t          pi_thread[0x1B8];
+    uint8_t          vi_evt_q[0x18];
+    uint32_t         vi_evt_buf[8];
+    uint8_t          vi_thread[0x1B8];
+} Re2LibultraSaveBlob;
+
+int pc_hle_libultra_state_rw(int save, void *buf, size_t *io_len)
+{
+    if (!io_len) return -1;
+    if (save && !buf) {
+        *io_len = sizeof(Re2LibultraSaveBlob);
+        return 0;
+    }
+    if (!buf || *io_len < sizeof(Re2LibultraSaveBlob))
+        return -1;
+
+    Re2LibultraSaveBlob *blob = (Re2LibultraSaveBlob *)buf;
+    pthread_mutex_lock(&s_timer_mtx);
+    if (save) {
+        blob->base_timer = s_base_timer;
+        memcpy(blob->vi_ctx, s_vi_ctx, sizeof(s_vi_ctx));
+        memcpy(blob->cart_rom_handle, s_cart_rom_handle, sizeof(s_cart_rom_handle));
+        memcpy(blob->pi_evt_buf, s_pi_evt_buf, sizeof(s_pi_evt_buf));
+        memcpy(blob->pi_thread, s_pi_thread, sizeof(s_pi_thread));
+        memcpy(blob->vi_evt_q, s_vi_evt_q, sizeof(s_vi_evt_q));
+        memcpy(blob->vi_evt_buf, s_vi_evt_buf, sizeof(s_vi_evt_buf));
+        memcpy(blob->vi_thread, s_vi_thread, sizeof(s_vi_thread));
+        *io_len = sizeof(Re2LibultraSaveBlob);
+    } else {
+        s_base_timer = blob->base_timer;
+        memcpy(s_vi_ctx, blob->vi_ctx, sizeof(s_vi_ctx));
+        memcpy(s_cart_rom_handle, blob->cart_rom_handle, sizeof(s_cart_rom_handle));
+        memcpy(s_pi_evt_buf, blob->pi_evt_buf, sizeof(s_pi_evt_buf));
+        memcpy(s_pi_thread, blob->pi_thread, sizeof(s_pi_thread));
+        memcpy(s_vi_evt_q, blob->vi_evt_q, sizeof(s_vi_evt_q));
+        memcpy(s_vi_evt_buf, blob->vi_evt_buf, sizeof(s_vi_evt_buf));
+        memcpy(s_vi_thread, blob->vi_thread, sizeof(s_vi_thread));
+    }
+    pthread_mutex_unlock(&s_timer_mtx);
+    return 0;
+}
+
+/* Legacy savestate hooks expected by pc_savestate.c */
 int pc_state_pimgr_rw(int save, void *buf, unsigned int *io_len) { (void)save; (void)buf; if (io_len) *io_len = 0; return 0; }
 int pc_state_vimgr_rw(int save, void *buf, unsigned int *io_len) { (void)save; (void)buf; if (io_len) *io_len = 0; return 0; }
 int pc_state_timerintr_rw(int save, void *buf, unsigned int *io_len) { (void)save; (void)buf; if (io_len) *io_len = 0; return 0; }
