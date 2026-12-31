@@ -13,12 +13,12 @@
 #define CERB_RTN_TAUNT_CIRCLE       RE2_BE4(0x010D0100)
 #define CERB_RTN_CORPSE             RE2_BE4(0x07000000)
 #define CERB_PL_RTN_GRAPPLED        RE2_BE4(0x06000000)
-#define CERB_ROUTINE_HI_MASK        0xFFFF0000
+#define CERB_ROUTINE_HI_MASK        RE2_BE4(0xFFFF0000)
 
 #define CERB_SUB_1                  RE2_BE2(0x100)
-#define CERB_SUB_2                  0x200
-#define CERB_SUB_3                  0x300
-#define CERB_SUB_3_1                0x301
+#define CERB_SUB_2                  RE2_BE2(0x200)
+#define CERB_SUB_3                  RE2_BE2(0x300)
+#define CERB_SUB_3_1                RE2_BE2(0x301)
 
 #define CERB_ANIM_STEP_SLOW         0x80
 #define CERB_ANIM_STEP_NORMAL       0x100
@@ -26,8 +26,8 @@
 #define CERB_ANIM_STEP_RAPID        0x400
 #define CERB_ANIM_FLAGS_RAPID       0x300
 #define CERB_ANIM_FLAGS_NORM        0xF00
-#define CERB_ANIM_IDLE_NORM         0xF00
-#define CERB_ANIM_IDLE_SLOW         0x1F00
+#define CERB_ANIM_IDLE_NORM         RE2_BE4(0xF00)
+#define CERB_ANIM_IDLE_SLOW         RE2_BE4(0x1F00)
 #define CERB_ANIM_WALK              RE2_BE4(0x01000F00)
 #define CERB_ANIM_RUN               RE2_BE4(0x02000F00)
 #define CERB_ANIM_BARK              RE2_BE4(0x03000300)
@@ -43,7 +43,7 @@
 #define CERB_ANIM_LUNGE_LAND        RE2_BE4(0x15000F00)
 #define CERB_ANIM_BOUNCE_RECOIL     RE2_BE4(0x16000F00)
 #define CERB_ANIM_FLIP_RECOVER      RE2_BE4(0x160F0300)
-#define CERB_ANIM_MAUL_BITE         0x17001F00
+#define CERB_ANIM_MAUL_BITE         RE2_BE4(0x17001F00)
 #define CERB_ANIM_MAUL_FINISH_A     RE2_BE4(0x18001F00)
 #define CERB_ANIM_MAUL_FINISH_B     RE2_BE4(0x19001F00)
 
@@ -1612,7 +1612,7 @@ void cerberus_taunt_circle(CerberusActor *actor, s32 anim_chunk, s32 anim_delta)
         if ((u32) (next_yaw - CERB_TAUNT_ALIGN_MIN) < CERB_TAUNT_ALIGN_SPAN) {
             if ((CERB_TAUNT_EXIT_MASK >> (actor_rand_u8() & BIT_MASK_4)) & 1) {
                 actor->state.sbytes.routine_1 = CERB_STATE_FENCE_EXIT;
-                actor->state.s16s.lo = 1;
+                actor->state.s16s.lo = RE2_BE2(1);
             } else {
                 actor->state.bytes.routine_3 = 3U;
                 actor->aux_counter.u = 0U;

@@ -27,10 +27,10 @@
 #define LICKER_ANIM_CLAW            RE2_BE4(0x15000300)
 #define LICKER_ANIM_EVADE           RE2_BE4(0x1E000F00)
 
-#define LICKER_SUBSTEP_1            0x100
+#define LICKER_SUBSTEP_1            RE2_BE2(0x100)
 #define LICKER_SUBSTEP_2            RE2_BE2(0x200)
-#define LICKER_SUBSTEP_3            0x300
-#define LICKER_SUBSTEP_4            0x400
+#define LICKER_SUBSTEP_3            RE2_BE2(0x300)
+#define LICKER_SUBSTEP_4            RE2_BE2(0x400)
 
 #define LICKER_ANIM_RATE_IDLE       0x55
 #define LICKER_ANIM_RATE_PATROL     0x80

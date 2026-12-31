@@ -373,7 +373,7 @@ void partner_ai_climb_stairs(PartnerSherryAiActor *actor) {
 
     switch (actor->state.bytes.routine_2) {
     case PARTNER_STAIR_INIT:
-        actor->anim_state.s_word = PARTNER_ANIM_FLAGS_LOOP_BLEND;
+        actor->anim_state.s_word = RE2_BE4(PARTNER_ANIM_FLAGS_LOOP_BLEND);
         actor->state.bytes.routine_2 = 1;
         actor->damage_cnt |= S8_SIGN_BIT;
     case PARTNER_STAIR_ALIGN_YAW:
@@ -460,7 +460,7 @@ void partner_ai_climb_up_ledge(PartnerSherryAiActor *actor) {
             }
             actor->anim_state.bytes.routine_2 = 7;
             actor->anim_state.bytes.routine_1 = 0;
-            actor->anim_state.s_word = PARTNER_ANIM_FLAGS_LOOP_BLEND;
+            actor->anim_state.s_word = RE2_BE4(PARTNER_ANIM_FLAGS_LOOP_BLEND);
             actor->vel_x.u.hi = PARTNER_CLIMB_ALIGN_VEL;
             actor->yaw = actor->climb_yaw;
             actor->flags |= BE_FLAG_COLLIDE;

@@ -187,10 +187,7 @@ typedef struct {
 typedef union {
     s32 word;
     struct {
-        u8 b0;
-        u8 b1;
-        u8 b2;
-        u8 low;
+        RE2_BE_QUAD(u8 b0, u8 b1, u8 b2, u8 low);
     } bytes;
 } SuperTyrantWordBytes;
 
@@ -683,7 +680,7 @@ void super_tyrant_tick_bleed_fx(SuperTyrantActor *work) {
     case STYR_BLEED_TICK_BURST2:
     case STYR_BLEED_TICK_FINAL:
         g_super_tyrant_bleed_saved_zone.word = (s32) work->hit_zone;
-        work->hit_zone = g_super_tyrant_bleed_hit_zone;
+        work->hit_zone = RE2_IF_BE(g_super_tyrant_bleed_hit_zone, (u8)g_super_tyrant_bleed_hit_zone_word);
         if (((Re2GameState *)g_game_state)->key_held & STYR_STATUS_FLAG_HIT_WINDOW) {
             super_tyrant_spawn_hit_blood((Re2Actor *)work, 1, 0, 6, STYR_BLEED_SCALE_TICK, 3);
         }

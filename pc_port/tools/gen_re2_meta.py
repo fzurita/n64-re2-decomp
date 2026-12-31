@@ -133,6 +133,7 @@ LE_SUBWORD_LOW_ALIASES = {
     "g_alligator_blast_yaw_lo",       # 0x80166352 -> 0x80166350 (g_alligator_blast_target_yaw)
     "g_super_tyrant_bleed_hit_zone",  # 0x80166657 -> 0x80166654 (g_super_tyrant_bleed_hit_zone_word)
     "g_tyrant_bleed_hit_zone",        # 0x80166903 -> 0x80166900 (g_tyrant_bleed_hit_zone_word)
+    "g_ending_snapshot_save_count",   # 0x80171ea1 -> 0x80171ea0 (EndingClearSnapshot.save_count u16)
 }
 
 # Explicit (va_start, size, width) spans for unnamed nested sub-tables & raw blobs
@@ -376,9 +377,9 @@ def is_ieee_float_or_double_prefix(raw: bytes, pos: int) -> bool:
         return False
     b0 = raw[pos]
     if b0 in (0x3E, 0x3F, 0x40, 0x41, 0x42, 0x43, 0x44, 0xBE, 0xBF, 0xC0, 0xC1, 0xC2):
-        # Check if bytes 1..3 look like typical non-word float mantissa (repeated digits or punctuation)
+        # Check if bytes 1..3 look like typical non-word float mantissa (not normal prose like "At m" / "DIE ")
         b1, b2, b3 = raw[pos + 1], raw[pos + 2], raw[pos + 3]
-        if not (chr(b0).isalpha() and chr(b1).isalpha() and chr(b2).isalpha()):
+        if not (chr(b0).isalpha() and chr(b1).isalpha() and (chr(b2).isalpha() or b2 == 0x20)):
             return True
     return False
 
@@ -582,6 +583,25 @@ def build_blob_layout(entry_idx: int, data_va: int, raw: bytes, sym_list, ext_wi
         if not is_arr:
             span_end = min(next_off, off + len(pat))
         else:
+            # Skip over mid-array scalar aliases (e.g. extern u16 elem7 pointing inside
+            # a u16[]/struct[] table) so they do not prematurely truncate the array span.
+            scan_idx = idx + 1
+            while scan_idx < len(sorted_syms):
+                nsva, nsnm = sorted_syms[scan_idx]
+                noff = nsva - data_va
+                if noff >= n:
+                    break
+                ninfo = ext_widths.get(nsnm)
+                if ninfo is None or ninfo[1]:  # unknown or another array -> real boundary
+                    break
+                npat = ninfo[0]
+                rel = (noff - off) % len(pat)
+                if len(npat) <= len(pat) and all(pat[(rel + k) % len(pat)] == npat[k] for k in range(len(npat))):
+                    scan_idx += 1
+                    continue
+                break
+            next_off = (sorted_syms[scan_idx][0] - data_va) if scan_idx < len(sorted_syms) else n
+            next_off = min(n, max(off, next_off))
             span_end = next_off
             # If it's a single C string label (k_tag_*, k_str_*, k_fmt_*), stop after its NUL + 4B pad
             if (snm.startswith("k_tag_") or snm.startswith("k_str_") or snm.startswith("k_fmt_")) and pat == (1,):
@@ -632,13 +652,35 @@ def build_blob_layout(entry_idx: int, data_va: int, raw: bytes, sym_list, ext_wi
                         pos += 1
                 inst += plen
 
-    # 3. Null-terminated ASCII string detector on unlocked 4-byte-aligned spans
-    # (with RS64 IEEE-754 float-prefix rejection!)
+    # 2.5 Protect 4-byte aligned N64 KSEG0 pointers before ASCII scanning so the
+    # string detector never eats the trailing printable byte(s) of a preceding pointer
+    # (e.g. 0x800eb234 ending in '4' before "d:/bio2/..." or 0x80002158 before "invalid...").
+    # Never override explicitly typed u16/u64 spans (e.g. {0x8000, 0x2000} button masks!).
+    for pos in range(0, n - 3, 4):
+        if any(explicit_locked[pos + k] or wmap[pos + k] in (2, 8) for k in range(4)):
+            continue
+        be32 = int.from_bytes(raw[pos : pos + 4], "big")
+        if 0x80000480 <= be32 < 0x80190000 and (be32 & 3) == 0:
+            for k in range(4):
+                wmap[pos + k] = 4
+                locked[pos + k] = 1
+
+    # 3. Null-terminated ASCII string detector on unlocked spans
+    # (with RS64 IEEE-754 float-prefix rejection & non-ASCII word-prefix protection!)
     i = 0
     while i < n:
         if locked[i]:
             i += 1
             continue
+        # Never start a string mid-word if earlier bytes of this 4B word are non-ASCII/non-NUL
+        # (e.g. float/int/pointer tail bytes) or if the 4B word itself looks like an IEEE float.
+        wbase = i & ~3
+        if (i & 3) != 0:
+            if is_ieee_float_or_double_prefix(raw, wbase) or any(
+                not (raw[p] == 0 or 0x20 <= raw[p] <= 0x7E) for p in range(wbase, i)
+            ):
+                i += 1
+                continue
         # Look for >= 4 printable ASCII bytes followed by NUL(s) to 4B boundary
         if 0x20 <= raw[i] <= 0x7E and not is_ieee_float_or_double_prefix(raw, i):
             j = i
@@ -662,14 +704,13 @@ def build_blob_layout(entry_idx: int, data_va: int, raw: bytes, sym_list, ext_wi
                     continue
         i += 1
 
-    # 3.5 Protect 4-byte aligned N64 KSEG0 pointers from being left unswapped
-    # by opaque `extern u8 foo[]` struct declarations.
+    # 3.5 Safety pass: ensure no 4-byte aligned N64 KSEG0 pointer was partially split.
     for pos in range(0, n - 3, 4):
-        if explicit_locked[pos]:
+        if any(explicit_locked[pos + k] or wmap[pos + k] in (2, 8) for k in range(4)):
             continue
-        if wmap[pos] != 4:
+        if any(wmap[pos + k] != 4 for k in range(4)):
             be32 = int.from_bytes(raw[pos : pos + 4], "big")
-            if 0x80018000 <= be32 < 0x80190000 and (be32 & 3) == 0:
+            if 0x80000480 <= be32 < 0x80190000 and (be32 & 3) == 0:
                 wmap[pos] = wmap[pos + 1] = wmap[pos + 2] = wmap[pos + 3] = 4
 
     # 4. Enforce alignment legality for every run (e.g. w=4 requires off%4==0 and len%4==0)

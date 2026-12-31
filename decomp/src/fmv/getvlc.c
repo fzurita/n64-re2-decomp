@@ -284,7 +284,7 @@ s32 Get_dmvector(void) {
     return Get_Bits(1) ? -1 : 1;
 }
 
-s8 Get_coded_block_pattern(void) {
+RE2_RET_ABI(s32, s8) Get_coded_block_pattern(void) {
     s32 v = Show_Bits(9);
     VLCtab *tbl;
     VLCtab *p;

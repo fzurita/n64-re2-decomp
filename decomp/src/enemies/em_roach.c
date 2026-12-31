@@ -266,7 +266,7 @@ void roach_update(RoachActor *roach) {
             }
         }
     }
-    if ((roach->routine.word & ~BYTE_MASK) == ROACH_RTN_LATCH_CLING) {
+    if ((roach->routine.word & RE2_BE4(~BYTE_MASK)) == ROACH_RTN_LATCH_CLING) {
         roach->pos_x.l = ent->ofs_x;
         roach->pos_y.l = ent->ofs_y;
         roach->pos_z.l = ent->ofs_z;

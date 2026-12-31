@@ -13,7 +13,7 @@
 /* Packed animation command words, blend flags, and animation IDs */
 #define G5_ANIM_ID_SHIFT                24
 #define G5_ANIM_FLAGS_BLEND             0x0300
-#define G5_ANIM_FLAGS_LOOP_BLEND        0x0700
+#define G5_ANIM_FLAGS_LOOP_BLEND        RE2_BE4(0x0700)
 #define G5_ANIM_FLAGS_SMOOTH_31         0x1F00
 #define G5_ANIM_FLAGS_SMOOTH_63         0x3F00
 #define G5_ANIM_FLAGS_SMOOTH_127        0x7F00
@@ -651,7 +651,7 @@ void g5_tentacle_brace_slam(Re2Actor *actor, s32 anim_a, s32 anim_b) {
     case G5_TENT_BRACE_IMPACT_SETTLE:
         if (--actor->timer == -1) {
             actor->routine.bytes.routine_2 = 6;
-            actor->anim_state.s_word = G5_ANIM_FLAGS_SMOOTH_63;
+            actor->anim_state.s_word = RE2_BE4(G5_ANIM_FLAGS_SMOOTH_63);
             actor->timer = 8;
             actor->ai_flags = ((G5Split32 *)&parts[3].world_x)->u.lo - ((G5Split32 *)&parts[0].world_x)->u.lo;
             actor->ai_flags_2b8 = parts[0].scale_x;
@@ -882,7 +882,7 @@ void g5_tentacle_wall_pull(G5TentacleActor *actor, s32 anim_a, s32 anim_b) {
         actor->timer.u -= 1;
         if (actor->timer.s == -1) {
             actor->routine.bytes.routine_2 = 6;
-            actor->anim.s_word = G5_ANIM_FLAGS_SMOOTH_63;
+            actor->anim.s_word = RE2_BE4(G5_ANIM_FLAGS_SMOOTH_63);
             actor->timer.u = 8;
             actor->anchor_x = actor->pos_x.u.lo + G5_WALL_ANCHOR_SPAN;
             actor->saved_scale.u = p->scale_x;
@@ -943,7 +943,7 @@ void g5_tentacle_wall_pull(G5TentacleActor *actor, s32 anim_a, s32 anim_b) {
         actor->timer.u += 1;
     case G5_TENT_WPULL_PULL_STRETCH:
         actor->phase_cnt.s = 0;
-        actor->anim.s_word = G5_ANIM_FLAGS_SMOOTH_63;
+        actor->anim.s_word = RE2_BE4(G5_ANIM_FLAGS_SMOOTH_63);
         val = actor->anchor_x - actor->pos_x.w;
         p->scale_x = (((val << 8) / G5_WALL_ANCHOR_SPAN) * actor->saved_scale.s) >> 8;
         break;
@@ -1006,7 +1006,7 @@ void g5_tentacle_low_sweep(G5TentacleActor *actor, s32 anim_a, s32 anim_b) {
         break;
     case G5_TENT_SWEEP_RETRACT_INIT:
         actor->routine.bytes.routine_2 = 4;
-        actor->anim.s_word = G5_ANIM_FLAGS_SMOOTH_63;
+        actor->anim.s_word = RE2_BE4(G5_ANIM_FLAGS_SMOOTH_63);
     case G5_TENT_SWEEP_RETRACT:
         skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), G5_SKEL_STEP_SLOW);
         s1->scale_x -= G5_SCALE_STEP_MED;
@@ -1049,7 +1049,7 @@ void g5_tentacle_track_smash(G5TentacleActor *actor, s32 anim_a, s32 anim_b) {
         p->scale_x += G5_SCALE_STEP_SLOW;
         if (p->scale_x >= G5_SCALE_SMASH_WINDUP) {
             actor->routine.bytes.routine_2 = 2;
-            actor->anim.s_word = (k_g5_tentacle_smash_param_tbl[actor->tentacle_idx].anim_id << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_31;
+            actor->anim.s_word = RE2_BE4((k_g5_tentacle_smash_param_tbl[actor->tentacle_idx].anim_id << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_31);
             actor->rot_speed.u = 0;
         }
         actor->rot_z.u -= 8;
@@ -1099,7 +1099,7 @@ void g5_tentacle_track_smash(G5TentacleActor *actor, s32 anim_a, s32 anim_b) {
         break;
     case G5_TENT_SMASH_RETRACT_INIT:
         actor->routine.bytes.routine_2 = 5;
-        actor->anim.s_word = G5_ANIM_FLAGS_SMOOTH_63;
+        actor->anim.s_word = RE2_BE4(G5_ANIM_FLAGS_SMOOTH_63);
     case G5_TENT_SMASH_RETRACT:
         skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), G5_SKEL_STEP_SLOW);
         p->scale_x -= G5_SCALE_STEP_MED;
@@ -1141,7 +1141,7 @@ void g5_tentacle_death_thrash(G5TentacleActor *actor, s32 anim_a, s32 anim_b) {
         p->scale_x += G5_SCALE_GROW_FAST;
         if (p->scale_x > FX_HALF) {
             actor->routine.bytes.routine_2 = 2;
-            actor->anim.s_word = (((actor_rand_u8() & 3) + G5_ANIM_ID_DEATH_THRASH_BASE) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_31;
+            actor->anim.s_word = RE2_BE4((((actor_rand_u8() & 3) + G5_ANIM_ID_DEATH_THRASH_BASE) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_31);
         }
         if (!(actor->anim.bytes.routine_1 & 1)) {
             sv.vx = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
@@ -1155,7 +1155,7 @@ void g5_tentacle_death_thrash(G5TentacleActor *actor, s32 anim_a, s32 anim_b) {
         p->scale_x += G5_SCALE_GROW_FAST;
         if (p->scale_x > FX_ONE) {
             actor->routine.bytes.routine_2 = 3;
-            actor->anim.s_word = (((actor_rand_u8() & 1) + G5_ANIM_ID_DEATH_THRASH_BASE) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_31;
+            actor->anim.s_word = RE2_BE4((((actor_rand_u8() & 1) + G5_ANIM_ID_DEATH_THRASH_BASE) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_31);
             actor->active_flag.s = 1;
             actor->timer.s = (actor_rand_u8() & BIT_MASK_5) + G5_DEATH_THRASH_BASE_TIME;
             actor->rot_speed.s = 0;
@@ -1170,11 +1170,11 @@ void g5_tentacle_death_thrash(G5TentacleActor *actor, s32 anim_a, s32 anim_b) {
         break;
     case G5_TENT_DEATH_THRASH:
         if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), G5_SKEL_STEP_MED) != 0) {
-            actor->anim.s_word = (((actor_rand_u8() & 1) + G5_ANIM_ID_DEATH_THRASH_BASE) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_31;
+            actor->anim.s_word = RE2_BE4((((actor_rand_u8() & 1) + G5_ANIM_ID_DEATH_THRASH_BASE) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_31);
         }
         if (--actor->timer.s == -1) {
             actor->routine.bytes.routine_2 = 4;
-            actor->anim.s_word = (((actor_rand_u8() & 1) + G5_ANIM_ID_DEATH_WRITHE_BASE) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_63;
+            actor->anim.s_word = RE2_BE4((((actor_rand_u8() & 1) + G5_ANIM_ID_DEATH_WRITHE_BASE) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_63);
             actor->phase_cnt.u = 3;
         }
         if (!(actor->anim.bytes.routine_1 & 7)) {
@@ -1218,16 +1218,16 @@ void g5_tentacle_death_thrash(G5TentacleActor *actor, s32 anim_a, s32 anim_b) {
         break;
     case G5_TENT_DEATH_WRITHE:
         if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), G5_SKEL_STEP_SLOW) != 0) {
-            actor->anim.s_word = (((actor_rand_u8() & 1) + G5_ANIM_ID_DEATH_WRITHE_BASE) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_63;
+            actor->anim.s_word = RE2_BE4((((actor_rand_u8() & 1) + G5_ANIM_ID_DEATH_WRITHE_BASE) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_63);
         }
         if (--actor->timer.s == -1) {
             s32 r = (s32)(actor_rand_u8() & BYTE_MASK) + (s32)(actor_rand_u8() & BYTE_MASK);
             actor->routine.bytes.routine_2 = 6;
-            actor->anim.s_word = (((r % 3) + 9) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_127;
+            actor->anim.s_word = RE2_BE4((((r % 3) + 9) << G5_ANIM_ID_SHIFT) + G5_ANIM_FLAGS_SMOOTH_127);
         }
         if (!(actor->timer.u & 3)) {
             p->tint_color -= G5_TINT_RGB_STEP;
-            p->prim_ptr = camutil_bswap32(p->tint_color) | BYTE_MASK;
+            p->prim_ptr = RE2_BE32(camutil_bswap32(p->tint_color)) | BYTE_MASK;
         }
         if (!(actor->anim.bytes.routine_1 & 1)) {
             sv.vx = S8_SIGN_BIT - (actor_rand_u8() & BYTE_MASK);
@@ -1250,7 +1250,7 @@ void g5_tentacle_death_thrash(G5TentacleActor *actor, s32 anim_a, s32 anim_b) {
         if ((p->tint_color & G5_TINT_RED_MASK) != G5_TINT_RED_MIN) {
             p->tint_color -= G5_TINT_RED_STEP;
         }
-        p->prim_ptr = camutil_bswap32(p->tint_color) | BYTE_MASK;
+        p->prim_ptr = RE2_BE32(camutil_bswap32(p->tint_color)) | BYTE_MASK;
         if (actor->anim.bytes.routine_2 == G5_ANIM_SHRIVEL_END_BLEND) {
             actor->routine.bytes.routine_2 = 7;
         }
@@ -1394,7 +1394,7 @@ void g5_tentacle_player_hit_launch(G5TentacleActor *player, s32 anim_a, s32 anim
         }
         if ((player->move_flags & 1) && player->phase_cnt.s == 0) {
             player->routine.bytes.routine_2 = 3;
-            player->anim.s_word = G5_ANIM_FLAGS_BLEND;
+            player->anim.s_word = RE2_BE4(G5_ANIM_FLAGS_BLEND);
             player->vel_x = 0;
             sndmgr_queue_sfx_3d(G5_SFX3D_PL_SLAM, &player->pos_x);
             sndmgr_queue_sfx_3d(G5_SFX3D_PL_WALL_THUD, &player->pos_x);

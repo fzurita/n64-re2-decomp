@@ -385,7 +385,7 @@ s32 sca_calc_quadrant_mask(s32 pos_x, s32 pos_z, s32 center_x, s32 center_z) {
     return (1 << ((u32) (pos_x - center_x) >> SCA_QUADRANT_X_SHIFT)) << (((u32) (pos_z - center_z) >> SCA_QUADRANT_Z_SHIFT) & 2);
 }
 
-s16 sca_check_actor_collision(ScaCheckPos3 *pos, s32 radius, s32 floor_mask, u32 attr_mask) {
+RE2_RET_ABI(s32, s16) sca_check_actor_collision(ScaCheckPos3 *pos, s32 radius, s32 floor_mask, u32 attr_mask) {
     ScaCollEntry *p;
     ScaCollEntry *end;
     Re2Actor *actor;
@@ -1524,7 +1524,7 @@ s32 sca_get_curve_height(ScaCheckPos3 *pos, s32 floor_y, s32 ceil_y, ScaPushBox 
     return (floor_y - half_h) + gte_sqrt_u32(radius_sq - (dz * dz));
 }
 
-s16 sca_query_floor_ceil_y(Vec3i *pos, s32 radius, s32 attr_mask, s32 skip_omodel) {
+RE2_RET_ABI(s32, s16) sca_query_floor_ceil_y(Vec3i *pos, s32 radius, s32 attr_mask, s32 skip_omodel) {
     ScaEntry *end;
     s32 area;
     s32 px = pos->x;

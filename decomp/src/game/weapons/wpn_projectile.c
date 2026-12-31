@@ -82,10 +82,10 @@
 #define WPN_AIM_SEQ_BASE_FLAGS          0x0700
 #define WPN_STATUS_AIMING_HEAVY         0x0018
 #define WPN_ID_MASK                     0x0FFF
-#define WPN_STATE_FIRE                  0x0200
-#define WPN_STATE_LOWER_AIM             0x0300
-#define WPN_STATE_RELOAD                0x0400
-#define WPN_STATE_QUICK_TURN            0x0500
+#define WPN_STATE_FIRE                  RE2_BE2(0x0200)
+#define WPN_STATE_LOWER_AIM             RE2_BE2(0x0300)
+#define WPN_STATE_RELOAD                RE2_BE2(0x0400)
+#define WPN_STATE_QUICK_TURN            RE2_BE2(0x0500)
 #define WPN_PAD_RIGHT                   0x0002
 #define WPN_PAD_QUICK_TURN              0x0004
 #define WPN_PAD_LEFT                    0x0008

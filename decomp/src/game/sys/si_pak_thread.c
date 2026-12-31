@@ -85,8 +85,7 @@ typedef struct {
     union {
         s32 word;
         struct {
-            u8 pad[3];
-            u8 flag;
+            RE2_BE_QUAD(u8 pad0, u8 pad1, u8 pad2, u8 flag);
         } bytes;
     } mode;
     s32 file_no;

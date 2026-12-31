@@ -13,12 +13,12 @@
 #define WPN_AIM_PITCH_MID           0x4000
 #define WPN_AIM_PITCH_DOWN          0x8000
 
-#define WPN_RTN23_HOLD_AIM          0x100
-#define WPN_RTN23_FIRE              0x200
-#define WPN_RTN23_LOWER_AIM         0x300
-#define WPN_RTN23_RELOAD            0x400
-#define WPN_RTN23_SWITCH_TARGET     0x500
-#define WPN_RTN23_KNIFE_RECOIL      0x600
+#define WPN_RTN23_HOLD_AIM          RE2_BE2(0x100)
+#define WPN_RTN23_FIRE              RE2_BE2(0x200)
+#define WPN_RTN23_LOWER_AIM         RE2_BE2(0x300)
+#define WPN_RTN23_RELOAD            RE2_BE2(0x400)
+#define WPN_RTN23_SWITCH_TARGET     RE2_BE2(0x500)
+#define WPN_RTN23_KNIFE_RECOIL      RE2_BE2(0x600)
 
 #define WPN_KEY_RIGHT               0x002
 #define WPN_KEY_TARGET_SWITCH       0x004

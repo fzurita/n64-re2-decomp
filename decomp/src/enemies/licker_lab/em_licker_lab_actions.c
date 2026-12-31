@@ -22,10 +22,10 @@
 #define LICKER_ANIM_TONGUE_LASH     RE2_BE4(0x07000300)
 #define LICKER_ANIM_CLAW_SLASH      RE2_BE4(0x0F000300)
 #define LICKER_ANIM_EVADE_RUN       RE2_BE4(0x16000F00)
-#define LICKER_SUB_STEP_1           0x0100
-#define LICKER_SUB_STEP_2           0x0200
-#define LICKER_SUB_STEP_3           0x0300
-#define LICKER_SUB_STEP_4           0x0400
+#define LICKER_SUB_STEP_1           RE2_BE2(0x0100)
+#define LICKER_SUB_STEP_2           RE2_BE2(0x0200)
+#define LICKER_SUB_STEP_3           RE2_BE2(0x0300)
+#define LICKER_SUB_STEP_4           RE2_BE2(0x0400)
 #define LICKER_STEP_IDLE            0x55
 #define LICKER_STEP_PATROL          0x80
 #define LICKER_STEP_HALF            0x100

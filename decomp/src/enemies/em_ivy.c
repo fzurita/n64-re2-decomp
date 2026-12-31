@@ -11,8 +11,8 @@
 #define IVY_RTN_CORPSE                RE2_BE4(0x07000000)
 #define IVY_PL_RTN_GRABBED            RE2_BE4(0x05000000)
 #define IVY_PL_RTN_DECAP              RE2_BE4(0x06000000)
-#define IVY_RTN_UPPER_MASK            0xFFFF0000
-#define IVY_SUB_STEP_1                0x0100
+#define IVY_RTN_UPPER_MASK            RE2_BE4(0xFFFF0000)
+#define IVY_SUB_STEP_1                RE2_BE2(0x0100)
 #define IVY_SUB_STEP_2                RE2_BE2(0x0200)
 #define IVY_HALF_TURN_SHIFT           11
 #define IVY_WORD_SHIFT_16             16
@@ -85,7 +85,7 @@
 #define IVY_ANIM_CEIL_RECOVER         RE2_BE4(0x0C000000)
 #define IVY_ANIM_DECAP_LIFT           RE2_BE4(0x08003F00)
 #define IVY_ANIM_DECAP_HOLD           RE2_BE4(0x09003F00)
-#define IVY_ANIM_DECAP_BITE           0x0A003F00
+#define IVY_ANIM_DECAP_BITE           RE2_BE4(0x0A003F00)
 #define IVY_ANIM_POD_FRAME_OFS        RE2_BE4(0x00760000)
 #define IVY_PL_ANIM_GRAB_STRUGGLE     RE2_BE4(0x01001F00)
 #define IVY_PL_ANIM_GRAB_ESCAPE       RE2_BE4(0x04001F00)
@@ -1276,7 +1276,7 @@ void ivy_spit_start(IvyActor *actor) {
     actor->be_flg.s &= ~4;
     sub->bloom_state.s = 0;
     actor->routine.s16s.lo = IVY_SUB_STEP_1;
-    actor->anim_state.s_word = (actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_WORD_STRIDE) + IVY_ANIM_BLEND_3F;
+    actor->anim_state.s_word = (actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_WORD_STRIDE) + RE2_BE4(IVY_ANIM_BLEND_3F);
     if (sub->petal_active.u == 0) {
         actor->routine.s16s.lo = IVY_SUB_STEP_2;
         sub->petal_bloom_state.u = 1;
@@ -1382,7 +1382,7 @@ void ivy_decapitate_align(IvyActor *actor, s32 anim_a, s32 anim_b) {
         actor->ai_extra.sub.tendril_slot.u = 3;
         actor->be_flg.u |= 2;
         actor->move_flags.u |= 2;
-        actor->anim_state.s_word = (actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_WORD_STRIDE) + IVY_ANIM_BLEND_3F;
+        actor->anim_state.s_word = (actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_WORD_STRIDE) + RE2_BE4(IVY_ANIM_BLEND_3F);
         ((Re2GameState *)g_game_state)->ivy_global_flg |= IVY_GLOBAL_FLG_ATTACKING;
         actor->be_flg.u &= ~4;
         RE2_PTR_SET(p_pl->grapple_actor, IvyActor, actor);
@@ -1468,7 +1468,7 @@ void ivy_decapitate_bite(IvyActor *actor, s32 anim_a, s32 anim_b) {
     case IVY_DECAP_BITE_CHOMP:
         if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), IVY_SKEL_STEP_NORM) != 0) {
             actor->routine.bytes.routine_3 = IVY_DECAP_BITE_IDLE;
-            actor->anim_state.s_word = IVY_ANIM_BLEND_3F;
+            actor->anim_state.s_word = RE2_BE4(IVY_ANIM_BLEND_3F);
         }
         flags = *RE2_PTR_GET(actor->step_tbl_ptr, u32);
         if (flags & IVY_STEP_FLG_HIT) {
@@ -1840,7 +1840,7 @@ void ivy_vent_stand_up(IvyActor *actor, s32 anim_a, s32 anim_b) {
 
     case IVY_VENT_STAND_RISE:
         if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), IVY_SKEL_STEP_BLEND_NORM) != 0) {
-            actor->anim_state.s_word = IVY_ANIM_BLEND_7F;
+            actor->anim_state.s_word = RE2_BE4(IVY_ANIM_BLEND_7F);
             actor->routine.bytes.routine_3 = 2U;
         }
         if (actor->phase_timer != 0) {
@@ -1909,7 +1909,7 @@ void ivy_damage_knockback(IvyActor *actor, s32 anim_a, s32 anim_b) {
     if (actor->routine.bytes.routine_2 == 0) {
         actor->routine.u16s.lo = IVY_SUB_STEP_1;
         ((Re2GameState *)g_game_state)->ivy_global_flg &= ~IVY_GLOBAL_FLG_ATTACKING;
-        { s32 t = actor_same_facing_hemi(actor, (s32 *)g_player_actor) & BYTE_MASK; s32 b = actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE + 3; actor->anim_state.s_word = (t + b) << IVY_WORD_SHIFT_24; }
+        { s32 t = actor_same_facing_hemi(actor, (s32 *)g_player_actor) & BYTE_MASK; s32 b = actor->ai_extra.sub.facing_flipped * IVY_ANIM_FLIP_STRIDE + 3; actor->anim_state.s_word = RE2_BE4((t + b) << IVY_WORD_SHIFT_24); }
         actor_extract_anim_root_delta(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), 0);
         skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_a), RE2_PTR(void, anim_b), FX_QUARTER);
         actor->saved_be_flg = 0;
@@ -2274,7 +2274,7 @@ void ivy_player_grab_pull(IvyActor *player, s32 anim_a, s32 anim_b) {
     grabber = RE2_PTR_GET(player->grapple_actor, IvyActor);
     if (player->routine.bytes.routine_2 == 0) {
         player->routine.bytes.routine_2 = 1U;
-        player->anim_state.s_word = IVY_ANIM_BLEND_3F;
+        player->anim_state.s_word = RE2_BE4(IVY_ANIM_BLEND_3F);
         player->move_flags.u |= 1;
         dx = player->pos_x.w - grabber->pos_x.w;
         dz = player->pos_z.w - grabber->pos_z.w;
@@ -2391,7 +2391,7 @@ void ivy_player_decap_lifted(IvyActor *player, s32 anim_a, s32 anim_b) {
     switch (step) {
     case IVY_PLDECAP_LIFT_INIT:
         player->routine.bytes.routine_2 = 1U;
-        player->anim_state.s_word = IVY_ANIM_BLEND_3F;
+        player->anim_state.s_word = RE2_BE4(IVY_ANIM_BLEND_3F);
         player->move_flags.u |= 1;
     case IVY_PLDECAP_LIFT_RAISE:
         player->rot_y.u += ANGLE_180;

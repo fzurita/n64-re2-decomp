@@ -22,7 +22,7 @@
 #define G5_TENT_CMD_PUSH            0x70B01
 #define G5_TENT_CMD_RELEASE         0x90B01
 
-#define G5_ANIM_IDLE                0x1F00
+#define G5_ANIM_IDLE                RE2_BE4(0x1F00)
 #define G5_ANIM_INTRO_EMERGE_A      RE2_BE4(0x01001F00)
 #define G5_ANIM_CRAWL_RECOVER       RE2_BE4(0x02001F00)
 #define G5_ANIM_INTRO_ROAR          RE2_BE4(0x03001F00)
@@ -34,7 +34,7 @@
 #define G5_ANIM_DEATH_SLUMP         RE2_BE4(0x0A001F00)
 #define G5_ANIM_DEVOUR_GRAB         RE2_BE4(0x09000700)
 #define G5_ANIM_DEVOUR_CHEW         RE2_BE4(0x02000700)
-#define G5_ANIM_PL_DEVOUR_START     0x700
+#define G5_ANIM_PL_DEVOUR_START     RE2_BE4(0x700)
 
 #define G5_ANIM_STEP_SLOW           0x80
 #define G5_ANIM_STEP_INIT           0x100
@@ -1936,7 +1936,7 @@ void birkin_g5_death_collapse(BirkinG5Actor *actor, s32 anim_chunk, s32 anim_del
             if ((p->tint_color & G5_TINT_MASK_B) != G5_TINT_DARK_B) {
                 p->tint_color -= G5_TINT_STEP_B;
             }
-            p->prim_ptr = camutil_bswap32(p->tint_color) | BYTE_MASK;
+            p->prim_ptr = RE2_BE32(camutil_bswap32(p->tint_color)) | BYTE_MASK;
             p = &RE2_PTR_GET(actor->parts, Re2PartsWork)[2];
             if ((p->tint_color & BYTE_MASK) != G5_TINT_DARK_R) {
                 p->tint_color -= 1;
@@ -1947,7 +1947,7 @@ void birkin_g5_death_collapse(BirkinG5Actor *actor, s32 anim_chunk, s32 anim_del
             if ((p->tint_color & G5_TINT_MASK_B) != G5_TINT_DARK_B) {
                 p->tint_color -= G5_TINT_STEP_B;
             }
-            p->prim_ptr = camutil_bswap32(p->tint_color) | BYTE_MASK;
+            p->prim_ptr = RE2_BE32(camutil_bswap32(p->tint_color)) | BYTE_MASK;
         }
         p = &RE2_PTR_GET(actor->parts, Re2PartsWork)[2];
         val = RE2_PTR_GET(p->morph_weights, Re2MorphWork)->weight_c;

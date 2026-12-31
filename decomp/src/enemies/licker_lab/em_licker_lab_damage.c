@@ -1085,7 +1085,7 @@ void licker_lab_spawn_esp_part(Re2Actor *actor, s32 esp_id, s32 flags, s32 scale
     esp_spawn_basic((esp_id << 24) | (flags << 16) | scale, yaw, RE2_PTR_GET(actor->parts, Re2PartsWork)[part_idx].world_mtx, local_ofs);
 }
 
-s16 licker_lab_calc_signed_angle_to_player(Re2Actor *actor) {
+RE2_RET_ABI(s32, s16) licker_lab_calc_signed_angle_to_player(Re2Actor *actor) {
 
     s16 d;
     s16 r;

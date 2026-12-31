@@ -244,7 +244,7 @@ void zombie_event_feast(ZombieEventActor *actor, s32 anim_seq, s32 skel_data) {
     switch (actor->routine.bytes.routine_2) {
     case ZOMBIE_FEAST_INIT:
         actor->routine.bytes.routine_2 = 1;
-        actor->anim.word = ((actor_rand_u8() & 7) << 16) + ZOMBIE_ANIM_FEAST_BASE;
+        actor->anim.word = RE2_BE4((actor_rand_u8() & 7) << 16) + ZOMBIE_ANIM_FEAST_BASE;
         actor->invuln_flag |= ZOMBIE_INVULN_EVENT;
     case ZOMBIE_FEAST_CROUCH:
         actor_turn_toward_xz(actor, s1->pos_x, s1->pos_z, ZOMBIE_FEAST_TURN_RATE);
@@ -252,7 +252,7 @@ void zombie_event_feast(ZombieEventActor *actor, s32 anim_seq, s32 skel_data) {
         break;
     case ZOMBIE_FEAST_CHEW_START:
         actor->routine.bytes.routine_2 = 3;
-        actor->anim.word = (tbl.b[actor_rand_u8() & 7] << 24) + ZOMBIE_ANIM_BLEND_FAST;
+        actor->anim.word = RE2_BE4((tbl.b[actor_rand_u8() & 7] << 24) + ZOMBIE_ANIM_BLEND_FAST);
     case ZOMBIE_FEAST_CHEW_LOOP:
         actor->routine.bytes.routine_2 += skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_seq), RE2_PTR(void, skel_data), ZOMBIE_ANIM_STEP_NORMAL);
         if (actor->anim.bytes.routine_2 == 0) {
@@ -268,7 +268,7 @@ void zombie_event_feast(ZombieEventActor *actor, s32 anim_seq, s32 skel_data) {
         }
         break;
     case ZOMBIE_FEAST_CYCLE_NEXT:
-        actor->anim.word = (tbl.b[actor_rand_u8() & 7] << 24) + ZOMBIE_ANIM_START_FRAME_3;
+        actor->anim.word = RE2_BE4((tbl.b[actor_rand_u8() & 7] << 24) + ZOMBIE_ANIM_START_FRAME_3);
         actor->routine.bytes.routine_2 = 1;
         break;
     }
@@ -441,7 +441,7 @@ void zombie_dead_corpse(ZombieEventActor *actor, s32 anim_seq, s32 skel_data) {
     if (actor->status_flags & ZOMBIE_STATUS_BURNT) {
         Re2PartsWork *p = RE2_PTR_GET(actor->parts, Re2PartsWork);
         s32 i = ZOMBIE_BODY_PART_COUNT;
-        if (((Re2RoutineState *)&p->tint_color)->bytes.routine_3 != ZOMBIE_BURNT_COLOR_MIN && !(actor->frame_timer.u & 3)) {
+        if (RE2_U32_B3(&p->tint_color) != ZOMBIE_BURNT_COLOR_MIN && !(actor->frame_timer.u & 3)) {
             do {
                 p->tint_color += ZOMBIE_BURNT_COLOR_DEC;
                 p++;
@@ -492,7 +492,7 @@ void zombie_pl_bite_neck(ZombieEventActor *actor, s32 anim_seq, s32 skel_data) {
 
     switch (actor->routine.bytes.routine_2) {
     case ZOMBIE_BITE_LATCH_INIT:
-        actor->anim.s_word = (anim[actor->routine.bytes.routine_1] << 24) + ZOMBIE_ANIM_BLEND_SLOW;
+        actor->anim.s_word = RE2_BE4((anim[actor->routine.bytes.routine_1] << 24) + ZOMBIE_ANIM_BLEND_SLOW);
         actor->routine.bytes.routine_2 = 1;
         actor->step_counter.u = ANGLE_180;
         actor->shadow_timer = 0;
@@ -517,7 +517,7 @@ void zombie_pl_bite_neck(ZombieEventActor *actor, s32 anim_seq, s32 skel_data) {
         actor->routine.bytes.routine_2 += skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_seq), RE2_PTR(void, skel_data), ZOMBIE_ANIM_STEP_HALF);
         break;
     case ZOMBIE_BITE_CHOMP_INIT:
-        actor->anim.s_word = (anim[actor->routine.bytes.routine_1] + 1) << 24;
+        actor->anim.s_word = RE2_BE4((anim[actor->routine.bytes.routine_1] + 1) << 24);
         actor->routine.bytes.routine_2 = 3;
         /* fallthrough */
     case ZOMBIE_BITE_CHOMP_LOOP:
@@ -539,7 +539,7 @@ void zombie_pl_bite_neck(ZombieEventActor *actor, s32 anim_seq, s32 skel_data) {
         skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_seq), RE2_PTR(void, skel_data), ZOMBIE_ANIM_STEP_HALF);
         break;
     case ZOMBIE_BITE_SHOVE_INIT:
-        actor->anim.s_word = ((anim[actor->routine.bytes.routine_1] + 2) << 24) + ZOMBIE_ANIM_BLEND_FAST;
+        actor->anim.s_word = RE2_BE4(((anim[actor->routine.bytes.routine_1] + 2) << 24) + ZOMBIE_ANIM_BLEND_FAST);
         actor->routine.bytes.routine_2 = 5;
         if (actor->shadow_timer != 0) {
             u8 *p = (u8 *)RE2_PTR_GET(actor->parts, Re2PartsWork);

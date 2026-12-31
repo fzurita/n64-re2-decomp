@@ -29,9 +29,9 @@
 /* Routine / sub-state / command encodings */
 #define IVY_RTN_CORPSE_AMBUSH       RE2_BE4(0x02020000)
 #define IVY_RTN_SHAFT_BURN_DIE      RE2_BE4(0x030A0000)
-#define IVY_RTN_DESPAWN             0x07000000
+#define IVY_RTN_DESPAWN             RE2_BE4(0x07000000)
 #define IVY_SUB_SHAFT_PACKED        0x90000
-#define IVY_SUB_STATE_ATTACK_PACKED 0x100
+#define IVY_SUB_STATE_ATTACK_PACKED RE2_BE2(0x100)
 #define IVY_SUB_STATE_DONE_PACKED   RE2_BE2(0x200)
 #define IVY_CMD_PARENT_DIE_BIT      0x40
 #define IVY_CMD_FORCE_BURN          0x45
@@ -1032,7 +1032,7 @@ void ivy_tendril_shaft_hit_resist(IvyTendrilActor *work, s32 anim_data, s32 anim
     work->hp = 1;
     a = work->ext.sub.saved_sub_state << 8;
     b = work->ext.sub.saved_step + IVY_SUB_SHAFT_PACKED;
-    work->state.s_word = (a + b) + RE2_RTN_MOVE_0;
+    work->state.s_word = RE2_BE4(a + b) + RE2_RTN_MOVE_0;
     ivy_tendril_shaft_update(work, anim_data, anim_work);
 }
 

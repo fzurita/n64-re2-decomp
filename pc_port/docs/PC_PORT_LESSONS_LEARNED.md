@@ -178,3 +178,61 @@ Because *Resident Evil 2* N64 was ported from a little-endian PS1 codebase to bi
 5. **LP64 `**` Out-Pointers into `RE2_PTR_CELL` & Big-Endian Bitfields**:
    - Never pass `&actor->shadow_info` (a 4-byte `RE2_PTR_CELL`) to a `void **` parameter on 64-bit PC (writes 8 bytes and clobbers the adjacent field!). Always type out-parameters as `RE2_PTR_CELL(T) *` (`lp64_outptr_and_bitfields.patch`).
    - Reverse GCC big-endian bitfield member order inside packed `u32`/`u16` structs on LE (`actor_kinematics.c`, `wpn_projectile.c`, `title_menus.c`, `asset_tag_lut.c`, `em_licker_*`).
+
+---
+
+## 9. Complete Bug-Class Audit Checklist for Future N64 PC Ports
+
+This master taxonomy synthesizes every real bug class uncovered across **IJIM**, **Battle for Naboo**, **Rogue Squadron**, and **Resident Evil 2** (including RE2's post-boot gameplay/endianness/timing/UI/CI sweep) so future N64 PC ports can audit and prevent them upfront as whole classes rather than one-off patches.
+
+### 9.1 Endianness & Data-Layout Bug Classes (Audit Systematically via Static Scans)
+1. **Packed Multi-Byte Constants & Bitmasks Written to Byte-Array Unions (`routine_0..3`, `anim_state`, `move_no/step`, `repeat_delay/rate`)**:
+   - *Symptom*: Boss AI freezes, weapon states misfire, menu key-repeat fires every 2 frames (`0x0A02` read as `delay=2, rate=10`), or enemy animations lock.
+   - *Root cause*: N64 MIPS GCC merges adjacent `u8` writes (`a=1; b=2; c=0; d=0;`) into a single `sw`/`sh` (`0x01020000` / `0x0A02`), or masks a `u32` byte-quad with `~0xFF` intending to clear byte 3. On LE hosts, byte order reverses.
+   - *Prevention*: Keep byte-struct member order natural `[b0, b1, b2, b3]` and wrap every packed word/halfword constant or mask with header macros `RE2_BE4(...)` / `RE2_BE2(...)` (`__builtin_bswap32/16`, single-evaluation). Beware the inverse false positive: never wrap a native scalar passed by value as a `u32` integer argument (e.g. `blend_param` or `u16` bitflag `0x8000`).
+2. **Split-Word Unions (`u32` ↔ `{u16 hi, lo}`, `u32` ↔ `{u8 b0..b3}`, `u16` ↔ `{u8 hi, lo}`)**:
+   - *Symptom*: Controller Pak saving reads instead of writing (`SiPfsRwParam.mode.bytes`), item pickups / event triggers / typewriters / item boxes silently fail (`aot_trigger.c` SCD `u16`-swapped byte pairs), or MusyX voice/fader fields corrupt.
+   - *Root cause*: Arithmetic unions or `bswap16`-loaded `u16` words overlaid with `{u8 hi, lo}` structs assume big-endian MSB-at-offset-0.
+   - *Prevention*: Use `RE2_BE_PAIR(a, b)` and `RE2_BE_QUAD(a, b, c, d)` in `types.h` (zero `#ifdef`s in `.c` files). Audit every `union` containing both scalar (`u16`/`u32`/`s32`) and sub-word (`u8`/`u16`) members, AND check the inverse (independent `u8` counters merged into a `u16` zero-clear union must **not** be swapped!).
+3. **Sub-Word Global & Struct Offset Aliases (`+1`, `+2`, `+3` m2c/linker folds)**:
+   - *Symptom*: Reading a `u8` or `u16` alias at `&word_global + 1/+2/+3` (e.g. `g_ending_snapshot_save_count`, `g_alligator_blast_yaw_lo`, `g_tyrant_bleed_hit_zone`) or `*(u16 *)&actor->u32_field` reads the wrong half/byte on LE.
+   - *Prevention*: Bind low-subword linker aliases to the base word address on LE in `gen_*_meta.py` (`LE_SUBWORD_LOW_ALIASES`) or read through `RE2_U32_HI16` / `RE2_U32_LO16` / `RE2_U32_B3` / `RE2_BE_SUBWORD_U16`.
+4. **Static `.data`/`.rodata` Span Generator Pitfalls (`gen_*_meta.py`)**:
+   - **Mid-array scalar alias truncation**: An `extern u16 elem_7;` pointing into the middle of a `u16[]` or `struct[]` array cuts the array's span short, leaving the rest of the table at default `width=4` (corrupting save/options UI tables, ending labels, and enemy walk tables). Skip compatible mid-array scalar aliases when computing array `span_end`.
+   - **ASCII detector eating preceding KSEG0 pointers**: A 4-byte-aligned KSEG0 pointer whose trailing byte happens to be printable ASCII (e.g. `0x800eb234` ending in `'4'` immediately before `"d:/bio2/..."`, or `0x80002158` before `"invalid..."`) gets partially marked `w=1`, leaving the pointer unswapped BE and segfaulting on dereference! Protect 4-byte-aligned KSEG0 pointers **before** ASCII scanning, never override `w=2`/`w=8` spans (avoiding `{0x8000, 0x2000}` button bitmasks!), and reject mid-word string starts preceded by non-ASCII/non-NUL or IEEE-754 float bytes.
+   - **IEEE-754 floats masquerading as ASCII (and vice versa)**: Reject float prefixes (`0x3F666666` = `"?fff"`, `0x3F743256`) while allowing genuine prose strings (`"At marker ..."`, `"DIE EDH"`).
+   - **Double-swapping archive/DMA structs or PS1-origin LE tables**: Know whether each table is consumed natively (swap at load) or via explicit `bswap16`/`bswap32` (keep raw `w=1`).
+
+### 9.2 C ABI, Pointer-Width & Compiler UB Bug Classes
+1. **Narrow-Return x86-64 ABI Mismatches (`RE2_RET_ABI`)**:
+   - *Root cause*: MIPS ABI sign/zero-extends `s8`/`u8`/`s16`/`u16` return values to 32 bits in `$v0`, so callers declaring `extern s32 fn()` when the definition returns `s16`/`s8`/`u8` work on N64 but read garbage upper bits in `eax` on x86-64!
+   - *Prevention*: Run an automated cross-TU prototype checker comparing every definition return type against every `extern` declaration and function-pointer cast; fix with `RE2_RET_ABI(mips_ret, pc_ret)` (widens the definition return type to `s32`/`u32` on PC while staying byte-matching on MIPS).
+2. **LP64 `s32` Pointer Sign-Extension, `**` Out-Pointers into `PTR_CELL`, and Win64 LLP64 `long`**:
+   - Never round-trip KSEG0 pointers through `s32` (x86-64 `cltq` turns `0x80xxxxxx` into `0xFFFFFFFF80xxxxxx`).
+   - Never pass `&struct->ptr_cell` (4 bytes) to a `T **` parameter (writes 8 bytes on 64-bit PC).
+   - Never use `long` / `unsigned long` for pointer-sized integers (4 bytes on Win64 LLP64).
+3. **Negative `float → unsigned` UB, Unsequenced Args, In-Place ASM Aliasing, and NULL/0xFFFF Reads**:
+   - Cast negative floats through `(s32)` before `(u16)`/`(u32)`.
+   - Never rely on MIPS left-to-right argument evaluation order with `++`/`--` side effects.
+   - Buffer outputs in locals for every MIPS math ASM → C rewrite so `dst == src` is safe.
+   - Guard phys-0 (`NULL`) dereferences and `0xFFFF` sentinel indices (`RE2_PHYS0_GUARD`).
+   - Compile matched game code with `-fno-strict-aliasing -fwrapv -fno-delete-null-pointer-checks -fno-aggressive-loop-optimizations`.
+
+### 9.3 Timing, Scheduling, Input & Graphics/RT64 Bug Classes
+1. **Virtual Timer Advance vs. VI Retrace Ordering (Half-Speed Cutscenes/Menus)**:
+   - *Symptom*: FMVs, menus, or polling loops run at half speed while audio runs at normal speed.
+   - *Root cause*: Advancing virtual `OSTimer`s *after* posting `OS_EVENT_RETRACE` makes a 1-field (`1/60 s`) timer miss the current VI wake-up and wait an extra field.
+   - *Fix*: Advance `pc_hle_timers_tick(781250ull)` **before** delivering `OS_EVENT_RETRACE`.
+2. **Dynamic RT64 Refresh Rate & `fullSync()` Reset**:
+   - `RT64::State::fullSync()` resets `extended.refreshRate` to `UINT16_MAX` every frame — re-assert `setRefreshRate()` before every `processDisplayLists()` call, and switch dynamically between 60 Hz (menus/FMV/fades) and native 30 Hz gameplay so RT64 interpolation never doubles 60 Hz menus or stutters 30 Hz gameplay.
+3. **Widescreen Viewport & `G_MODIFYVTX(G_MWO_POINT_XYSCREEN)` Clipping**:
+   - Full-screen fades, transitions, and 2D overlays often emit raw `G_MODIFYVTX(XYSCREEN)` or scissor rects sized to 4:3 (`320×240` / `640×480`). Ensure full-screen fade/clear rects and viewports cover the full widescreen canvas without corrupting pre-rendered 2D room projection.
+4. **Analog Stick Menu Sensitivity (Missing Hysteresis / Deadzone)**:
+   - Raw N64 stick thresholds (`±40`) have physical spring centering on OEM hardware; modern hall-effect/XInput sticks flutter right around the threshold and fire repeated menu steps. Add Schmitt-trigger hysteresis (press `40` / release `28`) via a header macro (`RE2_STICK_THRESH`) so MIPS ROM match stays untouched.
+5. **Pre-Rendered 2D / FMV Presentation Quality**:
+   - Upscaling 16-bit RGBA5551 pre-rendered backgrounds or JPEG/MPEG-2 frames benefits from neighbor-guarded `FbChanges` bilinear filtering (skipping `alpha == 0` cutout edges so sprites/masks stay sharp) and optional JPEG deblocking/dithering, while keeping a clean toggle for authentic N64 pixels.
+6. **Zero-`#ifdef` Header Portability & Clean CI Hygiene**:
+   - Keep `decomp/src/*.c` free of `#ifdef PC_PORT` clutter by placing all portability abstractions (`RE2_BE*`, `RE2_BE_PAIR/QUAD`, `RE2_U32_*`, `RE2_RET_ABI`, `RE2_STICK_THRESH`, `RE2_PTR_CELL`) in `decomp/include/types.h`, keeping `pc_port/patches/decomp/` down to a handful of PC-only feature patches.
+   - Always push RT64 fixes directly to the shared `fzurita/rt64` fork (`f5-pc-port`) rather than maintaining brittle local RT64 patches.
+   - In GitHub Actions YAML, always indent multi-line inline scripts inside `run: |` blocks (never start a `python3 - <<'EOF'` body at column 0!) and validate workflows immediately on push.
+   - Keep repositories 100% DMCA-safe: zero retail ROM bytes, zero hardcoded RSP microcode LUTs (read MusyX's resample LUT from guest `OSTask.t.ucode_data + 0x20` at runtime with a mathematical Catmull-Rom fallback), and clean-room libultra headers.

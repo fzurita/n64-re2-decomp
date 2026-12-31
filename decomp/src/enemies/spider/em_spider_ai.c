@@ -13,14 +13,14 @@
 #define SPIDER_RTN_SPIT_ATTACK         RE2_BE4(0x01080000)
 #define SPIDER_RTN_EVADE               RE2_BE4(0x01090000)
 #define SPIDER_RTN_CORPSE              RE2_BE4(0x07000000)
-#define SPIDER_SUB_STEP_1              0x100
+#define SPIDER_SUB_STEP_1              RE2_BE2(0x100)
 
 /* Spider packed animation control words & playback speeds */
 #define SPIDER_ANIM_SPD_STD            0x400
 #define SPIDER_ANIM_SPD_DEATH          0x200
 #define SPIDER_ANIM_FLAGS_STD          0x300
 #define SPIDER_ANIM_FLINCH             RE2_BE4(0x01000300)
-#define SPIDER_ANIM_WALL_DROP_START    0x01090000
+#define SPIDER_ANIM_WALL_DROP_START    RE2_BE4(0x01090000)
 #define SPIDER_ANIM_WALK_TURN          RE2_BE4(0x02000300)
 #define SPIDER_ANIM_TURN_RAND          RE2_BE4(0x03000300)
 #define SPIDER_ANIM_REAR_UP            RE2_BE4(0x04000300)
@@ -1144,7 +1144,7 @@ void spider_wall_init_pose(void *actor, s32 anim_data, s32 anim_work) {
     ((SpiderActor *)actor)->col_box.box = k_spider_surface_hitbox_tbl[2];
     ((SpiderActor *)actor)->ai.sub.surface_type.s = 1;
     ((SpiderActor *)actor)->ai.sub.surface_timer.s = 0;
-    ((SpiderActor *)actor)->anim_ctrl = SPIDER_ANIM_FLAGS_STD;
+    ((SpiderActor *)actor)->anim_ctrl = RE2_BE4(SPIDER_ANIM_FLAGS_STD);
     skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_data), RE2_PTR(void, anim_work), SPIDER_ANIM_SPD_STD);
 }
 
@@ -1215,7 +1215,7 @@ void spider_wall_wait(SpiderActor *actor, s32 anim_data, s32 anim_work) {
 
     if (actor->routine.bytes.routine_2 == 0) {
         actor->routine.bytes.routine_2 = 1;
-        actor->anim_ctrl = SPIDER_ANIM_FLAGS_STD;
+        actor->anim_ctrl = RE2_BE4(SPIDER_ANIM_FLAGS_STD);
     }
     skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_data), RE2_PTR(void, anim_work), SPIDER_ANIM_SPD_STD);
     timer = (u16)actor->turn_timer - 1;
@@ -1261,7 +1261,7 @@ void spider_wall_turn_to_target(SpiderActor *work, s32 anim_data, s32 anim_work)
         } else if (--work->spit_cooldown.s == 0) {
             work->routine.bytes.routine_2 = 3;
             work->spit_cooldown.s = (actor_rand_u8() & BIT_MASK_4) + 1;
-            work->anim_ctrl = SPIDER_ANIM_FLAGS_STD;
+            work->anim_ctrl = RE2_BE4(SPIDER_ANIM_FLAGS_STD);
         }
         break;
     case SPIDER_WALL_TURN_PAUSE:
@@ -1319,7 +1319,7 @@ void spider_wall_turn_for_descent(SpiderActor *work, s32 anim_data, s32 anim_wor
             if ((((ang & ANGLE_MASK) + off) & ANGLE_MASK) <= av * 2) {
                 if (((Re2GameState *)g_game_state)->ivy_global_flg & SPIDER_SND_EVT_TRANSITION_FLG) {
                     work->routine.bytes.routine_2 = 4;
-                    work->anim_ctrl = SPIDER_ANIM_FLAGS_STD;
+                    work->anim_ctrl = RE2_BE4(SPIDER_ANIM_FLAGS_STD);
                 } else {
                     work->routine.bytes.routine_2 = 5;
                 }
@@ -1328,7 +1328,7 @@ void spider_wall_turn_for_descent(SpiderActor *work, s32 anim_data, s32 anim_wor
         if (--work->spit_cooldown.s == 0) {
             work->routine.bytes.routine_2 = 3;
             work->spit_cooldown.s = (actor_rand_u8() & BIT_MASK_4) + SPIDER_TIMER_WALL_SHORT_BASE;
-            work->anim_ctrl = SPIDER_ANIM_FLAGS_STD;
+            work->anim_ctrl = RE2_BE4(SPIDER_ANIM_FLAGS_STD);
         }
         break;
     case SPIDER_WALL_DESC_PAUSE:
@@ -1383,7 +1383,7 @@ void spider_wall_to_floor(SpiderActor *work, s32 anim_data, s32 anim_work) {
         }
         work->spd.s.z = 0;
         work->col_box.box = k_spider_surface_hitbox_tbl[1];
-        work->anim_ctrl = SPIDER_ANIM_FLAGS_STD;
+        work->anim_ctrl = RE2_BE4(SPIDER_ANIM_FLAGS_STD);
     case SPIDER_W2F_WAIT_CLEAR:
         s1 = RE2_PTR_GET(work->ai.sub.peer_spider, SpiderActor);
         if (s1 != NULL && s1->routine.bytes.routine_0 != 7) {

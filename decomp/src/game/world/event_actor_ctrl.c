@@ -26,8 +26,8 @@
 #define EVTACT_CTRL_FLG_LO_OFFS    0x269
 
 #define EVTACT_ANIM_BLEND_INIT     0x0700
-#define EVTACT_ANIM_LIMP_BACK_CTRL 0x01000700
-#define EVTACT_ANIM_BURN_CTRL      0x0D000F00
+#define EVTACT_ANIM_LIMP_BACK_CTRL RE2_BE4(0x01000700)
+#define EVTACT_ANIM_BURN_CTRL      RE2_BE4(0x0D000F00)
 #define EVTACT_SKEL_STEP_DEFAULT   0x0200
 #define EVTACT_SKEL_STEP_BURN      0x0100
 #define EVTACT_SCA_STAIRS_FLAG     0x0010
@@ -302,7 +302,7 @@ void evtact_walk_back_to_waypoint(Re2Actor *actor, s32 anim_tbl, s32 anim_data) 
         } else {
             actor->vel_x = -k_evtact_walk_back_speed_table[actor->id - EVTACT_SPEED_TBL_NPC_OFS].spd_val;
         }
-        actor->anim_state.s_word = EVTACT_ANIM_BLEND_INIT;
+        actor->anim_state.s_word = RE2_BE4(EVTACT_ANIM_BLEND_INIT);
         actor->spd_z = 0;
         actor->routine.bytes.routine_2 = EVTACT_ANIM_ACTIVE;
     case EVTACT_ANIM_ACTIVE:
@@ -418,7 +418,7 @@ void evtact_walk_avoid_obstacle(Re2Actor *actor) {
         }
         break;
     case EVTACT_WP_MOVE:
-        if ((!(*(u16 *)&actor->move_flags_1ac & EVTACT_SCA_STAIRS_FLAG) || sca_trigger_stairs(actor, EVTACT_STAIR_TRIGGER_DIST, RE2_PTR(void, g_sca_last_hit_col_ptr)) == 0) &&
+        if ((!(RE2_U32_HI16(&actor->move_flags_1ac) & EVTACT_SCA_STAIRS_FLAG) || sca_trigger_stairs(actor, EVTACT_STAIR_TRIGGER_DIST, RE2_PTR(void, g_sca_last_hit_col_ptr)) == 0) &&
             evtact_move_toward_point(actor, actor->anim_tbl, actor->anim_data)) {
             bitflag_set(g_room_flags, actor->done_flag_bit);
             actor->routine.sbytes.routine_1 = EVTACT_RTN_IDLE;

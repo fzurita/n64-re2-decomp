@@ -488,7 +488,7 @@ void pl_anim_stairs(PlActionsDamageActor *player) {
 
     switch (player->routine_word.bytes.routine_2) {
         case PL_STAIRS_INIT:
-            player->anim_ctrl.s_word = PL_ANIM_BLEND_7;
+            player->anim_ctrl.s_word = RE2_BE4(PL_ANIM_BLEND_7);
             player->routine_word.bytes.routine_2 = PL_STAIRS_ALIGN_YAW;
             ((Re2GameState *)g_game_state)->status_flg |= PL_GSTAT_LOCK_INPUT;
             player->dmg_type_flg |= S8_SIGN_BIT;
@@ -566,7 +566,7 @@ do_xform:
             g_pl_stairs_target_pos.z = step_ofs.vz + p->world_z.w;
             break;
         case PL_STAIRS_SETTLE_INIT:
-            player->anim_ctrl.s_word = PL_ANIM_BLEND_7;
+            player->anim_ctrl.s_word = RE2_BE4(PL_ANIM_BLEND_7);
             player->routine_word.bytes.routine_2 = PL_STAIRS_SETTLE_STEP;
             player->step_yaw = PL_STAIRS_OFS_MAX;
             if (player->step_phase == 0) {
@@ -629,7 +629,7 @@ void pl_anim_climb_up(PlActionsDamageActor *player) {
         }
         player->anim_ctrl.sbytes.routine_2 = 7;
         player->anim_ctrl.bytes.routine_1 = 0;
-        player->anim_ctrl.word = PL_ANIM_BLEND_7;
+        player->anim_ctrl.word = RE2_BE4(PL_ANIM_BLEND_7);
         player->spd_x.s.hi = PL_CLIMB_UP_INIT_SPD;
         ((Re2GameState *)g_game_state)->status_flg |= PL_GSTAT_LOCK_INPUT;
         player->be_flg |= 4;
@@ -930,7 +930,7 @@ void pl_anim_auto_walk(Re2Actor *player) {
 
     switch (player->routine.bytes.routine_2) {
     case PL_AUTOWALK_INIT:
-        player->anim_state.word = PL_ANIM_BLEND_7;
+        player->anim_state.word = RE2_BE4(PL_ANIM_BLEND_7);
         player->routine.bytes.routine_2 = PL_AUTOWALK_ALIGN_YAW;
         ((Re2GameState *)g_game_state)->status_flg |= PL_GSTAT_LOCK_INPUT;
         player->invuln_timer |= S8_SIGN_BIT;

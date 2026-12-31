@@ -236,7 +236,7 @@ void zombie_pl_bite_leg(ZombieGoreActor *actor, s32 anim_hdr, s32 anim_data) {
 
     switch (actor->state.bytes.routine_2) {
     case ZOMBIE_LEGBITE_START:
-        actor->anim.s_word = (bite_anim_ids[actor->state.bytes.routine_1 - 2] << 24) + ZOMBIE_ANIM_FLAG_BITE_START;
+        actor->anim.s_word = RE2_BE4((bite_anim_ids[actor->state.bytes.routine_1 - 2] << 24) + ZOMBIE_ANIM_FLAG_BITE_START);
         actor->state.bytes.routine_2 = ZOMBIE_LEGBITE_PULL_DOWN;
         actor->yaw_offset = ANGLE_180;
         actor_turn_toward_xz(actor, target->xform.pos.pos_x, target->xform.pos.pos_z, ANGLE_180);
@@ -253,7 +253,7 @@ void zombie_pl_bite_leg(ZombieGoreActor *actor, s32 anim_hdr, s32 anim_data) {
         actor->state.bytes.routine_2 += skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_hdr), RE2_PTR(void, anim_data), ZOMBIE_ANIM_STEP_NORMAL);
         break;
     case ZOMBIE_LEGBITE_CHOMP_INIT:
-        actor->anim.s_word = (bite_anim_ids[actor->state.bytes.routine_1 - 2] + 1) << 24;
+        actor->anim.s_word = RE2_BE4((bite_anim_ids[actor->state.bytes.routine_1 - 2] + 1) << 24);
         actor->state.bytes.routine_2 = ZOMBIE_LEGBITE_CHOMP_LOOP;
     case ZOMBIE_LEGBITE_CHOMP_LOOP:
         if (actor->anim.bytes.routine_1 == 0) {
@@ -282,7 +282,7 @@ void zombie_pl_bite_leg(ZombieGoreActor *actor, s32 anim_hdr, s32 anim_data) {
         skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_hdr), RE2_PTR(void, anim_data), ZOMBIE_ANIM_STEP_NORMAL);
         break;
     case ZOMBIE_LEGBITE_SHAKE_INIT:
-        actor->anim.s_word = ((bite_anim_ids[actor->state.bytes.routine_1 - 2] + 2) << 24) + ZOMBIE_ANIM_FLAG_SHAKE;
+        actor->anim.s_word = RE2_BE4(((bite_anim_ids[actor->state.bytes.routine_1 - 2] + 2) << 24) + ZOMBIE_ANIM_FLAG_SHAKE);
         actor->state.bytes.routine_2 = ZOMBIE_LEGBITE_SHAKE_STEP;
         goto L_step;
     case ZOMBIE_LEGBITE_KICK_INIT:

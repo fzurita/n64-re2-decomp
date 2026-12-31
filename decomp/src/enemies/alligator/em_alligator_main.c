@@ -55,7 +55,7 @@
 #define GATOR_ANIM_SPEED_INIT           0x100
 #define GATOR_PL_ANIM_SPEED_NORMAL      0x400
 #define GATOR_PL_ANIM_SPEED_GETUP       0x10400
-#define GATOR_PL_ANIM_CHOMPED           0x30000
+#define GATOR_PL_ANIM_CHOMPED           RE2_BE4(0x30000)
 #define GATOR_PL_ANIM_SWALLOW_CHOMP     RE2_BE4(0x01000000)
 #define GATOR_PL_ANIM_SWALLOW_WAIT      RE2_BE4(0x02000300)
 #define GATOR_PL_ANIM_GETUP_DONE        RE2_BE4(0x06000300)
@@ -471,7 +471,8 @@ struct AlligatorActor {
     union {
         u16 word;
         struct {
-            RE2_BE_PAIR(u8 hi, u8 lo);
+            u8 hi;
+            u8 lo;
         } bytes;
         struct {
             u8 aux_e;
@@ -1476,7 +1477,7 @@ void alligator_die_canister_blast(AlligatorActor *work) {
                 em_util_approach_s32(&work->pos_z, GATOR_BLAST_STOP_Z, GATOR_BLAST_APPROACH_STEP);
             }
         }
-        actor_turn_toward_yaw(work, g_alligator_blast_yaw_lo, GATOR_BLAST_TURN_STEP);
+        actor_turn_toward_yaw(work, (s16)RE2_BE_SUBWORD_U16(g_alligator_blast_target_yaw, g_alligator_blast_yaw_lo), GATOR_BLAST_TURN_STEP);
         if (work->blast_timer >= GATOR_BLAST_TIMER_MIN_THRESH) {
             work->blast_timer -= GATOR_BLAST_TIMER_STEP;
         } else {

@@ -97,10 +97,10 @@
 #define G_ADULT_TINT_GREEN_MASK         0xFF00
 #define G_ADULT_MELT_TINT_B_MIN         0x40
 #define G_ADULT_MELT_TINT_G_MIN         0x6000
-#define G_ADULT_RGBA_RED_STEP           0x010000
-#define G_ADULT_RGBA_RED_MIN            0x100000
-#define G_ADULT_RGBA_RED_MASK           0xFF0000
-#define G_ADULT_RGBA_GA_STEP            0x01000100
+#define G_ADULT_RGBA_RED_STEP           RE2_BE4(0x010000)
+#define G_ADULT_RGBA_RED_MIN            RE2_BE4(0x100000)
+#define G_ADULT_RGBA_RED_MASK           RE2_BE4(0xFF0000)
+#define G_ADULT_RGBA_GA_STEP            RE2_BE4(0x01000100)
 #define G_ADULT_SHADOW_SIZE_PACK        0x05140514
 #define G_ADULT_SFX_MELT                12
 #define G_ADULT_SFX3D_PL_HIT_A          0x04000001
@@ -448,10 +448,7 @@ typedef struct {
         s32 s;
         u32 u;
         struct {
-            u8 b0;
-            u8 b1;
-            u8 b2;
-            u8 b3;
+            RE2_BE_QUAD(u8 b0, u8 b1, u8 b2, u8 b3);
         } b;
     } tint_rgb;
     u8 pad64[0xAD];

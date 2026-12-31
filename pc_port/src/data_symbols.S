@@ -3369,7 +3369,7 @@
 .globl g_ending_clear_data_snapshot
 .set g_ending_clear_data_snapshot, 0x8080f130
 .globl g_ending_snapshot_save_count
-.set g_ending_snapshot_save_count, 0x8080f151
+.set g_ending_snapshot_save_count, 0x8080f150
 .globl g_ending_snapshot_clear_flags
 .set g_ending_snapshot_clear_flags, 0x8080f158
 .globl g_ending_next_scenario_save

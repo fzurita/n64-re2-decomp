@@ -231,7 +231,7 @@
 #define TYRANT_ANIM_STATE_UNSET        RE2_BE4(0xFF000000)
 #define TYRANT_ANIM_STATE_INIT         RE2_BE4(0x01000000)
 #define TYRANT_ANIM_STATE_DROP_HOLD    RE2_BE4(0x0E330000)
-#define TYRANT_ANIM_STATE_SWALK_POSE   0x1F00
+#define TYRANT_ANIM_STATE_SWALK_POSE   RE2_BE4(0x1F00)
 #define TYRANT_ANIM_STATE_FA_RISE      RE2_BE4(0x01000F00)
 #define TYRANT_ANIM_STATE_FA_GRAB      RE2_BE4(0x02000300)
 #define TYRANT_ANIM_STATE_FA_THROW     RE2_BE4(0x03000300)
@@ -456,10 +456,7 @@ typedef union {
 typedef union {
     u32 w;
     struct {
-        u8 b0;
-        u8 b1;
-        u8 b2;
-        u8 b3;
+        RE2_BE_QUAD(u8 b0, u8 b1, u8 b2, u8 b3);
     } b;
 } U32Parts;
 
@@ -941,7 +938,7 @@ void tyrant_tick_bleed_fx(TyrantActor *actor) {
     case TYRANT_BLEED_TICK_2:
     case TYRANT_BLEED_END:
         g_tyrant_bleed_saved_zone.w = actor->hit_zone;
-        actor->hit_zone = g_tyrant_bleed_hit_zone;
+        actor->hit_zone = RE2_IF_BE(g_tyrant_bleed_hit_zone, (u8)g_tyrant_bleed_hit_zone_word);
         if (((Re2GameState *)g_game_state)->key_held & TYRANT_BLEED_STATUS_FLAG) {
             tyrant_spawn_hit_blood(actor, 1, 0, 6, TYRANT_BLOOD_SCALE_STD, 3);
         }
@@ -2062,7 +2059,7 @@ void tyrant_foundry_scene_a_exec(TyrantActor *actor, s32 anim_data, s32 bone_dat
         actor->anim_state.bytes.routine_0 = 4;
         actor_extract_anim_root_delta(actor, RE2_PTR(void, actor->scene_anim_a), RE2_PTR(void, actor->scene_anim_b), 0);
         if (skelanim_step_euler_keyframe(actor, RE2_PTR(void, actor->scene_anim_a), RE2_PTR(void, actor->scene_anim_b), TYRANT_SKEL_FLAG_FAST) != 0) {
-            actor->anim_state.s_word = TYRANT_ANIM_STATE_FA_END;
+            actor->anim_state.s_word = RE2_BE4(TYRANT_ANIM_STATE_FA_END);
             actor->routine.bytes.routine_2++;
         }
         actor_apply_local_vel_xz(actor, 0);

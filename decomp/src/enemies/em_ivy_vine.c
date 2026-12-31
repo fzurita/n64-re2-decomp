@@ -362,7 +362,7 @@ enum IvyVinePlayerGrabStep {
 void ivy_vine_hide_exec(IvyVineActor *actor, s32 anim_seq, s32 skel_data) {
     switch (actor->routine.bytes.routine_2) {
     case IVY_VINE_HIDE_INIT:
-        actor->anim_cmd.s_word = IVY_ANIM_BLEND_SLOW;
+        actor->anim_cmd.s_word = RE2_BE4(IVY_ANIM_BLEND_SLOW);
         skelanim_step_euler_keyframe(actor, RE2_PTR(void, anim_seq), RE2_PTR(void, skel_data), IVY_ANIM_STEP_HALF);
         actor->routine.bytes.routine_2 = 1;
         actor->vel_x = IVY_HIDE_PULLBACK_VEL;
@@ -678,7 +678,7 @@ void ivy_vine_player_grab_exec(IvyVineActor *actor, s32 anim_seq, s32 skel_data)
     grab_actor = RE2_PTR_GET(actor->grab_actor, IvyVineActor);
     switch (action_step) {
     case IVY_VINE_PL_GRAB_INIT:
-        actor->anim_cmd.s_word = IVY_ANIM_BLEND_SLOW;
+        actor->anim_cmd.s_word = RE2_BE4(IVY_ANIM_BLEND_SLOW);
         actor->routine.bytes.routine_2 = 1U;
         sndmgr_queue_sfx_3d((((actor_rand_u8() & 1) + 1) << 16) | IVY_SFX_PL_GRAB_BASE, &actor->pos_x);
         same_hemi = actor_same_facing_hemi(actor, grab_actor);

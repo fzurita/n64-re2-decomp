@@ -215,7 +215,7 @@ void bgmseq_set_master_volume(s16 vol_left, s16 vol_right) {
     sndMasterVolume(((s32) (g_snd_bgm_master_vol * vol_left) >> BGMSEQ_VOL_SHIFT) & BYTE_MASK, 0, 1, 0);
 }
 
-u8 bgmseq_is_slot_playing(s16 slot_idx, s32 reserved) {
+RE2_RET_ABI(u32, u8) bgmseq_is_slot_playing(s16 slot_idx, s32 reserved) {
     if (g_bgmseq_slots[slot_idx].state == 0) {
         return 0;
     }

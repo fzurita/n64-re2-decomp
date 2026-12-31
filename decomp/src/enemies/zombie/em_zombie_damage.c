@@ -6,7 +6,7 @@
 #include "re2_enums.h"
 
 /* Packed zombie routine state words */
-#define ZOMBIE_RTN_MAIN_MASK            0xFF000000
+#define ZOMBIE_RTN_MAIN_MASK            RE2_BE4(0xFF000000)
 #define ZOMBIE_RTN_WALK_RESUME          RE2_BE4(0x01010100)
 #define ZOMBIE_RTN_LUNGE_GRAB           RE2_BE4(0x01030000)
 #define ZOMBIE_RTN_CHARGE               RE2_BE4(0x010B0000)
@@ -397,7 +397,7 @@ void zombie_damage_flinch(ZombieDamageActor *actor, s32 skel_data, s32 anim_data
         s32 off;
         u8 v;
         if (actor->gait_anim_id != actor->anim.bytes.routine_0) {
-            actor->anim.s_word = (actor->gait_anim_id << ZOMBIE_ANIM_ID_SHIFT) + ZOMBIE_ANIM_FLAGS_BLEND_15;
+            actor->anim.s_word = RE2_BE4((actor->gait_anim_id << ZOMBIE_ANIM_ID_SHIFT) + ZOMBIE_ANIM_FLAGS_BLEND_15);
         }
         if (actor->voice_cooldown == 0) {
             sndmgr_queue_actor_sfx(!(actor_rand_u8() & 1) ? ZOMBIE_SFX_GROAN_B : ZOMBIE_SFX_GROAN_A, actor);
@@ -566,7 +566,7 @@ void zombie_damage_knockback(ZombieDamageActor *actor, s32 skel_data, s32 anim_d
         flg = actor->dmg_flags & ZOMBIE_DMG_FLAG_FROM_BACK;
         {
             s32 d = (flg != 0);
-            actor->anim.s_word = ((4 - d) << ZOMBIE_ANIM_ID_SHIFT) + ZOMBIE_ANIM_FLAGS_BLEND_3;
+            actor->anim.s_word = RE2_BE4(((4 - d) << ZOMBIE_ANIM_ID_SHIFT) + ZOMBIE_ANIM_FLAGS_BLEND_3);
         }
         actor->vel_x = knock_vel_tbl[(actor->dmg_flags >> 5) & 1];
         actor->vel_z = 0;
@@ -875,7 +875,7 @@ void zombie_damage_bisect(ZombieDamageActor *actor, s32 skel_data, s32 anim_data
         actor->tilt_z = 0;
         actor->timer_a = 0;
         actor->work_cnt_b = 0;
-        { s32 f = actor->dmg_flags & ZOMBIE_DMG_FLAG_FROM_BACK; f = (f > 0); actor->anim.s_word = ((4 - f) << ZOMBIE_ANIM_ID_SHIFT) + ZOMBIE_ANIM_FLAGS_BLEND_3; }
+        { s32 f = actor->dmg_flags & ZOMBIE_DMG_FLAG_FROM_BACK; f = (f > 0); actor->anim.s_word = RE2_BE4(((4 - f) << ZOMBIE_ANIM_ID_SHIFT) + ZOMBIE_ANIM_FLAGS_BLEND_3); }
         actor->vel_x = spd[(actor->dmg_flags >> 5) & 1];
         actor->vel_z = 0;
         actor_apply_local_vel_xz(actor, 0);
@@ -1033,7 +1033,7 @@ void zombie_damage_stagger(ZombieDamageActor *actor, s32 skel_data, s32 anim_dat
     switch (actor->state.bytes.routine_2) {
     case ZOMBIE_STAGGER_INIT:
         actor->state.bytes.routine_2 = 1;
-        actor->anim.s_word = ((4 - is_nz(actor->dmg_flags & ZOMBIE_DMG_FLAG_FROM_BACK)) << ZOMBIE_ANIM_ID_SHIFT) + ZOMBIE_ANIM_FLAGS_BLEND_3;
+        actor->anim.s_word = RE2_BE4(((4 - is_nz(actor->dmg_flags & ZOMBIE_DMG_FLAG_FROM_BACK)) << ZOMBIE_ANIM_ID_SHIFT) + ZOMBIE_ANIM_FLAGS_BLEND_3);
         actor->timer_b = ZOMBIE_KNOCK_BLOOD_TICKS;
     case ZOMBIE_STAGGER_PLAY:
         actor_extract_anim_root_delta(actor, RE2_PTR(void, skel_data), RE2_PTR(void, anim_data), 0);
@@ -1063,7 +1063,7 @@ void zombie_damage_wall_slam(ZombieDamageActor *actor) {
         actor->timer_a = ((ZombiePartFx *)&p->col_ofs_x)->slam.knock_yaw;
         p = RE2_PTR_GET(actor->parts, Re2PartsWork);
         actor->state.bytes.routine_2 = 1;
-        actor->anim.s_word = (actor->gait_anim_id << ZOMBIE_ANIM_ID_SHIFT) + ZOMBIE_ANIM_FLAGS_BLEND_15;
+        actor->anim.s_word = RE2_BE4((actor->gait_anim_id << ZOMBIE_ANIM_ID_SHIFT) + ZOMBIE_ANIM_FLAGS_BLEND_15);
         p->flags &= ~ZOMBIE_PART_FLAG_WALL_SLAM;
         if (actor->voice_cooldown == 0) {
             sndmgr_queue_actor_sfx((actor_rand_u8() & 1) ? ZOMBIE_SFX_GROAN_B : ZOMBIE_SFX_GROAN_C, actor);
@@ -1442,7 +1442,7 @@ void zombie_damage_spin_hit(ZombieDamageActor *actor, s32 skel_data, s32 anim_da
     case ZOMBIE_SPIN_HIT_INIT: {
         u8 v = anim_tbl.b[actor_rand_u8() & 7];
         actor->state.bytes.routine_2 = 1;
-        actor->anim.s_word = (v << ZOMBIE_ANIM_ID_SHIFT) + ZOMBIE_ANIM_FLAGS_BLEND_7;
+        actor->anim.s_word = RE2_BE4((v << ZOMBIE_ANIM_ID_SHIFT) + ZOMBIE_ANIM_FLAGS_BLEND_7);
         actor->timer_a = actor_atan2_xz(actor->transform.pos.x.s.lo, actor->transform.pos.z.s.lo, ((Re2GameState *)g_game_state)->player_pos_x.s.lo, ((Re2GameState *)g_game_state)->player_pos_z.s.lo);
         if ((u8)(actor->hit_zone % 3U) != 0) {
             Re2PartsWork *p = RE2_PTR_GET(actor->parts, Re2PartsWork);

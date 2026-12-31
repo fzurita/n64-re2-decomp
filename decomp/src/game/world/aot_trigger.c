@@ -130,10 +130,8 @@ typedef struct {
             } tail;
         } quad;
         struct {
-            u8 unk_0c;
-            u8 omodel_or_save_id;
-            u8 reserved;
-            u8 box_id;
+            RE2_BE_PAIR(u8 unk_0c, u8 omodel_or_save_id);
+            RE2_BE_PAIR(u8 reserved, u8 box_id);
         } rect_obj;
     } u;
 } AotEntry;
@@ -205,8 +203,7 @@ typedef struct {
     u8 key_item_id;
 } AotDoorParam;
 typedef struct {
-    u8 item_type;
-    u8 item_id;
+    RE2_BE_PAIR(u8 item_type, u8 item_id);
     s16 quantity;
     u8 pad[3];
     u8 pickup_mode;
@@ -218,8 +215,7 @@ typedef struct {
 } AotMsgParam;
 typedef struct {
     u16 thread_id;
-    u8 pad02;
-    u8 scd_id;
+    RE2_BE_PAIR(u8 pad02, u8 scd_id);
 } AotEventParam;
 typedef struct {
     u16 bank_id;
@@ -227,8 +223,7 @@ typedef struct {
     u16 value;
 } AotFlagChgParam;
 typedef struct {
-    u8 damage_type;
-    u8 hit_anim;
+    RE2_BE_PAIR(u8 damage_type, u8 hit_anim);
     u16 damage_amount;
 } AotDamageParam;
 typedef struct {
@@ -237,17 +232,14 @@ typedef struct {
     u16 camera_cut_id;
 } AotLockpickParam;
 typedef struct {
-    u8 item_type;
-    u8 item_id;
+    RE2_BE_PAIR(u8 item_type, u8 item_id);
     u16 quantity;
     u8 pad4[2];
     u8 omodel_idx;
 } AotRewardCmd;
 typedef struct {
-    u8 param0;
-    u8 terminal_id;
-    u8 param2;
-    u8 bank_id;
+    RE2_BE_PAIR(u8 param0, u8 terminal_id);
+    RE2_BE_PAIR(u8 param2, u8 bank_id);
 } AotComputerParam;
 typedef struct {
     s16 x;
@@ -845,7 +837,7 @@ void aot_update_all_actors(void) {
     }
 }
 
-s16 aot_get_water_height_at(s32 pos_x, s32 pos_z) {
+RE2_RET_ABI(s32, s16) aot_get_water_height_at(s32 pos_x, s32 pos_z) {
     AotVec32 pt;
     AotQuad16 q;
     u32 count = ((Re2GameState *)g_game_state)->aot_count;

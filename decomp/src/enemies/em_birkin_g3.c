@@ -70,9 +70,9 @@
 #define G3_RTN_EVENT_PERCH          RE2_BE4(0x04000000)
 #define G3_PL_RTN_SPECIAL_HIT       RE2_BE4(0x05000000)
 #define G3_PL_RTN_GRAB_DEATH        RE2_BE4(0x06000000)
-#define G3_STEP_PACK_1              0x100
-#define G3_STEP_PACK_2              0x200
-#define G3_STEP_PACK_3              0x300
+#define G3_STEP_PACK_1              RE2_BE2(0x100)
+#define G3_STEP_PACK_2              RE2_BE2(0x200)
+#define G3_STEP_PACK_3              RE2_BE2(0x300)
 
 /* Animation commands, speeds, and event flags */
 #define G3_ANIM_FLAGS_BLEND         0xF00
@@ -447,6 +447,11 @@ typedef struct {
 typedef union {
     s16 s[2];
     u8 b[4];
+    struct {
+        RE2_BE_PAIR(u8 hi, u8 lo);
+        u8 b2;
+        u8 b3;
+    } p;
 } BirkinG3AttackParam;
 typedef struct {
     u32 header;
@@ -1399,7 +1404,7 @@ void birkin_g3_claw_slash_swing(BirkinG3Work *work, s32 anim_bank_a, s32 anim_ba
                     sub->turn_trigger_flag.u = 1;
                 } else {
                     actor_turn_toward_xz(work, player->pos_x.w, player->pos_z.w, G3_TURN_RATE_PIVOT);
-                    work->state.h.step_half = 1;
+                    work->state.h.step_half = RE2_BE2(1);
                     sub->turn_val.s ^= 1;
                 }
             }
@@ -1571,7 +1576,7 @@ void birkin_g3_combo_flurry(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b
         }
         work->loop_cnt.s = (s8)((u8)work->loop_cnt.s - 1);
     }
-    birkin_g3_check_claw_wall_spark(work, (((BirkinG3AttackParam *)k_birkin_g3_claw_hit_part_tbl)[work->side_flag.s].b[1] + 1) & BYTE_MASK);
+    birkin_g3_check_claw_wall_spark(work, (((BirkinG3AttackParam *)k_birkin_g3_claw_hit_part_tbl)[work->side_flag.s].p.lo + 1) & BYTE_MASK);
 }
 
 void birkin_g3_combo_recover(BirkinG3Work *work, s32 anim_bank_a, s32 anim_bank_b) {

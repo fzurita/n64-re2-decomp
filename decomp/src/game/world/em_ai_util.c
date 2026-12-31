@@ -106,7 +106,7 @@ s32 em_util_step_anim_secondary(Re2Actor *actor, s32 anim_idx, s32 blend_frames,
 }
 
 void em_util_reset_anim_on_state(Re2Actor *actor, s32 target_state) {
-    if ((actor->routine.s_word & ~BYTE_MASK) != (target_state & ~BYTE_MASK)) {
+    if ((actor->routine.s_word & RE2_BE4(~BYTE_MASK)) != (target_state & RE2_BE4(~BYTE_MASK))) {
         actor->anim_state.bytes.routine_0 = INVALID_IDX_U8;
     }
 }
