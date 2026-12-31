@@ -119,10 +119,10 @@ struct LickerActor {
     s16 yaw;
     u8 pad68[8];
     RE2_PTR_CELL(void) local_mtx;
-    u8 pad74[0xAE];
-    u16 col_x;
-    u8 pad124[6];
-    u16 col_z;
+    u8 pad74[0xAC];
+    RE2_BE_PAIR(u16 col_x_hi, u16 col_x);
+    u8 pad124[4];
+    RE2_BE_PAIR(u16 col_z_hi, u16 col_z);
     u8 pad12C[0x78];
     s32 anim_hdr;
     u8 pad1A8[2];

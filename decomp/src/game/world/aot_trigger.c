@@ -137,10 +137,10 @@ typedef struct {
 } AotEntry;
 typedef struct {
     u32 be_flg;
-    u8 pad_04[0x26];
-    u16 pos_x_lo;
-    u8 pad_2c[0x6];
-    u16 pos_z_lo;
+    u8 pad_04[0x24];
+    RE2_BE_PAIR(u16 pos_x_hi, u16 pos_x_lo);
+    u8 pad_2c[0x4];
+    RE2_BE_PAIR(u16 pos_z_hi, u16 pos_z_lo);
     u8 pad_34[0x34];
     s16 lid_rot_z;
     u8 pad_6a[0x13E];

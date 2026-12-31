@@ -30,8 +30,8 @@ typedef struct {
     u16 rot_y;
     u8 pad68[0x142];
     u16 equip_flags;
-    u16 col_flags;
-    u8 pad1AE[0x3B];
+    RE2_BE_PAIR(u16 col_flags, u16 col_flags_lo);
+    u8 pad1B0[0x39];
     u8 anim_frame;
     u8 pad1EA[3];
     s8 health_tier;

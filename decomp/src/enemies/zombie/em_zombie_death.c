@@ -190,10 +190,10 @@ typedef struct {
             u8 sub_timer;
         } parts;
     } state;
-    u8 pad08[0x22];
-    s16 pos_x_lo;
-    u8 pad2C[6];
-    s16 pos_z_lo;
+    u8 pad08[0x20];
+    RE2_BE_PAIR(s16 pos_x_hi, s16 pos_x_lo);
+    u8 pad2C[4];
+    RE2_BE_PAIR(s16 pos_z_hi, s16 pos_z_lo);
     u8 pad34[0x32];
     Re2I16 yaw;
     u8 pad68[0xC4];

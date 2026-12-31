@@ -166,8 +166,8 @@ typedef struct PlLocomotionActor {
             RE2_BE_PAIR(u8 hi, u8 lo);
         } b;
     } wpn_id;
-    u16 col_flg;
-    u8 pad1AE[0x32];
+    RE2_BE_PAIR(u16 col_flg, u16 col_flg_lo);
+    u8 pad1B0[0x30];
     s16 move_spd;
     u8 pad1E2[6];
     Re2RoutineState anim_state;
