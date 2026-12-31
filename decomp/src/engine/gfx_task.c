@@ -1152,6 +1152,7 @@ void gfx_config_bg_fade_slot(u16 use_alt_slot, u16 img_fmt, BgFadeTexDesc *tex_d
     g_gfx_bg_color_sprite.image_h = S2DEX_SCREEN_H_Q10_2;
     g_gfx_bg_zbuf_sprite.frame_w = S2DEX_SCREEN_W_Q10_2;
     g_gfx_bg_color_sprite.frame_w = S2DEX_SCREEN_W_Q10_2;
+    RE2_BG_FADE_SLOT_CLIP_PC(use_alt_slot, &g_gfx_bg_color_sprite, &g_gfx_bg_zbuf_sprite, tex_desc);
 }
 
 void gfx_reset_bg_sprite_format(void) {
@@ -1159,6 +1160,7 @@ void gfx_reset_bg_sprite_format(void) {
     g_gfx_bg_color_sprite.image_siz = GFX_IMG_SIZ_16B;
     g_gfx_bg_zbuf_sprite.image_fmt = GFX_IMG_FMT_RGBA;
     g_gfx_bg_color_sprite.image_fmt = GFX_IMG_FMT_RGBA;
+    RE2_BG_FADE_RESET_PC(&g_gfx_bg_color_sprite, &g_gfx_bg_zbuf_sprite);
     gfx_init_bg_sprites();
 }
 

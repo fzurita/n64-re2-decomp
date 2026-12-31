@@ -107,6 +107,8 @@ typedef unsigned long long ulonglong;
 #define RE2_WORLDSNAP_POLL_TICK()        (0)
 #define RE2_WORLDSNAP_HYDRATING()        (0)
 #define RE2_WORLDSNAP_POST_INIT()        do {} while (0)
+#define RE2_BG_FADE_SLOT_CLIP_PC(alt, cspr, zspr, td) do {} while (0)
+#define RE2_BG_FADE_RESET_PC(cspr, zspr) do {} while (0)
 #define RE2_BE_SET_SXY(sv_u, be_expr, x_val, y_val) ((sv_u).xy = (be_expr))
 #define RE2_BE32_ARRAY_SWAP(ptr, n)      do {} while (0)
 #define RE2_PHYS0_PTR(T, p)              ((T *)(p))
@@ -225,6 +227,58 @@ extern void pc_worldsnap_on_session_ready(void);
 #define RE2_WORLDSNAP_POLL_TICK()        pc_worldsnap_poll_tick()
 #define RE2_WORLDSNAP_HYDRATING()        pc_worldsnap_is_hydrating()
 #define RE2_WORLDSNAP_POST_INIT()        pc_worldsnap_on_session_ready()
+/* PC-only prologue crossfade slide clipping: static 320x192 slides subtract
+ * 24*320 (0x1E00) from img_addr to center vertically in a 240px S2DEX sprite,
+ * causing S2DEX to overread into the slide's 512-byte TLUT and adjacent slide
+ * buffers at rows 0..23 and 216..239. On PC, position the S2DEX sprite at
+ * frame_y = y_pad and frame_h = image_h = tex_height instead. */
+static __inline__ void _re2_bg_fade_slot_state(int reset, int slot, int set_slot,
+                                               s16 *fy0, s16 *fh0, s16 *fy1, s16 *fh1) {
+    static s16 s_fy[2] = { 0, 0 };
+    static s16 s_fh[2] = { 240 << 2, 240 << 2 };
+    if (reset) {
+        s_fy[0] = 0; s_fy[1] = 0;
+        s_fh[0] = (s16)(240 << 2); s_fh[1] = (s16)(240 << 2);
+        return;
+    }
+    if (set_slot) {
+        s_fy[slot] = (slot == 0) ? *fy0 : *fy1;
+        s_fh[slot] = (slot == 0) ? *fh0 : *fh1;
+    }
+    *fy0 = s_fy[0]; *fh0 = s_fh[0];
+    *fy1 = s_fy[1]; *fh1 = s_fh[1];
+}
+#define RE2_BG_FADE_SLOT_CLIP_PC(alt, cspr, zspr, td) \
+    do { \
+        int _slot = ((alt) != 0) ? 1 : 0; \
+        s32 _h = (td)->height; \
+        s32 _pitch = (td)->pitch; \
+        s16 _fy = 0, _fh = (s16)(240 << 2); \
+        if (_h > 0 && _h < 240 && _pitch > 0) { \
+            s32 _ypad = (240 - _h) >> 1; \
+            s32 _bias = _ypad * _pitch; \
+            s32 _real_img = (td)->img_addr + _bias; \
+            s32 _expect_tlut = (_real_img + _pitch * _h + 7) & ~7; \
+            if (_expect_tlut == (td)->tlut_addr) { \
+                _fy = (s16)(_ypad << 2); \
+                _fh = (s16)(_h << 2); \
+                if (_slot) { (zspr)->image_ptr = _real_img; } \
+                else       { (cspr)->image_ptr = _real_img; } \
+            } \
+        } \
+        { \
+            s16 _fy0 = _fy, _fh0 = _fh, _fy1 = _fy, _fh1 = _fh; \
+            _re2_bg_fade_slot_state(0, _slot, 1, &_fy0, &_fh0, &_fy1, &_fh1); \
+            (cspr)->frame_y = _fy0; (cspr)->frame_h = _fh0; (cspr)->image_h = _fh0; \
+            (zspr)->frame_y = _fy1; (zspr)->frame_h = _fh1; (zspr)->image_h = _fh1; \
+        } \
+    } while (0)
+#define RE2_BG_FADE_RESET_PC(cspr, zspr) \
+    do { \
+        _re2_bg_fade_slot_state(1, 0, 0, NULL, NULL, NULL, NULL); \
+        (cspr)->frame_y = 0; \
+        (zspr)->frame_y = 0; \
+    } while (0)
 #define RE2_BE_SET_SXY(sv_u, be_expr, x_val, y_val) do { (sv_u).s.x = (s16)(x_val); (sv_u).s.y = (s16)(y_val); } while (0)
 static __inline__ void _re2_be32_array_swap(u32 *p, u32 n) {
     u32 i;

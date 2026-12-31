@@ -443,6 +443,25 @@ static void exec_yuv2rgb(uint32_t params_phys, int is_32bpp)
             }
         }
     }
+
+    /* Clear 4 guard scanlines immediately below the decoded FMV rows (y = h..h+3)
+     * across the full framebuffer stride. N64 FMV VI mode sets ORIGIN to row 2
+     * and V_START..V_END = 157 lines at Y_SCALE = 0x300 (0.75), so the VI
+     * bilinear filter taps row h (row 120) at the bottom edge — which otherwise
+     * still holds stale 16-bpp RGBA5551 pixels from the prior screen (appearing
+     * as bright green/magenta glitches when read as 32-bpp RGBA8888). */
+    {
+        uint32_t bpp = is_32bpp ? 4u : 2u;
+        uint32_t left_pad = (fb_w > w) ? ((fb_w - w) >> 1) : 0u;
+        uint32_t fb_phys = p->fb_addr & 0x1FFFFFFFu;
+        uint32_t row0_phys = (fb_phys >= left_pad * bpp) ? (fb_phys - left_pad * bpp) : fb_phys;
+        uint32_t guard_phys = row0_phys + h * row_bytes;
+        uint32_t guard_bytes = 4u * row_bytes;
+        if (guard_phys + guard_bytes <= 0x00800000u) {
+            uint8_t *guard_ptr = (uint8_t *)pc_guest_ptr(0x80000000u | guard_phys);
+            memset(guard_ptr, 0, guard_bytes);
+        }
+    }
 }
 
 /* 4 & 5. fb_blend_16 (0x001847e0) & fb_blend_32 (0x00184970) */
