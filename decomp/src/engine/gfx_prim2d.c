@@ -680,7 +680,7 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 override_w, u16 override_h) {
             tile_w = (u_rem + w + 7) & ~7;
             u &= ~7;
             if (tile_w * h > PRIM2D_TMEM_CI8_PIXELS) {
-                tile_h = PRIM2D_TMEM_CI8_PIXELS / tile_w;
+                tile_h = RE2_TILE_SLICE_H(PRIM2D_TMEM_CI8_PIXELS / tile_w);
                 dst_h = (u32)((f32)tile_h / sy);
             } else {
                 tile_h = dst_h = h;
@@ -690,7 +690,7 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 override_w, u16 override_h) {
             tile_w = (u_rem + w + BIT_MASK_4) & ~BIT_MASK_4;
             u &= ~BIT_MASK_4;
             if (tile_w * h > PRIM2D_TMEM_CI4_PIXELS) {
-                tile_h = (PRIM2D_TMEM_CI4_PIXELS / tile_w) & ~BIT_MASK_4;
+                tile_h = RE2_TILE_SLICE_H((PRIM2D_TMEM_CI4_PIXELS / tile_w) & ~BIT_MASK_4);
                 dst_h = (u32)((f32)tile_h / sy);
             } else {
                 tile_h = dst_h = h;
@@ -775,11 +775,11 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 override_w, u16 override_h) {
                     EMIT(gdl, ((((s32)(tile_w + 7) >> 3) & RDP_TILE_LINE_MASK) << 9) | RDP_CMD_SET_TILE_CI8, RDP_TILE_LOAD_CLAMP_T7);
                     EMIT(gdl, RDP_CMD_LOAD_SYNC, 0);
                     EMIT(gdl, RDP_CMD_LOAD_TILE,
-                         RDP_TILE_DESC_LOADTILE | ((((tile_w - 1) * 4) & RDP_COORD_12BIT_MASK) << 12) | (((tile_h - 1) * 4) & RDP_COORD_12BIT_MASK));
+                         RDP_TILE_DESC_LOADTILE | ((((tile_w - 1) * 4) & RDP_COORD_12BIT_MASK) << 12) | (((RE2_TILE_LOAD_H(tile_h, cur_y, h) - 1) * 4) & RDP_COORD_12BIT_MASK));
                     EMIT(gdl, RDP_CMD_PIPE_SYNC, 0);
                     EMIT(gdl, ((((s32)(tile_w + 7) >> 3) & RDP_TILE_LINE_MASK) << 9) | RDP_CMD_SET_TILE_CI8, RDP_TILE_RENDER_CLAMP_T0);
                     EMIT(gdl, RDP_CMD_SET_TILE_SIZE,
-                         ((((RE2_TILE_CLAMP_W(tile_w, u_rem + w) - 1) * 4) & RDP_COORD_12BIT_MASK) << 12) | (((tile_h - 1) * 4) & RDP_COORD_12BIT_MASK));
+                         ((((RE2_TILE_CLAMP_W(tile_w, u_rem + w) - 1) * 4) & RDP_COORD_12BIT_MASK) << 12) | (((RE2_TILE_LOAD_H(tile_h, cur_y, h) - 1) * 4) & RDP_COORD_12BIT_MASK));
                 }
                 if (g_prim2d_cached_tlut_addr != tex->tlut.u + spr->tlut_off) {
                     EMIT(gdl, RDP_CMD_SET_TIMG_RGBA16, tex->tlut.u + spr->tlut_off);
@@ -797,11 +797,11 @@ Gfx *prim_draw_sprt(Gfx *gdl, Spr43988 *spr, u16 override_w, u16 override_h) {
                     EMIT(gdl, ((((s32)(((u32)tile_w >> 1) + 7) >> 3) & RDP_TILE_LINE_MASK) << 9) | RDP_CMD_SET_TILE_CI8, RDP_TILE_LOAD_CLAMP_T7);
                     EMIT(gdl, RDP_CMD_LOAD_SYNC, 0);
                     EMIT(gdl, RDP_CMD_LOAD_TILE,
-                         RDP_TILE_DESC_LOADTILE | ((((tile_w - 1) * 2) & RDP_COORD_12BIT_MASK) << 12) | (((tile_h - 1) * 4) & RDP_COORD_12BIT_MASK));
+                         RDP_TILE_DESC_LOADTILE | ((((tile_w - 1) * 2) & RDP_COORD_12BIT_MASK) << 12) | (((RE2_TILE_LOAD_H(tile_h, cur_y, h) - 1) * 4) & RDP_COORD_12BIT_MASK));
                     EMIT(gdl, RDP_CMD_PIPE_SYNC, 0);
                     EMIT(gdl, ((((s32)(((u32)tile_w >> 1) + 7) >> 3) & RDP_TILE_LINE_MASK) << 9) | RDP_CMD_SET_TILE_CI4, RDP_TILE_RENDER_CLAMP_CI4_P15);
                     EMIT(gdl, RDP_CMD_SET_TILE_SIZE,
-                         ((((RE2_TILE_CLAMP_W(tile_w, u_rem + w) - 1) * 4) & RDP_COORD_12BIT_MASK) << 12) | (((tile_h - 1) * 4) & RDP_COORD_12BIT_MASK));
+                         ((((RE2_TILE_CLAMP_W(tile_w, u_rem + w) - 1) * 4) & RDP_COORD_12BIT_MASK) << 12) | (((RE2_TILE_LOAD_H(tile_h, cur_y, h) - 1) * 4) & RDP_COORD_12BIT_MASK));
                 }
                 if (g_prim2d_cached_tlut_addr != tex->tlut.u + spr->tlut_off) {
                     EMIT(gdl, RDP_CMD_SET_TIMG_RGBA16, tex->tlut.u + spr->tlut_off);

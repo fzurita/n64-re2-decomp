@@ -1758,6 +1758,7 @@ void statdraw_init_portrait_sprites(void) {
         g_statdraw_player_portrait_uvs[1].v = STATDRAW_PORTRAIT_UV_Y_1;
         g_statdraw_player_portrait_uvs[2].v = STATDRAW_PORTRAIT_UV_Y_2;
     }
+    RE2_PORTRAIT_MERGE_PC(v == STATDRAW_PORTRAIT_PL_ID_TOFU, g_statdraw_player_portrait_uvs[1].h, g_statdraw_player_portrait_uvs[2].h);
     do {
         i--;
         prim_set_semi_trans_ft4(spr, 0);

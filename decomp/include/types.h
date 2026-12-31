@@ -101,6 +101,9 @@ typedef unsigned long long ulonglong;
 #define RE2_LE_MIRROR_U16_HI(u)          ((void)0)
 #define RE2_STICK_THRESH(held, bit, press, rel) (press)
 #define RE2_TILE_CLAMP_W(load_w, exact_w) (load_w)
+#define RE2_TILE_SLICE_H(max_h)          (max_h)
+#define RE2_TILE_LOAD_H(tile_h, cur_y, total_h) (tile_h)
+#define RE2_PORTRAIT_MERGE_PC(is_tofu, h1, h2) do {} while (0)
 #define RE2_BE_SET_SXY(sv_u, be_expr, x_val, y_val) ((sv_u).xy = (be_expr))
 #define RE2_BE32_ARRAY_SWAP(ptr, n)      do {} while (0)
 #define RE2_PHYS0_PTR(T, p)              ((T *)(p))
@@ -209,6 +212,10 @@ static __inline__ s32 _re2_tile_clamp_w(s32 load_w, s32 exact_w) {
     return (exact_w > 0 && exact_w < load_w) ? exact_w : load_w;
 }
 #define RE2_TILE_CLAMP_W(load_w, exact_w) _re2_tile_clamp_w((s32)(load_w), (s32)(exact_w))
+#define RE2_TILE_SLICE_H(max_h)          (((max_h) > 1) ? ((max_h) - 1) : (max_h))
+#define RE2_TILE_LOAD_H(tile_h, cur_y, total_h) (((cur_y) < (total_h)) ? ((tile_h) + 1) : (tile_h))
+#define RE2_PORTRAIT_MERGE_PC(is_tofu, h1, h2) \
+    do { if (is_tofu) { (h1) = 20; (h2) = 20; } else { (h1) = 40; (h2) = 0; } } while (0)
 #define RE2_BE_SET_SXY(sv_u, be_expr, x_val, y_val) do { (sv_u).s.x = (s16)(x_val); (sv_u).s.y = (s16)(y_val); } while (0)
 static __inline__ void _re2_be32_array_swap(u32 *p, u32 n) {
     u32 i;
