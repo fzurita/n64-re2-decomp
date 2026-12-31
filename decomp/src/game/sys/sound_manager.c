@@ -173,7 +173,7 @@ extern s32 camutil_bswap16(s16);
 u8 flr_get_footstep_type_at(s32, s32, u32);
 void pad_rumble_add_ramp(u32, u32, u32, u32);
 void esp_spawn_basic(u32, s16, void *, Re2SVec *);
-extern s32 sndAddEmitter(s32, void *, void *, f32, s32, s32, u16, s32, u8);
+extern s32 sndAddEmitter(void *, void *, void *, f32, f32, u32, u16, u8, u8);
 extern s32 sndFXReverb(u32, u8);
 extern s32 sndFXStart(u16, s32, s32);
 extern s32 sndFXCheck(s32);

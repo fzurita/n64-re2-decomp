@@ -611,7 +611,7 @@ extern s32 esp_kill_by_bank_id(u8, u8, void *);
 extern void bitflag_set(void *, u16);
 extern void statcore_set_inv_slot(s32, s32, s32, s32);
 extern void statmenu_insert_item_and_icon(s32, s32, void *);
-extern s32 msg_printf_small(s32, u16, s32, s32, u8 *);
+extern s32 msg_printf_small(s32, u16, s32, s32, u8 *, ...);
 extern void prim_set_semi_trans_line(StatLinePrim *, s32);
 extern void prim_set_sprt_uv_wh(void *, s32, s32, s32, s32);
 extern void gfx_cam_set_projection(s32);
