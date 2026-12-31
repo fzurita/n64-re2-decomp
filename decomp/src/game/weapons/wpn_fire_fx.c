@@ -195,7 +195,8 @@ typedef struct {
     union {
         s16 s;
         struct {
-            RE2_BE_PAIR(u8 hi, u8 lo);
+            u8 hi;
+            u8 lo;
         } b;
     } routine_23;
     u8 actor_id;

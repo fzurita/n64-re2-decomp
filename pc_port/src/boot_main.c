@@ -538,20 +538,20 @@ static void re2_device_poller_step(void)
     pc_hle_timers_tick(781250ull);
 
     /* Swap VI context & deliver VI retrace message to n64_task_sched.
-     * In Unlimited (Turbo) mode with no menu open, throttle RT64 VI presents to
-     * ~60 Hz (16 ms) so Turbo runs at max speed without flooding PresentQueue
-     * or starving the ImGui menu / status bar. */
+     * In fast-forward / Unlimited (Turbo) modes (spd != 1), throttle RT64 VI
+     * presents to ~60 Hz (16 ms) so fast-forward runs at full speed without
+     * flooding PresentQueue or starving the ImGui menu / status bar. */
     __osViSwapContext();
     {
         int do_present = 1;
 #ifdef PC_PORT_INTERACTIVE
-        if (pc_interactive_armed() && pc_interactive_speed() == 0 && !pc_interactive_ui_capture()) {
-            static uint64_t s_last_turbo_present_ns;
+        if (pc_interactive_armed() && pc_interactive_speed() != 1) {
+            static uint64_t s_last_ff_present_ns;
             uint64_t now_ns = re2_now_ns();
-            if (now_ns < s_last_turbo_present_ns + 16000000ull) {
+            if (now_ns < s_last_ff_present_ns + 16000000ull) {
                 do_present = 0;
             } else {
-                s_last_turbo_present_ns = now_ns;
+                s_last_ff_present_ns = now_ns;
             }
         }
 #endif
@@ -723,16 +723,12 @@ int pc_virtual_advance_next_event(void)
             g_last_field_ns = 0;
         }
         int spd = pc_interactive_speed();
-        /* While the user is hovering the menu bar or navigating an open ImGui
-         * menu/dialog during fast-forward or Unlimited (Turbo), pace at 1x
-         * (60 Hz) so the menu renders cleanly and clicks never lag or drop. */
-        int eff_spd = (spd != 1 && pc_interactive_ui_capture()) ? 1 : spd;
-        if (eff_spd != g_last_pace_spd) {
+        if (spd != g_last_pace_spd) {
             g_last_field_ns = 0;
-            g_last_pace_spd = eff_spd;
+            g_last_pace_spd = spd;
         }
-        if (eff_spd > 0) {
-            uint64_t period_ns = 16683333ull / (uint64_t)eff_spd;
+        if (spd > 0) {
+            uint64_t period_ns = 16683333ull / (uint64_t)spd;
             uint64_t now = re2_now_ns();
             if (g_last_field_ns == 0 ||
                 now > g_last_field_ns + 100000000ull ||
