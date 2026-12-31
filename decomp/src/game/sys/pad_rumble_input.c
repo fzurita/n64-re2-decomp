@@ -56,13 +56,7 @@ typedef struct {
 typedef union {
     u32 l;
     struct {
-#if defined(__mips__) || defined(_MIPS_SZPTR)
-        u16 h;
-        u16 l;
-#else
-        u16 l;
-        u16 h;
-#endif
+        RE2_BE_PAIR(u16 h, u16 l);
     } w;
 } U32Split;
 typedef struct {
@@ -256,38 +250,18 @@ void pad_ctrl_poll_ring_samples(void) {
                 bits |= PS1_BTN_DOWN;
             }
         }
-#if defined(__mips__) || defined(_MIPS_SZPTR)
-        if (get_stick_y(pad) > PAD_P1_STICK_THRESH) {
+        if (get_stick_y(pad) > RE2_STICK_THRESH(g_pad_stick_dir_held, PS1_BTN_UP, PAD_P1_STICK_THRESH, PAD_P1_STICK_RELEASE)) {
             bits |= PS1_BTN_UP;
         }
-        if (get_stick_y(pad) < -PAD_P1_STICK_THRESH) {
+        if (get_stick_y(pad) < -RE2_STICK_THRESH(g_pad_stick_dir_held, PS1_BTN_DOWN, PAD_P1_STICK_THRESH, PAD_P1_STICK_RELEASE)) {
             bits |= PS1_BTN_DOWN;
         }
-        if (get_stick_x(pad) > PAD_P1_STICK_THRESH) {
+        if (get_stick_x(pad) > RE2_STICK_THRESH(g_pad_stick_dir_held, PS1_BTN_RIGHT, PAD_P1_STICK_THRESH, PAD_P1_STICK_RELEASE)) {
             bits |= PS1_BTN_RIGHT;
         }
-        if (get_stick_x(pad) < -PAD_P1_STICK_THRESH) {
+        if (get_stick_x(pad) < -RE2_STICK_THRESH(g_pad_stick_dir_held, PS1_BTN_LEFT, PAD_P1_STICK_THRESH, PAD_P1_STICK_RELEASE)) {
             bits |= PS1_BTN_LEFT;
         }
-#else
-        {
-            s8 sy = get_stick_y(pad);
-            s8 sx = get_stick_x(pad);
-            s32 prev = g_pad_stick_dir_held;
-            if (sy > ((prev & PS1_BTN_UP) ? PAD_P1_STICK_RELEASE : PAD_P1_STICK_THRESH)) {
-                bits |= PS1_BTN_UP;
-            }
-            if (sy < -((prev & PS1_BTN_DOWN) ? PAD_P1_STICK_RELEASE : PAD_P1_STICK_THRESH)) {
-                bits |= PS1_BTN_DOWN;
-            }
-            if (sx > ((prev & PS1_BTN_RIGHT) ? PAD_P1_STICK_RELEASE : PAD_P1_STICK_THRESH)) {
-                bits |= PS1_BTN_RIGHT;
-            }
-            if (sx < -((prev & PS1_BTN_LEFT) ? PAD_P1_STICK_RELEASE : PAD_P1_STICK_THRESH)) {
-                bits |= PS1_BTN_LEFT;
-            }
-        }
-#endif
         g_msg_choice_input_active = 0;
     } else {
         ((GameStatePadUpdate *)g_game_state)->p1_stick_x = get_stick_x(pad);
@@ -309,38 +283,18 @@ void pad_ctrl_poll_ring_samples(void) {
     }
 
     stick_bits = 0;
-#if defined(__mips__) || defined(_MIPS_SZPTR)
-    if (get_stick_y(pad) > PAD_P1_STICK_THRESH) {
+    if (get_stick_y(pad) > RE2_STICK_THRESH(g_pad_stick_dir_held, PS1_BTN_UP, PAD_P1_STICK_THRESH, PAD_P1_STICK_RELEASE)) {
         stick_bits |= PS1_BTN_UP;
     }
-    if (get_stick_y(pad) < -PAD_P1_STICK_THRESH) {
+    if (get_stick_y(pad) < -RE2_STICK_THRESH(g_pad_stick_dir_held, PS1_BTN_DOWN, PAD_P1_STICK_THRESH, PAD_P1_STICK_RELEASE)) {
         stick_bits |= PS1_BTN_DOWN;
     }
-    if (get_stick_x(pad) > PAD_P1_STICK_THRESH) {
+    if (get_stick_x(pad) > RE2_STICK_THRESH(g_pad_stick_dir_held, PS1_BTN_RIGHT, PAD_P1_STICK_THRESH, PAD_P1_STICK_RELEASE)) {
         stick_bits |= PS1_BTN_RIGHT;
     }
-    if (get_stick_x(pad) < -PAD_P1_STICK_THRESH) {
+    if (get_stick_x(pad) < -RE2_STICK_THRESH(g_pad_stick_dir_held, PS1_BTN_LEFT, PAD_P1_STICK_THRESH, PAD_P1_STICK_RELEASE)) {
         stick_bits |= PS1_BTN_LEFT;
     }
-#else
-    {
-        s8 sy = get_stick_y(pad);
-        s8 sx = get_stick_x(pad);
-        s32 prev = g_pad_stick_dir_held;
-        if (sy > ((prev & PS1_BTN_UP) ? PAD_P1_STICK_RELEASE : PAD_P1_STICK_THRESH)) {
-            stick_bits |= PS1_BTN_UP;
-        }
-        if (sy < -((prev & PS1_BTN_DOWN) ? PAD_P1_STICK_RELEASE : PAD_P1_STICK_THRESH)) {
-            stick_bits |= PS1_BTN_DOWN;
-        }
-        if (sx > ((prev & PS1_BTN_RIGHT) ? PAD_P1_STICK_RELEASE : PAD_P1_STICK_THRESH)) {
-            stick_bits |= PS1_BTN_RIGHT;
-        }
-        if (sx < -((prev & PS1_BTN_LEFT) ? PAD_P1_STICK_RELEASE : PAD_P1_STICK_THRESH)) {
-            stick_bits |= PS1_BTN_LEFT;
-        }
-    }
-#endif
     g_pad_stick_dir_pressed = (g_pad_stick_dir_held ^ stick_bits) & stick_bits;
     g_pad_stick_dir_held = stick_bits;
 
@@ -491,11 +445,7 @@ void pad_ctrl_update_state(void) {
     ((GameStatePadUpdate *)g_game_state)->p2_raw_held = ((GameStatePadUpdate *)g_game_state)->raw_held.l >> 16;
     ((GameStatePadUpdate *)g_game_state)->p2_raw_trig = ((GameStatePadUpdate *)g_game_state)->raw_trig.l >> 16;
     ((GameStatePadUpdate *)g_game_state)->p1_raw_trig = ((GameStatePadUpdate *)g_game_state)->raw_trig.w.l;
-#if !defined(__mips__) && !defined(_MIPS_SZPTR)
-    /* Mirror P1 low u16 into upper u16 of raw_trig (+0x1825A) so BE u16 readers
-     * at g_game_state+0x1825A see P1's edge-triggered buttons on little-endian. */
-    ((GameStatePadUpdate *)g_game_state)->raw_trig.w.h = ((GameStatePadUpdate *)g_game_state)->raw_trig.w.l;
-#endif
+    RE2_LE_MIRROR_U16_HI(((GameStatePadUpdate *)g_game_state)->raw_trig);
 
     if (((GameStatePadUpdate *)g_game_state)->raw_trig.l & ((Re2ScreenFadeCtrl *)g_screen_fade_ctrl)->repeat_mask) {
         g_pad_key_repeat_timer = ((Re2ScreenFadeCtrl *)g_screen_fade_ctrl)->repeat_delay;
@@ -515,12 +465,7 @@ void pad_ctrl_update_state(void) {
 void pad_ctrl_set_repeat_config(s32 repeat_mask, s16 repeat_cfg) {
     Re2ScreenFadeCtrl *p = (Re2ScreenFadeCtrl *)g_screen_fade_ctrl;
     p->repeat_mask = repeat_mask;
-#if defined(__mips__) || defined(_MIPS_SZPTR)
-    *(s16 *)&p->repeat_delay = repeat_cfg;
-#else
-    p->repeat_delay = (u8)((u16)repeat_cfg >> 8);
-    p->repeat_rate = (u8)((u16)repeat_cfg & BYTE_MASK);
-#endif
+    *(s16 *)&p->repeat_delay = (s16)RE2_BE16(repeat_cfg);
 }
 
 void pad_rumble_add_small(s32 duration, s32 delay) {
