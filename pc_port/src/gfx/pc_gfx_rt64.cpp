@@ -85,6 +85,9 @@ constexpr uint32_t VI_Y_SCALE_REG_VA       = 0xA4400034u;
 constexpr uint32_t VI_STATUS_TYPE_MASK     = 0x00000003u;
 constexpr uint32_t VI_STATUS_TYPE_16BPP    = 0x00000002u;
 constexpr uint32_t VI_WIDTH_MASK           = 0x00000FFFu;
+constexpr uint32_t SCREEN_FADE_MODE_VA     = 0x800E9182u; /* g_screen_fade_ctrl.fade_mode */
+constexpr uint16_t NTSC_FIELD_HZ           = 60u;
+constexpr uint16_t MIN_LOGICAL_HZ          = 12u;
 
 constexpr uint32_t PNG_CRC32_POLY          = 0xEDB88320u;
 constexpr uint32_t PNG_CRC32_INIT          = 0xFFFFFFFFu;
@@ -435,9 +438,15 @@ void pc_gfx_submit_dl(uint32_t dram_phys, size_t dram_len)
     maybe_sync_offline_vi();
 #else
     {
-        const uint16_t hz = g_game_refresh_hz.load(std::memory_order_relaxed);
-        if (hz > 0 && g_app->state)
-            g_app->state->setRefreshRate(hz);
+        /* Report RE2's live logical refresh rate from g_screen_fade_ctrl.fade_mode:
+         * 0/1 = 60 Hz (Boot Intro, Title, Prologue, Menus), 2 = 30 Hz (3D Gameplay),
+         * 5 = 12 Hz (Super Tyrant slow-mo). Using a static 30 Hz here causes RT64 to
+         * double-present 60 Hz screens at 120 FPS and throttle them back down to 30 VI/s. */
+        const uint8_t fade_mode = *static_cast<const volatile uint8_t *>(pc_guest_cptr(SCREEN_FADE_MODE_VA));
+        uint16_t live_hz = (fade_mode >= 2u) ? static_cast<uint16_t>(NTSC_FIELD_HZ / fade_mode) : NTSC_FIELD_HZ;
+        if (live_hz < MIN_LOGICAL_HZ) live_hz = MIN_LOGICAL_HZ;
+        if (g_app->state)
+            g_app->state->setRefreshRate(live_hz);
     }
 #endif
     g_app->processDisplayLists(mirror_phys_base(), start_off, end_off, true);

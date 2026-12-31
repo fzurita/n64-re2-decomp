@@ -525,9 +525,17 @@ static void re2_device_poller_step(void)
      * SP_DONE is always processed ahead of the next retrace (prevents FMV
      * fmvplay_step_vblank_pipeline spinning on g_fmvplay_rsp_job_kind != 0). */
     pc_re2_flush_pending_sp_dp();
-    /* Swap VI context & deliver VI retrace message to n64_task_sched BEFORE
-     * ticking sub-field timers so the 742,140-count retrace watchdog is reset
-     * by N64_SCHED_MSG_RETRACE rather than falsely firing every field! */
+    /* Advance COP0/osGetTime & OS timers for the ENDING NTSC 60 Hz field
+     * (781,250 counts) BEFORE posting the next field's VI retrace message.
+     * In fiber mode, osSendMesg only queues messages until n64_task_sched runs;
+     * ticking timers first ensures the ending field's 742,140-count retrace
+     * watchdog (N64_SCHED_MSG_WATCHDOG) is queued ahead of N64_SCHED_MSG_RETRACE
+     * so RETRACE clears N64_SCHED_STAT_WATCHDOG for the new field instead of
+     * WATCHDOG firing right behind RETRACE and forcing DEFER_SWAP (halving all
+     * 60 FPS fade_mode=0 screens like Intro, Title, Prologue, and Menus to 30 FPS!). */
+    pc_hle_timers_tick(781250ull);
+
+    /* Swap VI context & deliver VI retrace message to n64_task_sched */
     __osViSwapContext();
     pc_gfx_on_vi_swap();
     ViCtxHead *vc = (ViCtxHead *)__osViGetCurrentContext();
@@ -535,8 +543,6 @@ static void re2_device_poller_step(void)
         osSendMesg((void *)(uintptr_t)vc->msgq, (void *)(uintptr_t)vc->msg, 0);
         g_vi_posts++;
     }
-    /* Advance COP0/osGetTime & OS timers by 1 NTSC 60 Hz field (781,250 counts) */
-    pc_hle_timers_tick(781250ull);
 
     /* Sub-VI AI DAC interrupt pacing (16,683 us per NTSC 59.94 Hz field) */
     {
