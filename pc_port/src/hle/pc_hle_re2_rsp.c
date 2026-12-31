@@ -12,6 +12,7 @@
  * RDP, and RT64 consume them identically to retail hardware.
  */
 #include "pc_guestmem.h"
+#include "pc_config.h"
 
 #include <stdint.h>
 #include <stdio.h>
@@ -214,6 +215,115 @@ static void exec_scale_blit(uint32_t params_phys)
     }
 }
 
+/* Adaptive 8x8 MPEG-1/2 block-boundary deblocking + centered 4:2:0 bilinear chroma.
+ * RE2 N64 encodes all FMVs as 240x120 4:2:0 MPEG-1 at very low bitrate to fit on a
+ * 64 MiB cartridge, creating heavy 8x8 luma and 16x16 chroma macroblock squares.
+ * Post-processing operates on private scratch copies (never mutating live MPEG
+ * reference planes in guest RDRAM) and is bypassed when Scaling Filter = Nearest. */
+static inline int32_t mpeg_div8_round(int32_t v)
+{
+    return (v >= 0) ? ((v + 4) >> 3) : -((-v + 4) >> 3);
+}
+
+static void deblock_mpeg_line(uint8_t *buf, size_t stride, uint32_t len,
+                              int32_t t_flat, int32_t t_strong, int32_t t_norm)
+{
+    for (uint32_t b = 8u; b + 3u < len; b += 8u) {
+        int32_t p3 = buf[(size_t)(b - 4u) * stride];
+        int32_t p2 = buf[(size_t)(b - 3u) * stride];
+        int32_t p1 = buf[(size_t)(b - 2u) * stride];
+        int32_t p0 = buf[(size_t)(b - 1u) * stride];
+        int32_t q0 = buf[(size_t)(b + 0u) * stride];
+        int32_t q1 = buf[(size_t)(b + 1u) * stride];
+        int32_t q2 = buf[(size_t)(b + 2u) * stride];
+        int32_t q3 = buf[(size_t)(b + 3u) * stride];
+
+        int32_t diff = q0 - p0;
+        int32_t adiff = (diff >= 0) ? diff : -diff;
+        if (adiff == 0)
+            continue;
+
+        int32_t ap0 = (p0 >= p1) ? (p0 - p1) : (p1 - p0);
+        int32_t ap1 = (p1 >= p2) ? (p1 - p2) : (p2 - p1);
+        int32_t ap2 = (p2 >= p3) ? (p2 - p3) : (p3 - p2);
+        int32_t aq0 = (q0 >= q1) ? (q0 - q1) : (q1 - q0);
+        int32_t aq1 = (q1 >= q2) ? (q1 - q2) : (q2 - q1);
+        int32_t aq2 = (q2 >= q3) ? (q2 - q3) : (q3 - q2);
+
+        if (ap0 <= t_flat && aq0 <= t_flat && adiff <= t_strong) {
+            int32_t d3 = mpeg_div8_round(diff * 3);
+            buf[(size_t)(b - 1u) * stride] = clamp_u8(p0 + d3);
+            buf[(size_t)(b + 0u) * stride] = clamp_u8(q0 - d3);
+            if (ap1 <= t_flat && aq1 <= t_flat) {
+                int32_t d2 = mpeg_div8_round(diff * 2);
+                int32_t d1 = mpeg_div8_round(diff);
+                buf[(size_t)(b - 2u) * stride] = clamp_u8(p1 + d2);
+                buf[(size_t)(b + 1u) * stride] = clamp_u8(q1 - d2);
+                if (ap2 <= t_flat)
+                    buf[(size_t)(b - 3u) * stride] = clamp_u8(p2 + d1);
+                if (aq2 <= t_flat)
+                    buf[(size_t)(b + 2u) * stride] = clamp_u8(q2 - d1);
+            } else {
+                int32_t d1 = mpeg_div8_round(diff);
+                buf[(size_t)(b - 2u) * stride] = clamp_u8(p1 + d1);
+                buf[(size_t)(b + 1u) * stride] = clamp_u8(q1 - d1);
+            }
+        } else if (adiff <= t_norm) {
+            int32_t d = mpeg_div8_round(4 * diff + (p1 - q1));
+            int32_t tc = t_norm >> 2;
+            if (d > tc) d = tc;
+            else if (d < -tc) d = -tc;
+            buf[(size_t)(b - 1u) * stride] = clamp_u8(p0 + d);
+            buf[(size_t)(b + 0u) * stride] = clamp_u8(q0 - d);
+            if (ap0 <= t_flat)
+                buf[(size_t)(b - 2u) * stride] = clamp_u8(p1 + (d / 2));
+            if (aq0 <= t_flat)
+                buf[(size_t)(b + 1u) * stride] = clamp_u8(q1 - (d / 2));
+        }
+    }
+}
+
+static void deblock_mpeg_plane(uint8_t *buf, uint32_t w, uint32_t h,
+                               int32_t t_flat, int32_t t_strong, int32_t t_norm)
+{
+    for (uint32_t y = 0; y < h; y++)
+        deblock_mpeg_line(buf + (size_t)y * w, 1u, w, t_flat, t_strong, t_norm);
+    for (uint32_t x = 0; x < w; x++)
+        deblock_mpeg_line(buf + x, w, h, t_flat, t_strong, t_norm);
+}
+
+static void bilateral_chroma_3x3(const uint8_t *src, uint8_t *dst,
+                                 uint32_t w, uint32_t h, int32_t thresh)
+{
+    memcpy(dst, src, (size_t)w * h);
+    if (w < 3u || h < 3u)
+        return;
+    for (uint32_t y = 1u; y + 1u < h; y++) {
+        const uint8_t *rm = src + (size_t)(y - 1u) * w;
+        const uint8_t *r0 = src + (size_t)y * w;
+        const uint8_t *rp = src + (size_t)(y + 1u) * w;
+        uint8_t *out = dst + (size_t)y * w;
+        for (uint32_t x = 1u; x + 1u < w; x++) {
+            int32_t c = r0[x];
+            int32_t acc = c * 4;
+            int32_t wt = 4;
+            int32_t n[8] = {
+                rm[x], rp[x], r0[x - 1u], r0[x + 1u],
+                rm[x - 1u], rm[x + 1u], rp[x - 1u], rp[x + 1u]
+            };
+            for (int k = 0; k < 8; k++) {
+                int32_t d = n[k] - c;
+                if (d >= -thresh && d <= thresh) {
+                    int32_t kw = (k < 4) ? 2 : 1;
+                    acc += n[k] * kw;
+                    wt += kw;
+                }
+            }
+            out[x] = (uint8_t)((acc + (wt >> 1)) / wt);
+        }
+    }
+}
+
 /* 2 & 3. yuv2rgb_16 (0x00184060) & yuv2rgb_32 (0x00184470) */
 static void exec_yuv2rgb(uint32_t params_phys, int is_32bpp)
 {
@@ -241,6 +351,7 @@ static void exec_yuv2rgb(uint32_t params_phys, int is_32bpp)
     uint32_t fb_w = p->dst_stride >> 3; /* fmvrsp_config_yuv2rgb sets dst_stride = fb_width << 3 */
     if (fb_w == 0) fb_w = w;
     uint32_t uv_w = w >> 1;
+    uint32_t uv_h = h >> 1;
     uint32_t row_bytes = fb_w * (is_32bpp ? 4u : 2u);
     static int s_verbose = -1;
     static unsigned s_yuv_cnt = 0;
@@ -256,21 +367,77 @@ static void exec_yuv2rgb(uint32_t params_phys, int is_32bpp)
                 s_yuv_cnt, w, h, fb_w, is_32bpp, p->fb_addr, ymin, ymax, up[0], vp[0]);
     }
 
+    /* Post-process into private scratch copies unless user requested raw Nearest pixels. */
+    static uint8_t s_y_tmp[320 * 240];
+    static uint8_t s_u_tmp[160 * 120];
+    static uint8_t s_v_tmp[160 * 120];
+    static uint8_t s_u_flt[160 * 120];
+    static uint8_t s_v_flt[160 * 120];
+    const uint8_t *y_src = yp;
+    const uint8_t *u_src = up;
+    const uint8_t *v_src = vp;
+    int smooth_fmv = (pc_scaling_filter_mode() != 2) &&
+                     (w >= 16u && h >= 16u && uv_w >= 8u && uv_h >= 8u) &&
+                     ((size_t)w * h <= sizeof(s_y_tmp)) &&
+                     ((size_t)uv_w * uv_h <= sizeof(s_u_tmp));
+    if (smooth_fmv) {
+        memcpy(s_y_tmp, yp, (size_t)w * h);
+        memcpy(s_u_tmp, up, (size_t)uv_w * uv_h);
+        memcpy(s_v_tmp, vp, (size_t)uv_w * uv_h);
+        deblock_mpeg_plane(s_y_tmp, w, h, 20, 48, 40);
+        deblock_mpeg_plane(s_u_tmp, uv_w, uv_h, 24, 56, 48);
+        deblock_mpeg_plane(s_v_tmp, uv_w, uv_h, 24, 56, 48);
+        bilateral_chroma_3x3(s_u_tmp, s_u_flt, uv_w, uv_h, 16);
+        bilateral_chroma_3x3(s_v_tmp, s_v_flt, uv_w, uv_h, 16);
+        y_src = s_y_tmp;
+        u_src = s_u_flt;
+        v_src = s_v_flt;
+    }
+
     for (uint32_t y = 0; y < h; y++) {
-        const uint8_t *yrow = yp + (size_t)y * w;
-        const uint8_t *urow = up + (size_t)(y >> 1) * uv_w;
-        const uint8_t *vrow = vp + (size_t)(y >> 1) * uv_w;
+        const uint8_t *yrow = y_src + (size_t)y * w;
+        uint32_t cy0 = y >> 1;
+        uint32_t cy1 = cy0;
+        if (smooth_fmv) {
+            if ((y & 1u) == 0u) {
+                if (cy0 > 0u) cy1 = cy0 - 1u;
+            } else {
+                if (cy0 + 1u < uv_h) cy1 = cy0 + 1u;
+            }
+        }
+        const uint8_t *urow0 = u_src + (size_t)cy0 * uv_w;
+        const uint8_t *urow1 = u_src + (size_t)cy1 * uv_w;
+        const uint8_t *vrow0 = v_src + (size_t)cy0 * uv_w;
+        const uint8_t *vrow1 = v_src + (size_t)cy1 * uv_w;
         uint8_t *dst = fb + (size_t)y * row_bytes;
         for (uint32_t x = 0; x < w; x++) {
             int32_t cy = (int32_t)yrow[x] - 16;
-            int32_t cu = (int32_t)urow[x >> 1] - 128;
-            int32_t cv = (int32_t)vrow[x >> 1] - 128;
+            int32_t cu, cv;
+            uint32_t cx0 = x >> 1;
+            if (smooth_fmv) {
+                /* Centered MPEG-1 4:2:0 9:3:3:1 bilinear chroma upsampling */
+                uint32_t cx1 = cx0;
+                if ((x & 1u) == 0u) {
+                    if (cx0 > 0u) cx1 = cx0 - 1u;
+                } else {
+                    if (cx0 + 1u < uv_w) cx1 = cx0 + 1u;
+                }
+                int32_t u = (9 * urow0[cx0] + 3 * urow0[cx1] + 3 * urow1[cx0] + urow1[cx1] + 8) >> 4;
+                int32_t v = (9 * vrow0[cx0] + 3 * vrow0[cx1] + 3 * vrow1[cx0] + vrow1[cx1] + 8) >> 4;
+                cu = u - 128;
+                cv = v - 128;
+            } else {
+                cu = (int32_t)urow0[cx0] - 128;
+                cv = (int32_t)vrow0[cx0] - 128;
+            }
             int32_t c298 = 298 * cy + 128;
             uint8_t r = clamp_u8((c298 + 409 * cv) >> 8);
             uint8_t g = clamp_u8((c298 - 100 * cu - 208 * cv) >> 8);
             uint8_t b = clamp_u8((c298 + 516 * cu) >> 8);
             if (is_32bpp) {
                 store_vi32(dst, x, ((uint32_t)r << 24) | ((uint32_t)g << 16) | ((uint32_t)b << 8) | 0xFFu);
+            } else if (smooth_fmv) {
+                store_vi16(dst, x, pack_rgba5551_dither(r, g, b, x, y));
             } else {
                 store_vi16(dst, x, pack_rgba5551(r, g, b));
             }
