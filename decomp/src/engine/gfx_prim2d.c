@@ -1232,7 +1232,7 @@ Gfx *prim_draw_poly_ft4_quad(Gfx *dl, PrimQuadFt4 *poly, u8 use_zbuf) {
             }
             if ((tex->fmt.u & BYTE_MASK) == PRIM2D_TEX_FMT_IA4) {
                 u32 p = tex->tlut.u + poly->f_A;
-                u16 c = *RE2_PTR(u16, ((tex->fmt.u >> 24) << 1) + p);
+                u16 c = RE2_BE16(*RE2_PTR(u16, ((tex->fmt.u >> 24) << 1) + p));
                 u32 a = (tex->fmt.u >> 16) & BYTE_MASK;
                 poly->u.c.r = ((c & RGBA5551_R_MASK) >> 8) + 1;
                 poly->u.c.g = ((c & RGBA5551_G_MASK) >> 3) + 1;

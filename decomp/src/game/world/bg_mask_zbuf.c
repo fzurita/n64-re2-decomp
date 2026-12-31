@@ -357,8 +357,8 @@ void bg_mask_rasterize_zbuf(u8 write_zbuf) {
                             while (cy++ < sy1) {
                                 u16 *dst = RE2_PTR_GET(g_gfx_bg_zbuf_scratch_addr, u16) + cx + cy * g_n64_sched_vi_width;
                                 do {
-                                    if (z < *dst) {
-                                        *dst = z;
+                                    if (z < RE2_BE16(*dst)) {
+                                        *dst = RE2_BE16(z);
                                     }
                                     dst++;
                                 } while (cx++ < sx1);

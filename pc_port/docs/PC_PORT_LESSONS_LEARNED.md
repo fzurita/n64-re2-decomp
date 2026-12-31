@@ -202,6 +202,9 @@ This master taxonomy synthesizes every real bug class uncovered across **IJIM**,
    - **ASCII detector eating preceding KSEG0 pointers**: A 4-byte-aligned KSEG0 pointer whose trailing byte happens to be printable ASCII (e.g. `0x800eb234` ending in `'4'` immediately before `"d:/bio2/..."`, or `0x80002158` before `"invalid..."`) gets partially marked `w=1`, leaving the pointer unswapped BE and segfaulting on dereference! Protect 4-byte-aligned KSEG0 pointers **before** ASCII scanning, never override `w=2`/`w=8` spans (avoiding `{0x8000, 0x2000}` button bitmasks!), and reject mid-word string starts preceded by non-ASCII/non-NUL or IEEE-754 float bytes.
    - **IEEE-754 floats masquerading as ASCII (and vice versa)**: Reject float prefixes (`0x3F666666` = `"?fff"`, `0x3F743256`) while allowing genuine prose strings (`"At marker ..."`, `"DIE EDH"`).
    - **Double-swapping archive/DMA structs or PS1-origin LE tables**: Know whether each table is consumed natively (swap at load) or via explicit `bswap16`/`bswap32` (keep raw `w=1`).
+5. **CPU-Rasterized RDRAM Depth Masks, Textures & CLUT Reads (`S2DEX` / `TMEM` BE16 Layout)**:
+   - *Symptom*: Rectangular depth-mask tiles on pre-rendered backgrounds randomly fail to occlude 3D actors/props whenever the encoded 16-bit RDP Z value has a large low byte, or CPU-cleared RGBA5551 strips turn dark green.
+   - *Root cause*: `S2DEX_G_BG_COPY` / `G_LOADTILE` / `G_LOADTLUT` read RDRAM as raw linear big-endian `u16`s (`[hi, lo]`). Any CPU routine writing depth/pixel/palette `u16`/`u64` words directly into RDRAM for RSP/RDP consumption (`bg_mask_rasterize_zbuf`, `MAIN_ZBUF_CLEAR_PATTERN`, `MAIN_BG_BLACK_STRIP_PACKED`) or reading a BE16 TLUT palette on CPU (`gfx_prim2d.c`) must byte-swap with `RE2_BE16` / `RE2_IF_BE`.
 
 ### 9.2 C ABI, Pointer-Width & Compiler UB Bug Classes
 1. **Narrow-Return x86-64 ABI Mismatches (`RE2_RET_ABI`)**:
