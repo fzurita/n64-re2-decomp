@@ -109,6 +109,7 @@ typedef unsigned long long ulonglong;
 #define RE2_WORLDSNAP_POST_INIT()        do {} while (0)
 #define RE2_BG_FADE_SLOT_CLIP_PC(alt, cspr, zspr, td) do {} while (0)
 #define RE2_BG_FADE_RESET_PC(cspr, zspr) do {} while (0)
+#define RE2_BGMASK_SPAN_NEXT(cx, sx1)    ((cx)++ < (sx1))
 #define RE2_BE_SET_SXY(sv_u, be_expr, x_val, y_val) ((sv_u).xy = (be_expr))
 #define RE2_BE32_ARRAY_SWAP(ptr, n)      do {} while (0)
 #define RE2_PHYS0_PTR(T, p)              ((T *)(p))
@@ -279,6 +280,7 @@ static __inline__ void _re2_bg_fade_slot_state(int reset, int slot, int set_slot
         (cspr)->frame_y = 0; \
         (zspr)->frame_y = 0; \
     } while (0)
+#define RE2_BGMASK_SPAN_NEXT(cx, sx1)    (++(cx) < (sx1))
 #define RE2_BE_SET_SXY(sv_u, be_expr, x_val, y_val) do { (sv_u).s.x = (s16)(x_val); (sv_u).s.y = (s16)(y_val); } while (0)
 static __inline__ void _re2_be32_array_swap(u32 *p, u32 n) {
     u32 i;

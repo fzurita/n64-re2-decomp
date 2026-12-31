@@ -361,7 +361,7 @@ void bg_mask_rasterize_zbuf(u8 write_zbuf) {
                                         *dst = RE2_BE16(z);
                                     }
                                     dst++;
-                                } while (cx++ < sx1);
+                                } while (RE2_BGMASK_SPAN_NEXT(cx, sx1));
                                 cx = sx0;
                             }
                         }
