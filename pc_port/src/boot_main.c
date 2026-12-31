@@ -518,6 +518,8 @@ typedef struct {
     uint32_t msg;
 } ViCtxHead;
 
+static uint64_t re2_now_ns(void);
+
 static void re2_device_poller_step(void)
 {
     g_vi_ticks++;
@@ -535,9 +537,28 @@ static void re2_device_poller_step(void)
      * 60 FPS fade_mode=0 screens like Intro, Title, Prologue, and Menus to 30 FPS!). */
     pc_hle_timers_tick(781250ull);
 
-    /* Swap VI context & deliver VI retrace message to n64_task_sched */
+    /* Swap VI context & deliver VI retrace message to n64_task_sched.
+     * In Unlimited (Turbo) mode with no menu open, throttle RT64 VI presents to
+     * ~60 Hz (16 ms) so Turbo runs at max speed without flooding PresentQueue
+     * or starving the ImGui menu / status bar. */
     __osViSwapContext();
-    pc_gfx_on_vi_swap();
+    {
+        int do_present = 1;
+#ifdef PC_PORT_INTERACTIVE
+        if (pc_interactive_armed() && pc_interactive_speed() == 0 && !pc_interactive_ui_capture()) {
+            static uint64_t s_last_turbo_present_ns;
+            uint64_t now_ns = re2_now_ns();
+            if (now_ns < s_last_turbo_present_ns + 16000000ull) {
+                do_present = 0;
+            } else {
+                s_last_turbo_present_ns = now_ns;
+            }
+        }
+#endif
+        if (do_present) {
+            pc_gfx_on_vi_swap();
+        }
+    }
     ViCtxHead *vc = (ViCtxHead *)__osViGetCurrentContext();
     if (vc && vc->msgq >= 0x80000000u && vc->msgq < 0x81000000u) {
         osSendMesg((void *)(uintptr_t)vc->msgq, (void *)(uintptr_t)vc->msg, 0);
@@ -616,13 +637,17 @@ static void re2_sleep_us(unsigned us)
 
 /* ---------------- Fiber-mode virtual event callbacks --------------------- */
 static uint64_t g_last_field_ns;
+static int g_last_pace_spd = 1;
 static uint64_t re2_now_ns(void)
 {
 #ifdef _WIN32
-    LARGE_INTEGER freq, ctr;
-    QueryPerformanceFrequency(&freq);
+    static LARGE_INTEGER s_freq;
+    if (!s_freq.QuadPart) QueryPerformanceFrequency(&s_freq);
+    LARGE_INTEGER ctr;
     QueryPerformanceCounter(&ctr);
-    return (uint64_t)((ctr.QuadPart * 1000000000.0) / (double)freq.QuadPart);
+    uint64_t q = (uint64_t)ctr.QuadPart;
+    uint64_t f = (uint64_t)s_freq.QuadPart;
+    return (q / f) * 1000000000ull + ((q % f) * 1000000000ull) / f;
 #else
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
@@ -698,10 +723,20 @@ int pc_virtual_advance_next_event(void)
             g_last_field_ns = 0;
         }
         int spd = pc_interactive_speed();
-        if (spd > 0) {
-            uint64_t period_ns = 16683333ull / (uint64_t)spd;
+        /* While the user is hovering the menu bar or navigating an open ImGui
+         * menu/dialog during fast-forward or Unlimited (Turbo), pace at 1x
+         * (60 Hz) so the menu renders cleanly and clicks never lag or drop. */
+        int eff_spd = (spd != 1 && pc_interactive_ui_capture()) ? 1 : spd;
+        if (eff_spd != g_last_pace_spd) {
+            g_last_field_ns = 0;
+            g_last_pace_spd = eff_spd;
+        }
+        if (eff_spd > 0) {
+            uint64_t period_ns = 16683333ull / (uint64_t)eff_spd;
             uint64_t now = re2_now_ns();
-            if (g_last_field_ns == 0 || now > g_last_field_ns + 100000000ull) {
+            if (g_last_field_ns == 0 ||
+                now > g_last_field_ns + 100000000ull ||
+                g_last_field_ns > now + 100000000ull) {
                 g_last_field_ns = now;
             } else {
                 g_last_field_ns += period_ns;

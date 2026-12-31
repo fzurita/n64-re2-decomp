@@ -211,11 +211,22 @@ static void apply_fps_to_rt64() {
     g_fps_cfg_pending.store(true);
 }
 
+void pc_toast(const char *msg, int is_error);
+
 static void set_emulation_speed(int nxt) {
     const int prev = g_speed_mult.exchange(nxt);
     apply_fps_to_rt64();
     if (prev != nxt) {
         g_audio_flush_req.store(true);
+        const char *lbl = (nxt == 0) ? "Unlimited (Turbo)"
+                        : (nxt == 4) ? "4x Fast"
+                        : (nxt == 2) ? "2x Fast"
+                        : "1x (Normal)";
+        std::fprintf(stderr, "[re2-interactive] speed %d -> %d (%s)\n", prev, nxt, lbl);
+        std::fflush(stderr);
+        char msg[64];
+        std::snprintf(msg, sizeof(msg), "Emulation Speed: %s", lbl);
+        pc_toast(msg, 0);
     }
 }
 
@@ -1061,9 +1072,8 @@ void draw_frame_overlay() {
             }
             if (ImGui::IsKeyPressed(ImGuiKey_F8, false)) {
                 const int cur = g_speed_mult.load();
-                const int nxt = (cur == 2) ? 1 : 2;
+                const int nxt = (cur != 1) ? 1 : 2;
                 set_emulation_speed(nxt);
-                pc_toast(nxt == 2 ? "Fast-forward 2x (F8)" : "Normal speed 1x (F8)", 0);
             }
             if (ImGui::IsKeyPressed(ImGuiKey_F5, false)) {
                 trigger_slot_save(g_state_slot);

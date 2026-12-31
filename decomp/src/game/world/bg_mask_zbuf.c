@@ -277,7 +277,7 @@ void bg_mask_rasterize_zbuf(u8 write_zbuf) {
 
     cam = ((Re2GameState *)g_game_state)->cam_id;
     ptr = RE2_PTR_GET(RE2_PTR_GET(RE2_PTR_GET(((Re2GameState *)g_game_state)->rdt_hdr, Re2RdtHeader)->cam_list, RdtCamEntry)[cam].mask_ptr.p, u8);
-    if (ptr == (u8 *)-1) {
+    if (ptr == RE2_PTR(u8, -1)) {
         return;
     }
 

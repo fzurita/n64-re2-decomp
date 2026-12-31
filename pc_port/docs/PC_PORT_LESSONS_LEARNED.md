@@ -212,6 +212,7 @@ This master taxonomy synthesizes every real bug class uncovered across **IJIM**,
    - *Prevention*: Run an automated cross-TU prototype checker comparing every definition return type against every `extern` declaration and function-pointer cast; fix with `RE2_RET_ABI(mips_ret, pc_ret)` (widens the definition return type to `s32`/`u32` on PC while staying byte-matching on MIPS).
 2. **LP64 `s32` Pointer Sign-Extension, `**` Out-Pointers into `PTR_CELL`, and Win64 LLP64 `long`**:
    - Never round-trip KSEG0 pointers through `s32` (x86-64 `cltq` turns `0x80xxxxxx` into `0xFFFFFFFF80xxxxxx`).
+   - Never compare a zero-extended 32-bit guest pointer (`RE2_PTR_GET(...)`, which produces `0x00000000FFFFFFFFULL`) against `(T *)-1` (`0xFFFFFFFFFFFFFFFFULL` on LP64/LLP64): GCC proves the comparison is always false and optimizes out the guard completely, crashing at `0x00000000FFFFFFFF`! Always compare against `RE2_PTR(T, -1)` (or compare the 32-bit `RE2_PTR_ADDR(p) == (u32)-1`).
    - Never pass `&struct->ptr_cell` (4 bytes) to a `T **` parameter (writes 8 bytes on 64-bit PC).
    - Never use `long` / `unsigned long` for pointer-sized integers (4 bytes on Win64 LLP64).
 3. **Negative `float → unsigned` UB, Unsequenced Args, In-Place ASM Aliasing, and NULL/0xFFFF Reads**:
@@ -234,7 +235,10 @@ This master taxonomy synthesizes every real bug class uncovered across **IJIM**,
    - Raw N64 stick thresholds (`±40`) have physical spring centering on OEM hardware; modern hall-effect/XInput sticks flutter right around the threshold and fire repeated menu steps. Add Schmitt-trigger hysteresis (press `40` / release `28`) via a header macro (`RE2_STICK_THRESH`) so MIPS ROM match stays untouched.
 5. **Pre-Rendered 2D / FMV Presentation Quality**:
    - Upscaling 16-bit RGBA5551 pre-rendered backgrounds or JPEG/MPEG-2 frames benefits from neighbor-guarded `FbChanges` bilinear filtering (skipping `alpha == 0` cutout edges so sprites/masks stay sharp) and optional JPEG deblocking/dithering, while keeping a clean toggle for authentic N64 pixels.
-6. **Zero-`#ifdef` Header Portability & Clean CI Hygiene**:
+6. **Unlimited (Turbo) Speed UI Starvation & Speed-Transition Pacing**:
+   - *Symptom*: Switching to `Unlimited (Turbo)` floods RT64's `PresentQueue` (`skipPresent = true`) and calls `Inspector::newFrame()` hundreds/thousands of times per second, starving the ImGui menu so clicking `1x (Normal)` lags/drops, while `F8` toggling `(cur == 2) ? 1 : 2` switches from Unlimited (`0`) to `2x` instead of `1x`.
+   - *Fix*: Throttle `pc_gfx_on_vi_swap()` to ~60 Hz during Unlimited mode (when no menu is open), automatically pace at `1x` whenever `pc_interactive_ui_capture()` is true so menu clicks never drop, make `F8` toggle `(cur != 1) ? 1 : 2`, re-anchor the VI pacing clock on every speed transition, and use exact 64-bit integer `QueryPerformanceCounter` math on Windows.
+7. **Zero-`#ifdef` Header Portability & Clean CI Hygiene**:
    - Keep `decomp/src/*.c` free of `#ifdef PC_PORT` clutter by placing all portability abstractions (`RE2_BE*`, `RE2_BE_PAIR/QUAD`, `RE2_U32_*`, `RE2_RET_ABI`, `RE2_STICK_THRESH`, `RE2_PTR_CELL`) in `decomp/include/types.h`, keeping `pc_port/patches/decomp/` down to a handful of PC-only feature patches.
    - Always push RT64 fixes directly to the shared `fzurita/rt64` fork (`f5-pc-port`) rather than maintaining brittle local RT64 patches.
    - In GitHub Actions YAML, always indent multi-line inline scripts inside `run: |` blocks (never start a `python3 - <<'EOF'` body at column 0!) and validate workflows immediately on push.

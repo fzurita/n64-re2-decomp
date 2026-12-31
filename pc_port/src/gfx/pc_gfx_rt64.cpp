@@ -667,6 +667,11 @@ void pc_gfx_apply_fps_config(int physics_fps, int max_fps)
     }
     g_app->updateUserConfig(false);
     pc_gfx_set_game_refresh_rate((unsigned)physics_fps);
+    std::fprintf(stderr, "[pc_gfx] fps config: physics=%d max_fps=%d mode=%s target=%d\n",
+                 physics_fps, max_fps,
+                 (g_app->userConfig.refreshRate == RT64::UserConfiguration::RefreshRate::Manual) ? "Manual" : "Original",
+                 g_app->userConfig.refreshRateTarget);
+    std::fflush(stderr);
 #else
     (void)physics_fps; (void)max_fps;
 #endif

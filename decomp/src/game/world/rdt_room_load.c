@@ -545,7 +545,7 @@ void rdt_room_load_all(void) {
             len = bg_mask_unpack_pr2(ptr, len) + 7;
             ptr = RE2_PTR(u8, (RE2_PTR_ADDR(ptr) + len) & ~7);
         } else {
-            RE2_PTR_SET(RE2_PTR_GET(RE2_PTR_GET(g->rdt, RdtHdr)->pRid, RidEntry)[i].pPri, u8, (u8 *)-1);
+            RE2_PTR_SET(RE2_PTR_GET(RE2_PTR_GET(g->rdt, RdtHdr)->pRid, RidEntry)[i].pPri, u8, RE2_PTR(u8, -1));
         }
         i++;
     }
