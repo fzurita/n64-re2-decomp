@@ -8,7 +8,7 @@ set -euo pipefail
 
 RT64_REPO="${RT64_REPO:-https://github.com/fzurita/rt64.git}"
 RT64_BRANCH="${RT64_BRANCH:-f5-pc-port}"
-RT64_SHA=d70b4c3ef4e190701adc63776904050009627aa9
+RT64_SHA=52ca478732fa05d038c9e0b93d133933e21f4260
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="${1:-$ROOT/third_party/rt64}"
 mkdir -p "$(dirname "$DEST")"
