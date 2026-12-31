@@ -45,12 +45,12 @@ jobs:
             exit 1
           fi
           python3 -c '
-import subprocess, sys
-bad = [f for f in subprocess.check_output(["git", "ls-files"], text=True).splitlines() if b"\x00" in open(f, "rb").read()]
-if bad:
-    print("ERROR: Binary tracked files detected:", bad, file=sys.stderr)
-    sys.exit(1)
-'
+          import subprocess, sys
+          bad = [f for f in subprocess.check_output(["git", "ls-files"], text=True).splitlines() if b"\x00" in open(f, "rb").read()]
+          if bad:
+              print("ERROR: Binary tracked files detected:", bad, file=sys.stderr)
+              sys.exit(1)
+          '
           # Verify metadata JSONs parse cleanly
           python3 -c 'import json; [json.load(open(p)) for p in ("decomp/config/segments.json", "decomp/config/tu_map.json", "decomp/config/functions.json", "decomp/config/hard_functions.json")]'
           # Verify progress report runs cleanly
