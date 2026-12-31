@@ -183,7 +183,7 @@ UI, and Smart Widescreen can be customized in the in-game menu bar.
 
 Save Data Locations
 -------------------
-- Save States:     %LOCALAPPDATA%\\re2_pc_port\\
+- Save States:     %LOCALAPPDATA%\\re2\\states\\
 - SRAM & Config:   %LOCALAPPDATA%\\re2\\
 - Launcher Config: %LOCALAPPDATA%\\re2_launcher\\launcher.cfg
 
@@ -202,13 +202,13 @@ def render_release_notes(version: str, archive_name: str, archive_size_mb: float
 Bring your own legally obtained big-endian **USA Rev A `.z64` ROM** (`NREE`, 64 MiB, MD5 `1add2c0217662b307cdfd876b35fbf7a`). All game data, rooms, models, audio, and FMVs are loaded directly from your ROM at runtime.
 
 ### Highlights (`{archive_name}`, {archive_size_mb:.1f} MiB)
-- **Initial Public Release ({version})**
-  - **100% Byte-Exact Pure-C Decompilation Foundation:** Compiled directly from all **4,004 / 4,004** matched C functions reconstructed into **313 unified retail translation units** (`0` differing bytes vs retail `NREE` ROM, `0` asm-hygiene violations), using clean-room headers and zero-cost `RE2_*` endianness/LP64 macros.
-  - **RT64 Hardware Renderer (Direct3D 12 & Vulkan):** Full N64 F3DEX2.Rej + S2DEX2 hardware rendering with pre-rendered room backgrounds, depth-tested 2D Z-buffer foreground masks, dynamic lighting, shadows, ESP particle effects, and software MPEG-2 FMV playback.
-  - **Hi-Res 640x480, Crisp 2D UI & Smart Widescreen:** 8 MiB Expansion Pak Hi-Res mode enabled by default with optional Lock Hi-Res 640x480, HD crisp 2D UI, and Smart Widescreen aspect ratio support.
-  - **60 / 120 FPS Motion Interpolation:** Smooth RT64 skeletal & camera interpolation up to 60/120 FPS on top of retail 30 Hz gameplay logic.
-  - **Native MusyX & Streamed Audio:** Live host stereo PCM synthesis for MusyX music/SFX plus voice/speech playback via SDL3.
-  - **GUI Launcher (`RE2-N64.exe`) & In-Game Menu:** DPI-aware launcher with ROM picker, drag-and-drop, and MD5 verification; Dear ImGui in-game menu bar with customizable keyboard & SDL3 gamepad bindings, rumble support, persistent SRAM saves, save states (`F5`/`F9`), and fullscreen (`F11`).
+- **What's New in {version} (since v0.1.0)**
+  - **Cross-Build Semantic Save States (`IJWORLD1`):** Save states now serialize pure logical RE2 game state (~2 KiB, zero raw pointers or build anchors), so save states survive binary rebuilds and work seamlessly across builds and from Gameplay, Status/Inventory, Title, Demo, or Game Over.
+  - **Full 3D SFX & Audio Fixes:** Fixed `sndAddEmitter` float ABI mismatch that silenced all 3D sound effects (gunshots, shell casings, footsteps, zombie groans, impacts); runtime-loaded MusyX resample filter LUT directly from the user's ROM with zero embedded microcode bytes.
+  - **Gameplay, Animation, Combat & Collision Fixes:** Class-wide endianness, narrow-return ABI, and indirect tail-call fixes across actors, weapons, enemies, and data tables — fixing skeletal bone rotations, wall-walking, stair climbing, aiming/firing, demo playback, Win64 crashes, and speed-toggle (`Unlimited` → `1x`) stability.
+  - **Visual, UI & FMV Rendering Fixes:** Ported Dear ImGui in-game menu bar with display/resolution/scaling-filter options; fixed RT64 viewport inset, screen transition fades, widescreen alignment, spinning N64 boot logo, subtitle/S2DEX strip seams, fire sprite lines, pause-menu portrait alignment, prologue slide edge bleed, FMV playback/menu responsiveness + 8x8 MPEG-1 deblocking/chroma filtering, and background Z-mask `+1px` horizontal dilation.
+  - **Timing & Controls:** Fixed 60 Hz cutscene/menu pacing, Windows VI drift, menu key-repeat endianness, and analog stick menu hysteresis.
+  - **100% Byte-Exact Pure-C Decompilation Foundation:** Compiled directly from all **4,004 / 4,004** matched C functions across **313 unified retail translation units** (`0` differing bytes vs retail `NREE` ROM, `0` asm-hygiene violations).
 
 ### Quick Start
 1. Download and extract `{archive_name}`.
