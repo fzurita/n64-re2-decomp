@@ -22,6 +22,7 @@
 #include "pc_config.h"
 #include "pc_persistence.h"
 #include "pc_savestate.h"
+#include "pc_worldsnap.h"
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_filesystem.h>
@@ -604,6 +605,7 @@ static void SDLCALL pc_save_state_dialog_cb(void *, const char *const *filelist,
 
 static void SDLCALL pc_load_state_dialog_cb(void *, const char *const *filelist, int) {
     if (!filelist || !filelist[0] || !filelist[0][0]) return;
+    if (g_paused.load()) g_paused.store(false);
     pc_state_request_load(filelist[0], -1);
 }
 
@@ -649,7 +651,8 @@ static void open_states_dialog(bool save) {
 
 static bool slot_file_info(int slot, char *path_out, size_t cap,
                            char *when_out, size_t wcap, long long *size_out,
-                           uint32_t *vi_out, uint32_t *ram_out) {
+                           uint32_t *vi_out, uint32_t *ram_out,
+                           pc_worldsnap_hdr_t *ws_out = nullptr, int *kind_out = nullptr) {
     char dir[512], spath[640];
     pc_data_dir_resolved(dir, sizeof(dir));
     pc_state_slot_path(dir, slot, spath, sizeof(spath));
@@ -657,7 +660,10 @@ static bool slot_file_info(int slot, char *path_out, size_t cap,
     SDL_PathInfo info{};
     if (!SDL_GetPathInfo(spath, &info)) return false;
     uint32_t svi = 0, sram = 0;
-    if (!pc_state_peek_header(spath, &svi, &sram)) return false;
+    int kind = pc_state_peek_header(spath, &svi, &sram);
+    if (!kind) return false;
+    if (kind == 2 && ws_out) pc_worldsnap_peek_header(spath, ws_out);
+    if (kind_out) *kind_out = kind;
     if (size_out) *size_out = (long long)info.size;
     if (vi_out) *vi_out = svi;
     if (ram_out) *ram_out = sram;
@@ -693,6 +699,7 @@ static void select_state_slot(int slot, bool show_toast) {
 
 static void trigger_slot_save(int slot) {
     ensure_states_dir_live(nullptr, 0);
+    if (g_paused.load()) g_paused.store(false);
     char dir[512], path[640];
     pc_data_dir_resolved(dir, sizeof(dir));
     pc_state_slot_path(dir, slot, path, sizeof(path));
@@ -700,6 +707,7 @@ static void trigger_slot_save(int slot) {
 }
 
 static void trigger_slot_load(int slot) {
+    if (g_paused.load()) g_paused.store(false);
     char dir[512], path[640];
     pc_data_dir_resolved(dir, sizeof(dir));
     pc_state_slot_path(dir, slot, path, sizeof(path));
@@ -936,7 +944,7 @@ void draw_states_window() {
         return;
     }
     ImGui::Text("States folder: %s/states", dir);
-    ImGui::TextDisabled("Full-VM deterministic save states. Hotkeys: F5 save, F7/F9 load, F6 cycle slot, Ctrl+0-9 select.");
+    ImGui::TextDisabled("Cross-build Semantic Save States (works across updates & rebuilds). Hotkeys: F5 save, F7/F9 load, F6 cycle, Ctrl+0-9 select.");
     ImGui::Separator();
     if (ImGui::BeginTable("states_tbl", 4,
                           ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg |
@@ -950,8 +958,11 @@ void draw_states_window() {
             char spath[640], when[64] = "";
             long long sz = 0;
             uint32_t svi = 0, sram = 0;
+            pc_worldsnap_hdr_t whdr{};
+            int kind = 0;
             const bool exists = slot_file_info(sl, spath, sizeof(spath),
-                                               when, sizeof(when), &sz, &svi, &sram);
+                                               when, sizeof(when), &sz, &svi, &sram,
+                                               &whdr, &kind);
             ImGui::TableNextRow();
             ImGui::PushID(sl);
             ImGui::TableSetColumnIndex(0);
@@ -961,7 +972,10 @@ void draw_states_window() {
                 select_state_slot(sl, false);
             ImGui::TableSetColumnIndex(1);
             if (exists) {
-                ImGui::Text("%s  (VM state f%u, %u MiB)", when, svi, sram >> 20);
+                if (kind == 2 && whdr.level_name[0])
+                    ImGui::Text("%s  [%s]", when, whdr.level_name);
+                else
+                    ImGui::Text("%s  (Legacy VM f%u, %u MiB)", when, svi, sram >> 20);
             } else {
                 ImGui::TextDisabled("(empty)");
             }

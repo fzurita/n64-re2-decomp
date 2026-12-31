@@ -296,6 +296,9 @@ if(PC_PORT_MATCHED_SOURCES)
   if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/src/data_symbols.S)
     list(APPEND MATCHED_C ${CMAKE_CURRENT_SOURCE_DIR}/src/data_symbols.S)
   endif()
+  if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/src/hle/pc_worldsnap.c)
+    list(APPEND MATCHED_C ${CMAKE_CURRENT_SOURCE_DIR}/src/hle/pc_worldsnap.c)
+  endif()
 
   add_library(matched_game STATIC ${MATCHED_C})
   target_compile_definitions(matched_game PRIVATE

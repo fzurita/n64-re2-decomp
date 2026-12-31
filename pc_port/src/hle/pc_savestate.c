@@ -196,30 +196,30 @@ void pc_state_slot_path(const char *data_dir, int slot, char *out, unsigned out_
 }
 
 static const char *const kWsLevelNames[24] = {
-    "Title / Menu",
-    "Level 01",
-    "Level 02",
-    "Level 03",
-    "Level 04",
-    "Level 05",
-    "Level 06",
-    "Level 07",
-    "Level 08",
-    "Level 09",
-    "Level 10",
-    "Level 11",
-    "Level 12",
-    "Level 13",
-    "Level 14",
-    "Level 15",
-    "Level 16",
-    "Bonus 1",
-    "Bonus 2",
-    "Bonus 3",
+    "Stage 1 (R.P.D. / City)",
+    "Stage 2 (R.P.D. B1 / Sewers)",
+    "Stage 3 (Sewers)",
+    "Stage 4 (Factory)",
+    "Stage 5 (Laboratory)",
+    "Stage 6 (Lab Escape)",
+    "Stage 7 (Train)",
+    "Stage 8",
+    "Stage 9",
+    "Stage 10",
+    "Stage 11",
+    "Stage 12",
+    "Stage 13",
+    "Stage 14",
+    "Stage 15",
+    "Stage 16",
+    "Extra 1",
+    "Extra 2",
+    "Extra 3",
+    "Extra 4",
     "Special",
     "Attract Demo",
     "Viewer",
-    "Frontend Menu",
+    "Title / Menu",
 };
 
 const char *pc_worldsnap_level_name(uint32_t level_id)
@@ -604,17 +604,25 @@ void pc_savestate_notify_post_load(void)
 void pc_state_request_save(const char *path, int slot)
 {
     if (!path || !path[0]) return;
-    /* Full-VM deterministic save state (IJPCSTAT): captures RDRAM, KUSEG
-     * data/BSS, RCP DMEM/IMEM, MMIO, SPDMA, and all guest fibers cleanly
-     * across every BFN level, cutscene, and menu screen. */
-    post_req(1, path, slot);
+    /* Default to cross-version Semantic World Snapshots (IJWORLD1):
+     * saves pure RE2 gameplay state (zero host fiber stacks/addresses) so
+     * save states remain compatible across rebuilds and OS/ABI updates. */
+    char err[160] = {0};
+    if (pc_worldsnap_request_save(path, slot, err, sizeof(err)) != 0) {
+        char msg[256];
+        if (slot >= 0)
+            snprintf(msg, sizeof(msg), "Save Slot %d failed: %s", slot, err[0] ? err : "error");
+        else
+            snprintf(msg, sizeof(msg), "Save failed: %s", err[0] ? err : "error");
+        pc_savestate_post_result(1, msg);
+    }
 }
 
 void pc_state_request_load(const char *path, int slot)
 {
     if (!path || !path[0]) return;
-    /* Inspect magic so IJWORLD1 loads via Semantic World Snapshot while
-     * legacy IJPCSTAT files still route to the VM snapshot loader. */
+    /* Inspect magic so IJWORLD1 loads via cross-build Semantic World Snapshot
+     * while legacy IJPCSTAT files still route to the VM snapshot loader. */
     char magic[8] = {0};
     FILE *f = fopen(path, "rb");
     if (!f) {
@@ -629,9 +637,15 @@ void pc_state_request_load(const char *path, int slot)
     size_t got = fread(magic, 1, 8, f);
     fclose(f);
     if (got == 8 && memcmp(magic, PC_WORLDSNAP_MAGIC, 8) == 0) {
-        char msg[256];
-        snprintf(msg, sizeof(msg), "Load failed: legacy snapshot format unsupported");
-        pc_savestate_post_result(1, msg);
+        char err[160] = {0};
+        if (pc_worldsnap_request_load(path, slot, err, sizeof(err)) != 0) {
+            char msg[256];
+            if (slot >= 0)
+                snprintf(msg, sizeof(msg), "Load Slot %d failed: %s", slot, err[0] ? err : "error");
+            else
+                snprintf(msg, sizeof(msg), "Load failed: %s", err[0] ? err : "error");
+            pc_savestate_post_result(1, msg);
+        }
         return;
     }
     if (got == 8 && memcmp(magic, PC_STATE_MAGIC, 8) == 0) {

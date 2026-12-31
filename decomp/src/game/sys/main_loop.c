@@ -302,6 +302,9 @@ void main_frame_tick(void) {
     g->ot_cur = RE2_PTR_ADDR(p1);
     RE2_PTR_SET(g->dl_ovl_b_head, Gfx, p2);
 
+    if (RE2_WORLDSNAP_POLL_TICK()) {
+        return;
+    }
     if (g->sys_flags & MAIN_SYS_FLAG_RESET_TITLE) {
         main_reset_to_title();
         return;

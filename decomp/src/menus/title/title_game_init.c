@@ -118,7 +118,7 @@ void title_init_game_session(void) {
         g_game_state.status_flg |= TITLE_STATUS_FLAG_EXTRA;
         g_game_state.scenario_idx = SCENARIO_EXTRA_SURVIVOR;
     }
-    if (!(g_game_state.sys_flags & TITLE_SYS_FLAG_SKIP_INTRO_OVL)) {
+    if (!(g_game_state.sys_flags & TITLE_SYS_FLAG_SKIP_INTRO_OVL) && !RE2_WORLDSNAP_HYDRATING()) {
         mode_ovl_load_and_spawn(1, 5);
         task_sleep(1);
     }
@@ -267,4 +267,5 @@ void title_init_game_session(void) {
     g_screen_fade_ctrl.vi_hold_flag = 1;
     camutil_switch_camera_cut(pG->cam_id);
     camutil_check_camera_zones(1);
+    RE2_WORLDSNAP_POST_INIT();
 }
