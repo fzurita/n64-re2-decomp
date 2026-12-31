@@ -71,7 +71,8 @@ typedef struct {
 typedef union {
     u32 w;
     struct {
-        RE2_BE_PAIR(s16 x, s16 y);
+        s16 x;
+        s16 y;
     } s;
 } SkelRotXY;
 
@@ -129,10 +130,7 @@ typedef union {
         RE2_BE_PAIR(u16 hi, u16 lo);
     } h;
     struct {
-        u8 b0;
-        u8 b1;
-        u8 b2;
-        u8 b3;
+        RE2_BE_QUAD(u8 b0, u8 b1, u8 b2, u8 b3);
     } b;
 } SkelPackedWord;
 
@@ -946,7 +944,7 @@ s32 skelanim_unpack_blend_euler(SkelAnimTableHdr *anim_hdr, u8 *seq_tbl, u32 *fr
     part->ofs_y = (s16)part->local_mtx.m.t[1];
     part->ofs_z = (s16)part->local_mtx.m.t[2];
 L_unpack:
-    part->target_rot_xy.w = ((*p & ANGLE_MASK) << 16) | ((*p & SKEL_PACK12_BITS_12_23) >> 12);
+    part->target_rot_xy.w = RE2_BE_HW_SWAP(((*p & ANGLE_MASK) << 16) | ((*p & SKEL_PACK12_BITS_12_23) >> 12));
     {
         u32 b = *p >> 24;
         p++;
@@ -955,7 +953,7 @@ L_unpack:
     part++;
     if (--count == 0) goto L_unpack_done;
 
-    part->target_rot_xy.w = ((*p & SKEL_PACK12_BITS_4_15) << 12) | ((*p & SKEL_PACK12_BITS_16_27) >> 16);
+    part->target_rot_xy.w = RE2_BE_HW_SWAP(((*p & SKEL_PACK12_BITS_4_15) << 12) | ((*p & SKEL_PACK12_BITS_16_27) >> 16));
     {
         u32 b = *p >> 28;
         p++;
@@ -964,42 +962,42 @@ L_unpack:
     part++;
     if (--count == 0) goto L_unpack_done;
 
-    part->target_rot_xy.w = ((*p & SKEL_PACK12_BITS_8_19) << 8) | (*p >> 20);
+    part->target_rot_xy.w = RE2_BE_HW_SWAP(((*p & SKEL_PACK12_BITS_8_19) << 8) | (*p >> 20));
     p++;
     part->target_rot_z = (s16)(*p & ANGLE_MASK);
     part++;
     if (--count == 0) goto L_unpack_done;
     {
         u32 v = *p++;
-        part->target_rot_xy.w = ((v & SKEL_PACK12_BITS_12_23) << 4) | ((v >> 24) | ((*p & BIT_MASK_4) << 8));
+        part->target_rot_xy.w = RE2_BE_HW_SWAP(((v & SKEL_PACK12_BITS_12_23) << 4) | ((v >> 24) | ((*p & BIT_MASK_4) << 8)));
         part->target_rot_z = (s16)((*p & SKEL_PACK12_BITS_4_15) >> 4);
         part++;
         if (--count == 0) goto L_unpack_done;
     }
     {
         u32 v = *p++;
-        part->target_rot_xy.w = (v & SKEL_PACK12_BITS_16_27) | ((v >> 28) | ((*p & BYTE_MASK) << 4));
+        part->target_rot_xy.w = RE2_BE_HW_SWAP((v & SKEL_PACK12_BITS_16_27) | ((v >> 28) | ((*p & BYTE_MASK) << 4)));
         part->target_rot_z = (s16)((*p & SKEL_PACK12_BITS_8_19) >> 8);
         part++;
         if (--count == 0) goto L_unpack_done;
     }
     {
         u32 v = *p++;
-        part->target_rot_xy.w = ((v >> 4) & SKEL_PACK12_BITS_16_27) | (*p & ANGLE_MASK);
+        part->target_rot_xy.w = RE2_BE_HW_SWAP(((v >> 4) & SKEL_PACK12_BITS_16_27) | (*p & ANGLE_MASK));
         part->target_rot_z = (s16)((*p & SKEL_PACK12_BITS_12_23) >> 12);
         part++;
         if (--count == 0) goto L_unpack_done;
     }
     {
         u32 v = *p++;
-        part->target_rot_xy.w = ((v >> 8) & SKEL_PACK12_BITS_16_27) | ((*p & BIT_MASK_4) << 24) | ((*p & SKEL_PACK12_BITS_4_15) >> 4);
+        part->target_rot_xy.w = RE2_BE_HW_SWAP(((v >> 8) & SKEL_PACK12_BITS_16_27) | ((*p & BIT_MASK_4) << 24) | ((*p & SKEL_PACK12_BITS_4_15) >> 4));
         part->target_rot_z = (s16)((*p & SKEL_PACK12_BITS_16_27) >> 16);
         part++;
         if (--count == 0) goto L_unpack_done;
     }
     {
         u32 v = *p++;
-        part->target_rot_xy.w = ((v >> 12) & SKEL_PACK12_BITS_16_27) | ((*p & BYTE_MASK) << 20) | ((*p & SKEL_PACK12_BITS_8_19) >> 8);
+        part->target_rot_xy.w = RE2_BE_HW_SWAP(((v >> 12) & SKEL_PACK12_BITS_16_27) | ((*p & BYTE_MASK) << 20) | ((*p & SKEL_PACK12_BITS_8_19) >> 8));
         part->target_rot_z = (s16)(*p++ >> 20);
         part++;
         if (--count != 0) goto L_unpack;
@@ -1117,12 +1115,12 @@ s32 skelanim_unpack_masked_bones(SkelMaskedAnimHdr *anim_state, SkelAnimTableHdr
     do {
         if (mask & 1) {
             u32 v = pw[0].w;
-            bone->target_rot_xy.w = ((v & ANGLE_MASK) << 16) | ((v & SKEL_PACK12_BITS_12_23) >> 12);
+            bone->target_rot_xy.w = RE2_BE_HW_SWAP(((v & ANGLE_MASK) << 16) | ((v & SKEL_PACK12_BITS_12_23) >> 12));
             bone->target_rot_z = pw[0].b.b0 | ((pw[1].h.lo & BIT_MASK_4) << 8);
         }
         if (root_idx == 0) {
             u32 v = pw[0].w;
-            anim_state->ofs_x = ((v & ANGLE_MASK) << 16) | ((v & SKEL_PACK12_BITS_12_23) >> 12);
+            anim_state->ofs_x = RE2_BE_HW_SWAP(((v & ANGLE_MASK) << 16) | ((v & SKEL_PACK12_BITS_12_23) >> 12));
             anim_state->ofs_z = pw[0].b.b0 | ((pw[1].h.lo & BIT_MASK_4) << 8);
             root_idx = -1;
             gte_rot_matrix_yxz(&anim_state->ofs_x, anim_state->local_mtx_buf);
@@ -1139,7 +1137,7 @@ s32 skelanim_unpack_masked_bones(SkelMaskedAnimHdr *anim_state, SkelAnimTableHdr
             mask >>= 1;
             if (b) {
                 u32 v = pw[0].w;
-                bone->target_rot_xy.w = ((v & SKEL_PACK12_BITS_4_15) << 12) | ((v & SKEL_PACK12_BITS_16_27) >> 16);
+                bone->target_rot_xy.w = RE2_BE_HW_SWAP(((v & SKEL_PACK12_BITS_4_15) << 12) | ((v & SKEL_PACK12_BITS_16_27) >> 16));
                 bone->target_rot_z = (pw[0].w >> 28) | (pw[1].b.b3 << 4);
             }
         }
@@ -1154,7 +1152,7 @@ s32 skelanim_unpack_masked_bones(SkelMaskedAnimHdr *anim_state, SkelAnimTableHdr
             mask >>= 1;
             if (b) {
                 u32 v = pw[0].w;
-                bone->target_rot_xy.w = ((v & SKEL_PACK12_BITS_8_19) << 8) | (v >> 20);
+                bone->target_rot_xy.w = RE2_BE_HW_SWAP(((v & SKEL_PACK12_BITS_8_19) << 8) | (v >> 20));
                 bone->target_rot_z = pw[1].h.lo & ANGLE_MASK;
             }
         }
@@ -1169,7 +1167,7 @@ s32 skelanim_unpack_masked_bones(SkelMaskedAnimHdr *anim_state, SkelAnimTableHdr
             mask >>= 1;
             if (b) {
                 u32 v = pw[0].w;
-                bone->target_rot_xy.w = ((v & SKEL_PACK12_BITS_12_23) << 4) | ((v >> 24) | ((pw[1].w & BIT_MASK_4) << 8));
+                bone->target_rot_xy.w = RE2_BE_HW_SWAP(((v & SKEL_PACK12_BITS_12_23) << 4) | ((v >> 24) | ((pw[1].w & BIT_MASK_4) << 8)));
                 bone->target_rot_z = (pw[1].w & SKEL_PACK12_BITS_4_15) >> 4;
             }
         }
@@ -1184,7 +1182,7 @@ s32 skelanim_unpack_masked_bones(SkelMaskedAnimHdr *anim_state, SkelAnimTableHdr
             mask >>= 1;
             if (b) {
                 u32 v = pw[0].w;
-                bone->target_rot_xy.w = (v & SKEL_PACK12_BITS_16_27) | ((v >> 28) | (pw[1].b.b3 << 4));
+                bone->target_rot_xy.w = RE2_BE_HW_SWAP((v & SKEL_PACK12_BITS_16_27) | ((v >> 28) | (pw[1].b.b3 << 4)));
                 bone->target_rot_z = (pw[1].w & SKEL_PACK12_BITS_8_19) >> 8;
             }
         }
@@ -1198,7 +1196,7 @@ s32 skelanim_unpack_masked_bones(SkelMaskedAnimHdr *anim_state, SkelAnimTableHdr
             u32 b = mask & 1;
             mask >>= 1;
             if (b) {
-                bone->target_rot_xy.w = ((pw[0].w >> 4) & SKEL_PACK12_BITS_16_27) | (pw[1].w & ANGLE_MASK);
+                bone->target_rot_xy.w = RE2_BE_HW_SWAP(((pw[0].w >> 4) & SKEL_PACK12_BITS_16_27) | (pw[1].w & ANGLE_MASK));
                 bone->target_rot_z = (pw[1].w & SKEL_PACK12_BITS_12_23) >> 12;
             }
         }
@@ -1211,7 +1209,7 @@ s32 skelanim_unpack_masked_bones(SkelMaskedAnimHdr *anim_state, SkelAnimTableHdr
         pw++;
         if (mask & 1) {
             u32 v = pw[0].w;
-            bone->target_rot_xy.w = ((pw[-1].w >> 8) & SKEL_PACK12_BITS_16_27) | ((v & BIT_MASK_4) << 24) | ((v & SKEL_PACK12_BITS_4_15) >> 4);
+            bone->target_rot_xy.w = RE2_BE_HW_SWAP(((pw[-1].w >> 8) & SKEL_PACK12_BITS_16_27) | ((v & BIT_MASK_4) << 24) | ((v & SKEL_PACK12_BITS_4_15) >> 4));
             bone->target_rot_z = (pw[0].w & SKEL_PACK12_BITS_16_27) >> 16;
         }
         mask >>= 1;
@@ -1223,7 +1221,7 @@ s32 skelanim_unpack_masked_bones(SkelMaskedAnimHdr *anim_state, SkelAnimTableHdr
         pw++;
         if (mask & 1) {
             u32 v = pw[0].w;
-            bone->target_rot_xy.w = ((pw[-1].w >> 12) & SKEL_PACK12_BITS_16_19) | ((v & BYTE_MASK) << 20) | ((v & SKEL_PACK12_BITS_8_19) >> 8);
+            bone->target_rot_xy.w = RE2_BE_HW_SWAP(((pw[-1].w >> 12) & SKEL_PACK12_BITS_16_19) | ((v & BYTE_MASK) << 20) | ((v & SKEL_PACK12_BITS_8_19) >> 8));
             bone->target_rot_z = pw[0].w >> 20;
         }
         mask >>= 1;
@@ -1378,14 +1376,14 @@ s32 skelanim_unpack_blend_mtx(SkelAnimTableHdr *anim_hdr, u8 *seq_tbl, u32 *fram
     part = part0;
     count = count2;
     while (
-        part->target_rot_xy.w = ((*p & ANGLE_MASK) << 16) | ((*p & SKEL_PACK12_BITS_12_23) >> 12),
+        part->target_rot_xy.w = RE2_BE_HW_SWAP(((*p & ANGLE_MASK) << 16) | ((*p & SKEL_PACK12_BITS_12_23) >> 12)),
         b = *p >> 24,
         p++,
         part->target_rot_z = (s16)(b | ((*p & BIT_MASK_4) << 8)),
         part++,
         --count != 0
     ) {
-        part->target_rot_xy.w = ((*p & SKEL_PACK12_BITS_4_15) << 12) | ((*p & SKEL_PACK12_BITS_16_27) >> 16);
+        part->target_rot_xy.w = RE2_BE_HW_SWAP(((*p & SKEL_PACK12_BITS_4_15) << 12) | ((*p & SKEL_PACK12_BITS_16_27) >> 16));
         {
             u32 b = *p >> 28;
             p++;
@@ -1394,7 +1392,7 @@ s32 skelanim_unpack_blend_mtx(SkelAnimTableHdr *anim_hdr, u8 *seq_tbl, u32 *fram
         part++;
         if (--count == 0) break;
 
-        part->target_rot_xy.w = ((*p & SKEL_PACK12_BITS_8_19) << 8) | (*p >> 20);
+        part->target_rot_xy.w = RE2_BE_HW_SWAP(((*p & SKEL_PACK12_BITS_8_19) << 8) | (*p >> 20));
         p++;
         part->target_rot_z = (s16)(*p & ANGLE_MASK);
         part++;
@@ -1402,35 +1400,35 @@ s32 skelanim_unpack_blend_mtx(SkelAnimTableHdr *anim_hdr, u8 *seq_tbl, u32 *fram
 
         {
             u32 v = *p++;
-            part->target_rot_xy.w = ((v & SKEL_PACK12_BITS_12_23) << 4) | ((v >> 24) | ((*p & BIT_MASK_4) << 8));
+            part->target_rot_xy.w = RE2_BE_HW_SWAP(((v & SKEL_PACK12_BITS_12_23) << 4) | ((v >> 24) | ((*p & BIT_MASK_4) << 8)));
             part->target_rot_z = (s16)((*p & SKEL_PACK12_BITS_4_15) >> 4);
             part++;
             if (--count == 0) break;
         }
         {
             u32 v = *p++;
-            part->target_rot_xy.w = (v & SKEL_PACK12_BITS_16_27) | ((v >> 28) | ((*p & BYTE_MASK) << 4));
+            part->target_rot_xy.w = RE2_BE_HW_SWAP((v & SKEL_PACK12_BITS_16_27) | ((v >> 28) | ((*p & BYTE_MASK) << 4)));
             part->target_rot_z = (s16)((*p & SKEL_PACK12_BITS_8_19) >> 8);
             part++;
             if (--count == 0) break;
         }
         {
             u32 v = *p++;
-            part->target_rot_xy.w = ((v >> 4) & SKEL_PACK12_BITS_16_27) | (*p & ANGLE_MASK);
+            part->target_rot_xy.w = RE2_BE_HW_SWAP(((v >> 4) & SKEL_PACK12_BITS_16_27) | (*p & ANGLE_MASK));
             part->target_rot_z = (s16)((*p & SKEL_PACK12_BITS_12_23) >> 12);
             part++;
             if (--count == 0) break;
         }
         {
             u32 v = *p++;
-            part->target_rot_xy.w = ((v >> 8) & SKEL_PACK12_BITS_16_27) | ((*p & BIT_MASK_4) << 24) | ((*p & SKEL_PACK12_BITS_4_15) >> 4);
+            part->target_rot_xy.w = RE2_BE_HW_SWAP(((v >> 8) & SKEL_PACK12_BITS_16_27) | ((*p & BIT_MASK_4) << 24) | ((*p & SKEL_PACK12_BITS_4_15) >> 4));
             part->target_rot_z = (s16)((*p & SKEL_PACK12_BITS_16_27) >> 16);
             part++;
             if (--count == 0) break;
         }
         {
             u32 v = *p++;
-            part->target_rot_xy.w = ((v >> 12) & SKEL_PACK12_BITS_16_27) | ((*p & BYTE_MASK) << 20) | ((*p & SKEL_PACK12_BITS_8_19) >> 8);
+            part->target_rot_xy.w = RE2_BE_HW_SWAP(((v >> 12) & SKEL_PACK12_BITS_16_27) | ((*p & BYTE_MASK) << 20) | ((*p & SKEL_PACK12_BITS_8_19) >> 8));
             part->target_rot_z = (s16)(*p++ >> 20);
             part++;
             if (--count == 0) break;

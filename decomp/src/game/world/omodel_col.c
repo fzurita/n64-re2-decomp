@@ -1962,12 +1962,12 @@ void omodel_render_all(void) {
                     break;
                 }
                 k++;
-                c0 = *p2++;
-                c1 = *p1++;
+                c0 = RE2_BE16(*p2++);
+                c1 = RE2_BE16(*p1++);
                 r = (u32)(((c0 >> 11) * inv) + ((c1 >> 11) * t)) >> FX_SHIFT;
                 gr = (u32)((((c0 >> 6) & BIT_MASK_5) * inv) + (((c1 >> 6) & BIT_MASK_5) * t)) >> FX_SHIFT;
                 b = (u32)((((c0 >> 1) & BIT_MASK_5) * inv) + (((c1 >> 1) & BIT_MASK_5) * t)) >> FX_SHIFT;
-                *p0++ = (r << 11) | (gr << 6) | (b << 1) | 1;
+                *p0++ = RE2_BE16((r << 11) | (gr << 6) | (b << 1) | 1);
             }
         }
 

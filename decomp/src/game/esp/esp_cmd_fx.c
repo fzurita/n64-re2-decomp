@@ -214,7 +214,17 @@ typedef struct EspCmdSlot {
     s16 ofs_y;
     s16 ofs_z;
     u16 attr_flags;
-    Re2Split32 local_xy;
+    union {
+        s32 w;
+        struct {
+            s16 hi;
+            s16 lo;
+        } s;
+        struct {
+            u16 hi;
+            u16 lo;
+        } u;
+    } local_xy;
     s16 local_z;
     u16 blend_mode;
     s16 pos_x;

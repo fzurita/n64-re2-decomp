@@ -89,6 +89,7 @@ typedef unsigned long long ulonglong;
 #define RE2_BE32(x)                      (x)
 #define RE2_BE2(v)                       (v)
 #define RE2_BE4(v)                       (v)
+#define RE2_BE_HW_SWAP(v)                (v)
 #define RE2_BE_PAIR(a, b)                a; b
 #define RE2_BE_QUAD(a, b, c, d)          a; b; c; d
 #define RE2_IF_BE(be_expr, le_expr)      (be_expr)
@@ -189,6 +190,10 @@ static __inline__ void _re2_copy_tex_hdr8(void *dst, const void *src) {
 #define RE2_BE32(x)                      __builtin_bswap32((u32)(x))
 #define RE2_BE2(v)                       (__builtin_bswap16((u16)(v)))
 #define RE2_BE4(v)                       (__builtin_bswap32((u32)(v)))
+static __inline__ u32 _re2_swap_h16(u32 v) {
+    return (v >> 16) | (v << 16);
+}
+#define RE2_BE_HW_SWAP(v)                _re2_swap_h16((u32)(v))
 #define RE2_BE_PAIR(a, b)                b; a
 #define RE2_BE_QUAD(a, b, c, d)          d; c; b; a
 #define RE2_IF_BE(be_expr, le_expr)      (le_expr)

@@ -182,6 +182,17 @@ typedef enum PartnerDeathStep {
     PARTNER_DEATH_DONE = 2
 } PartnerDeathStep;
 
+typedef union {
+    s32 w;
+    struct {
+        s16 hi;
+        s16 lo;
+    } s;
+    struct {
+        u16 hi;
+        u16 lo;
+    } u;
+} PartnerVelXY;
 typedef struct PartnerSherryAiActor {
     u32 flags;
     Re2RoutineState state;
@@ -218,7 +229,7 @@ typedef struct PartnerSherryAiActor {
     u16 col_x;
     u16 col_z;
     u8 pad_1b8[0x28];
-    Re2Split32 vel_x;
+    PartnerVelXY vel_x;
     s16 vel_z;
     s16 vel_pad;
     Re2RoutineState anim_state;

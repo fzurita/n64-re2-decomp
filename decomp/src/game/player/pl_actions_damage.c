@@ -240,6 +240,13 @@ typedef struct {
     s16 vy;
     s16 vz;
 } SVECTOR;
+typedef union {
+    s32 w;
+    struct {
+        s16 hi;
+        s16 lo;
+    } s;
+} PlVelPair;
 typedef struct PlActionsDamageActor {
     u32 be_flg;
     Re2RoutineState routine_word;
@@ -275,8 +282,8 @@ typedef struct PlActionsDamageActor {
     u16 col_ofs_x;
     u16 col_ofs_z;
     u8 pad_1b8[0x28];
-    Re2Split32 spd_x;
-    Re2Split32 spd_z;
+    PlVelPair spd_x;
+    PlVelPair spd_z;
     Re2RoutineState anim_ctrl;
     u8 pad_1ec[0x1];
     s8 turn_dir;
@@ -1009,7 +1016,7 @@ void pl_dmg_flinch_knockback(PlActionsDamageActor *player, s32 anim_tbl, s32 ani
         player->routine_word.bytes.routine_2 = PL_FLINCH_PLAY;
         player->spd_z.s.hi = 0;
         player->anim_ctrl.s_word = RE2_BE4((((player->routine_word.bytes.routine_1 & 1) + 3) << 24) + PL_ANIM_BLEND_3);
-        player->spd_x.w = ((player->routine_word.bytes.routine_1 & 1) * PL_FLINCH_KB_VEL_STEP) - PL_FLINCH_KB_VEL_BASE;
+        player->spd_x.w = (s32)RE2_BE_HW_SWAP(((player->routine_word.bytes.routine_1 & 1) * PL_FLINCH_KB_VEL_STEP) - PL_FLINCH_KB_VEL_BASE);
         player->dmg_type_flg |= S8_SIGN_BIT;
         sndmgr_queue_sfx_3d((((player->routine_word.bytes.routine_1 & 1) + 1) << 16) | PL_SFX_DMG_VOICE_0, &player->pos_x.l);
         player->dmg_flg |= PL_DMG_FLG_KNOCKED;

@@ -149,7 +149,8 @@ typedef struct {
     union {
         s32 w;
         struct {
-            RE2_BE_PAIR(s16 hi, s16 lo);
+            s16 hi;
+            s16 lo;
         } h;
     } offset_z_clut;
     s32 world_pos_xy;
@@ -257,7 +258,8 @@ typedef struct {
     union {
         s32 w;
         struct {
-            RE2_BE_PAIR(s16 hi, s16 lo);
+            s16 hi;
+            s16 lo;
         } h;
     } offset_z_clut;
     s32 world_pos_xy;
@@ -290,7 +292,8 @@ typedef struct {
     union {
         s32 w;
         struct {
-            RE2_BE_PAIR(s16 hi, s16 lo);
+            s16 hi;
+            s16 lo;
         } h;
     } offset_z_clut;
     s32 world_pos_xy;

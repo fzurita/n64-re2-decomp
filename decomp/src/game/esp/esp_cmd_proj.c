@@ -156,10 +156,30 @@ typedef struct EspCmdProjSlot {
     u16 rel_y;
     u16 rel_z;
     u16 blend_mode;
-    Re2Split32 pos_xy;
+    union {
+        s32 w;
+        struct {
+            s16 hi;
+            s16 lo;
+        } s;
+        struct {
+            u16 hi;
+            u16 lo;
+        } u;
+    } pos_xy;
     Re2I16 pos_z;
     u16 base_scale;
-    Re2Split32 hit_xy;
+    union {
+        s32 w;
+        struct {
+            s16 hi;
+            s16 lo;
+        } s;
+        struct {
+            u16 hi;
+            u16 lo;
+        } u;
+    } hit_xy;
     Re2I16 hit_z;
     union {
         s16 phase_timer;
