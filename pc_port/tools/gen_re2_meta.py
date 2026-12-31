@@ -160,6 +160,16 @@ def _wpn_atk_box_spans(ranges):
     return out
 
 
+def _esp_def6_spans(start_va, count):
+    """Build spans for 6-byte ESP def entries ({ u8, u8, u16, u16 })."""
+    out = []
+    for k in range(count):
+        base = start_va + k * 6
+        out.append((base + 0x00, 2, 1))
+        out.append((base + 0x02, 4, 2))
+    return out
+
+
 EXPLICIT_SPANS = {
     0: [
         (0x80012110, 0x0004, 4),  # g_boot_build_version_str (char* pointer)
@@ -171,7 +181,9 @@ EXPLICIT_SPANS = {
         (0x800b8748, 0x0008, 2),  # k_esp_flame_pool_hitbox (4 x s16)
         (0x800b8774, 0x0010, 2),  # k_esp_explosion_hitboxes (8 x s16)
         (0x800b879c, 0x0008, 2),  # k_esp_flamethrower_hitbox (4 x s16)
+        (0x800b90ac, 0x0014, 2),  # k_wpn_fire_aim_anim_ids (s16[5] + s16[4])
         (0x800b9338, 0x0008, 2),  # k_sca_box_clamp_offset_vec (4 x s16, before "DRAW3DA")
+        (0x800b9c18, 0x0008, 2),  # k_partner_walk_anim_ids (S16x3)
         (0x800ba23c, 0x0008, 2),  # k_filemdl_default_rot (Vec3s)
         (0x800bb680, 0x0800, 4),  # k_rsp_ucode_main3d data (S2DEX2 2.06, swap32 for RT64 GBI hash)
         (0x800bc630, 0x0800, 4),  # k_rsp_ucode_overlay2d data (F3DEX2.Rej 2.06, swap32 for RT64 GBI hash)
@@ -199,6 +211,10 @@ EXPLICIT_SPANS = {
         (0x8011014c, 0x0004, 1), (0x801101a4, 0x0008, 1), (0x80110200, 0x0010, 1),
         (0x80110264, 0x0014, 1), (0x801102cc, 0x0004, 1), (0x80110324, 0x0008, 1),
         (0x80110380, 0x0008, 1),
+        (0x801105f8, 0x0180, 1),  # k_wpn_bowgun_bone_mask (48 x u8[8])
+        (0x80110e24, 0x003c, 1),  # g_wpn_aim_frame_params (20 x u8[3])
+        (0x801110f8, 0x0008, 2),  # k_wpn_bowgun_room409_bounds (4 x s16)
+        (0x801111d0, 0x0270, 1),  # k_esp_common_bank_ids + per-room ESP bank ID u8[] lists
         (0x80111684, 0x0a38, 2),  # per-room u16 PR2 depth-mask ROM ID arrays
         (0x801120bc, 0x0244, 4),  # PR2 L1/L2 pointer tables + k_rdt_pr2_rom_id_ptrs
         (0x80112300, 0x0108, 2),  # per-room u16 EDT ROM ID arrays
@@ -326,6 +342,9 @@ EXPLICIT_SPANS = {
             (base + 0x10, 4, 2),  # w, h
         )
     ],
+    21: [
+        (0x8016393c, 0x01c0, 2),  # k_roach_latch_point_tbl (32 x RoachLatchEntry: 7 x s16/u16)
+    ],
     22: _skin_joint_spans([
         (0x801663d0, 0x80166458),
         (0x80166490, 0x80166528),
@@ -337,6 +356,13 @@ EXPLICIT_SPANS = {
         (0x80163e40, 0x80163e68),
         (0x80163ea0, 0x80163ed4),
     ]),
+    28: [
+        (0x80169028, 0x0018, 1),  # k_birkin_g1_face_anim_roar/mutate (u8 pose, duration)
+    ],
+    29: [
+        (0x80169894, 0x0018, 2),  # k_birkin_g2_roof_ambush_pts (6 x {s16 x, s16 z})
+    ],
+    30: _esp_def6_spans(0x80167ff4, 8),  # k_birkin_g3_esp_def_tbl (u8, u8, u16, u16)
     31: _skin_joint_spans([
         (0x8016c58c, 0x8016c680),
     ]),
@@ -344,6 +370,7 @@ EXPLICIT_SPANS = {
         (0x80167034, 0x8016731c),
         (0x80167354, 0x80167388),
     ]),
+    35: _esp_def6_spans(0x80166858, 10),  # k_moth_esp_def_tbl (u8, u8, u16, u16)
     33: _skin_joint_spans([
         (0x801672c8, 0x80167340),
         (0x80167378, 0x801673c8),
@@ -519,12 +546,13 @@ def scan_c_extern_widths():
             if prev is None:
                 widths[nm] = (pat, arr)
             elif is_default_w4(prev[0]) and not is_default_w4(pat):
-                widths[nm] = (pat, arr)
+                widths[nm] = (pat, arr or prev[1])
             elif prev[0] == pat and arr and not prev[1]:
                 widths[nm] = (pat, True)
-            elif len(pat) > len(prev[0]) and not is_default_w4(pat) and all(x == 1 for x in prev[0]):
-                # Prefer a typed struct over an opaque `extern u8 g_foo[]` view
-                widths[nm] = (pat, arr)
+            elif len(pat) > len(prev[0]) and not is_default_w4(pat) and all(x == 1 for x in prev[0]) and not all(x == 1 for x in pat):
+                # Prefer a typed multi-byte struct over an opaque `extern u8 g_foo[]` view,
+                # never downgrading an array to a scalar.
+                widths[nm] = (pat, arr or prev[1])
     return widths
 
 
