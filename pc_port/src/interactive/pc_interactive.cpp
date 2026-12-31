@@ -1208,11 +1208,35 @@ void draw_frame_overlay() {
                                     : "Dynamic Resolution Restored", 0);
                 }
                 bool hdui = pc_hd_ui_enabled() != 0;
-                if (ImGui::MenuItem("HD Crisp Text & 2D UI", nullptr, hdui)) {
-                    pc_set_hd_ui_enabled(!hdui ? 1 : 0);
+                if (ImGui::MenuItem("HD Smooth Text & 2D UI", nullptr, hdui)) {
+                    int next = !hdui ? 1 : 0;
+                    pc_set_hd_ui_enabled(next);
+                    pc_gfx_apply_filter_config(pc_scaling_filter_mode(), next);
                     pc_config_save();
-                    pc_toast(!hdui ? "HD Crisp Text & UI ON" : "Original N64 Bilinear UI", 0);
+                    pc_toast(next ? "HD Smooth Text & 2D UI ON" : "Original N64 3-Point UI", 0);
                 }
+            }
+            if (ImGui::BeginMenu("Scaling Filter")) {
+                const int curf = pc_scaling_filter_mode();
+                if (ImGui::MenuItem("Smooth (Bilinear)", nullptr, curf == 0)) {
+                    pc_set_scaling_filter_mode(0);
+                    pc_gfx_apply_filter_config(0, pc_hd_ui_enabled());
+                    pc_config_save();
+                    pc_toast("Scaling Filter: Smooth (Bilinear)", 0);
+                }
+                if (ImGui::MenuItem("Sharp Pixel (AA)", nullptr, curf == 1)) {
+                    pc_set_scaling_filter_mode(1);
+                    pc_gfx_apply_filter_config(1, pc_hd_ui_enabled());
+                    pc_config_save();
+                    pc_toast("Scaling Filter: Sharp Pixel (AA)", 0);
+                }
+                if (ImGui::MenuItem("Nearest (Raw Pixel)", nullptr, curf == 2)) {
+                    pc_set_scaling_filter_mode(2);
+                    pc_gfx_apply_filter_config(2, pc_hd_ui_enabled());
+                    pc_config_save();
+                    pc_toast("Scaling Filter: Nearest (Raw Pixel)", 0);
+                }
+                ImGui::EndMenu();
             }
             if (ImGui::BeginMenu("Emulation Speed")) {
                 const int cur = g_speed_mult.load();

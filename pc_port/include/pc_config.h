@@ -63,7 +63,8 @@ typedef struct {
     int physics_fps;          /* 30 (RE2 retail cadence) or 60 */
     int max_fps;              /* RT64 render interpolation cap: 30, 60, or 120 */
     int hires_lock;           /* 1 = lock Hi-Res 640x480 (disable dynamic downscale) */
-    int hd_ui;                /* 1 = crisp HD 2D UI/text (gEXForceUpscale2D + point filter) */
+    int hd_ui;                /* 1 = smooth HD 2D UI/text (gEXForceUpscale2D + true bilerp) */
+    int scaling_filter;       /* 0 = Smooth (Bilinear), 1 = Sharp Pixel (AA), 2 = Nearest */
     char eeprom_path[512];    /* IJIM_EEPROM_PATH tier; "" = none */
     char pak_path[512];       /* IJIM_PAK_PATH tier; "" = none */
     char rom_path[512];       /* retail ROM override; "" = auto-discover */
@@ -100,6 +101,8 @@ int pc_hires_lock_enabled(void);
 void pc_set_hires_lock_enabled(int on);
 int pc_hd_ui_enabled(void);
 void pc_set_hd_ui_enabled(int on);
+int pc_scaling_filter_mode(void);
+void pc_set_scaling_filter_mode(int mode);
 int pc_widescreen_mode(void);
 
 #ifdef __cplusplus

@@ -96,6 +96,10 @@ void pc_gfx_apply_fps_config(int physics_fps, int max_fps) {
 void pc_gfx_apply_widescreen_config(int mode) {
     (void)mode;
 }
+void pc_gfx_apply_filter_config(int filter_mode, int hd_ui) {
+    (void)filter_mode;
+    (void)hd_ui;
+}
 int pc_widescreen_enabled(void) {
     return 0;
 }

@@ -39,6 +39,70 @@ static inline uint16_t pack_rgba5551(uint8_t r, uint8_t g, uint8_t b)
                       1u);
 }
 
+/* 2x2 ordered Bayer dither for 8-bit -> 5-bit RGBA5551 quantization:
+ * removes 15-bit banding in smooth gradients (title eye, dark rooms) while
+ * staying subtle and deterministic. */
+static inline uint16_t pack_rgba5551_dither(uint8_t r, uint8_t g, uint8_t b, uint32_t x, uint32_t y)
+{
+    static const int8_t kBayer2x2[2][2] = { { 1, 5 }, { 7, 3 } };
+    int32_t d = kBayer2x2[y & 1u][x & 1u];
+    uint32_t r5 = (uint32_t)clamp_u8((int32_t)r + d) >> 3;
+    uint32_t g5 = (uint32_t)clamp_u8((int32_t)g + d) >> 3;
+    uint32_t b5 = (uint32_t)clamp_u8((int32_t)b + d) >> 3;
+    return (uint16_t)((r5 << 11) | (g5 << 6) | (b5 << 1) | 1u);
+}
+
+/* Edge-preserving 8x8 JPEG block-boundary deblock on BGR24 source texel.
+ * Softens 8x8 DCT seam discontinuities when |delta| <= 20 while preserving
+ * real artwork edges. */
+static inline void sample_bgr24_deblock(const uint8_t *src, uint32_t src_w, uint32_t src_stride,
+                                        uint32_t sx, uint32_t sy, int allow_down, uint8_t out_bgr[3])
+{
+    const uint8_t *row = src + (size_t)sy * src_stride;
+    const uint8_t *p = row + sx * 3u;
+    int32_t c0 = p[0], c1 = p[1], c2 = p[2];
+
+    /* Horizontal 8x8 block boundary */
+    const uint8_t *hn = NULL;
+    if ((sx & 7u) == 0u && sx > 0u) {
+        hn = p - 3u;
+    } else if ((sx & 7u) == 7u && sx + 1u < src_w) {
+        hn = p + 3u;
+    }
+    if (hn) {
+        int32_t d0 = (int32_t)hn[0] - c0;
+        int32_t d1 = (int32_t)hn[1] - c1;
+        int32_t d2 = (int32_t)hn[2] - c2;
+        if (d0 >= -20 && d0 <= 20 && d1 >= -20 && d1 <= 20 && d2 >= -20 && d2 <= 20) {
+            c0 += (d0 + (d0 >= 0 ? 1 : -1)) / 3;
+            c1 += (d1 + (d1 >= 0 ? 1 : -1)) / 3;
+            c2 += (d2 + (d2 >= 0 ? 1 : -1)) / 3;
+        }
+    }
+
+    /* Vertical 8x8 block boundary */
+    const uint8_t *vn = NULL;
+    if ((sy & 7u) == 0u && sy > 0u) {
+        vn = p - src_stride;
+    } else if ((sy & 7u) == 7u && allow_down) {
+        vn = p + src_stride;
+    }
+    if (vn) {
+        int32_t d0 = (int32_t)vn[0] - c0;
+        int32_t d1 = (int32_t)vn[1] - c1;
+        int32_t d2 = (int32_t)vn[2] - c2;
+        if (d0 >= -20 && d0 <= 20 && d1 >= -20 && d1 <= 20 && d2 >= -20 && d2 <= 20) {
+            c0 += (d0 + (d0 >= 0 ? 1 : -1)) / 3;
+            c1 += (d1 + (d1 >= 0 ? 1 : -1)) / 3;
+            c2 += (d2 + (d2 >= 0 ? 1 : -1)) / 3;
+        }
+    }
+
+    out_bgr[0] = clamp_u8(c0);
+    out_bgr[1] = clamp_u8(c1);
+    out_bgr[2] = clamp_u8(c2);
+}
+
 static inline void store_be16(uint8_t *p, uint16_t v)
 {
     p[0] = (uint8_t)(v >> 8);
@@ -103,8 +167,8 @@ static void exec_scale_blit(uint32_t params_phys)
     for (uint32_t dy = 0; dy < slice_h; dy++) {
         uint32_t sy = y_acc >> 16;
         uint32_t fy = (y_acc >> 8) & 0xFFu;
-        const uint8_t *row0 = src + (size_t)sy * src_stride;
-        const uint8_t *row1 = row0 + src_stride;
+        int allow_down = (dy + 1u < slice_h);
+        uint32_t sy1 = (fy != 0u || allow_down) ? (sy + 1u) : sy;
         uint8_t *out = dst + (size_t)dy * dst_pitch;
 
         uint32_t x_acc = p->src_x_acc;
@@ -114,22 +178,36 @@ static void exec_scale_blit(uint32_t params_phys)
             if (sx >= src_w) sx = src_w - 1u;
             uint32_t sx1 = (sx + 1u < src_w) ? (sx + 1u) : sx;
 
-            const uint8_t *p00 = row0 + sx * 3u;
-            const uint8_t *p01 = row0 + sx1 * 3u;
-            const uint8_t *p10 = row1 + sx * 3u;
-            const uint8_t *p11 = row1 + sx1 * 3u;
+            uint8_t p00[3], p01[3], p10[3], p11[3];
+            sample_bgr24_deblock(src, src_w, src_stride, sx, sy, allow_down, p00);
+            if (fx != 0u) {
+                sample_bgr24_deblock(src, src_w, src_stride, sx1, sy, allow_down, p01);
+            } else {
+                p01[0] = p00[0]; p01[1] = p00[1]; p01[2] = p00[2];
+            }
+            if (fy != 0u) {
+                sample_bgr24_deblock(src, src_w, src_stride, sx, sy1, (dy + 2u < slice_h), p10);
+                if (fx != 0u) {
+                    sample_bgr24_deblock(src, src_w, src_stride, sx1, sy1, (dy + 2u < slice_h), p11);
+                } else {
+                    p11[0] = p10[0]; p11[1] = p10[1]; p11[2] = p10[2];
+                }
+            } else {
+                p10[0] = p00[0]; p10[1] = p00[1]; p10[2] = p00[2];
+                p11[0] = p01[0]; p11[1] = p01[1]; p11[2] = p01[2];
+            }
 
-            /* Bilinear blend on BGR24 (dst[2]=R, dst[1]=G, dst[0]=B per jpeg_dest.c) */
+            /* Rounded bilinear blend on BGR24 (dst[2]=R, dst[1]=G, dst[0]=B per jpeg_dest.c) */
             uint32_t w00 = (256u - fx) * (256u - fy);
             uint32_t w01 = fx * (256u - fy);
             uint32_t w10 = (256u - fx) * fy;
             uint32_t w11 = fx * fy;
 
-            uint8_t b = (uint8_t)((p00[0] * w00 + p01[0] * w01 + p10[0] * w10 + p11[0] * w11) >> 16);
-            uint8_t g = (uint8_t)((p00[1] * w00 + p01[1] * w01 + p10[1] * w10 + p11[1] * w11) >> 16);
-            uint8_t r = (uint8_t)((p00[2] * w00 + p01[2] * w01 + p10[2] * w10 + p11[2] * w11) >> 16);
+            uint8_t b = (uint8_t)((p00[0] * w00 + p01[0] * w01 + p10[0] * w10 + p11[0] * w11 + 32768u) >> 16);
+            uint8_t g = (uint8_t)((p00[1] * w00 + p01[1] * w01 + p10[1] * w10 + p11[1] * w11 + 32768u) >> 16);
+            uint8_t r = (uint8_t)((p00[2] * w00 + p01[2] * w01 + p10[2] * w10 + p11[2] * w11 + 32768u) >> 16);
 
-            store_be16(out + dx * 2u, pack_rgba5551(r, g, b));
+            store_be16(out + dx * 2u, pack_rgba5551_dither(r, g, b, dx, dy));
             x_acc += x_step;
         }
         y_acc += y_step;

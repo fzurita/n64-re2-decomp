@@ -58,6 +58,7 @@ static void cfg_defaults(pc_config_t *c)
     c->max_fps = 60;
     c->hires_lock = 1;
     c->hd_ui = 1;
+    c->scaling_filter = 0; /* 0 = Smooth (Bilinear) */
     /* Resident Evil 2 N64 tuned PC keyboard defaults (SDL3 scancodes):
      *   WASD / Arrow Keys = Move (Tank Controls)
      *   SPACE / J         = A (Action / Fire / Confirm)
@@ -201,6 +202,8 @@ static void cfg_apply_kv(pc_config_t *c, const char *k, const char *v)
         c->hires_lock = iv != 0;
     else if (!strcmp(k, "hd_ui"))
         c->hd_ui = iv != 0;
+    else if (!strcmp(k, "scaling_filter"))
+        c->scaling_filter = (iv < 0) ? 0 : (iv > 2) ? 2 : iv;
     else if (!strcmp(k, "eeprom_path"))
         snprintf(c->eeprom_path, sizeof(c->eeprom_path), "%s", v);
     else if (!strcmp(k, "pak_path"))
@@ -422,6 +425,23 @@ void pc_set_hd_ui_enabled(int on)
     g_cfg.hd_ui = on ? 1 : 0;
 }
 
+int pc_scaling_filter_mode(void)
+{
+    const char *e = getenv("RE2_SCALING_FILTER");
+    if (e && e[0]) {
+        int v = atoi(e);
+        return (v < 0) ? 0 : (v > 2) ? 2 : v;
+    }
+    pc_config_init_once();
+    return (g_cfg.scaling_filter < 0) ? 0 : (g_cfg.scaling_filter > 2) ? 2 : g_cfg.scaling_filter;
+}
+
+void pc_set_scaling_filter_mode(int mode)
+{
+    pc_config_init_once();
+    g_cfg.scaling_filter = (mode < 0) ? 0 : (mode > 2) ? 2 : mode;
+}
+
 int pc_widescreen_mode(void)
 {
     const char *e = getenv("RE2_WIDESCREEN");
@@ -461,14 +481,15 @@ int pc_config_save(void)
     fprintf(f, "fullscreen=%d\n"
             "widescreen=%d\nram_mb=%d\naudio_volume=%d\naudio_mute=%d\n"
             "saves_enabled=%d\nverbose=%d\nshow_stats=%d\ndevice_mode=%d\n"
-            "state_slot=%d\nphysics_fps=%d\nmax_fps=%d\nhires_lock=%d\nhd_ui=%d\n",
+            "state_slot=%d\nphysics_fps=%d\nmax_fps=%d\nhires_lock=%d\nhd_ui=%d\nscaling_filter=%d\n",
             g_cfg.fullscreen, g_cfg.widescreen,
             g_cfg.ram_mb, g_cfg.volume, g_cfg.mute, g_cfg.saves_on,
             g_cfg.verbose, g_cfg.show_stats, g_cfg.device_mode,
             (g_cfg.state_slot < 0) ? 0 : (g_cfg.state_slot > 9) ? 9 : g_cfg.state_slot,
             (g_cfg.physics_fps <= 30) ? 30 : 60,
             (g_cfg.max_fps < 30) ? 30 : (g_cfg.max_fps > 120) ? 120 : g_cfg.max_fps,
-            g_cfg.hires_lock ? 1 : 0, g_cfg.hd_ui ? 1 : 0);
+            g_cfg.hires_lock ? 1 : 0, g_cfg.hd_ui ? 1 : 0,
+            (g_cfg.scaling_filter < 0) ? 0 : (g_cfg.scaling_filter > 2) ? 2 : g_cfg.scaling_filter);
     if (g_cfg.eeprom_path[0])
         fprintf(f, "eeprom_path=%s\n", g_cfg.eeprom_path);
     if (g_cfg.pak_path[0])

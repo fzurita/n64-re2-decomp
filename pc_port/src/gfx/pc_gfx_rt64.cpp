@@ -343,6 +343,8 @@ int pc_gfx_init(void)
     appConfig.developerMode = true;
 #endif
     g_app = std::make_unique<RT64::Application>(core, appConfig);
+    /* Use 16-bit/channel internal render targets to eliminate 5-bit banding on fades/lighting. */
+    g_app->userConfig.internalColorFormat = RT64::UserConfiguration::InternalColorFormat::High;
 #if defined(_WIN32) && defined(__MINGW32__)
     {
         const char *api_env = std::getenv("RE2_RT64_API");
@@ -364,12 +366,13 @@ int pc_gfx_init(void)
     }
 #ifdef PC_PORT_RT64_OFFLINE
     g_app->userConfig.idleWorkActive = false;
-    g_app->updateUserConfig(false);
+    pc_gfx_apply_filter_config(pc_scaling_filter_mode(), pc_hd_ui_enabled());
     g_vi_seen_n = 0;
     g_vi_last_mode_w = g_vi_last_mode_s = g_vi_last_mode_h = g_vi_last_mode_v = 0;
 #else
     pc_gfx_apply_fps_config(pc_config_get()->physics_fps, pc_config_get()->max_fps);
     pc_gfx_apply_widescreen_config(pc_config_get()->widescreen);
+    pc_gfx_apply_filter_config(pc_scaling_filter_mode(), pc_hd_ui_enabled());
     g_app->processDeveloperShortcut(RT64::Application::DeveloperShortcut::Inspector);
 #endif
     return 0;
@@ -689,6 +692,33 @@ void pc_gfx_apply_widescreen_config(int mode)
     if (g_gfx_closing.load() || !g_app) return;
     g_applied_aspect_mode = -1;
     apply_effective_aspect_locked(mode);
+}
+
+void pc_gfx_apply_filter_config(int filter_mode, int hd_ui)
+{
+    if (filter_mode < 0) filter_mode = 0;
+    if (filter_mode > 2) filter_mode = 2;
+    if (g_gfx_closing.load()) return;
+    std::lock_guard<std::recursive_mutex> lk(g_gfx_mu);
+    if (g_gfx_closing.load() || !g_app) return;
+    switch (filter_mode) {
+    case 1:
+        g_app->userConfig.filtering = RT64::UserConfiguration::Filtering::AntiAliasedPixelScaling;
+        break;
+    case 2:
+        g_app->userConfig.filtering = RT64::UserConfiguration::Filtering::Nearest;
+        break;
+    case 0:
+    default:
+        g_app->userConfig.filtering = RT64::UserConfiguration::Filtering::Linear;
+        break;
+    }
+    /* True 4-tap bilinear removes N64 3-point triangle artifacts when HD 2D UI is enabled. */
+    g_app->userConfig.threePointFiltering = (hd_ui == 0);
+    g_app->userConfig.upscale2D = hd_ui
+        ? RT64::UserConfiguration::Upscale2D::All
+        : RT64::UserConfiguration::Upscale2D::ScaledOnly;
+    g_app->updateUserConfig(false);
 }
 
 void pc_gfx_set_prerendered_room_hint(int in_room)
