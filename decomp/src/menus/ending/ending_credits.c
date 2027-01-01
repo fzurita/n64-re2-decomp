@@ -380,9 +380,9 @@ void ending_set_fade_level(s32 chan_idx, s32 level, s32 unused_a, s32 unused_b) 
     ((EndingFadeChannel *)(ofs + (u8 *)g_fade_channels))->level = (s16)level;
 }
 
-void ending_credits_unpack_1bpp_line(u16 **dst_ptr, u8 **src_ptr) {
+void ending_credits_unpack_1bpp_line(u16 **dst_ptr, RE2_PTR_CELL(u8) *src_ptr) {
     u16 *dst = *dst_ptr;
-    u8 *src = *src_ptr;
+    u8 *src = RE2_PTR_GET(*src_ptr, u8);
     u32 i;
     u32 j;
 
@@ -392,11 +392,11 @@ void ending_credits_unpack_1bpp_line(u16 **dst_ptr, u8 **src_ptr) {
         }
     }
     src += CREDITS_1BPP_ROW_BYTES;
-    *src_ptr = src;
+    RE2_PTR_SET(*src_ptr, u8, src);
     *dst_ptr = dst;
 }
 
-void ending_credits_unpack_rgb_line(s16 **dst_ptr, u8 **src_ptr) {
+void ending_credits_unpack_rgb_line(s16 **dst_ptr, RE2_PTR_CELL(u8) *src_ptr) {
     s16 *dst;
     u32 col;
     u8 *src;
@@ -406,7 +406,7 @@ void ending_credits_unpack_rgb_line(s16 **dst_ptr, u8 **src_ptr) {
     u8 *src_gb;
 
     col = 0;
-    src = *src_ptr;
+    src = RE2_PTR_GET(*src_ptr, u8);
     dst = *dst_ptr;
     src_gb = src + 1;
     do {
@@ -420,7 +420,7 @@ void ending_credits_unpack_rgb_line(s16 **dst_ptr, u8 **src_ptr) {
         dst += 1;
     } while (col < CREDITS_LINE_PIXELS_U);
     *dst_ptr = dst;
-    *src_ptr = src;
+    RE2_PTR_SET(*src_ptr, u8, src);
 }
 
 void ending_credits_clear_line(s16 **dst_ptr) {
@@ -534,10 +534,10 @@ void ending_run_credits_scroll(void) {
         line_ptr = dst + (g_n64_sched_vi_width * g_n64_sched_vi_height - g_n64_sched_vi_width);
         switch (ending_credits_get_line_type(i)) {
         case CREDITS_LINE_1BPP:
-            ending_credits_unpack_1bpp_line(&line_ptr, (u8 **)&g_ending_credits_chunk_buf);
+            ending_credits_unpack_1bpp_line(&line_ptr, (RE2_PTR_CELL(u8) *)&g_ending_credits_chunk_buf);
             break;
         case CREDITS_LINE_RGB:
-            ending_credits_unpack_rgb_line((s16 **)&line_ptr, (u8 **)&g_ending_credits_chunk_buf);
+            ending_credits_unpack_rgb_line((s16 **)&line_ptr, (RE2_PTR_CELL(u8) *)&g_ending_credits_chunk_buf);
             break;
         case CREDITS_LINE_BLANK:
             ending_credits_clear_line((s16 **)&line_ptr);

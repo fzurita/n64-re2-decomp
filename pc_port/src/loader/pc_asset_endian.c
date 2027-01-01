@@ -848,8 +848,8 @@ void pc_re2_swap_tm3_model(void *hdr_in)
         }
     }
 
-    uint32_t seen_vtx[512], seen_dl[512], seen_mat[512], seen_grp[512];
-    uint32_t nv = 0, nd = 0, nm = 0, ng = 0;
+    uint32_t seen_vtx[512], seen_dl[512], seen_mat[512], seen_grp[512], seen_extra[512];
+    uint32_t nv = 0, nd = 0, nm = 0, ng = 0, ne = 0;
 
     if (ent_off == 0 || count <= 0 || count > 256)
         return;
@@ -859,9 +859,37 @@ void pc_re2_swap_tm3_model(void *hdr_in)
         swap32_span(base, BIG, eo, 4);
         int32_t pcnt;
         uint32_t grps[2];
+        uint32_t extra_off;
         memcpy(&pcnt, base + eo + 0, 4);
         memcpy(&grps[0], base + eo + 4, 4);
         memcpy(&grps[1], base + eo + 8, 4);
+        memcpy(&extra_off, base + eo + 12, 4);
+        /* Skin/morph vertex group table (ver >= 0x140 MDL_VER_OBJ_EXTRA):
+         * u32 grp_cnt; struct { u16 cnt, off; } grps[grp_cnt]; struct { u16 bi, vi; } pairs[]; */
+        if (ver >= 0x140u && extra_off != 0 && !seen_u32(seen_extra, &ne, 512, extra_off)) {
+            uint32_t grp_cnt = rd32be(base + extra_off);
+            if (grp_cnt > 0 && grp_cnt < 16384u) {
+                swap32_at(base, BIG, (size_t)extra_off);
+                uint32_t max_end = 0;
+                uint32_t sum_cnt = 0;
+                for (uint32_t g = 0; g < grp_cnt; g++) {
+                    size_t goff = (size_t)extra_off + 4u + (size_t)g * 4u;
+                    swap16_span(base, BIG, goff, 2u);
+                    uint16_t cnt16, off16;
+                    memcpy(&cnt16, base + goff + 0, 2);
+                    memcpy(&off16, base + goff + 2, 2);
+                    sum_cnt += cnt16;
+                    if (off16 < 32768u && (uint32_t)off16 + (uint32_t)cnt16 > max_end) {
+                        max_end = (uint32_t)off16 + (uint32_t)cnt16;
+                    }
+                }
+                uint32_t total_pairs = (max_end > sum_cnt) ? max_end : sum_cnt;
+                if (total_pairs > 0 && total_pairs < 65536u) {
+                    swap16_span(base, BIG, (size_t)extra_off + 4u + (size_t)grp_cnt * 4u,
+                                (size_t)total_pairs * 2u);
+                }
+            }
+        }
         if (pcnt <= 0 || pcnt > 256)
             continue;
         for (int g = 0; g < 2; g++) {

@@ -706,7 +706,7 @@ void g5_tentacle_mode_a_dispatch(G5InitWork *tentacle, s32 anim_tbl, s32 anim_da
 }
 
 void g5_tentacle_mode_b_dispatch(G5InitWork *tentacle, s32 anim_tbl, s32 anim_data) {
-    ((G5TentacleModeBThinkFn *)k_g5_tentacle_lash_frame_tbl)[tentacle->state.b.sub](tentacle);
+    RE2_FPTR_GET(((RE2_FPTR_CELL(G5TentacleModeBThinkFn) *)k_g5_tentacle_lash_frame_tbl)[tentacle->state.b.sub], G5TentacleModeBThinkFn)(tentacle);
     RE2_FPTR_GET(k_g5_tentacle_mode_b_exec_tbl[tentacle->state.b.sub], G5TentacleModeBExecFn)(tentacle, anim_tbl, anim_data);
 }
 

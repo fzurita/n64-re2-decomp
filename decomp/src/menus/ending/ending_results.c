@@ -333,7 +333,7 @@ extern u8 g_ending_stat_digit_glyphs[];
 extern u8 g_game_state[];
 extern u8 g_game_state_hi[];
 extern u8 g_save_slot_summary_buf[];
-extern u8 k_ending_glyph_uv_table[];
+extern GlyphA k_ending_glyph_uv_table[];
 extern u32 k_ending_tex_info_ptrs[];
 void ending_init(void);
 void ending_draw_result_labels(void);

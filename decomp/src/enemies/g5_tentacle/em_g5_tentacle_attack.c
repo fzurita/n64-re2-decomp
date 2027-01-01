@@ -469,7 +469,7 @@ void g5_tentacle_update_part_rot(void *actor, void *parts);
 
 extern RE2_FPTR_CELL(G5TentacleStateFn) k_g5_tentacle_death_hit_tbl[];
 extern u8 g_game_state[];
-extern u8 k_g5_tentacle_slam_rot_tbl[];
+extern G5TentacleInitRotEntry k_g5_tentacle_slam_rot_tbl[];
 extern s32 actor_atan2_xz(s32, s32, s32, s32);
 extern s32 col_actor_vs_actor(void *, void *);
 extern void gte_apply_matrix_sv_asm(void *, void *, void *);

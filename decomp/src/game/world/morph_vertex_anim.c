@@ -48,10 +48,8 @@ typedef struct {
     u16 pairs[2];
 } MorphChunkHdr;
 typedef struct {
-    u16 be_flg;
-    u16 tbl_offset;
-    u16 hdr_flags;
-    u16 bone_count;
+    RE2_BE_PAIR(u16 be_flg, u16 tbl_offset);
+    RE2_BE_PAIR(u16 hdr_flags, u16 bone_count);
 } MorphBoneTableHdr;
 typedef struct {
     s16 w;
@@ -62,8 +60,7 @@ typedef struct {
     u32 frame_stride;
     union {
         struct {
-            s16 reserved;
-            u16 blend_count;
+            RE2_BE_PAIR(s16 reserved, u16 blend_count);
         } hdr;
         BlendEntry entries[1];
     } track;
@@ -199,22 +196,22 @@ void morph_anim_init_actor_data(Re2Actor *actor, u32 *morph_buf) {
     u32 *hdr = morph_buf;
     RE2_PTR_SET(actor->morph_data, u32, morph_buf);
     if (morph_buf != NULL && *morph_buf != 0) {
-        void **slot;
+        RE2_PTR_CELL(void) *slot;
         s32 n;
         s32 bit = 0;
         morph_buf += 3;
-        slot = (void **)(RE2_PTR_GET(actor->parts, u8) + MORPH_PART_WORK_SLOT_OFF);
+        slot = (RE2_PTR_CELL(void) *)(RE2_PTR_GET(actor->parts, u8) + MORPH_PART_WORK_SLOT_OFF);
         n = RE2_PTR_GET(actor->part_hdr, MorphActorPartHdr)->count;
         do {
             u32 mask = 1U << bit;
-            *slot = NULL;
+            RE2_PTR_SET(*slot, void, NULL);
             if (*hdr & mask) {
                 s32 cnt;
                 s32 j;
                 u16 *p0;
                 u16 *p1;
                 MorphChunkHdr *chunk = (MorphChunkHdr *)morph_buf;
-                *slot = morph_buf;
+                RE2_PTR_SET(*slot, void, morph_buf);
                 cnt = chunk->count;
                 p0 = &chunk->pairs[0];
                 p1 = &chunk->pairs[1];
@@ -280,7 +277,7 @@ void morph_anim_eval_part_and_bones(Re2Actor *actor, Re2Actor *target) {
     idx = target->part_idx;
     tbl = (u8 *)p1a4 + (p1a4->tbl_offset & MORPH_BONE_TBL_ALIGN_MASK);
     entry = *RE2_PTR(u32, RE2_PTR_ADDR(tbl) + (idx << 2));
-    rem = ((u16 *)sub120)[5];
+    rem = RE2_U32_LO16((u32 *)sub120 + 2);
     stride = sub120->frame_stride >> 1;
     lp1 = tbl + (entry >> 16);
     list_ptr = RE2_PTR(u8, RE2_PTR_ADDR(lp1) | ((RE2_PTR_ADDR(lp1) << 1) & 1U));

@@ -206,6 +206,6 @@ void task_resume(s32 slot_idx) {
     ((TaskSlot *)g_task_sched_ctx)[slot_idx].state.v &= ~TASK_STATE_SUSPENDED_BIT;
 }
 
-u16 task_get_state(s32 slot_idx) {
+RE2_RET_ABI(s32, u16) task_get_state(s32 slot_idx) {
     return ((TaskSlot *)g_task_sched_ctx)[slot_idx].state.u;
 }

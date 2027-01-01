@@ -377,7 +377,9 @@ EXPLICIT_SPANS = {
         (0x80167354, 0x80167388),
     ]),
     35: _esp_def6_spans(0x80166858, 10),  # k_moth_esp_def_tbl (u8, u8, u16, u16)
-    33: _skin_joint_spans([
+    33: [
+        (0x801671b8, 0x0008, 1),  # k_g5_tentacle_lash_frame_tbl (u8[2][4])
+    ] + _skin_joint_spans([
         (0x801672c8, 0x80167340),
         (0x80167378, 0x801673c8),
         (0x80167400, 0x80167440),
@@ -422,6 +424,13 @@ def _parse_struct_byte_pattern(body: str, prim_w: dict, known_structs: dict):
     # Strip comments
     body = re.sub(r"/\*.*?\*/", " ", body, flags=re.S)
     body = re.sub(r"//[^\n]*", " ", body)
+    # Expand RE2_BE_PAIR(a, b) / RE2_BE_QUAD(a, b, c, d) into semicolon-separated fields
+    body = re.sub(r"RE2_BE_PAIR\s*\(\s*([^,()]+?)\s*,\s*([^()]+?)\s*\)", r"\1; \2", body)
+    body = re.sub(
+        r"RE2_BE_QUAD\s*\(\s*([^,()]+?)\s*,\s*([^,()]+?)\s*,\s*([^,()]+?)\s*,\s*([^()]+?)\s*\)",
+        r"\1; \2; \3; \4",
+        body,
+    )
     # Skip nested unions/bitfields for safety
     if "union" in body or ":" in body or "{" in body:
         return None
@@ -488,9 +497,10 @@ def scan_c_extern_widths():
     )
     struct_re = re.compile(r"typedef\s+struct(?:\s+[A-Za-z_]\w*)?\s*\{([^{}]*)\}\s*([A-Za-z_]\w*)\s*;", re.S)
     type_w = {
-        "u8": 1, "s8": 1, "char": 1,
-        "u16": 2, "s16": 2, "short": 2,
+        "u8": 1, "s8": 1, "char": 1, "Re2I8": 1, "Re2U8": 1,
+        "u16": 2, "s16": 2, "short": 2, "Re2I16": 2, "Re2U16": 2,
         "u32": 4, "s32": 4, "f32": 4, "int": 4, "float": 4, "Re2Ptr32": 4,
+        "Re2I32": 4, "Re2U32": 4, "Re2Word32": 4,
         "u64": 8, "s64": 8, "f64": 8, "double": 8, "OSTime": 8,
     }
     global_structs = {
@@ -562,7 +572,7 @@ def scan_c_extern_widths():
     return widths
 
 
-def build_blob_layout(entry_idx: int, data_va: int, raw: bytes, sym_list, ext_widths: dict):
+def build_blob_layout(entry_idx: int, data_va: int, raw: bytes, sym_list, ext_widths: dict, valid_fn_vas=None):
     """Assign an explicit width (1, 2, 4, 8) to every byte of [data_va, data_va + len(raw))."""
     n = len(raw)
     if n == 0:
@@ -581,6 +591,20 @@ def build_blob_layout(entry_idx: int, data_va: int, raw: bytes, sym_list, ext_wi
                 wmap[i] = w
                 locked[i] = 1
                 explicit_locked[i] = 1
+
+    # 1b. Lock every 4-byte aligned word that holds a valid guest function VA to width=4
+    # so an adjacent unsized array can never mis-swap a function-pointer table as elem=2/1.
+    fn_word_offs = set()
+    if valid_fn_vas:
+        for off in range(0, n - 3, 4):
+            if explicit_locked[off]:
+                continue
+            w = struct.unpack_from(">I", raw, off)[0]
+            if w in valid_fn_vas:
+                fn_word_offs.add(off)
+                for k in range(4):
+                    wmap[off + k] = 4
+                    locked[off + k] = 1
 
     # 2. Symbol-bounded extern type widths (including per-field struct patterns)
     sorted_syms = sorted(sym_list, key=lambda x: x[0])
@@ -627,6 +651,8 @@ def build_blob_layout(entry_idx: int, data_va: int, raw: bytes, sym_list, ext_wi
                     break
                 ninfo = ext_widths.get(nsnm)
                 if ninfo is None or ninfo[1]:  # unknown or another array -> real boundary
+                    break
+                if noff in fn_word_offs or nsnm.endswith(("_tbl", "_table", "_funcs")):
                     break
                 npat = ninfo[0]
                 rel = (noff - off) % len(pat)
@@ -1156,10 +1182,21 @@ def main():
         raw_blob = bin_path.read_bytes()
         data_off = b["orig_data_va"] - b["orig_vma"]
         data_bytes = raw_blob[data_off : data_off + b["data_size"]]
+        valid_fn_vas = {va for (eid, va, _) in fn_rows if eid in (0, 1, b["entry_idx"])}
         spans = build_blob_layout(b["entry_idx"], b["orig_data_va"], data_bytes,
-                                  blob_data_syms.get(b["entry_idx"], []), ext_widths)
+                                  blob_data_syms.get(b["entry_idx"], []), ext_widths, valid_fn_vas)
         covered = sum(s[1] for s in spans)
         assert covered == b["data_size"], f"{b['name']}: covered {covered} != {b['data_size']}"
+        # Build-time guard: zero non-explicitly-locked function pointer words may have elem != 4
+        explicit_ranges = EXPLICIT_SPANS.get(b["entry_idx"], [])
+        for s_va, s_sz, s_w, _ in spans:
+            if s_w != 4:
+                s_off = s_va - b["orig_data_va"]
+                for o in range((s_off + 3) & ~3, s_off + s_sz - 3, 4):
+                    w = struct.unpack_from(">I", data_bytes, o)[0]
+                    va_w = b["orig_data_va"] + o
+                    if w in valid_fn_vas and not any(ea <= va_w < ea + esz for ea, esz, _ in explicit_ranges):
+                        raise AssertionError(f"{b['name']}: fnptr 0x{w:08x} at 0x{va_w:08x} fell in elem={s_w} span!")
         all_spans.extend(spans)
 
     # 6. Write outputs

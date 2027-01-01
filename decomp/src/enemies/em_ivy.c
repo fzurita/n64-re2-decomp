@@ -1666,8 +1666,7 @@ void ivy_pod_dormant(IvyActor *actor, s32 anim_a, s32 anim_b) {
 }
 
 void ivy_grab_attack(IvyActor *actor) {
-    IvyActorFn *p = (IvyActorFn *)((u8 *)k_ivy_grab_attack_tbl + ((u32)actor->routine.bytes.routine_2 << 2));
-    (*p)(actor);
+    RE2_FPTR_LOAD((u8 *)k_ivy_grab_attack_tbl + ((u32)actor->routine.bytes.routine_2 << 2), IvyActorFn)(actor);
     actor->ai_extra.sub.lash_slot_timers[0] = 1;
     actor->ai_extra.sub.lash_slot_timers[1] = 1;
 }

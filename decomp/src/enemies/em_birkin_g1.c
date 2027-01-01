@@ -1198,9 +1198,9 @@ static __inline__ void barrier_cse(Re2Actor *actor, s32 cond, s32 live) {
 }
 
 void birkin_g1_move_alt(Re2Actor *actor, s32 anim_hdr, s32 anim_data) {
-    ((BirkinG1AltThinkFn)((BirkinG1AltExecFn *)k_birkin_g1_retreat_yaw_room_a)[actor->routine.bytes.routine_1])(actor);
+    RE2_FPTR_GET(((RE2_FPTR_CELL(BirkinG1AltThinkFn) *)k_birkin_g1_retreat_yaw_room_a)[actor->routine.bytes.routine_1], BirkinG1AltThinkFn)(actor);
     barrier_cse(actor, 0, (s32)RE2_PTR_ADDR(actor));
-    ((BirkinG1AltExecFn *)k_birkin_g1_retreat_yaw_room_a)[actor->routine.bytes.routine_1](actor, anim_hdr, anim_data);
+    RE2_FPTR_GET(((RE2_FPTR_CELL(BirkinG1AltExecFn) *)k_birkin_g1_retreat_yaw_room_a)[actor->routine.bytes.routine_1], BirkinG1AltExecFn)(actor, anim_hdr, anim_data);
 }
 
 void birkin_g1_move_heart_pulse(BirkinG1Actor *actor) {
