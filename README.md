@@ -140,7 +140,7 @@ Original repository code is licensed under the [MIT License](LICENSE). See [THIR
 
 ## Legal & Trademark Disclaimer
 
-This is an independent, non-commercial research and preservation project. It is **not** affiliated with, endorsed by, or sponsored by Capcom Co., Ltd., Angel Studios, Factor 5, Silicon Graphics, or Nintendo Co., Ltd.
+This is an independent, non-commercial research and preservation project. It is **not** affiliated with, endorsed by, or sponsored by Capcom Co., Ltd., Angel Studios, Factor 5, SGI, or Nintendo Co., Ltd.
 
 *Resident Evil*, *Capcom*, *Nintendo*, and *Nintendo 64* are trademarks or registered trademarks of their respective owners.
 
