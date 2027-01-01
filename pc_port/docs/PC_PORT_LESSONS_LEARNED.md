@@ -245,3 +245,36 @@ This master taxonomy synthesizes every real bug class uncovered across **IJIM**,
    - Always push RT64 fixes directly to the shared `fzurita/rt64` fork (`f5-pc-port`) rather than maintaining brittle local RT64 patches.
    - In GitHub Actions YAML, always indent multi-line inline scripts inside `run: |` blocks (never start a `python3 - <<'EOF'` body at column 0!) and validate workflows immediately on push.
    - Keep repositories 100% DMCA-safe: zero retail ROM bytes, zero hardcoded RSP microcode LUTs (read MusyX's resample LUT from guest `OSTask.t.ucode_data + 0x20` at runtime with a mathematical Catmull-Rom fallback), and clean-room libultra headers.
+- In CI binary-file guards, explicitly allow verified screenshot PNGs strictly under `docs/images/*.png` (validating the `\x89PNG\r\n\x1a\n` magic header) so documentation showcases pass without weakening the zero-binary gate.
+
+---
+
+## 10. Systematic Whole-Game Bug-Hunting Playbook (RE2 v0.2.0 → v0.2.1 Discoveries)
+
+Manual playtesting misses late-game bosses, alternate scenarios, rare enemy attacks, and ending credits. Combining **4 static whole-codebase audits** with an **automated headless full-game sweeper** uncovered **14+ real crash/audio/corruption bugs** in a single pass across RE2 (`a2ca972`..`22ee7e6`):
+
+### 10.1 Four Automated Static Audits to Run on Every N64 PC Port
+1. **GCC `-flto -Wlto-type-mismatch -Wodr` Cross-TU ABI Audit**:
+   - Compile all unified decomp TUs in a scratch build with `-flto -Wlto-type-mismatch -Wodr`.
+   - Catches **float-vs-integer ABI mismatches** (`f32` vs `s32`, e.g., `sndAddEmitter` passing arg 5 as `s32` in GPR instead of `f32` in XMM — silently passed `0.0f` and muted **all** 3D SFX in the game!), missing variadic `...` prototypes (`msg_printf_small`), narrow returns (`u16` vs `s32` on `task_get_state`), and wrong `extern` element types (`k_ending_glyph_uv_table`, `k_g5_tentacle_slam_rot_tbl`).
+2. **All-Overlay Function-Pointer & Data-Pointer Span Audit (`gen_*_meta.py`)**:
+   - Scan every 4-byte-aligned word in `.data`/`.rodata` across `boot` and **all overlays** for values matching any valid guest function VA or data/BSS symbol VA that fall inside an `elem != 4` span.
+   - *Real bug caught*: An unsized struct array (`k_spider_floor_walk_params[]` in `ovl17`) whose first field was 4 bytes treated the following scalar-declared fnptr table (`extern RE2_FPTR_CELL(Fn) k_spider_ceiling_state_tbl;`) as a mid-array alias and smeared `elem = 2` across all 20 Giant Spider ceiling/wall state pointers (`rip = 0x26008016` = halfword-swapped `0x80162600`!).
+   - *Class-wide fix*: Lock every 4-byte-aligned word matching a valid guest function VA to `elem = 4` **before** symbol-width inference, stop array scans before fnptr sites or `*_tbl`/`*_table`/`*_funcs` symbols, teach struct-pattern inference all project typedef aliases (`Re2I16/Re2U16/...`) and `RE2_BE_PAIR`/`RE2_BE_QUAD`, and enforce a **build-time assertion** in `gen_*_meta.py` that zero non-explicit fnptr words have `elem != 4`.
+3. **Whole-Repo `T **` Double-Pointer & Raw Fnptr-Table Audit**:
+   - Grep every `T **` declaration/cast and raw `((Fn *)tbl)[i]` / `(*p)(...)` across `decomp/src/`.
+   - *Real bugs caught*:
+     - `void **slot; slot += 0x5E;` in `morph_vertex_anim.c` wrote 8 bytes into a 4-byte `Re2PartsWork` cell and strided by `0x5E * 8` instead of `0x5E * 4` → replace with `RE2_PTR_CELL(void) *slot`.
+     - `(u8 **)&g_ending_credits_chunk_buf` in `ending_credits.c` read/wrote 8 bytes on a 4-byte guest `.bss` global → guaranteed segfault when the ending credits begin!
+     - Raw 64-bit host fnptr derefs in late-game enemies (`em_ivy.c`, `em_birkin_g1.c`, `em_g5_tentacle_ai.c`) → replace with `RE2_FPTR_LOAD` / `RE2_FPTR_GET`.
+4. **Runtime Asset Sub-Block & Endian-Macro Self-Audit**:
+   - Audit **every** pointer field relocated by model/level/archive fixup functions (`mdlutil_fixup_model_ptrs`, etc.) and verify `pc_asset_endian.c` byte-swaps the pointed-to sub-table. Missing `TM3 ver >= 0x140` `ent->extra_data` (`SkinSrcModel.morph` / `MorphModelView.vert_table`) crashed **16 rooms** (every skinned NPC and boss: Ada, Sherry, Irons, Ben, Annette, Tyrant, Super Tyrant, Birkin G1–G5, Ivy Tendril).
+   - Audit every secondary/helper struct viewing the same unpacked archive format (e.g., `MorphBoneTableHdr` missed `RE2_BE_PAIR` that `SkelAnimTableHdr` already had, causing out-of-bounds bone writes that overwrote adjacent texture bucket tables; `MorphChunkHdr.count` read via `((u16 *)p)[5]` wrapped `rem` to `0` → 4-billion-iteration segfault).
+   - Audit every endianness macro definition in `types.h` itself (`RE2_U32_B3_MASK` had byte `[3]` instead of `[0]` on LE!).
+
+### 10.2 Cross-Build Semantic Save States (`IJWORLD1`) & Automated Full-Game Sweepers
+- **Semantic Save States (`pc_worldsnap.c`)**: Raw RDRAM + x86-64 fiber-stack dumps break whenever code addresses or stack frames shift across builds. Serializing the game's pure logical save block + exact actor transform/room/cut/flags into a ~2 KiB canonical little-endian CRC-verified snapshot (`IJWORLD1`) makes save states survive arbitrary binary rebuilds, work identically across Linux and Windows, and load cleanly from any screen (Gameplay, Pause/Status, Title, Demo, Game Over).
+- **Automated Headless Full-Game Sweeper**: Because `IJWORLD1` files are tiny and deterministic, a 50-line parallel Python script can patch `stage_no`/`room_no`/`scenario`/`weapon` + CRC-32 and sweep the **entire game** on `build_stub` in ~2 minutes:
+  - Sweep **every valid room/mission** across all scenarios/characters (in RE2: all **242 / 242** valid rooms across Leon A, Claire B, and Extra mode, exercising **21 distinct enemy/boss overlays**).
+  - Sweep **every weapon/vehicle** with scripted fire inputs, asserting zero crashes, non-zero synthesized PCM output, and zero `sndFXStart(fid == 0)` invalid SFX calls.
+  - Follow up with a **60-second attract-mode soak** (`3600` VIs) and **RT64 `build_offline` screenshot inspection** of representative rooms/bosses/UI to verify clean geometry, Z-masks (note: avoid `+1px` horizontal Z-mask dilation on HD PC rendering in `bg_mask_rasterize_zbuf`), and textures.
