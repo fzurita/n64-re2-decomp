@@ -202,13 +202,12 @@ def render_release_notes(version: str, archive_name: str, archive_size_mb: float
 Bring your own legally obtained big-endian **USA Rev A `.z64` ROM** (`NREE`, 64 MiB, MD5 `1add2c0217662b307cdfd876b35fbf7a`). All game data, rooms, models, audio, and FMVs are loaded directly from your ROM at runtime.
 
 ### Highlights (`{archive_name}`, {archive_size_mb:.1f} MiB)
-- **What's New in {version} (since v0.1.0)**
-  - **Cross-Build Semantic Save States (`IJWORLD1`):** Save states now serialize pure logical RE2 game state (~2 KiB, zero raw pointers or build anchors), so save states survive binary rebuilds and work seamlessly across builds and from Gameplay, Status/Inventory, Title, Demo, or Game Over.
-  - **Full 3D SFX & Audio Fixes:** Fixed `sndAddEmitter` float ABI mismatch that silenced all 3D sound effects (gunshots, shell casings, footsteps, zombie groans, impacts); runtime-loaded MusyX resample filter LUT directly from the user's ROM with zero embedded microcode bytes.
-  - **Gameplay, Animation, Combat & Collision Fixes:** Class-wide endianness, narrow-return ABI, and indirect tail-call fixes across actors, weapons, enemies, and data tables — fixing skeletal bone rotations, wall-walking, stair climbing, aiming/firing, demo playback, Win64 crashes, and speed-toggle (`Unlimited` → `1x`) stability.
-  - **Visual, UI & FMV Rendering Fixes:** Ported Dear ImGui in-game menu bar with display/resolution/scaling-filter options; fixed RT64 viewport inset, screen transition fades, widescreen alignment, spinning N64 boot logo, subtitle/S2DEX strip seams, fire sprite lines, pause-menu portrait alignment, prologue slide edge bleed, FMV playback/menu responsiveness + 8x8 MPEG-1 deblocking/chroma filtering, and background Z-mask `+1px` horizontal dilation.
-  - **Timing & Controls:** Fixed 60 Hz cutscene/menu pacing, Windows VI drift, menu key-repeat endianness, and analog stick menu hysteresis.
-  - **100% Byte-Exact Pure-C Decompilation Foundation:** Compiled directly from all **4,004 / 4,004** matched C functions across **313 unified retail translation units** (`0` differing bytes vs retail `NREE` ROM, `0` asm-hygiene violations).
+- **What's New in {version} (since v0.2.0)**
+  - **Skinned NPC & Boss Model Endianness (`TM3 ver >= 0x140`):** Byte-swapped `ent->extra_data` vertex-group morph/skin tables on model load, fixing crashes across every room containing Ada, Sherry, Chief Irons, Ben, Annette, Tyrant, Super Tyrant, Birkin G1–G5, G5 Tentacle, and Ivy Tendril.
+  - **Vertex & Bone Morph Animation Fixes:** Fixed 64-bit pointer-stride corruption (`void **slot`), big-endian `MorphChunkHdr.count` loop wraparound, and `MorphBoneTableHdr` halfword order — eliminating crashes and memory corruption on Irons, Ben, Birkin G2/G3/G4, and Super Tyrant.
+  - **Giant Spider & Overlay Dispatch Table Guard:** Locked all guest function-pointer words to 32-bit word layout in `gen_re2_meta.py` with a build-time guard, fixing halfword-swapped Spider ceiling/wall dispatch tables (`ovl17`) and preventing the bug class across all 36 overlays.
+  - **Ending Credits, Bosses & Cross-TU ABI Hardening:** Fixed a 64-bit pointer-size segfault in the ending credits scroller, raw 64-bit function-pointer dereferences in Ivy, Birkin G1, and G5 Tentacle, narrow-return ABI on `task_get_state`, ending results / G5 Tentacle / Super Tyrant data table layouts, and `RE2_U32_B3_MASK` byte order.
+  - **Automated Full-Game Verification:** Verified **242 / 242** valid rooms across Scenario A, Scenario B, and Extra mode (**21** enemy/boss overlays exercised), **19 / 19** weapons with audio, and **100% byte-exact N64 ROM match** (`0` differing bytes across **313** unified C translation units).
 
 ### Quick Start
 1. Download and extract `{archive_name}`.
